@@ -1,0 +1,24 @@
+# __SKILL_TITLE__
+
+> A cited, fact-checked reference on **__DOMAIN__**. Built from primary sources with
+> adversarially-verified claims. Read the master guide first; it links to every code
+> sample and source.
+
+This file follows the llms.txt convention (https://llmstxt.org) to help LLMs and agents
+navigate the repository.
+
+## Core documentation
+
+- [Navigation manifest](index.json): machine-readable map pre-joining every guide section (stable ids `#s0`…) to its samples and sources. Start here to navigate programmatically.
+- [Master guide](docs/GUIDE.md): themed sections, each cited, each with a `→ Code:` pointer; plus a decision cheat-sheet and anti-patterns.
+- [README](README.md): repository overview, structure, and how the research was produced.
+
+## Code samples (runnable)
+
+- [Samples index](code_samples/README.md): maps each runnable sample to a guide section.
+
+## Optional / raw material
+
+- [Raw research overview](raw_outputs/README.md): how the evidence is organized (search → sources → claims → synthesis) and the join keys between them.
+- [Source index](raw_outputs/sources/INDEX.md): crosswalk from each citation key to its fetched source file and URL. Machine-readable: [sources.json](raw_outputs/sources/sources.json).
+- [Verified claims ledger](raw_outputs/claims/verified-claims.json): surviving claims, each with a `sourceId`, `sourceUrl`, and supporting quote. Heaviest artifact — load when you need claim-level provenance.

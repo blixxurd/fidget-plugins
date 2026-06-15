@@ -1,0 +1,5 @@
+This file marks the repo as a generated "context skill".
+
+It opts the repo into the context-skill-builder validator Stop hook, which runs
+`node scripts/validate-index.mjs` when present and warns (non-blocking) if index.json
+has drifted from the content. Remove this file to opt out. Safe to commit.

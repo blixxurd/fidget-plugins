@@ -1,0 +1,5 @@
+{
+  "$comment": "The claim ledger. Claims came through deep-research's 3-vote adversarial verification and were kept only if fewer than 2 of 3 refuted them. survivors[] feed the guide; dropped[] are recorded for honesty. Heavy artifact — load for claim-level provenance, not a quick read.",
+  "survivors": [],
+  "dropped": []
+}

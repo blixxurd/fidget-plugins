@@ -1,0 +1,8 @@
+{
+  "name": "__SKILL_NAME__",
+  "description": "A cited, fact-checked reference on __DOMAIN__. A skill routes Claude to the one relevant, sourced section on demand instead of loading the whole guide into context.",
+  "version": "0.1.0",
+  "author": { "name": "__AUTHOR__" },
+  "license": "MIT",
+  "keywords": ["__SKILL_NAME__", "reference", "context-engineering"]
+}
