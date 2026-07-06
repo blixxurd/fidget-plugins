@@ -1,9 +1,9 @@
 # developers.google.com
 
-- **URL:** https://developers.google.com/search/docs/crawling-indexing/large-site-managing-crawl-budget?hl=en
-- **Citation key:** [developers-google40]
+- **URL:** https://developers.google.com/crawling/docs/crawlers-fetchers/verify-google-requests
+- **Citation key:** [developers-google39]
 - **Quality:** primary
-- **Angle/theme:** Migrations, i18n & Diagnostics
+- **Angle/theme:** practitioner/log-analysis
 - **Retrieval:** STUB — full primary text not captured by deep-research. Run the WebFetch enrichment pass to paste the extracted source text below.
 
 ---

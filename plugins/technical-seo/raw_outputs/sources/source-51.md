@@ -1,9 +1,9 @@
-# searchengineland.com
+# developers.google.com
 
-- **URL:** https://searchengineland.com/pagination-seo-what-you-need-to-know-453707
-- **Citation key:** [searchengineland1]
-- **Quality:** secondary
-- **Angle/theme:** Architecture & Structured Data
+- **URL:** https://developers.google.com/crawling/docs/faceted-navigation
+- **Citation key:** [developers-google24]
+- **Quality:** primary
+- **Angle/theme:** faceted-nav-and-pagination
 - **Retrieval:** STUB — full primary text not captured by deep-research. Run the WebFetch enrichment pass to paste the extracted source text below.
 
 ---

@@ -1,9 +1,9 @@
-# ahrefs.com
+# zyppy.com
 
-- **URL:** https://ahrefs.com/blog/title-tags-study/
-- **Citation key:** [ahrefs]
-- **Quality:** secondary
-- **Angle/theme:** On-page & Content
+- **URL:** https://zyppy.com/seo/google-title-rewrite-study/
+- **Citation key:** [zyppy]
+- **Quality:** blog
+- **Angle/theme:** skeptical-evidence-check
 - **Retrieval:** STUB — full primary text not captured by deep-research. Run the WebFetch enrichment pass to paste the extracted source text below.
 
 ---

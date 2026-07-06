@@ -1,9 +1,9 @@
-# developers.google.com
+# seroundtable.com
 
-- **URL:** https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes
-- **Citation key:** [developers-google32]
-- **Quality:** primary
-- **Angle/theme:** Migrations, i18n & Diagnostics
+- **URL:** https://www.seroundtable.com/mueller-schema-helps-llms-google-40693.html
+- **Citation key:** [seroundtable3]
+- **Quality:** secondary
+- **Angle/theme:** google-engineer-statements
 - **Retrieval:** STUB — full primary text not captured by deep-research. Run the WebFetch enrichment pass to paste the extracted source text below.
 
 ---

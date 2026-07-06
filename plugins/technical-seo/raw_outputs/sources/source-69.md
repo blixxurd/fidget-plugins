@@ -1,9 +1,9 @@
-# developers.google.com
+# ppc.land
 
-- **URL:** https://developers.google.com/search/docs/crawling-indexing/301-redirects
-- **Citation key:** [developers-google34]
-- **Quality:** primary
-- **Angle/theme:** Migrations, i18n & Diagnostics
+- **URL:** https://ppc.land/googles-site-move-guide-now-covers-www-and-non-www-domain-variants/
+- **Citation key:** [ppc]
+- **Quality:** secondary
+- **Angle/theme:** primary/migration-planning
 - **Retrieval:** STUB — full primary text not captured by deep-research. Run the WebFetch enrichment pass to paste the extracted source text below.
 
 ---

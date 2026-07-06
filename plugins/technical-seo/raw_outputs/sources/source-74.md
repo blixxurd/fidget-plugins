@@ -1,9 +1,9 @@
-# developers.google.com
+# searchengineland.com
 
-- **URL:** https://developers.google.com/search/docs/specialty/international/localized-versions
-- **Citation key:** [developers-google36]
-- **Quality:** primary
-- **Angle/theme:** Migrations, i18n & Diagnostics
+- **URL:** https://searchengineland.com/how-to-fix-the-page-with-redirect-error-in-google-search-console-450184
+- **Citation key:** [searchengineland3]
+- **Quality:** secondary
+- **Angle/theme:** primary/redirect-strategy
 - **Retrieval:** STUB — full primary text not captured by deep-research. Run the WebFetch enrichment pass to paste the extracted source text below.
 
 ---

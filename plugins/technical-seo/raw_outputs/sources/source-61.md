@@ -1,9 +1,9 @@
-# searchengineland.com
+# searchenginejournal.com
 
-- **URL:** https://searchengineland.com/googles-biggest-crawling-challenges-are-faceted-navigation-action-parameters-and-more-468186
-- **Citation key:** [searchengineland2]
-- **Quality:** unreliable
-- **Angle/theme:** Architecture & Structured Data
+- **URL:** https://www.searchenginejournal.com/google-drops-faq-rich-results-from-search/574429/
+- **Citation key:** [searchenginejournal5]
+- **Quality:** secondary
+- **Angle/theme:** recent-deprecations-changes
 - **Retrieval:** STUB — full primary text not captured by deep-research. Run the WebFetch enrichment pass to paste the extracted source text below.
 
 ---

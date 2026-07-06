@@ -92,10 +92,10 @@ content only exists for Search after render. Prefer server-side or static render
   (JS present or not) unless a robots meta tag blocks it; a headless, evergreen Chrome then executes
   the JS. Without render, JS content may be missed. ([JS SEO basics][developers-google13];
   [how Search works][developers-google15])
-- **The queue is faster than folklore says.** In a large study, the median crawl→render gap was ~10s
-  and the 25th percentile ~4s (long tail to hours). Still, render is not free — architecture affects
-  **crawl efficiency**: SSG/ISR rate "excellent," pure CSR "poor," even though both can eventually be
-  indexed. ([Vercel study][vercel])
+- **The queue is faster than folklore says.** In a 2024 measurement study, the median crawl→render gap
+  was ~10s and the 25th percentile ~4s (long tail to hours). Still, render is not free — architecture
+  affects **crawl efficiency**: SSG/ISR rate "excellent," pure CSR "poor," even though both can
+  eventually be indexed. (Vendor study — treat the exact figures as directional.) ([Vercel study][vercel])
 - **Prefer SSR / static rendering / hydration over pure CSR — and over dynamic rendering.** Google now
   calls **dynamic rendering a deprecated workaround**, not a solution, and names SSR, static
   prerendering, or hydration as the replacements. SSR/pre-render is favored because it's faster for
@@ -103,17 +103,17 @@ content only exists for Search after render. Prefer server-side or static render
   [JS SEO basics][developers-google13])
 - **Watch the rendering/INP trade-offs.** SSR gives fast FCP and lower TBT (→ lower INP) but can raise
   TTFB. Pure CSR's JS grows with the app and degrades INP; its tasks aren't auto-chunked, producing
-  long main-thread tasks. Hydration creates an "uncanny valley" — the page looks loaded but can't
-  respond until component scripts execute. Static rendering gives the most consistent TTFB/INP but needs
-  an HTML file per URL. web.dev finds SSR-with-rehydration "rarely the best option."
-  ([rendering on the web][web]; [rendering on the web (guide)][web1];
-  [CSR of HTML & interactivity][web2])
-- **INP target: ≤ 200 ms.** INP replaced FID; it measures full-lifecycle responsiveness (interaction →
-  next paint), not just first-input delay. Favoring server-rendered/streamed HTML improves INP, LCP,
-  and TBT together. ([INP in frameworks][developer-chrome]; [CSR of HTML & interactivity][web2])
-- **Known Googlebot rendering limits.** The Web Rendering Service **does not persist state** (local
-  storage, session storage, cookies are cleared per page load), and Googlebot uses HTTP only — **no
-  WebSockets/WebRTC**, so content delivered over those isn't indexed. ([fix Search JavaScript][developers-google16])
+  long main-thread tasks. web.dev/Chrome DevRel find **SSR-with-full-rehydration "rarely the best
+  option"** — the gap between a page looking loaded and actually being interactive harms INP. Static
+  rendering (SSG) gives the most consistent TTFB and lower INP/TBT, at the cost of an HTML file per URL.
+  ([rendering on the web][web]; [rendering on the web (guide)][web1])
+- **INP target: ≤ 200 ms (at the 75th percentile).** INP **replaced FID as a stable Core Web Vital on
+  March 12, 2024**; it measures full-lifecycle responsiveness (interaction → next paint), not just
+  first-input delay. Hydration hurts INP because server HTML must be augmented with event handlers and
+  state at load time. ([INP in frameworks][developer-chrome])
+- **Known Googlebot rendering limits.** The Web Rendering Service is **stateless** — local storage,
+  session storage, and cookies are cleared each page load — so content that depends on stored state
+  won't render/index. ([fix Search JavaScript][developers-google16])
 
 > Actionable default: server-render or statically generate content that must be indexed; reserve CSR
 > for post-load interactivity, and measure INP in the field (not just lab).
@@ -125,30 +125,36 @@ content only exists for Search after render. Prefer server-side or static render
 <a id="s2"></a>
 ## 2. Site architecture & structured data
 
-**Principle.** Google discovers and ranks what it can **crawl through plain `<a href>` links**;
-architecture is expressed through internal linking and clean URLs, and faceted/infinite spaces must be
-actively contained.
+**Principle.** Google infers structure from **crawlable `<a href>` links, not URL path depth**; keep
+URLs clean, contain faceted/infinite spaces, and treat structured data as rich-result *eligibility*
+(not ranking) whose supported types change.
 
 **Key practices**
 
+- **Structure comes from internal links, not URL paths.** Google works out hierarchy and relative
+  importance from the links between pages — so link menus → categories → sub-categories → every product,
+  and make sure every page you care about has at least one internal link (there's no ideal link count).
+  ([ecommerce site structure][developers-google23]; [crawlable links][developers-google20])
 - **Links must be crawlable `<a href>` anchors.** Google only follows an `<a>` element with an `href`
-  resolving to a real address (absolute, root-relative, or query-string). JS-only navigation and
-  `javascript:` pseudo-URLs aren't reliably crawled. Every page you care about should have at least one
-  internal link from another page; there's no ideal link count. ([crawlable links][developers-google20])
-- **Clean URLs.** Use hyphens (not underscores) between words, readable words over long IDs, and trim
-  parameters that don't change content. Don't use URL fragments to change page content — Google
-  generally ignores fragments. ([URL structure][developers-google19])
+  resolving to a real address; JS-only navigation, `onclick`, and `javascript:` pseudo-URLs aren't
+  reliably crawled. ([crawlable links][developers-google20])
+- **Clean URLs.** Hyphens (not underscores) between words, readable words over long IDs, trim
+  parameters that don't change content, and use the standard `&` parameter separator (commas/semicolons/
+  brackets are hard to detect). Don't use URL fragments to change page content — Google generally
+  ignores fragments. ([URL structure][developers-google19])
 - **Contain faceted navigation and infinite spaces.** For filter/sort/session URLs you don't need
-  indexed, **disallow them in `robots.txt`** — crawling filtered permutations burns server resources
-  for negligible benefit. `rel="canonical"` and `rel="nofollow"` can also signal "don't crawl this
-  facet," but are less effective long-term than `robots.txt`. Use `nofollow` on links to
-  dynamically-generated future calendar pages. ([faceted navigation][developers-google21];
-  [URL structure][developers-google19])
-
-> Structured data (JSON-LD) governs rich-result _eligibility_, not ranking; validate against the source
-> before shipping a type, since Google periodically deprecates rich-result features. (See the freshness
-> contract — confirm any specific schema type against Google's structured-data gallery before relying
-> on it.)
+  indexed, **disallow them in `robots.txt`** — crawling permutations burns server resources for
+  negligible benefit; `rel="canonical"`/`rel="nofollow"` are weaker long-term signals. `nofollow` links
+  to dynamically-generated future calendar pages. (Explicitly documented Dec 2024.)
+  ([faceted navigation][developers-google21]; [URL structure][developers-google19])
+- **Pagination:** Google **no longer uses `rel="next"`/`rel="prev"`.** Give each page a unique URL (e.g.
+  `?page=n`) with its own self-referencing canonical (never canonical every page to page 1, never put
+  the page number in a fragment), and interlink pages with plain `<a href>` anchors so Googlebot can
+  discover them (it won't trigger "load more" / infinite scroll). ([pagination][developers-google22])
+- **Structured data = rich-result eligibility, not ranking.** Use schema.org/JSON-LD so Google can
+  render rich results — but **validate the specific type against the source**, because Google
+  deprecates features. Recently sunset: the **practice-problem** type (removed Jan 2026) and the **FAQ**
+  rich result (deprecated May 2026, docs removed June 2026). ([rich-results gallery][developers-google26])
 
 → Code: `code_samples/structured-data.jsonld`
 
@@ -158,31 +164,43 @@ actively contained.
 ## 3. Migrations, internationalization & diagnostics
 
 **Principle.** A migration is a **redirect-and-signal-transfer** exercise: permanent redirects, kept
-long enough for signals to move, plus the right Search Console tooling for the specific move type.
+long enough for signals to move, plus the right Search Console tooling for the specific move type. For
+i18n, declare localized versions cleanly and let Google — not IP sniffing — target them.
 
 **Key practices**
 
 - **Use permanent, server-side redirects for URL changes.** Prefer HTTP **301/308**; the indexing
-  pipeline treats them as a signal that the redirect target should be canonical. ([site move with URL
-  changes][developers-google32]; [301 redirects][developers-google34])
+  pipeline treats them as a *strong* signal that the target should be canonical, while temporary
+  redirects (302/303/307) are followed but are only a *weak* signal and can leave the old URL in
+  results. ([site move with URL changes][developers-google32]; [301 redirects][developers-google34])
 - **Keep redirects a long time.** Google says keep them "as long as possible, generally at least
   1 year"; the Change of Address flow requires maintaining them at least 180 days (longer while old URLs
   still get traffic). ([site move][developers-google32]; [Change of Address][support-google1])
 - **Keep redirect chains short.** Googlebot follows up to ~10 hops, but redirect **directly to the final
-  destination** — keep chains to a few hops. ([site move with URL changes][developers-google32])
-- **Pick the right Search Console tool for the move.** Use **Change of Address** for domain moves —
-  prerequisite is a 301 from old homepage to new; it prioritizes crawling the new site, forwards
-  signals, and prefers the new site as canonical. **Do NOT use it for HTTP→HTTPS** — Google detects the
-  protocol change automatically. ([Change of Address][support-google1]; [site move][developers-google32])
+  destination** — ideally no more than 3 hops, fewer than 5. ([site move][developers-google32])
+- **Pick the right Search Console tool.** Use **Change of Address** for domain moves (all subdomains +
+  www/non-www variants; prerequisite is a 301 old-homepage → new-homepage). It prioritizes crawling the
+  new site, forwards signals, and prefers the new site as canonical. **Do NOT use it for HTTP→HTTPS** —
+  Google detects that automatically. ([Change of Address][support-google1]; [site move][developers-google32])
 - **Infrastructure-only moves (host/CDN, same URLs).** Lower DNS TTL to a few hours at least a week
-  ahead; expect a temporary crawl-rate dip then recovery over days; verify Googlebot can reach the new
-  infra with the URL Inspection Tool; four phases: prepare+test (IP-restricted, noindexed host) → switch
-  DNS → monitor → shut down old host only after its traffic hits zero.
-  ([site move without URL changes][developers-google33])
+  ahead; expect a temporary crawl-rate dip then recovery; verify Googlebot can reach the new infra with
+  the URL Inspection Tool; four phases: prepare+test (IP-restricted, noindexed host) → switch DNS →
+  monitor → shut down old host only after its traffic hits zero. ([site move without URL changes][developers-google33])
+- **hreflang for international targeting.** Declare localized versions via any of three equivalent
+  methods — HTML `<link rel="alternate" hreflang>`, HTTP `Link` headers, or XML sitemap entries — with
+  **bidirectional, self-referencing** annotations (each version lists itself and every alternate; if two
+  pages don't both point to each other the annotation may be ignored) and correct ISO 639-1 language /
+  ISO 3166-1 Alpha-2 region codes. ([localized versions][developers-google36])
+- **i18n URL structure & geotargeting.** Prefer distinct URLs per locale — ccTLDs give the clearest
+  geotargeting; subdomains/subdirectories are easy to set up; URL parameters are discouraged. **Don't
+  IP-sniff to adapt content**: most Google crawling originates from the US and Googlebot doesn't vary
+  location, so IP-based localization can hide content from it. ([multi-regional sites][developers-google37])
 
 > **RECENT CHANGE (2026).** Google's site-move guide now says to use the Change of Address tool for
-> **all subdomain variants including www and non-www** during domain migrations.
-> ([Search updates changelog][developers-google7])
+> **all subdomain variants including www and non-www** during domain migrations
+> ([Search updates changelog][developers-google7]). Separately, Search Console's **International
+> Targeting report and country-targeting setting have been deprecated and removed** — hreflang itself
+> remains fully supported. ([International Targeting deprecation][support-google2])
 
 → Code: `code_samples/redirects.conf`, `code_samples/hreflang.html`
 
@@ -192,7 +210,8 @@ long enough for signals to move, plus the right Search Console tooling for the s
 ## 4. On-page & content
 
 **Principle.** Write the on-page signals (title, description, headings) for **clarity and accuracy**;
-Google frequently rewrites them, and several long-held "ranking factors" here are not what SEOs assume.
+Google frequently rewrites them, several long-held "ranking factors" here are myths, and "helpfulness"
+is now a **core** ranking signal rather than a separate system.
 
 **Key practices**
 
@@ -202,16 +221,32 @@ Google frequently rewrites them, and several long-held "ranking factors" here ar
   language/script mismatch, or repeated boilerplate. Write unique, clear, concise, accurate titles and
   **don't keyword-stuff** them. ([title link][developers-google43]; [SEO starter guide][developers-google45])
 - **Meta descriptions are a suggestion, not the snippet.** Google builds snippets mainly from page
-  content, using the meta description only when it's a more accurate summary. Make each page's
-  description unique; avoid long keyword strings (they're less likely to be shown).
-  ([snippet control][developers-google44])
-- **Two myths, corrected by Google itself.** **E-E-A-T is not a ranking factor** (it's a concept raters
-  assess, not a scored signal), and **heading order doesn't affect rankings** (it matters for
-  accessibility, not Search). Spend effort on accurate, genuinely helpful content rather than
-  heading-tag gymnastics. ([SEO starter guide][developers-google45])
+  content, using the meta description only when it's a more accurate summary. Make each unique; avoid
+  long keyword strings. Google explicitly ignores/rewrites descriptions that are empty, duplicated,
+  off-topic, low-quality, or spammy. ([snippet control][developers-google44]; [better snippets][developers-google47])
+- **The `meta` keywords tag does nothing** for Google Search — no effect on indexing or ranking.
+  ([special tags][developers-google46])
+- **Two myths, corrected by Google.** **E-E-A-T is not a ranking factor** ("Is E-A-T a Google ranking
+  factor? No, it's not.") — it's a quality framework raters assess, in which **Trust is the most
+  important** component; the "Experience" E was added in December 2022. And **heading order doesn't
+  affect rankings** (it matters for accessibility, not Search). ([SEO starter guide][developers-google45];
+  [E-E-A-T raters blog][developers-google49]; [creating helpful content][developers-google48])
+- **"Helpful content" is now core.** In **March 2024** the standalone helpful content system was folded
+  into Google's **core ranking systems** — helpfulness is a core signal, assessed via *people-first*,
+  self-assessed content "created primarily for people, and not to manipulate rankings."
+  ([ranking systems guide][developers-google51]; [creating helpful content][developers-google48])
+- **Quality is judged by effort, originality, and skill.** Google's rater guidelines assess Main Content
+  primarily by the effort, originality, and talent/skill required to create it — the bar that separates
+  genuine work from low-effort or mass-produced/AI output. ([quality rater guidelines][services-google])
+
+> **RECENT CHANGE (2025).** Google's **AI-generated-content policy became formal Search Central
+> documentation on May 21, 2025** — AI content isn't banned, but it's held to the same people-first,
+> high-effort quality bar; content made mainly to game rankings is spam regardless of how it's produced.
+> ([Search updates changelog][developers-google7])
 
 > Actionable default: unique accurate `<title>` per page, unique human-readable meta description,
-> semantically correct headings for users/accessibility — and stop treating E-E-A-T as a dial you turn.
+> semantically correct headings for users/accessibility — and put effort into genuinely helpful,
+> original content instead of chasing an "E-E-A-T score."
 
 → Code: `code_samples/on-page-meta.html`
 
@@ -226,29 +261,35 @@ Google frequently rewrites them, and several long-held "ranking factors" here ar
 | Stop wasting crawl on junk URLs | `robots.txt` disallow | `noindex` still costs a fetch; disallow prevents the crawl ([crawl budget][developers-google]) |
 | Should I manage crawl budget? | No, unless 1M+ (weekly) or 10k+ (daily) pages | Below that, Google crawls fine on its own ([crawl budget][developers-google]) |
 | Rendering strategy for indexable content | SSR or static/SSG (not CSR, not dynamic rendering) | JS content needs render; SSG has best crawl efficiency; dynamic rendering is deprecated ([dynamic rendering][developers-google14]; [Vercel][vercel]) |
+| Interactivity metric to optimize | INP ≤ 200 ms (75th pct) | INP replaced FID (Mar 2024) and captures full interaction lifecycle ([INP][developer-chrome]) |
+| Pagination markup | Unique `?page=n` + self-canonical + `<a href>` links | Google dropped `rel=next/prev`; won't trigger infinite scroll ([pagination][developers-google22]) |
+| Container for faceted URLs | `robots.txt` disallow | More effective long-term than canonical/nofollow for crawl control ([faceted nav][developers-google21]) |
 | Redirect type for a move | 301 / 308, direct to final URL, kept ≥ 1 year | Permanent redirects pass canonical signal; chains and short lifetimes lose it ([site move][developers-google32]) |
 | HTTP→HTTPS in Search Console | Do nothing special (no Change of Address) | Google detects it automatically ([Change of Address][support-google1]) |
-| Interactivity metric to optimize | INP ≤ 200 ms | INP replaced FID and captures full interaction lifecycle ([INP][developer-chrome]) |
-| Container for faceted URLs | `robots.txt` disallow | More effective long-term than canonical/nofollow for crawl control ([faceted nav][developers-google21]) |
+| Serve the right language version | hreflang (bidirectional) + distinct URLs, not IP sniffing | Googlebot crawls from the US and doesn't vary location ([multi-regional][developers-google37]) |
+| Improve "E-E-A-T" | Put effort into original, people-first content | E-E-A-T isn't a ranking factor; helpfulness is core (Mar 2024) ([ranking systems][developers-google51]) |
 
 <a id="top-anti-patterns"></a>
 ## Top anti-patterns
 
 - ❌ **`noindex` + `robots.txt` disallow on the same URL** — the crawler never sees the `noindex`, so the
-  page can stay indexed. Pick one: disallow to stop crawling, or `noindex` (crawlable) to de-index. ([block-indexing][developers-google2])
+  page can stay indexed. Pick one. ([block-indexing][developers-google2])
 - ❌ **Using `robots.txt` to keep a page out of Google** — blocked pages still get indexed via inbound links. ([robots intro][developers-google3])
 - ❌ **Relying on `noindex` inside JS on pages you might want indexed** — Google's JS-`noindex` handling is "not well defined and might change." ([Search updates][developers-google7])
 - ❌ **Dynamic rendering as a long-term JS-SEO strategy** — deprecated; use SSR/static/hydration. ([dynamic rendering][developers-google14])
 - ❌ **JS-only navigation / `javascript:` links** — not reliably crawled; use real `<a href>`. ([crawlable links][developers-google20])
+- ❌ **`rel="next"`/`rel="prev"` or canonical-to-page-1 for pagination** — Google no longer uses next/prev; self-canonical each page. ([pagination][developers-google22])
+- ❌ **IP-based content localization** — Googlebot crawls from the US and won't see the localized variant. ([multi-regional][developers-google37])
 - ❌ **Long redirect chains, or dropping redirects after a few months** — signals leak; go direct and keep ≥ 1 year. ([site move][developers-google32])
-- ❌ **Keyword-stuffed titles / duplicated meta descriptions** — get rewritten and don't help. ([title link][developers-google43]; [snippet][developers-google44])
-- ❌ **Chasing "E-E-A-T score" or heading-order as ranking levers** — Google says neither is a ranking factor. ([SEO starter guide][developers-google45])
+- ❌ **Keyword-stuffed titles / duplicated meta descriptions / meta keywords tag** — rewritten, ignored, or useless. ([title link][developers-google43]; [snippet][developers-google44]; [special tags][developers-google46])
+- ❌ **Chasing an "E-E-A-T score" or heading-order as ranking levers** — Google says neither is a ranking factor. ([SEO starter guide][developers-google45])
 
 ## Sources
 
-Primary sources are Google Search Central, Google Search Console Help, web.dev, and Chrome DevRel,
-plus one large-scale rendering study. Each key is defined once; per-claim verbatim quotes and 3-vote
-verification live in [`../raw_outputs/claims/verified-claims.json`](../raw_outputs/claims/verified-claims.json).
+Primary sources are Google Search Central, Google Search Console Help, the Search Quality Rater
+Guidelines, web.dev, and Chrome DevRel, plus one large-scale rendering study. Each key is defined once;
+per-claim verbatim quotes and 3-vote verification live in
+[`../raw_outputs/claims/verified-claims.json`](../raw_outputs/claims/verified-claims.json).
 
 [developers-google]: https://developers.google.com/search/docs/crawling-indexing/large-site-managing-crawl-budget
 [developers-google1]: https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls
@@ -264,16 +305,27 @@ verification live in [`../raw_outputs/claims/verified-claims.json`](../raw_outpu
 [developers-google16]: https://developers.google.com/search/docs/crawling-indexing/javascript/fix-search-javascript
 [web]: https://web.dev/articles/rendering-on-the-web
 [web1]: https://web.dev/rendering-on-the-web/
-[web2]: https://web.dev/client-side-rendering-of-html-and-interactivity
 [vercel]: https://vercel.com/blog/how-google-handles-javascript-throughout-the-indexing-process
 [developer-chrome]: https://developer.chrome.com/docs/aurora/inp-in-frameworks
 [developers-google19]: https://developers.google.com/search/docs/crawling-indexing/url-structure
 [developers-google20]: https://developers.google.com/search/docs/crawling-indexing/links-crawlable
 [developers-google21]: https://developers.google.com/search/docs/crawling-indexing/crawling-managing-faceted-navigation
+[developers-google22]: https://developers.google.com/search/docs/specialty/ecommerce/pagination-and-incremental-page-loading
+[developers-google23]: https://developers.google.com/search/docs/specialty/ecommerce/help-google-understand-your-ecommerce-site-structure
+[developers-google26]: https://developers.google.com/search/docs/appearance/structured-data/search-gallery
 [developers-google32]: https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes
 [developers-google33]: https://developers.google.com/search/docs/crawling-indexing/site-move-no-url-changes
 [developers-google34]: https://developers.google.com/search/docs/crawling-indexing/301-redirects
+[developers-google36]: https://developers.google.com/search/docs/specialty/international/localized-versions
+[developers-google37]: https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites
 [support-google1]: https://support.google.com/webmasters/answer/9370220?hl=en
+[support-google2]: https://support.google.com/webmasters/answer/12474899
 [developers-google43]: https://developers.google.com/search/docs/appearance/title-link
 [developers-google44]: https://developers.google.com/search/docs/appearance/snippet
 [developers-google45]: https://developers.google.com/search/docs/fundamentals/seo-starter-guide
+[developers-google46]: https://developers.google.com/search/docs/crawling-indexing/special-tags
+[developers-google47]: https://developers.google.com/search/blog/2017/06/better-snippets-for-your-users
+[developers-google48]: https://developers.google.com/search/docs/fundamentals/creating-helpful-content
+[developers-google49]: https://developers.google.com/search/blog/2022/12/google-raters-guidelines-e-e-a-t
+[developers-google51]: https://developers.google.com/search/docs/appearance/ranking-systems-guide
+[services-google]: https://services.google.com/fh/files/misc/hsw-sqrg.pdf

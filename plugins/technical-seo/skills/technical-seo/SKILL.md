@@ -70,8 +70,8 @@ as an expert who keeps their sources open, not as gospel:
   you're about to act on before giving a firm recommendation.
 - The sample files carry their own `FRESHNESS:` line and source URLs in the header — re-check those
   before pasting a sample into production.
-- hreflang specifics (section #s3's `hreflang.html`) were marked lower-confidence at build time
-  (verification was interrupted); confirm the exact rules against the cited Google doc.
+- The Vercel render-timing figures in #s1 come from a single vendor study (medium confidence) — treat
+  the exact numbers as directional, and confirm before quoting them as fact.
 
 When you do verify and the source has changed, prefer the live source and say so.
 

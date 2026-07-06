@@ -1,9 +1,9 @@
-# developers.google.com
+# searchengineland.com
 
-- **URL:** https://developers.google.com/search/blog/2025/12/ai-powered-configuration
-- **Citation key:** [developers-google41]
-- **Quality:** unreliable
-- **Angle/theme:** Migrations, i18n & Diagnostics
+- **URL:** https://searchengineland.com/guide/log-file-analysis
+- **Citation key:** [searchengineland4]
+- **Quality:** secondary
+- **Angle/theme:** practitioner/log-analysis
 - **Retrieval:** STUB — full primary text not captured by deep-research. Run the WebFetch enrichment pass to paste the extracted source text below.
 
 ---

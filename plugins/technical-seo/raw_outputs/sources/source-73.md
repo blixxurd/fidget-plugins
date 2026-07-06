@@ -1,9 +1,9 @@
-# searchengineland.com
+# developers.google.com
 
-- **URL:** https://searchengineland.com/how-to-fix-the-page-with-redirect-error-in-google-search-console-450184
-- **Citation key:** [searchengineland3]
-- **Quality:** secondary
-- **Angle/theme:** Migrations, i18n & Diagnostics
+- **URL:** https://developers.google.com/search/docs/crawling-indexing/http-network-errors
+- **Citation key:** [developers-google35]
+- **Quality:** primary
+- **Angle/theme:** primary/redirect-strategy
 - **Retrieval:** STUB — full primary text not captured by deep-research. Run the WebFetch enrichment pass to paste the extracted source text below.
 
 ---

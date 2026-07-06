@@ -1,9 +1,9 @@
 # developers.google.com
 
-- **URL:** https://developers.google.com/search/docs/crawling-indexing/special-tags
-- **Citation key:** [developers-google46]
+- **URL:** https://developers.google.com/search/docs/fundamentals/seo-starter-guide
+- **Citation key:** [developers-google45]
 - **Quality:** primary
-- **Angle/theme:** On-page & Content
+- **Angle/theme:** primary-docs-onpage
 - **Retrieval:** STUB — full primary text not captured by deep-research. Run the WebFetch enrichment pass to paste the extracted source text below.
 
 ---

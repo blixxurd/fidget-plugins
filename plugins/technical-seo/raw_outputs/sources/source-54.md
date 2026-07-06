@@ -1,9 +1,9 @@
 # developers.google.com
 
-- **URL:** https://developers.google.com/search/docs/appearance/structured-data/sd-policies
-- **Citation key:** [developers-google27]
+- **URL:** https://developers.google.com/search/docs/appearance/structured-data/search-gallery
+- **Citation key:** [developers-google26]
 - **Quality:** primary
-- **Angle/theme:** Architecture & Structured Data
+- **Angle/theme:** structured-data-implementation
 - **Retrieval:** STUB — full primary text not captured by deep-research. Run the WebFetch enrichment pass to paste the extracted source text below.
 
 ---

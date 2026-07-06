@@ -1,9 +1,9 @@
-# developers.google.com
+# searchengineland.com
 
-- **URL:** https://developers.google.com/search/blog/2024/03/core-update-spam-policies
-- **Citation key:** [developers-google50]
-- **Quality:** unreliable
-- **Angle/theme:** On-page & Content
+- **URL:** https://searchengineland.com/google-quality-raters-content-ai-generated-454161
+- **Citation key:** [searchengineland6]
+- **Quality:** secondary
+- **Angle/theme:** eeat-rater-guidelines
 - **Retrieval:** STUB — full primary text not captured by deep-research. Run the WebFetch enrichment pass to paste the extracted source text below.
 
 ---

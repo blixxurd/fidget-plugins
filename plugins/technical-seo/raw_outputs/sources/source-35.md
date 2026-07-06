@@ -3,7 +3,7 @@
 - **URL:** https://web.dev/blog/inp-cwv-march-12
 - **Citation key:** [web3]
 - **Quality:** primary
-- **Angle/theme:** Rendering & Performance
+- **Angle/theme:** core-web-vitals-ranking
 - **Retrieval:** STUB — full primary text not captured by deep-research. Run the WebFetch enrichment pass to paste the extracted source text below.
 
 ---

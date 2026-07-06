@@ -3,7 +3,7 @@
 - **URL:** https://www.searchenginejournal.com/google-search-central-apac-2025-everything-from-day-two/551941/
 - **Citation key:** [searchenginejournal4]
 - **Quality:** secondary
-- **Angle/theme:** Rendering & Performance
+- **Angle/theme:** google-engineer-statements
 - **Retrieval:** STUB — full primary text not captured by deep-research. Run the WebFetch enrichment pass to paste the extracted source text below.
 
 ---

@@ -1,9 +1,9 @@
-# searchengineland.com
+# developers.google.com
 
-- **URL:** https://searchengineland.com/guide/log-file-analysis
-- **Citation key:** [searchengineland4]
-- **Quality:** secondary
-- **Angle/theme:** Migrations, i18n & Diagnostics
+- **URL:** https://developers.google.com/search/docs/crawling-indexing/large-site-managing-crawl-budget?hl=en
+- **Citation key:** [developers-google40]
+- **Quality:** primary
+- **Angle/theme:** practitioner/log-analysis
 - **Retrieval:** STUB — full primary text not captured by deep-research. Run the WebFetch enrichment pass to paste the extracted source text below.
 
 ---

@@ -4,13 +4,12 @@
   Guide section: #s3 (Migrations, internationalization & diagnostics)
   Thesis: declare localized versions with bidirectional, self-referencing hreflang
           using language (and optional region) codes; give each locale a distinct URL.
-  Source (verified 2026-07):
-    localized-versions (Google Search Central international docs):
-    https://developers.google.com/search/docs/specialty/international/localized-versions
-  NOTE: this source's claims were extracted but their verification votes were
-        interrupted by rate-limits during the build, so hreflang specifics are
-        marked lower-confidence than the rest of the guide. Confirm against the
-        URL above before relying on the exact rules.
+  Sources (verified 2026-07, 3-vote adversarial):
+    [developers-google36] https://developers.google.com/search/docs/specialty/international/localized-versions
+    [developers-google37] https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites
+  Rules confirmed: three equivalent methods (HTML link tags / HTTP headers / sitemap);
+    bidirectional + self-referencing annotations; ISO 639-1 language + optional
+    ISO 3166-1 Alpha-2 region codes; prefer distinct URLs per locale, don't IP-sniff.
   Verification: markup-illustrative; not tested. FRESHNESS: re-check if >12 months old.
   ─────────────────────────────────────────────────────────────────────────────
 -->

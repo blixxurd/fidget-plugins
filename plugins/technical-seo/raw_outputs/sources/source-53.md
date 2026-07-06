@@ -1,9 +1,9 @@
 # developers.google.com
 
-- **URL:** https://developers.google.com/search/docs/appearance/structured-data/search-gallery
-- **Citation key:** [developers-google26]
-- **Quality:** primary
-- **Angle/theme:** Architecture & Structured Data
+- **URL:** https://developers.google.com/search/blog/2011/09/pagination-with-relnext-and-relprev
+- **Citation key:** [developers-google25]
+- **Quality:** unreliable
+- **Angle/theme:** faceted-nav-and-pagination
 - **Retrieval:** STUB — full primary text not captured by deep-research. Run the WebFetch enrichment pass to paste the extracted source text below.
 
 ---

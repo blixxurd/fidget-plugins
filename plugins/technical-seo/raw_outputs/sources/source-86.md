@@ -1,9 +1,9 @@
 # developers.google.com
 
-- **URL:** https://developers.google.com/search/docs/fundamentals/seo-starter-guide
-- **Citation key:** [developers-google45]
+- **URL:** https://developers.google.com/search/docs/appearance/snippet
+- **Citation key:** [developers-google44]
 - **Quality:** primary
-- **Angle/theme:** On-page & Content
+- **Angle/theme:** primary-docs-onpage
 - **Retrieval:** STUB — full primary text not captured by deep-research. Run the WebFetch enrichment pass to paste the extracted source text below.
 
 ---

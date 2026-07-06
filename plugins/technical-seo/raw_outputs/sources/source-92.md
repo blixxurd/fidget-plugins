@@ -1,9 +1,9 @@
-# seroundtable.com
+# developers.google.com
 
-- **URL:** https://www.seroundtable.com/google-search-quality-raters-guidelines-update-40092.html
-- **Citation key:** [seroundtable5]
-- **Quality:** secondary
-- **Angle/theme:** On-page & Content
+- **URL:** https://developers.google.com/search/blog/2022/12/google-raters-guidelines-e-e-a-t
+- **Citation key:** [developers-google49]
+- **Quality:** primary
+- **Angle/theme:** eeat-rater-guidelines
 - **Retrieval:** STUB — full primary text not captured by deep-research. Run the WebFetch enrichment pass to paste the extracted source text below.
 
 ---

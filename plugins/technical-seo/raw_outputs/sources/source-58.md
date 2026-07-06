@@ -1,9 +1,9 @@
-# developers.google.com
+# seroundtable.com
 
-- **URL:** https://developers.google.com/search/blog/2023/08/howto-faq-changes
-- **Citation key:** [developers-google30]
-- **Quality:** unreliable
-- **Angle/theme:** Architecture & Structured Data
+- **URL:** https://www.seroundtable.com/google-search-console-deprecated-structured-data-40083.html
+- **Citation key:** [seroundtable2]
+- **Quality:** secondary
+- **Angle/theme:** structured-data-implementation
 - **Retrieval:** STUB — full primary text not captured by deep-research. Run the WebFetch enrichment pass to paste the extracted source text below.
 
 ---

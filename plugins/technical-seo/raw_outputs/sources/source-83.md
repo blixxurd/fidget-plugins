@@ -1,9 +1,9 @@
-# support.google.com
+# developers.google.com
 
-- **URL:** https://support.google.com/webmasters/answer/9679690?hl=en
-- **Citation key:** [support-google3]
+- **URL:** https://developers.google.com/search/blog/2025/04/san-hourly-data
+- **Citation key:** [developers-google42]
 - **Quality:** primary
-- **Angle/theme:** Migrations, i18n & Diagnostics
+- **Angle/theme:** tooling/audit-workflow-recency
 - **Retrieval:** STUB — full primary text not captured by deep-research. Run the WebFetch enrichment pass to paste the extracted source text below.
 
 ---

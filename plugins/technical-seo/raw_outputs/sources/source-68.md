@@ -1,9 +1,9 @@
-# ppc.land
+# seroundtable.com
 
-- **URL:** https://ppc.land/googles-site-move-guide-now-covers-www-and-non-www-domain-variants/
-- **Citation key:** [ppc]
+- **URL:** https://www.seroundtable.com/google-domain-variants-site-moves-41527.html
+- **Citation key:** [seroundtable4]
 - **Quality:** secondary
-- **Angle/theme:** Migrations, i18n & Diagnostics
+- **Angle/theme:** primary/migration-planning
 - **Retrieval:** STUB — full primary text not captured by deep-research. Run the WebFetch enrichment pass to paste the extracted source text below.
 
 ---

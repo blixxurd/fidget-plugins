@@ -1,9 +1,9 @@
-# developers.google.com
+# web.dev
 
-- **URL:** https://developers.google.com/search/docs/crawling-indexing/url-structure
-- **Citation key:** [developers-google19]
-- **Quality:** primary
-- **Angle/theme:** Architecture & Structured Data
+- **URL:** https://web.dev/articles/inp
+- **Citation key:** [web5]
+- **Quality:** unrated
+- **Angle/theme:** Rendering & Performance
 - **Retrieval:** STUB — full primary text not captured by deep-research. Run the WebFetch enrichment pass to paste the extracted source text below.
 
 ---

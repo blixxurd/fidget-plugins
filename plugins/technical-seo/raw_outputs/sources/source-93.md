@@ -1,9 +1,9 @@
-# searchengineland.com
+# seroundtable.com
 
-- **URL:** https://searchengineland.com/google-updates-search-quality-raters-guidelines-with-a-focus-on-spam-451073
-- **Citation key:** [searchengineland5]
+- **URL:** https://www.seroundtable.com/google-search-quality-raters-guidelines-update-40092.html
+- **Citation key:** [seroundtable5]
 - **Quality:** secondary
-- **Angle/theme:** On-page & Content
+- **Angle/theme:** eeat-rater-guidelines
 - **Retrieval:** STUB — full primary text not captured by deep-research. Run the WebFetch enrichment pass to paste the extracted source text below.
 
 ---

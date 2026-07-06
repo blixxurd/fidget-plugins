@@ -1,9 +1,9 @@
-# services.google.com
+# developers.google.com
 
-- **URL:** https://services.google.com/fh/files/misc/hsw-sqrg.pdf
-- **Citation key:** [services-google]
+- **URL:** https://developers.google.com/search/docs/fundamentals/creating-helpful-content
+- **Citation key:** [developers-google48]
 - **Quality:** primary
-- **Angle/theme:** On-page & Content
+- **Angle/theme:** eeat-rater-guidelines
 - **Retrieval:** STUB — full primary text not captured by deep-research. Run the WebFetch enrichment pass to paste the extracted source text below.
 
 ---
