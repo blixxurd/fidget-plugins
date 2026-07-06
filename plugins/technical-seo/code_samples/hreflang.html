@@ -1,0 +1,22 @@
+<!--
+  ─────────────────────────────────────────────────────────────────────────────
+  Sample: hreflang annotations for international targeting
+  Guide section: #s3 (Migrations, internationalization & diagnostics)
+  Thesis: declare localized versions with bidirectional, self-referencing hreflang
+          using language (and optional region) codes; give each locale a distinct URL.
+  Source (verified 2026-07):
+    localized-versions (Google Search Central international docs):
+    https://developers.google.com/search/docs/specialty/international/localized-versions
+  NOTE: this source's claims were extracted but their verification votes were
+        interrupted by rate-limits during the build, so hreflang specifics are
+        marked lower-confidence than the rest of the guide. Confirm against the
+        URL above before relying on the exact rules.
+  Verification: markup-illustrative; not tested. FRESHNESS: re-check if >12 months old.
+  ─────────────────────────────────────────────────────────────────────────────
+-->
+<!-- Place in <head> of EACH localized page. Every version must list ALL versions
+     (including itself), and each referenced page must link back (bidirectional). -->
+<link rel="alternate" hreflang="en"    href="https://www.example.com/en/page">
+<link rel="alternate" hreflang="en-gb" href="https://www.example.com/en-gb/page">
+<link rel="alternate" hreflang="de"    href="https://www.example.com/de/page">
+<link rel="alternate" hreflang="x-default" href="https://www.example.com/page">

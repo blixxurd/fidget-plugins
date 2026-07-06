@@ -1,0 +1,32 @@
+{
+  "$comment": [
+    "─────────────────────────────────────────────────────────────────────────",
+    "Sample: JSON-LD structured data (Product) — rich-result ELIGIBILITY, not ranking",
+    "Guide section: #s2 (Site architecture & structured data)",
+    "Thesis: structured data makes a page eligible for rich results; it is not a",
+    "        ranking factor, and Google periodically deprecates rich-result types,",
+    "        so validate the specific type against the source before shipping.",
+    "Sources (verified 2026-07):",
+    "  [developers-google19] https://developers.google.com/search/docs/crawling-indexing/url-structure",
+    "  structured-data gallery (confirm your type is still supported):",
+    "    https://developers.google.com/search/docs/appearance/structured-data/search-gallery",
+    "Verification: JSON parses; vocabulary matches schema.org Product; NOT submitted",
+    "  to Google's Rich Results Test. FRESHNESS: re-validate the type before relying",
+    "  on it if this file is >12 months old.",
+    "─────────────────────────────────────────────────────────────────────────"
+  ],
+  "@context": "https://schema.org",
+  "@type": "Product",
+  "name": "Blue Widget",
+  "image": "https://www.example.com/img/blue-widget.jpg",
+  "description": "A durable blue widget.",
+  "sku": "BW-001",
+  "brand": { "@type": "Brand", "name": "Example" },
+  "offers": {
+    "@type": "Offer",
+    "url": "https://www.example.com/products/blue-widget",
+    "priceCurrency": "USD",
+    "price": "19.99",
+    "availability": "https://schema.org/InStock"
+  }
+}

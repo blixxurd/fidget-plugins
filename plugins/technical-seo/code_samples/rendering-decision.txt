@@ -1,0 +1,30 @@
+<!--
+  ─────────────────────────────────────────────────────────────────────────────
+  Sample: rendering strategy decision aid
+  Guide section: #s1 (Rendering & page performance)
+  Thesis: JS content only exists for Search after a deferred render. Prefer SSR or
+          static/SSG for indexable content; dynamic rendering is deprecated. INP
+          (≤200ms) is the interactivity metric most rendering choices move.
+  Sources (verified 2026-07):
+    [developers-google13] https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics
+    [developers-google14] https://developers.google.com/search/docs/crawling-indexing/javascript/dynamic-rendering
+    [web]                 https://web.dev/articles/rendering-on-the-web
+    [vercel]              https://vercel.com/blog/how-google-handles-javascript-throughout-the-indexing-process
+    [developer-chrome]    https://developer.chrome.com/docs/aurora/inp-in-frameworks
+  Verification: guidance summary; no code executed.
+  FRESHNESS: re-check the sources above before relying on this if >12 months old.
+  ─────────────────────────────────────────────────────────────────────────────
+-->
+# Which rendering strategy?
+
+| Need | Choose | Notes |
+|------|--------|-------|
+| Content that MUST be indexed | **SSG / ISR** (static) | Best crawl efficiency; consistent TTFB/INP; needs an HTML file per URL |
+| Dynamic but indexable pages | **SSR** | Fast FCP, lower TBT→INP; can raise TTFB; not "SSR+full rehydration" as a default |
+| Post-load interactivity only | CSR **on top of** server HTML | Pure CSR degrades INP as JS grows; tasks aren't auto-chunked |
+| "Serve bots different HTML" | ❌ **Dynamic rendering** | Deprecated workaround — use SSR/static/hydration instead |
+
+**Hard limits to design around (Googlebot WRS):**
+- No persisted state across page loads (localStorage / sessionStorage / cookies cleared).
+- HTTP only — no WebSockets / WebRTC content will be indexed.
+- Render is queued (median ~10s, tail to hours) — don't depend on instant indexing of JS content.
