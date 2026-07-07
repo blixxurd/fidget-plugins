@@ -35,4 +35,7 @@ place to extend with more verified guidance.
 ```bash
 node scripts/validate-index.mjs        # anchors, line ranges, sample/source links — exit 0
 node scripts/validate-index.mjs --fix  # regenerate stale section line ranges
+node scripts/validate-samples.mjs      # structural checks on code_samples/ — exit 0
 ```
+
+CI (`.github/workflows/validate.yml`) runs both validators on every push and PR.

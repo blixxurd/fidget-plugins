@@ -3,9 +3,12 @@
 - **URL:** https://developers.google.com/crawling/docs/crawl-budget
 - **Citation key:** [developers-google9]
 - **Quality:** primary
-- **Angle/theme:** Practitioner implementation — crawl budget and index coverage at scale
-- **Retrieval:** STUB — full primary text not captured by deep-research. Run the WebFetch enrichment pass to paste the extracted source text below.
+- **Retrieval:** Verified primary quotes captured by deep-research 3-vote verification (below). Full-page text not mirrored; each quote is the passage that supported a surviving claim.
 
 ---
 
-_(source text goes here)_
+## Supporting quotes for verified claims
+
+- **Claim:** Being crawled does not guarantee indexing; each crawled page is separately evaluated for index suitability.
+  - **Quote:** “Not every page that is crawled will necessarily be indexed. After crawling, each page must be evaluated, consolidated, and assessed to determine its suitability for the index.”
+  - **Verification:** deep-research 3-vote (survived)

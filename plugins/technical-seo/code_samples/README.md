@@ -3,10 +3,15 @@
 Config/markup examples — each opens with a dense header comment (thesis, guide section, source
 URLs, and a `verified` date + `FRESHNESS` note) so it's useful even read as an excerpt.
 
-**Verification level:** these are **syntax/markup-illustrative** — not deployed, not submitted to a
-live crawler or the Rich Results Test. Each header states its own verification level and the primary
-sources it derives from, with the date verified (**2026-07**). Re-check the cited sources before
-relying on a sample that's more than ~12 months old (see the skill's verify-on-use rule).
+**Verification level:** each sample is **structurally validated in CI** by
+[`../scripts/validate-samples.mjs`](../scripts/validate-samples.mjs) — the JSON-LD parses and carries
+a schema.org `@context`/`@type` with the type's required properties; `robots.txt` uses only known
+directives with an absolute `Sitemap`; the HTML samples carry their required tags (robots/canonical,
+`hreflang` incl. `x-default`, title + meta description); redirect rules use permanent (301/308)
+absolute targets. This is **spec-shape validation, not a live Rich Results Test or a running server** —
+those still require Google's own tools. Each header also states the primary sources it derives from and
+the date verified (**2026-07**); re-check the cited sources for a sample more than ~12 months old (see
+the skill's verify-on-use rule).
 
 ## Sample → section map
 

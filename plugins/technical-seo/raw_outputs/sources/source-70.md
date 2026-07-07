@@ -3,9 +3,11 @@
 - **URL:** https://developers.google.com/search/docs/crawling-indexing/301-redirects
 - **Citation key:** [developers-google34]
 - **Quality:** primary
-- **Angle/theme:** primary/redirect-strategy
-- **Retrieval:** STUB — full primary text not captured by deep-research. Run the WebFetch enrichment pass to paste the extracted source text below.
+- **Retrieval:** Enriched via WebFetch 2026-07-06 (key primary text below).
 
 ---
 
-_(source text goes here)_
+## Redirect type as a canonicalization signal
+
+- Permanent (301/308): “Googlebot follows the redirect, and the indexing pipeline uses the redirect as a signal that the redirect target should be canonical.”
+- Temporary (302/303/307): “Googlebot follows the redirect, but the indexing pipeline doesn’t use the redirect as a signal that the redirect target should be canonical.” Use only when redirection is provisional (leaves the original URL in results).
