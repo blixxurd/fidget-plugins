@@ -17,14 +17,14 @@ description: >-
 
 A fact-checked reference that makes you answer technical-SEO questions like an experienced
 practitioner: **every recommendation traces to a primary source** (Google Search Central,
-web.dev, Chrome DevRel), not model memory. It is built from ~67 adversarially-verified claims
+web.dev, Chrome DevRel), not model memory. It is built from ~105 adversarially-verified claims
 (3-vote). **Don't dump the whole guide into context — route to the one relevant section and read
 only that.**
 
 ## How to use it
 
 1. **Route first.** Read the navigation manifest — it pre-joins each guide section (stable ids
-   `#s0`…`#s4`) to its code samples and primary source keys:
+   `#s0`…`#s5`) to its code samples and primary source keys:
 
    `${CLAUDE_PLUGIN_ROOT}/index.json`
 
@@ -33,10 +33,11 @@ only that.**
    | id | section | use it for |
    |----|---------|-----------|
    | `#s0` | Crawling & indexing | robots.txt, noindex, canonical, crawl budget, sitemaps, why a page is/isn't indexed |
-   | `#s1` | Rendering & page performance | JavaScript SEO, SSR/CSR/static/dynamic rendering, Core Web Vitals / INP, render queue |
-   | `#s2` | Site architecture & structured data | internal linking, URL structure, faceted navigation, JSON-LD / rich results |
+   | `#s1` | Rendering & page performance | JavaScript SEO, SSR/CSR/static/dynamic rendering, Core Web Vitals thresholds (LCP/INP/CLS), render queue |
+   | `#s2` | Site architecture & structured data | internal linking, URL structure, faceted navigation, pagination, JSON-LD / rich results |
    | `#s3` | Migrations, i18n & diagnostics | site/domain moves, 301/308 redirects, Change of Address, hreflang |
-   | `#s4` | On-page & content | title links, meta descriptions, headings, E-E-A-T myths |
+   | `#s4` | On-page & content | title links, meta descriptions, headings, E-E-A-T myths, helpful-content-as-core |
+   | `#s5` | Diagnosing indexing problems | why a page isn't indexed, Page Indexing report statuses, URL Inspection, Crawl Stats |
 
 2. **Read just that section** (use the `lines` range — do not load the whole file):
 

@@ -15,7 +15,7 @@ relying on a sample that's more than ~12 months old (see the skill's verify-on-u
 | Sample | Guide section |
 |--------|---------------|
 | [`robots.txt`](robots.txt) | [#s0 Crawling & indexing](../docs/GUIDE.md#s0) |
-| [`canonical-and-noindex.html`](canonical-and-noindex.html) | [#s0 Crawling & indexing](../docs/GUIDE.md#s0) |
+| [`canonical-and-noindex.html`](canonical-and-noindex.html) | [#s0 Crawling & indexing](../docs/GUIDE.md#s0), [#s5 Diagnosing indexing](../docs/GUIDE.md#s5) |
 | [`rendering-decision.txt`](rendering-decision.txt) | [#s1 Rendering & performance](../docs/GUIDE.md#s1) |
 | [`structured-data.jsonld`](structured-data.jsonld) | [#s2 Architecture & structured data](../docs/GUIDE.md#s2) |
 | [`redirects.conf`](redirects.conf) | [#s3 Migrations, i18n & diagnostics](../docs/GUIDE.md#s3) |

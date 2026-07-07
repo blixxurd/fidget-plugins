@@ -17,6 +17,7 @@ adversarially-verified claim ledger — lives in [`../raw_outputs/`](../raw_outp
 - [2. Site architecture & structured data](#s2)
 - [3. Migrations, internationalization & diagnostics](#s3)
 - [4. On-page & content](#s4)
+- [5. Diagnosing indexing problems](#s5)
 - [Quick decision cheat-sheet](#quick-decision-cheat-sheet) · [Top anti-patterns](#top-anti-patterns) · [Sources](#sources)
 
 > Stable anchors: each numbered section has a short id (`#s0`…) that survives title edits.
@@ -107,10 +108,18 @@ content only exists for Search after render. Prefer server-side or static render
   option"** — the gap between a page looking loaded and actually being interactive harms INP. Static
   rendering (SSG) gives the most consistent TTFB and lower INP/TBT, at the cost of an HTML file per URL.
   ([rendering on the web][web]; [rendering on the web (guide)][web1])
-- **INP target: ≤ 200 ms (at the 75th percentile).** INP **replaced FID as a stable Core Web Vital on
-  March 12, 2024**; it measures full-lifecycle responsiveness (interaction → next paint), not just
-  first-input delay. Hydration hurts INP because server HTML must be augmented with event handlers and
-  state at load time. ([INP in frameworks][developer-chrome])
+- **The three Core Web Vitals and their "good" thresholds** — all judged at the **75th percentile** of
+  real-user field data: **LCP ≤ 2.5 s** (loading), **INP ≤ 200 ms** (interactivity), **CLS ≤ 0.1**
+  (visual stability). "Poor" is LCP > 4 s, INP > 500 ms, CLS > 0.25; the band between is "needs
+  improvement." **INP replaced FID as a stable Core Web Vital on March 12, 2024** — it measures
+  full-lifecycle responsiveness (interaction → next paint), and hydration hurts it because server HTML
+  must be augmented with handlers/state at load time.
+  ([Web Vitals][web6]; [defining CWV thresholds][web4]; [INP in frameworks][developer-chrome])
+- **Measure on field data, not lab.** CWV pass/fail is judged on real-user field data (e.g. the Chrome
+  UX Report's rolling 28-day window), because real performance is a *distribution* — hence the
+  percentile. Lab tools (Lighthouse) are for debugging, not for the ranking assessment. And CWV are
+  **one of several page-experience signals, not a standalone ranking factor** — good scores don't
+  guarantee ranking. ([field vs lab data][web9]; [Google page experience][developers-google53])
 - **Known Googlebot rendering limits.** The Web Rendering Service is **stateless** — local storage,
   session storage, and cookies are cleared each page load — so content that depends on stored state
   won't render/index. ([fix Search JavaScript][developers-google16])
@@ -252,6 +261,43 @@ is now a **core** ranking signal rather than a separate system.
 
 ---
 
+<a id="s5"></a>
+## 5. Diagnosing indexing problems
+
+**Principle.** **Crawled ≠ indexed** — Google evaluates each crawled page separately for index
+suitability, so diagnosis is a lookup: read the page's status in Search Console's **Page Indexing**
+report (and the **URL Inspection** tool), match it to its cause, apply the fix. ([crawl budget /
+crawled≠indexed][developers-google9])
+
+**What the common Page Indexing statuses mean, and the fix**
+
+| Status | Meaning | Fix |
+|---|---|---|
+| **Discovered – currently not indexed** | Google found the URL but hasn't crawled it yet — often because crawling it was expected to overload the site, so it was rescheduled | Improve server responsiveness/crawl capacity; strengthen internal links to raise the page's importance; give it time ([support-google4]) |
+| **Crawled – currently not indexed** | Crawled but not (yet) indexed; may or may not be indexed later | Improve the page's quality, uniqueness, and value; Google says there's **no need to resubmit** repeatedly ([support-google4]) |
+| **Duplicate, Google chose different canonical than user** | You marked the page canonical, but Google indexed a different URL it judged a better canonical (often on content quality) | Use **URL Inspection** to see Google's chosen canonical; strengthen/consolidate the intended page ([canonicalization troubleshooting][developers-google55]) |
+| **Excluded by 'noindex' tag** | The page carries a `noindex` directive | If you want it indexed, remove `noindex` — and make sure the page is **not** robots.txt-blocked, or the removal is never seen ([block-indexing][developers-google2]) |
+| **Blocked by robots.txt** | Disallowed from crawling; it probably won't appear in results, and if it does the result has no description | Run a robots.txt validator to find the blocking rule, then remove/modify it ([blocked by robots.txt][support-google5]) |
+| **Soft 404** | The page shows a "not found" message but returns a **200** status | Return a real **404/410** for missing pages, or make the page substantive ([troubleshoot crawling][developers-google54]) |
+
+> Note the trap that spans several statuses: a `noindex` on a robots.txt-**blocked** page is never seen,
+> and a robots.txt-blocked page can still be indexed via inbound links — see §0.
+
+**The two diagnostic tools**
+
+- **URL Inspection tool** — shows Google's indexed version and its **chosen canonical**; **Live Test**
+  checks the current page for indexing issues and structured data (use it to confirm a fix); **View
+  crawled/tested page** exposes the fetched HTML, HTTP response, and page resources; **Request
+  indexing** nudges Google after a fix (quota-limited, and doesn't guarantee indexing).
+  ([URL Inspection][support-google6]; [test live URL / request indexing][support-google7];
+  [ask Google to recrawl][developers-google56])
+- **Crawl Stats report** — Googlebot's crawl history; the primary place to spot host **availability
+  issues** (5xx spikes, slow responses) that suppress crawling. ([troubleshoot crawling][developers-google54])
+
+→ Code: `code_samples/canonical-and-noindex.html`
+
+---
+
 <a id="quick-decision-cheat-sheet"></a>
 ## Quick decision cheat-sheet
 
@@ -261,7 +307,8 @@ is now a **core** ranking signal rather than a separate system.
 | Stop wasting crawl on junk URLs | `robots.txt` disallow | `noindex` still costs a fetch; disallow prevents the crawl ([crawl budget][developers-google]) |
 | Should I manage crawl budget? | No, unless 1M+ (weekly) or 10k+ (daily) pages | Below that, Google crawls fine on its own ([crawl budget][developers-google]) |
 | Rendering strategy for indexable content | SSR or static/SSG (not CSR, not dynamic rendering) | JS content needs render; SSG has best crawl efficiency; dynamic rendering is deprecated ([dynamic rendering][developers-google14]; [Vercel][vercel]) |
-| Interactivity metric to optimize | INP ≤ 200 ms (75th pct) | INP replaced FID (Mar 2024) and captures full interaction lifecycle ([INP][developer-chrome]) |
+| Core Web Vitals to hit | LCP ≤ 2.5 s · INP ≤ 200 ms · CLS ≤ 0.1 (75th pct, field data) | The "good" thresholds Google's page-experience signals use ([defining CWV thresholds][web4]) |
+| A page won't index | Read its Page Indexing status, then fix per that status | Crawled ≠ indexed; each status has a specific cause ([indexing report][support-google4]) |
 | Pagination markup | Unique `?page=n` + self-canonical + `<a href>` links | Google dropped `rel=next/prev`; won't trigger infinite scroll ([pagination][developers-google22]) |
 | Container for faceted URLs | `robots.txt` disallow | More effective long-term than canonical/nofollow for crawl control ([faceted nav][developers-google21]) |
 | Redirect type for a move | 301 / 308, direct to final URL, kept ≥ 1 year | Permanent redirects pass canonical signal; chains and short lifetimes lose it ([site move][developers-google32]) |
@@ -329,3 +376,15 @@ per-claim verbatim quotes and 3-vote verification live in
 [developers-google49]: https://developers.google.com/search/blog/2022/12/google-raters-guidelines-e-e-a-t
 [developers-google51]: https://developers.google.com/search/docs/appearance/ranking-systems-guide
 [services-google]: https://services.google.com/fh/files/misc/hsw-sqrg.pdf
+[web4]: https://web.dev/articles/defining-core-web-vitals-thresholds
+[web6]: https://web.dev/articles/vitals
+[web9]: https://web.dev/articles/lab-and-field-data-differences
+[developers-google53]: https://developers.google.com/search/docs/appearance/page-experience
+[developers-google9]: https://developers.google.com/crawling/docs/crawl-budget
+[developers-google54]: https://developers.google.com/search/docs/crawling-indexing/troubleshoot-crawling-errors
+[developers-google55]: https://developers.google.com/search/docs/crawling-indexing/canonicalization-troubleshooting
+[developers-google56]: https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl
+[support-google4]: https://support.google.com/webmasters/answer/7440203?hl=en
+[support-google5]: https://support.google.com/webmasters/answer/13144973?hl=en
+[support-google6]: https://support.google.com/webmasters/answer/9012289?hl=en
+[support-google7]: https://support.google.com/webmasters/answer/12482179?hl=en

@@ -1,78 +1,101 @@
 # Findings digest
 
-## Theme: On-page & Content
+## Theme: Indexing Diagnosis
 
-**Research question:** What are the current (2025–2026) on-page SEO and content best practices — title tags and meta descriptions (how Google rewrites them), heading structure, content quality signals, E-E-A-T, the helpful content system (now part of core ranking), keyword usage vs. natural language, and content freshness? Prioritize primary sources: Google Search Central documentation, Google's search quality rater guidelines, ranking-systems documentation, Google engineer statements. Focus on actionable, verifiable guidance an experienced SEO would apply, and note where guidance changed recently (e.g., helpful content update absorbed into core updates, AI-generated content policy).
+**Research question:** What are the current (2025–2026) statuses in the Google Search Console "Page indexing" (Index Coverage) report, and how does an experienced technical SEO diagnose why a page is not indexed? For each common reason, explain what it means and how to fix it: "Crawled - currently not indexed", "Discovered - currently not indexed", "Duplicate without user-selected canonical", "Duplicate, Google chose different canonical than user", "Excluded by 'noindex' tag", "Blocked by robots.txt", "Soft 404", "Not found (404)", "Page with redirect", "Alternate page with proper canonical tag", "Blocked due to unauthorized request (401)". Also cover the URL Inspection Tool (live test, view crawled page, request indexing) and the Crawl Stats report for diagnosis. Prioritize primary sources: Google Search Central documentation and Google Search Console Help.
 
-**Summary.** For 2025-2026, Google's primary-source guidance is clear on several fronts. Title tags and meta descriptions are inputs, not guarantees: Google generates title links from many sources beyond the <title> element (headings, og:title, anchor text, inbound links) and rewrites them under specific detectable conditions, while snippets are primarily built from page content with the meta description used only "sometimes" when it better describes the page. On content quality, the biggest recent shift is that the helpful content system ceased to be standalone and was absorbed into Google's core ranking systems in March 2024, reframing "helpfulness" as a core signal assessed via people-first, self-assessed content. E-E-A-T (Experience added Dec 2022) remains a rater/quality framework — explicitly NOT a direct ranking factor, with Trust as its most important component — and rater guidelines judge Main Content by effort, originality, and skill, the standard Google uses to distinguish high-effort work from low-effort or mass-produced/AI content. Formal AI-content policy became official Search Central documentation on May 21, 2025, and long-standing mechanical facts hold: keyword stuffing in titles/descriptions is discouraged, descriptions should be unique per page, and the meta keywords tag has zero effect on ranking.
+**Summary.** Synthesis step was skipped or failed — returning 22 verified claims unmerged.
 
 ## Confirmed findings (survived 3-vote verification)
 
-### [0] Google generates title links from many on-page and off-page sources beyond the <title> element — headings, main visual title, og:title meta tags, prominent styled text, other page text, anchor text, inbound link text, and WebSite structured data — so the <title> tag is one input among several, and good titles should be unique per page, clear, concise, and accurately descriptive.
-Confidence: high · Sources: [developers-google43] [developers-google45]
-Evidence: Merges claims [0] and [8], both 3-0. The title-link doc lists the exact sources verbatim; the SEO starter guide adds the 'unique to the page, clear and concise, and accurately describes the contents' recommendation. Two primary Google docs, unanimous.
+### [0] Being crawled does not guarantee indexing; each crawled page is separately evaluated for index suitability.
+Confidence: high · Sources: [developers-google9]
+Evidence: Not every page that is crawled will necessarily be indexed. After crawling, each page must be evaluated, consolidated, and assessed to determine its suitability for the index.
 
-### [1] Google rewrites or replaces title links under specific detectable conditions: half-empty <title> elements, obsolete dates that don't match visible content, titles inaccurate to page content, multiple equally-prominent headings with unclear hierarchy, language/script mismatch between title and content, and repeated boilerplate across similar pages.
-Confidence: high · Sources: [developers-google43]
-Evidence: Claim [1], 3-0. All six conditions documented verbatim/near-verbatim in the primary title-link doc. Google frames them as example scenarios rather than an exhaustive list, but each is directly stated.
+### [1] A soft 404 error occurs when a URL returns a page telling the user it does not exist while also returning a 200 (success) HTTP status code, and such pages are excluded from search results.
+Confidence: high · Sources: [developers-google54]
+Evidence: A soft 404 occurs "when a URL that returns a page telling the user that the page does not exist and also a 200 (success) status code."
 
-### [2] Google explicitly advises against keyword stuffing in <title> elements — repeating the same words or phrases multiple times serves no purpose and can make results look spammy.
-Confidence: high · Sources: [developers-google43]
-Evidence: Claim [2], 3-0. Verbatim: 'Avoid keyword stuffing... there's no reason to have the same words or phrases appear multiple times.' Long-standing, uncontradicted.
+### [2] The Crawl Stats report is Google's primary diagnostic tool for showing Googlebot's crawling history and revealing when Google encountered availability issues on a site.
+Confidence: high · Sources: [developers-google54]
+Evidence: Crawl Stats Report: The primary diagnostic tool shows Googlebot's crawling history. "The report shows when Google encountered availability issues on your site."
 
-### [3] Search result snippets are primarily generated from the page content itself; Google uses the meta description tag only sometimes — when it gives users a more accurate description than content on the page. The meta description is a suggestion, not a guarantee, and Google treats page content as the preferred snippet source with the meta description as a fallback (the inverse of the common assumption).
-Confidence: high · Sources: [developers-google44] [developers-google46] [developers-google45] [developers-google47]
-Evidence: Merges claims [3], [9], [11], [14]. Snippet doc: 'Snippets are primarily created from the page content itself. However, Google sometimes uses the meta description...' The 2017 blog frames meta description as 'the logical fallback' when page content lacks text. Claim [14] was 2-1 (the fallback-inversion framing); the core 'primarily page content' fact is 3-0 across multiple primary sources.
+### [3] Google's 'Crawled - currently not indexed' status means the page was crawled but not indexed, and Google advises against resubmitting the URL for crawling.
+Confidence: high · Sources: [support-google4]
+Evidence: The page was crawled by Google but not indexed. It may or may not be indexed in the future; no need to resubmit this URL for crawling.
 
-### [4] Each page should have a unique meta description; identical or similar descriptions across a site are unhelpful when individual pages appear in results, and descriptions consisting of long keyword strings are less likely to be displayed as the snippet — favoring natural, page-specific language over keyword stuffing.
-Confidence: high · Sources: [developers-google44]
-Evidence: Merges claims [4] and [5], both 3-0. Verbatim on the snippet doc: 'Identical or similar descriptions on every page of a site aren't helpful...' and 'meta descriptions comprised of long strings of keywords... are less likely to be displayed as a snippet.'
+### [4] 'Discovered - currently not indexed' means Google found the URL but has not crawled it yet, typically because crawling it was expected to overload the site, so the crawl was rescheduled.
+Confidence: high · Sources: [support-google4]
+Evidence: The page was found by Google, but not crawled yet. Typically, Google wanted to crawl the URL but this was expected to overload the site; therefore Google rescheduled the crawl.
 
-### [5] Google explicitly ignores/rewrites around meta descriptions that are empty, duplicated across many pages, off-topic, low quality, or spammy — giving concrete conditions under which Google replaces a site's supplied description.
-Confidence: high · Sources: [developers-google47] [developers-google44]
-Evidence: Claim [15], 3-0. 2017 blog: '...off-topic, low quality, or outright spammy... we prefer to ignore such meta descriptions.' Still reflected in current snippet docs. Also supported historically by claim [13] (3-0): snippets historically came from page content, meta description, and DMOZ — so the meta description was never the sole/guaranteed source.
+### [5] 'Soft 404' means the page returns a user-friendly 'not found' message to users but responds with a non-404 (e.g., 200) HTTP status code rather than a proper 404.
+Confidence: high · Sources: [support-google4]
+Evidence: The page request returns what we think is a soft 404 response. This means that it returns a user-friendly 'not found' message but not a 404 HTTP response code.
 
-### [6] The meta keywords tag is not used by Google Search and has no effect on indexing or ranking whatsoever.
-Confidence: high · Sources: [developers-google46]
-Evidence: Claim [10], 3-0. Verbatim from primary special-tags doc; unchanged Google policy for 16+ years.
+### [6] 'Duplicate, Google chose different canonical than user' means the page declares itself canonical but Google indexed a different URL it considers a better canonical instead.
+Confidence: high · Sources: [support-google4]
+Evidence: This page is marked as canonical for a set of pages, but Google thinks another URL makes a better canonical. Google has indexed the page that we consider canonical rather than this one.
 
-### [7] Heading element order does not affect Google rankings — semantic heading order helps accessibility (screen readers) but 'from Google Search perspective, it doesn't matter if you're using them out of order.'
-Confidence: high · Sources: [developers-google45]
-Evidence: Claim [7], 3-0. Verbatim from SEO starter guide; reaffirmed by Gary Illyes (July 2024 SEO Office Hours).
+### [7] Even when a site owner explicitly designates a canonical page, Google may select a different canonical URL, for reasons such as content quality, which produces the GSC status 'Duplicate, Google chose different canonical than user'.
+Confidence: high · Sources: [developers-google55]
+Evidence: Even if you explicitly designate a canonical page, Google might choose a different canonical for various reasons, such as the quality of the content.
 
-### [8] E-E-A-T is NOT itself a Google ranking factor — Google explicitly states 'Is E-A-T a Google ranking factor? No, it's not.' It is a rater/quality framework, not a scored signal, directly contradicting the common SEO belief that there is an 'E-E-A-T score.'
-Confidence: high · Sources: [developers-google45] [developers-google49]
-Evidence: Claim [6], 3-0. Listed under 'Things we believe you shouldn't focus on.' Reinforced by claim [21] (3-0): rater guidelines are used to evaluate ranking systems and 'don't directly influence ranking,' though creators can use them to self-assess.
+### [8] To diagnose which URL Google treats as canonical for a given page, Google recommends using the URL Inspection tool in Search Console.
+Confidence: high · Sources: [developers-google55]
+Evidence: The page recommends using the URL Inspection tool to determine which page Google considers canonical.
 
-### [9] Within E-E-A-T, Trust is the single most important component — 'Of these aspects, trust is most important' — with the other three contributing to trust. Rater guidelines define E-E-A-T as Experience, Expertise, Authoritativeness, and Trust (accurate, honest, safe, reliable) and instruct raters to consider all four when judging page quality.
-Confidence: high · Sources: [developers-google48] [services-google]
-Evidence: Merges claims [16] and [18], both 3-0. 'Of these aspects, trust is most important' (creating-helpful-content) corroborated by the Sept 11, 2025 Search Quality Rater Guidelines PDF: 'Trust is the most important member of the E-E-A-T family.'
+### [9] The noindex directive can be implemented either as an HTML <meta> tag (e.g. <meta name="robots" content="noindex">) or as an HTTP response header (X-Robots-Tag: noindex), the latter being useful for non-HTML resources like PDFs.
+Confidence: high · Sources: [developers-google2]
+Evidence: `noindex` is a rule set with either a `<meta>` tag or HTTP response header and is used to prevent indexing content by search engines that support the `noindex` rule, such as Google.
 
-### [10] The 'Experience' component was added to E-A-T in December 2022 (creating E-E-A-T), evaluating whether content demonstrates first-hand or life experience with the topic — e.g., actual use of a product or having visited a place.
-Confidence: high · Sources: [developers-google49]
-Evidence: Claim [20], 3-0. Verbatim from the Dec 15, 2022 Search Central blog announcing 'E-A-T is gaining an E: experience.'
+### [10] For a noindex rule to work, the page must NOT be blocked by robots.txt, because a crawler blocked from the page never sees the noindex directive.
+Confidence: high · Sources: [developers-google2]
+Evidence: For the `noindex` rule to be effective, the page or resource **must not** be blocked by a robots.txt file, and it has to be otherwise accessible to the crawler.
 
-### [11] Google's rater guidelines judge Main Content (MC) quality primarily by the effort, originality, and talent/skill required to create it — the standard used to distinguish high-effort content from low-effort or mass-produced material. The Lowest rating explicitly applies to content that is copied, paraphrased, or auto/AI-generated with little to no effort, originality, or added value (AI content is not per se penalized, but low-effort mass production is).
-Confidence: high · Sources: [services-google]
-Evidence: Claim [19], 3-0. Verbatim from the Sept 11, 2025 SQRG: 'MC is high quality if it takes a significant amount of effort, originality, and talent or skill to create.' Lowest-quality criteria explicitly name AI-generated content produced with little effort.
+### [11] A page in the "Blocked by robots.txt" status is prevented from being crawled and probably won't appear in Google Search results; if it does appear, the result won't include a description.
+Confidence: high · Sources: [support-google5]
+Evidence: probably won't appear in Google Search results ... won't include a description
 
-### [12] Google defines people-first content as content 'created primarily for people, and not to manipulate search engine rankings,' with creator self-assessment (a set of guiding questions) at the core of the guidance.
-Confidence: high · Sources: [developers-google48]
-Evidence: Claim [17], 3-0. Verbatim definition; the live doc directs creators to self-assess via listed questions. This is the post-March-2024 guidance after the helpful content system folded into core ranking.
+### [12] Verified site owners diagnose robots.txt blocking by using the URL Inspection tool in Search Console and checking the Page indexing section status for the URL.
+Confidence: high · Sources: [support-google5]
+Evidence: Access the URL Inspection tool in Search Console / Inspect the URL from your Google search result / Check the "Page indexing" section status
 
-### [13] The helpful content system is no longer a standalone system — in March 2024 it evolved and became part of Google's core ranking systems, so 'helpfulness' is now assessed via core signals rather than a separate classifier.
-Confidence: high · Sources: [developers-google51] [developers-google50]
-Evidence: Claim [22], 3-0. Verbatim: 'In March 2024, it evolved and became part of our core ranking systems.' Corroborated by Google's March 2024 core update blog post.
+### [13] To fix the block, use a robots.txt validator to identify which rule is blocking the page, then remove or modify that blocking rule per robots.txt syntax (or consult the hosting provider's documentation for platforms like Wix, Joomla, or Drupal).
+Confidence: high · Sources: [support-google5]
+Evidence: use a robots.txt validator to identify which rule is blocking your page ... Remove or modify the blocking rule according to robots.txt syntax guidelines
 
-### [14] Google's AI-generated content policy became formal Search Central documentation on May 21, 2025, when Google published new docs on 'AI features and your site' and 'guidance on using generative AI content on your website.'
-Confidence: high · Sources: [developers-google7]
-Evidence: Claim [12], 3-0. Verbatim changelog entry for May 21, 2025. Note: the underlying guidance predates this (Feb 2023 blog), but the formal doc pages originated with this update.
+### [14] A robots.txt file controls crawler access to URLs but is not a mechanism to keep a page out of Google's index; noindex or password protection is required to prevent indexing.
+Confidence: high · Sources: [developers-google3]
+Evidence: it is not a mechanism for keeping a web page out of Google. To keep a web page out of Google, block indexing with `noindex` or password-protect the page.
 
-## Caveats
+### [15] A URL disallowed in robots.txt can still be indexed by Google if it is linked from other sites, even though Google won't crawl the blocked content.
+Confidence: high · Sources: [developers-google3]
+Evidence: A page that's disallowed in robots.txt can still be indexed if linked to from other sites. While Google won't crawl or index the content blocked by a robots.txt file, we might still find and index a disallowed URL if it is linked from other places on the web.
 
-- Time-sensitivity: The March 2024 absorption of the helpful content system into core ranking and the May 21, 2025 AI-content documentation are the two most recent material changes; guidance predating these (keyword tag, snippet sourcing, heading order) is stable and long-standing. Source strength: All 15 findings rest on Google primary sources (Search Central docs, the Sept 11, 2025 Search Quality Rater Guidelines PDF, and Search Central blog posts) with unanimous 3-0 verifier votes, except the meta-description-as-fallback framing (claim [14]) which was 2-1 — though its core 'page content is primary' fact is independently 3-0. One nuance flagged by verifiers: E-E-A-T's 'most important = Trust' is a rater/quality-framework statement, not a direct ranking-factor statement, and the finding on Trust's primacy should be read alongside the explicit finding that E-E-A-T is not itself a ranking factor. Two claims were refuted and excluded: a 'non-commodity content' recommendation allegedly from a May 15, 2025 generative-AI guide, and a claim that Google's who/how/why framework requires disclosing AI use to visitors (Google does not mandate AI disclosure). The rater guidelines describe how Google evaluates its systems, not a formula sites can directly optimize a score against.
+### [16] The URL Inspection tool provides information about Google's indexed version of a specific page and lets you test whether a URL might be indexable.
+Confidence: high · Sources: [support-google6]
+Evidence: The URL Inspection tool provides information about Google's indexed version of a specific page, and also allows you to test whether a URL might be indexable.
+
+### [17] The live test feature checks the current page for indexing issues and structured data and is useful for confirming a fix, but a positive result does not guarantee appearance in Search results.
+Confidence: high · Sources: [support-google6]
+Evidence: Run a live test of a URL in your property to check for indexing issues, structured data, and more.
+
+### [18] After fixing a page problem, the URL Inspection Tool lets you re-verify the fix by clicking 'Test Live URL', which runs a real-time test whose results are less comprehensive than the indexed Google information but useful for confirming fixes.
+Confidence: high · Sources: [support-google7]
+Evidence: The results are not as comprehensive as the Google index information, but the live test is useful when fixing a problem on a page.
+
+### [19] Once indexing issues are resolved, the technical SEO can use the 'Request indexing' button to tell Google the page has changed and prompt another indexing attempt.
+Confidence: high · Sources: [support-google7]
+Evidence: click **Request indexing** to tell Google that the page has changed and is ready for another index attempt.
+
+### [20] The URL Inspection Tool's 'View crawled page' / 'View tested page' function exposes the fetched HTML, HTTP requests and responses, and a screenshot of how Googlebot renders the page.
+Confidence: high · Sources: [support-google7]
+Evidence: click **View crawled page** or **View tested page**
+
+### [21] To request a recrawl of a small number of individual URLs, use the URL Inspection tool's request indexing feature; you must be an owner or full user of the Search Console property to do so.
+Confidence: high · Sources: [developers-google56]
+Evidence: To request a crawl of individual URLs, use the URL Inspection tool... You must be an owner or full user of the Search Console property to be able to request indexing.
 
 ## Refuted claims (for transparency)
 
-- "On May 15, 2025, Google added a new guide on optimizing for generative AI features on Search, with the notable content-quality recommendation that sites provide 'non-commodity' (unique, differentiated) content." (https://developers.google.com/search/updates, vote 0-3)
-- "Google's 'who, how, why' framework requires that use of automation including AI-generation be disclosed to visitors, and AI content is not banned but is treated as spam when its primary purpose is manipulating rankings." (https://developers.google.com/search/docs/fundamentals/creating-helpful-content, vote 0-3)
+- "The tool reports one of three top-level index statuses: 'URL is on Google', 'URL is on Google, but has issues', or 'URL is not on Google'." (https://support.google.com/webmasters/answer/9012289?hl=en, vote 0-3)

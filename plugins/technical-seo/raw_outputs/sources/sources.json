@@ -1058,5 +1058,285 @@
     "quality": "blog",
     "angle": "skeptical-evidence-check",
     "claims": 5
+  },
+  {
+    "key": "web6",
+    "id": "source-106",
+    "file": "raw_outputs/sources/source-106.md",
+    "url": "https://web.dev/articles/vitals",
+    "title": "web.dev",
+    "quality": "primary",
+    "angle": "Core Web Vitals",
+    "claims": 5
+  },
+  {
+    "key": "web7",
+    "id": "source-107",
+    "file": "raw_outputs/sources/source-107.md",
+    "url": "https://web.dev/articles/lcp",
+    "title": "web.dev",
+    "quality": "primary",
+    "angle": "Core Web Vitals",
+    "claims": 4
+  },
+  {
+    "key": "web8",
+    "id": "source-108",
+    "file": "raw_outputs/sources/source-108.md",
+    "url": "https://web.dev/explore/learn-core-web-vitals",
+    "title": "web.dev",
+    "quality": "primary",
+    "angle": "Core Web Vitals",
+    "claims": 3
+  },
+  {
+    "key": "corewebvitals",
+    "id": "source-109",
+    "file": "raw_outputs/sources/source-109.md",
+    "url": "https://www.corewebvitals.io/core-web-vitals",
+    "title": "corewebvitals.io",
+    "quality": "blog",
+    "angle": "Core Web Vitals",
+    "claims": 5
+  },
+  {
+    "key": "workspacein",
+    "id": "source-110",
+    "file": "raw_outputs/sources/source-110.md",
+    "url": "https://workspacein.com/tools/core-web-vitals-explainer",
+    "title": "workspacein.com",
+    "quality": "secondary",
+    "angle": "Core Web Vitals",
+    "claims": 4
+  },
+  {
+    "key": "web9",
+    "id": "source-111",
+    "file": "raw_outputs/sources/source-111.md",
+    "url": "https://web.dev/articles/lab-and-field-data-differences",
+    "title": "web.dev",
+    "quality": "primary",
+    "angle": "Core Web Vitals",
+    "claims": 5
+  },
+  {
+    "key": "developers-google53",
+    "id": "source-112",
+    "file": "raw_outputs/sources/source-112.md",
+    "url": "https://developers.google.com/search/docs/appearance/page-experience",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "Core Web Vitals",
+    "claims": 4
+  },
+  {
+    "key": "addyosmani",
+    "id": "source-113",
+    "file": "raw_outputs/sources/source-113.md",
+    "url": "https://addyosmani.com/blog/core-web-vitals/",
+    "title": "addyosmani.com",
+    "quality": "blog",
+    "angle": "Core Web Vitals",
+    "claims": 5
+  },
+  {
+    "key": "web10",
+    "id": "source-114",
+    "file": "raw_outputs/sources/source-114.md",
+    "url": "https://web.dev/blog/inp-cwv-launch",
+    "title": "web.dev",
+    "quality": "primary",
+    "angle": "Core Web Vitals",
+    "claims": 3
+  },
+  {
+    "key": "web11",
+    "id": "source-115",
+    "file": "raw_outputs/sources/source-115.md",
+    "url": "https://web.dev/articles/cls",
+    "title": "web.dev",
+    "quality": "primary",
+    "angle": "Core Web Vitals",
+    "claims": 5
+  },
+  {
+    "key": "web12",
+    "id": "source-116",
+    "file": "raw_outputs/sources/source-116.md",
+    "url": "https://web.dev/blog/cls-web-tooling",
+    "title": "web.dev",
+    "quality": "primary",
+    "angle": "Core Web Vitals",
+    "claims": 4
+  },
+  {
+    "key": "speedcurve",
+    "id": "source-117",
+    "file": "raw_outputs/sources/source-117.md",
+    "url": "https://www.speedcurve.com/blog/cls-windows-core-web-vitals/",
+    "title": "speedcurve.com",
+    "quality": "blog",
+    "angle": "Core Web Vitals",
+    "claims": 4
+  },
+  {
+    "key": "catchpoint",
+    "id": "source-118",
+    "file": "raw_outputs/sources/source-118.md",
+    "url": "https://www.catchpoint.com/core-web-vitals/cumulative-layout-shift",
+    "title": "catchpoint.com",
+    "quality": "secondary",
+    "angle": "Core Web Vitals",
+    "claims": 4
+  },
+  {
+    "key": "webvitals",
+    "id": "source-119",
+    "file": "raw_outputs/sources/source-119.md",
+    "url": "https://webvitals.dev/cls",
+    "title": "webvitals.dev",
+    "quality": "secondary",
+    "angle": "Core Web Vitals",
+    "claims": 5
+  },
+  {
+    "key": "developers-google54",
+    "id": "source-120",
+    "file": "raw_outputs/sources/source-120.md",
+    "url": "https://developers.google.com/search/docs/crawling-indexing/troubleshoot-crawling-errors",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "Indexing Diagnosis",
+    "claims": 5
+  },
+  {
+    "key": "support-google4",
+    "id": "source-121",
+    "file": "raw_outputs/sources/source-121.md",
+    "url": "https://support.google.com/webmasters/answer/7440203?hl=en",
+    "title": "support.google.com",
+    "quality": "primary",
+    "angle": "Indexing Diagnosis",
+    "claims": 5
+  },
+  {
+    "key": "onely",
+    "id": "source-122",
+    "file": "raw_outputs/sources/source-122.md",
+    "url": "https://www.onely.com/blog/how-to-fix-discovered-currently-not-indexed-in-google-search-console/",
+    "title": "onely.com",
+    "quality": "secondary",
+    "angle": "Indexing Diagnosis",
+    "claims": 5
+  },
+  {
+    "key": "onely1",
+    "id": "source-123",
+    "file": "raw_outputs/sources/source-123.md",
+    "url": "https://www.onely.com/blog/how-to-fix-crawled-currently-not-indexed-in-google-search-console/",
+    "title": "onely.com",
+    "quality": "blog",
+    "angle": "Indexing Diagnosis",
+    "claims": 5
+  },
+  {
+    "key": "searchengineland8",
+    "id": "source-124",
+    "file": "raw_outputs/sources/source-124.md",
+    "url": "https://searchengineland.com/understanding-resolving-discovered-currently-not-indexed-392659",
+    "title": "searchengineland.com",
+    "quality": "secondary",
+    "angle": "Indexing Diagnosis",
+    "claims": 5
+  },
+  {
+    "key": "developers-google55",
+    "id": "source-125",
+    "file": "raw_outputs/sources/source-125.md",
+    "url": "https://developers.google.com/search/docs/crawling-indexing/canonicalization-troubleshooting",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "Indexing Diagnosis",
+    "claims": 5
+  },
+  {
+    "key": "onely2",
+    "id": "source-126",
+    "file": "raw_outputs/sources/source-126.md",
+    "url": "https://www.onely.com/blog/how-to-fix-duplicate-google-chose-different-canonical-than-user-in-google-search-console/",
+    "title": "onely.com",
+    "quality": "blog",
+    "angle": "Indexing Diagnosis",
+    "claims": 5
+  },
+  {
+    "key": "ahrefs1",
+    "id": "source-127",
+    "file": "raw_outputs/sources/source-127.md",
+    "url": "https://ahrefs.com/blog/duplicate-google-chose-different-canonical-than-user/",
+    "title": "ahrefs.com",
+    "quality": "blog",
+    "angle": "Indexing Diagnosis",
+    "claims": 4
+  },
+  {
+    "key": "positional",
+    "id": "source-128",
+    "file": "raw_outputs/sources/source-128.md",
+    "url": "https://www.positional.com/blog/duplicate-without-user-selected-canonical",
+    "title": "positional.com",
+    "quality": "blog",
+    "angle": "Indexing Diagnosis",
+    "claims": 5
+  },
+  {
+    "key": "support-google5",
+    "id": "source-129",
+    "file": "raw_outputs/sources/source-129.md",
+    "url": "https://support.google.com/webmasters/answer/13144973?hl=en",
+    "title": "support.google.com",
+    "quality": "primary",
+    "angle": "Indexing Diagnosis",
+    "claims": 4
+  },
+  {
+    "key": "support-google6",
+    "id": "source-130",
+    "file": "raw_outputs/sources/source-130.md",
+    "url": "https://support.google.com/webmasters/answer/9012289?hl=en",
+    "title": "support.google.com",
+    "quality": "primary",
+    "angle": "Indexing Diagnosis",
+    "claims": 5
+  },
+  {
+    "key": "support-google7",
+    "id": "source-131",
+    "file": "raw_outputs/sources/source-131.md",
+    "url": "https://support.google.com/webmasters/answer/12482179?hl=en",
+    "title": "support.google.com",
+    "quality": "primary",
+    "angle": "Indexing Diagnosis",
+    "claims": 5
+  },
+  {
+    "key": "developers-google56",
+    "id": "source-132",
+    "file": "raw_outputs/sources/source-132.md",
+    "url": "https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "Indexing Diagnosis",
+    "claims": 5
+  },
+  {
+    "key": "developers-google57",
+    "id": "source-133",
+    "file": "raw_outputs/sources/source-133.md",
+    "url": "https://developers.google.com/search/blog/2020/11/search-console-crawl-stats-report",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "Indexing Diagnosis",
+    "claims": 3
   }
 ]

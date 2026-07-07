@@ -4,8 +4,13 @@
 - **Citation key:** [web4]
 - **Quality:** primary
 - **Angle/theme:** core-web-vitals-ranking
-- **Retrieval:** STUB — full primary text not captured by deep-research. Run the WebFetch enrichment pass to paste the extracted source text below.
+- **Retrieval:** Primary quote captured by deep-research verification (below).
 
 ---
 
-_(source text goes here)_
+## Core Web Vitals "good" thresholds (75th percentile)
+
+- **LCP:** Good ≤ 2500 ms · Poor > 4000 ms
+- **INP:** Good ≤ 200 ms · Poor > 500 ms
+- **CLS:** Good ≤ 0.1 · Poor > 0.25
+- Assessment: "If at least 75 percent of page views to a site meet the 'good' threshold, the site is classified as having 'good' performance for that metric." Verified 3-0.

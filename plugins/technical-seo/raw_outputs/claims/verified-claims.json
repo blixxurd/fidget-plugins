@@ -877,6 +877,636 @@
       ],
       "sourceQuote": "Claim [12], 3-0. Verbatim changelog entry for May 21, 2025. Note: the underlying guidance predates this (Feb 2023 blog), but the formal doc pages originated with this update.",
       "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-060",
+      "text": "The three current stable Core Web Vitals are Largest Contentful Paint (LCP, loading), Interaction to Next Paint (INP, interactivity), and Cumulative Layout Shift (CLS, visual stability).",
+      "topic": "Core Web Vitals",
+      "confidence": "high",
+      "sourceId": "source-106",
+      "sourceKey": "web6",
+      "sourceUrl": "https://web.dev/articles/vitals",
+      "allSourceUrls": [
+        "https://web.dev/articles/vitals"
+      ],
+      "sourceQuote": "The three current stable Core Web Vitals are: Largest Contentful Paint (LCP) – Loading performance; Interaction to Next Paint (INP) – Interactivity; Cumulative Layout Shift (CLS) – Visual stability",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-061",
+      "text": "The 'good' thresholds are LCP ≤2.5s, INP ≤200ms, and CLS ≤0.1; 'poor' is LCP >4s, INP >500ms, and CLS >0.25.",
+      "topic": "Core Web Vitals",
+      "confidence": "high",
+      "sourceId": "source-106",
+      "sourceKey": "web6",
+      "sourceUrl": "https://web.dev/articles/vitals",
+      "allSourceUrls": [
+        "https://web.dev/articles/vitals"
+      ],
+      "sourceQuote": "LCP | ≤2.5s | 2.5s–4s | >4s ... INP | ≤200ms | 200ms–500ms | >500ms ... CLS | ≤0.1 | 0.1–0.25 | >0.25",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-062",
+      "text": "Core Web Vitals are assessed at the 75th percentile of page loads, segmented across mobile and desktop devices.",
+      "topic": "Core Web Vitals",
+      "confidence": "high",
+      "sourceId": "source-106",
+      "sourceKey": "web6",
+      "sourceUrl": "https://web.dev/articles/vitals",
+      "allSourceUrls": [
+        "https://web.dev/articles/vitals"
+      ],
+      "sourceQuote": "To ensure you're hitting the recommended target for these metrics for most of your users, a good threshold to measure is the 75th percentile of page loads, segmented across mobile and desktop devices.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-063",
+      "text": "INP became a stable Core Web Vital in 2024, having been developed to address interactivity more comprehensively than First Input Delay (FID), which it replaced.",
+      "topic": "Core Web Vitals",
+      "confidence": "high",
+      "sourceId": "source-106",
+      "sourceKey": "web6",
+      "sourceUrl": "https://web.dev/articles/vitals",
+      "allSourceUrls": [
+        "https://web.dev/articles/vitals"
+      ],
+      "sourceQuote": "initially developed as an experimental metric to address the runtime performance issues present on the web more comprehensively than First Input Delay (FID) ... became a stable Core Web Vital metric in 2024",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-064",
+      "text": "Largest Contentful Paint (LCP) has a 'good' threshold of ≤2.5 seconds (2500 ms) and a 'poor' threshold of >4 seconds (4000 ms), with the range between classified as 'needs improvement'.",
+      "topic": "Core Web Vitals",
+      "confidence": "high",
+      "sourceId": "source-37",
+      "sourceKey": "web4",
+      "sourceUrl": "https://web.dev/articles/defining-core-web-vitals-thresholds",
+      "allSourceUrls": [
+        "https://web.dev/articles/defining-core-web-vitals-thresholds"
+      ],
+      "sourceQuote": "Good: ≤2500 ms; Poor: >4000 ms; 75th percentile",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-065",
+      "text": "Interaction to Next Paint (INP) has a 'good' threshold of ≤200 ms and a 'poor' threshold of >500 ms.",
+      "topic": "Core Web Vitals",
+      "confidence": "high",
+      "sourceId": "source-37",
+      "sourceKey": "web4",
+      "sourceUrl": "https://web.dev/articles/defining-core-web-vitals-thresholds",
+      "allSourceUrls": [
+        "https://web.dev/articles/defining-core-web-vitals-thresholds"
+      ],
+      "sourceQuote": "Interaction to Next Paint (INP): Good: ≤200 ms, Poor: >500 ms, 75th percentile",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-066",
+      "text": "Cumulative Layout Shift (CLS) has a 'good' threshold of ≤0.1 and a 'poor' threshold of >0.25.",
+      "topic": "Core Web Vitals",
+      "confidence": "high",
+      "sourceId": "source-37",
+      "sourceKey": "web4",
+      "sourceUrl": "https://web.dev/articles/defining-core-web-vitals-thresholds",
+      "allSourceUrls": [
+        "https://web.dev/articles/defining-core-web-vitals-thresholds"
+      ],
+      "sourceQuote": "Cumulative Layout Shift (CLS): Good: ≤0.1, Poor: >0.25, 75th percentile",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-067",
+      "text": "Core Web Vitals are assessed at the 75th percentile of page views: a site is classified as 'good' for a metric when at least 75% of page views meet the 'good' threshold.",
+      "topic": "Core Web Vitals",
+      "confidence": "high",
+      "sourceId": "source-37",
+      "sourceKey": "web4",
+      "sourceUrl": "https://web.dev/articles/defining-core-web-vitals-thresholds",
+      "allSourceUrls": [
+        "https://web.dev/articles/defining-core-web-vitals-thresholds"
+      ],
+      "sourceQuote": "If at least 75 percent of page views to a site meet the 'good' threshold, the site is classified as having 'good' performance for that metric.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-068",
+      "text": "A good LCP score is 2.5 seconds or less, with values above 4.0 seconds considered poor and values between 2.5s and 4.0s needing improvement.",
+      "topic": "Core Web Vitals",
+      "confidence": "high",
+      "sourceId": "source-107",
+      "sourceKey": "web7",
+      "sourceUrl": "https://web.dev/articles/lcp",
+      "allSourceUrls": [
+        "https://web.dev/articles/lcp"
+      ],
+      "sourceQuote": "sites should strive to have Largest Contentful Paint of 2.5 seconds or less",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-069",
+      "text": "LCP should be measured at the 75th percentile of page loads, segmented across mobile and desktop devices.",
+      "topic": "Core Web Vitals",
+      "confidence": "high",
+      "sourceId": "source-107",
+      "sourceKey": "web7",
+      "sourceUrl": "https://web.dev/articles/lcp",
+      "allSourceUrls": [
+        "https://web.dev/articles/lcp"
+      ],
+      "sourceQuote": "a good threshold to measure is the 75th percentile of page loads, segmented across mobile and desktop devices.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-070",
+      "text": "LCP is a stable Core Web Vital metric measuring perceived load speed and forms part of Google's page experience ranking signal.",
+      "topic": "Core Web Vitals",
+      "confidence": "high",
+      "sourceId": "source-107",
+      "sourceKey": "web7",
+      "sourceUrl": "https://web.dev/articles/lcp",
+      "allSourceUrls": [
+        "https://web.dev/articles/lcp"
+      ],
+      "sourceQuote": "LCP is identified as an \"important, stable Core Web Vital metric\" that measures \"perceived load speed.\"",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-071",
+      "text": "The three Core Web Vitals metrics are Largest Contentful Paint (LCP), Cumulative Layout Shift (CLS), and Interaction to Next Paint (INP).",
+      "topic": "Core Web Vitals",
+      "confidence": "high",
+      "sourceId": "source-108",
+      "sourceKey": "web8",
+      "sourceUrl": "https://web.dev/explore/learn-core-web-vitals",
+      "allSourceUrls": [
+        "https://web.dev/explore/learn-core-web-vitals"
+      ],
+      "sourceQuote": "Largest Contentful Paint (LCP) ... Cumulative Layout Shift (CLS) ... Interaction to Next Paint (INP)",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-072",
+      "text": "Field data (real-user monitoring) measures performance for each actual user visiting a page, whereas lab data measures a page loaded in a controlled environment with predefined network and device conditions.",
+      "topic": "Core Web Vitals",
+      "confidence": "high",
+      "sourceId": "source-111",
+      "sourceKey": "web9",
+      "sourceUrl": "https://web.dev/articles/lab-and-field-data-differences",
+      "allSourceUrls": [
+        "https://web.dev/articles/lab-and-field-data-differences"
+      ],
+      "sourceQuote": "Field data is determined by monitoring all users who visit a page and measuring a given set of performance metrics for each one of those users' individual experiences.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-073",
+      "text": "Field data is a distribution of values rather than a single number, which is the reason Core Web Vitals are reported at a percentile.",
+      "topic": "Core Web Vitals",
+      "confidence": "high",
+      "sourceId": "source-111",
+      "sourceKey": "web9",
+      "sourceUrl": "https://web.dev/articles/lab-and-field-data-differences",
+      "allSourceUrls": [
+        "https://web.dev/articles/lab-and-field-data-differences"
+      ],
+      "sourceQuote": "The most important thing to understand about field data is that it is not just one number, it's a distribution of numbers.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-074",
+      "text": "The Chrome User Experience Report (CrUX) aggregates real Chrome user performance metrics over a 28-day period.",
+      "topic": "Core Web Vitals",
+      "confidence": "high",
+      "sourceId": "source-111",
+      "sourceKey": "web9",
+      "sourceUrl": "https://web.dev/articles/lab-and-field-data-differences",
+      "allSourceUrls": [
+        "https://web.dev/articles/lab-and-field-data-differences"
+      ],
+      "sourceQuote": "CrUX reports show a distribution of performance metrics from real Chrome users over a 28-day period.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-075",
+      "text": "Google defines a good Largest Contentful Paint (LCP) as occurring within the first 2.5 seconds of the page starting to load.",
+      "topic": "Core Web Vitals",
+      "confidence": "high",
+      "sourceId": "source-34",
+      "sourceKey": "developers-google17",
+      "sourceUrl": "https://developers.google.com/search/docs/appearance/core-web-vitals",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/appearance/core-web-vitals"
+      ],
+      "sourceQuote": "Measures loading performance. To provide a good user experience, strive to have LCP occur within the first 2.5 seconds of the page starting to load.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-076",
+      "text": "Google defines a good Interaction to Next Paint (INP) as less than 200 milliseconds.",
+      "topic": "Core Web Vitals",
+      "confidence": "high",
+      "sourceId": "source-34",
+      "sourceKey": "developers-google17",
+      "sourceUrl": "https://developers.google.com/search/docs/appearance/core-web-vitals",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/appearance/core-web-vitals"
+      ],
+      "sourceQuote": "Measures responsiveness. To provide a good user experience, strive to have an INP of less than 200 milliseconds.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-077",
+      "text": "Google defines a good Cumulative Layout Shift (CLS) score as less than 0.1.",
+      "topic": "Core Web Vitals",
+      "confidence": "high",
+      "sourceId": "source-34",
+      "sourceKey": "developers-google17",
+      "sourceUrl": "https://developers.google.com/search/docs/appearance/core-web-vitals",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/appearance/core-web-vitals"
+      ],
+      "sourceQuote": "Measures visual stability. To provide a good user experience, strive to have a CLS score of less than 0.1.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-078",
+      "text": "Google's ranking systems use Core Web Vitals, and Google recommends site owners achieve good Core Web Vitals for Search success and user experience.",
+      "topic": "Core Web Vitals",
+      "confidence": "high",
+      "sourceId": "source-112",
+      "sourceKey": "developers-google53",
+      "sourceUrl": "https://developers.google.com/search/docs/appearance/page-experience",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/appearance/page-experience"
+      ],
+      "sourceQuote": "Core Web Vitals are used by our ranking systems. We recommend site owners achieve good Core Web Vitals for success with Search and to ensure a great user experience generally.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-079",
+      "text": "Core Web Vitals are one of multiple page-experience signals, not a single standalone ranking factor, and good scores do not guarantee top ranking.",
+      "topic": "Core Web Vitals",
+      "confidence": "high",
+      "sourceId": "source-112",
+      "sourceKey": "developers-google53",
+      "sourceUrl": "https://developers.google.com/search/docs/appearance/page-experience",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/appearance/page-experience"
+      ],
+      "sourceQuote": "Keep in mind that getting good results in reports like Search Console's Core Web Vitals report or third-party tools doesn't guarantee that your pages will rank at the top of Google Search results; there's more to great page experience than Core Web Vitals scores alone.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-080",
+      "text": "INP (Interaction to Next Paint) officially became a Core Web Vital in March 2024, replacing First Input Delay (FID).",
+      "topic": "Core Web Vitals",
+      "confidence": "high",
+      "sourceId": "source-114",
+      "sourceKey": "web10",
+      "sourceUrl": "https://web.dev/blog/inp-cwv-launch",
+      "allSourceUrls": [
+        "https://web.dev/blog/inp-cwv-launch"
+      ],
+      "sourceQuote": "This marks a significant step forward in the way we measure interaction responsiveness, addressing many of the shortcomings of First Input Delay (FID).",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-081",
+      "text": "INP's 'good' threshold is a response to user input under 200 milliseconds, assessed at the 75th percentile of real-user experiences.",
+      "topic": "Core Web Vitals",
+      "confidence": "high",
+      "sourceId": "source-114",
+      "sourceKey": "web10",
+      "sourceUrl": "https://web.dev/blog/inp-cwv-launch",
+      "allSourceUrls": [
+        "https://web.dev/blog/inp-cwv-launch"
+      ],
+      "sourceQuote": "At least 75% of INP experiences should respond to user input under 200 milliseconds to be considered good.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-082",
+      "text": "INP (Interaction to Next Paint) officially became a Core Web Vital and replaced First Input Delay (FID) on March 12, 2024.",
+      "topic": "Core Web Vitals",
+      "confidence": "low",
+      "sourceId": "source-35",
+      "sourceKey": "web3",
+      "sourceUrl": "https://web.dev/blog/inp-cwv-march-12",
+      "allSourceUrls": [
+        "https://web.dev/blog/inp-cwv-march-12"
+      ],
+      "sourceQuote": "INP will officially become a Core Web Vital and replace FID on March 12.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-083",
+      "text": "Being crawled does not guarantee indexing; each crawled page is separately evaluated for index suitability.",
+      "topic": "Indexing Diagnosis",
+      "confidence": "high",
+      "sourceId": "source-16",
+      "sourceKey": "developers-google9",
+      "sourceUrl": "https://developers.google.com/crawling/docs/crawl-budget",
+      "allSourceUrls": [
+        "https://developers.google.com/crawling/docs/crawl-budget"
+      ],
+      "sourceQuote": "Not every page that is crawled will necessarily be indexed. After crawling, each page must be evaluated, consolidated, and assessed to determine its suitability for the index.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-084",
+      "text": "A soft 404 error occurs when a URL returns a page telling the user it does not exist while also returning a 200 (success) HTTP status code, and such pages are excluded from search results.",
+      "topic": "Indexing Diagnosis",
+      "confidence": "high",
+      "sourceId": "source-120",
+      "sourceKey": "developers-google54",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/troubleshoot-crawling-errors",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/troubleshoot-crawling-errors"
+      ],
+      "sourceQuote": "A soft 404 occurs \"when a URL that returns a page telling the user that the page does not exist and also a 200 (success) status code.\"",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-085",
+      "text": "The Crawl Stats report is Google's primary diagnostic tool for showing Googlebot's crawling history and revealing when Google encountered availability issues on a site.",
+      "topic": "Indexing Diagnosis",
+      "confidence": "high",
+      "sourceId": "source-120",
+      "sourceKey": "developers-google54",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/troubleshoot-crawling-errors",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/troubleshoot-crawling-errors"
+      ],
+      "sourceQuote": "Crawl Stats Report: The primary diagnostic tool shows Googlebot's crawling history. \"The report shows when Google encountered availability issues on your site.\"",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-086",
+      "text": "Google's 'Crawled - currently not indexed' status means the page was crawled but not indexed, and Google advises against resubmitting the URL for crawling.",
+      "topic": "Indexing Diagnosis",
+      "confidence": "high",
+      "sourceId": "source-121",
+      "sourceKey": "support-google4",
+      "sourceUrl": "https://support.google.com/webmasters/answer/7440203?hl=en",
+      "allSourceUrls": [
+        "https://support.google.com/webmasters/answer/7440203?hl=en"
+      ],
+      "sourceQuote": "The page was crawled by Google but not indexed. It may or may not be indexed in the future; no need to resubmit this URL for crawling.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-087",
+      "text": "'Discovered - currently not indexed' means Google found the URL but has not crawled it yet, typically because crawling it was expected to overload the site, so the crawl was rescheduled.",
+      "topic": "Indexing Diagnosis",
+      "confidence": "high",
+      "sourceId": "source-121",
+      "sourceKey": "support-google4",
+      "sourceUrl": "https://support.google.com/webmasters/answer/7440203?hl=en",
+      "allSourceUrls": [
+        "https://support.google.com/webmasters/answer/7440203?hl=en"
+      ],
+      "sourceQuote": "The page was found by Google, but not crawled yet. Typically, Google wanted to crawl the URL but this was expected to overload the site; therefore Google rescheduled the crawl.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-088",
+      "text": "'Soft 404' means the page returns a user-friendly 'not found' message to users but responds with a non-404 (e.g., 200) HTTP status code rather than a proper 404.",
+      "topic": "Indexing Diagnosis",
+      "confidence": "high",
+      "sourceId": "source-121",
+      "sourceKey": "support-google4",
+      "sourceUrl": "https://support.google.com/webmasters/answer/7440203?hl=en",
+      "allSourceUrls": [
+        "https://support.google.com/webmasters/answer/7440203?hl=en"
+      ],
+      "sourceQuote": "The page request returns what we think is a soft 404 response. This means that it returns a user-friendly 'not found' message but not a 404 HTTP response code.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-089",
+      "text": "'Duplicate, Google chose different canonical than user' means the page declares itself canonical but Google indexed a different URL it considers a better canonical instead.",
+      "topic": "Indexing Diagnosis",
+      "confidence": "high",
+      "sourceId": "source-121",
+      "sourceKey": "support-google4",
+      "sourceUrl": "https://support.google.com/webmasters/answer/7440203?hl=en",
+      "allSourceUrls": [
+        "https://support.google.com/webmasters/answer/7440203?hl=en"
+      ],
+      "sourceQuote": "This page is marked as canonical for a set of pages, but Google thinks another URL makes a better canonical. Google has indexed the page that we consider canonical rather than this one.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-090",
+      "text": "Even when a site owner explicitly designates a canonical page, Google may select a different canonical URL, for reasons such as content quality, which produces the GSC status 'Duplicate, Google chose different canonical than user'.",
+      "topic": "Indexing Diagnosis",
+      "confidence": "high",
+      "sourceId": "source-125",
+      "sourceKey": "developers-google55",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/canonicalization-troubleshooting",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/canonicalization-troubleshooting"
+      ],
+      "sourceQuote": "Even if you explicitly designate a canonical page, Google might choose a different canonical for various reasons, such as the quality of the content.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-091",
+      "text": "To diagnose which URL Google treats as canonical for a given page, Google recommends using the URL Inspection tool in Search Console.",
+      "topic": "Indexing Diagnosis",
+      "confidence": "high",
+      "sourceId": "source-125",
+      "sourceKey": "developers-google55",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/canonicalization-troubleshooting",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/canonicalization-troubleshooting"
+      ],
+      "sourceQuote": "The page recommends using the URL Inspection tool to determine which page Google considers canonical.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-092",
+      "text": "The noindex directive can be implemented either as an HTML <meta> tag (e.g. <meta name=\"robots\" content=\"noindex\">) or as an HTTP response header (X-Robots-Tag: noindex), the latter being useful for non-HTML resources like PDFs.",
+      "topic": "Indexing Diagnosis",
+      "confidence": "high",
+      "sourceId": "source-02",
+      "sourceKey": "developers-google2",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/block-indexing",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/block-indexing"
+      ],
+      "sourceQuote": "`noindex` is a rule set with either a `<meta>` tag or HTTP response header and is used to prevent indexing content by search engines that support the `noindex` rule, such as Google.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-093",
+      "text": "For a noindex rule to work, the page must NOT be blocked by robots.txt, because a crawler blocked from the page never sees the noindex directive.",
+      "topic": "Indexing Diagnosis",
+      "confidence": "high",
+      "sourceId": "source-02",
+      "sourceKey": "developers-google2",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/block-indexing",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/block-indexing"
+      ],
+      "sourceQuote": "For the `noindex` rule to be effective, the page or resource **must not** be blocked by a robots.txt file, and it has to be otherwise accessible to the crawler.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-094",
+      "text": "A page in the \"Blocked by robots.txt\" status is prevented from being crawled and probably won't appear in Google Search results; if it does appear, the result won't include a description.",
+      "topic": "Indexing Diagnosis",
+      "confidence": "high",
+      "sourceId": "source-129",
+      "sourceKey": "support-google5",
+      "sourceUrl": "https://support.google.com/webmasters/answer/13144973?hl=en",
+      "allSourceUrls": [
+        "https://support.google.com/webmasters/answer/13144973?hl=en"
+      ],
+      "sourceQuote": "probably won't appear in Google Search results ... won't include a description",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-095",
+      "text": "Verified site owners diagnose robots.txt blocking by using the URL Inspection tool in Search Console and checking the Page indexing section status for the URL.",
+      "topic": "Indexing Diagnosis",
+      "confidence": "high",
+      "sourceId": "source-129",
+      "sourceKey": "support-google5",
+      "sourceUrl": "https://support.google.com/webmasters/answer/13144973?hl=en",
+      "allSourceUrls": [
+        "https://support.google.com/webmasters/answer/13144973?hl=en"
+      ],
+      "sourceQuote": "Access the URL Inspection tool in Search Console / Inspect the URL from your Google search result / Check the \"Page indexing\" section status",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-096",
+      "text": "To fix the block, use a robots.txt validator to identify which rule is blocking the page, then remove or modify that blocking rule per robots.txt syntax (or consult the hosting provider's documentation for platforms like Wix, Joomla, or Drupal).",
+      "topic": "Indexing Diagnosis",
+      "confidence": "high",
+      "sourceId": "source-129",
+      "sourceKey": "support-google5",
+      "sourceUrl": "https://support.google.com/webmasters/answer/13144973?hl=en",
+      "allSourceUrls": [
+        "https://support.google.com/webmasters/answer/13144973?hl=en"
+      ],
+      "sourceQuote": "use a robots.txt validator to identify which rule is blocking your page ... Remove or modify the blocking rule according to robots.txt syntax guidelines",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-097",
+      "text": "A robots.txt file controls crawler access to URLs but is not a mechanism to keep a page out of Google's index; noindex or password protection is required to prevent indexing.",
+      "topic": "Indexing Diagnosis",
+      "confidence": "high",
+      "sourceId": "source-03",
+      "sourceKey": "developers-google3",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/robots/intro",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/robots/intro"
+      ],
+      "sourceQuote": "it is not a mechanism for keeping a web page out of Google. To keep a web page out of Google, block indexing with `noindex` or password-protect the page.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-098",
+      "text": "A URL disallowed in robots.txt can still be indexed by Google if it is linked from other sites, even though Google won't crawl the blocked content.",
+      "topic": "Indexing Diagnosis",
+      "confidence": "high",
+      "sourceId": "source-03",
+      "sourceKey": "developers-google3",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/robots/intro",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/robots/intro"
+      ],
+      "sourceQuote": "A page that's disallowed in robots.txt can still be indexed if linked to from other sites. While Google won't crawl or index the content blocked by a robots.txt file, we might still find and index a disallowed URL if it is linked from other places on the web.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-099",
+      "text": "The URL Inspection tool provides information about Google's indexed version of a specific page and lets you test whether a URL might be indexable.",
+      "topic": "Indexing Diagnosis",
+      "confidence": "high",
+      "sourceId": "source-130",
+      "sourceKey": "support-google6",
+      "sourceUrl": "https://support.google.com/webmasters/answer/9012289?hl=en",
+      "allSourceUrls": [
+        "https://support.google.com/webmasters/answer/9012289?hl=en"
+      ],
+      "sourceQuote": "The URL Inspection tool provides information about Google's indexed version of a specific page, and also allows you to test whether a URL might be indexable.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-100",
+      "text": "The live test feature checks the current page for indexing issues and structured data and is useful for confirming a fix, but a positive result does not guarantee appearance in Search results.",
+      "topic": "Indexing Diagnosis",
+      "confidence": "high",
+      "sourceId": "source-130",
+      "sourceKey": "support-google6",
+      "sourceUrl": "https://support.google.com/webmasters/answer/9012289?hl=en",
+      "allSourceUrls": [
+        "https://support.google.com/webmasters/answer/9012289?hl=en"
+      ],
+      "sourceQuote": "Run a live test of a URL in your property to check for indexing issues, structured data, and more.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-101",
+      "text": "After fixing a page problem, the URL Inspection Tool lets you re-verify the fix by clicking 'Test Live URL', which runs a real-time test whose results are less comprehensive than the indexed Google information but useful for confirming fixes.",
+      "topic": "Indexing Diagnosis",
+      "confidence": "high",
+      "sourceId": "source-131",
+      "sourceKey": "support-google7",
+      "sourceUrl": "https://support.google.com/webmasters/answer/12482179?hl=en",
+      "allSourceUrls": [
+        "https://support.google.com/webmasters/answer/12482179?hl=en"
+      ],
+      "sourceQuote": "The results are not as comprehensive as the Google index information, but the live test is useful when fixing a problem on a page.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-102",
+      "text": "Once indexing issues are resolved, the technical SEO can use the 'Request indexing' button to tell Google the page has changed and prompt another indexing attempt.",
+      "topic": "Indexing Diagnosis",
+      "confidence": "high",
+      "sourceId": "source-131",
+      "sourceKey": "support-google7",
+      "sourceUrl": "https://support.google.com/webmasters/answer/12482179?hl=en",
+      "allSourceUrls": [
+        "https://support.google.com/webmasters/answer/12482179?hl=en"
+      ],
+      "sourceQuote": "click **Request indexing** to tell Google that the page has changed and is ready for another index attempt.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-103",
+      "text": "The URL Inspection Tool's 'View crawled page' / 'View tested page' function exposes the fetched HTML, HTTP requests and responses, and a screenshot of how Googlebot renders the page.",
+      "topic": "Indexing Diagnosis",
+      "confidence": "high",
+      "sourceId": "source-131",
+      "sourceKey": "support-google7",
+      "sourceUrl": "https://support.google.com/webmasters/answer/12482179?hl=en",
+      "allSourceUrls": [
+        "https://support.google.com/webmasters/answer/12482179?hl=en"
+      ],
+      "sourceQuote": "click **View crawled page** or **View tested page**",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-104",
+      "text": "To request a recrawl of a small number of individual URLs, use the URL Inspection tool's request indexing feature; you must be an owner or full user of the Search Console property to do so.",
+      "topic": "Indexing Diagnosis",
+      "confidence": "high",
+      "sourceId": "source-132",
+      "sourceKey": "developers-google56",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl"
+      ],
+      "sourceQuote": "To request a crawl of individual URLs, use the URL Inspection tool... You must be an owner or full user of the Search Console property to be able to request indexing.",
+      "verification": "deep-research 3-vote (survived)"
     }
   ],
   "dropped": [
@@ -912,6 +1542,13 @@
       "text": "Google's 'who, how, why' framework requires that use of automation including AI-generation be disclosed to visitors, and AI content is not banned but is treated as spam when its primary purpose is manipulating rankings.",
       "topic": "On-page & Content",
       "sourceUrl": "https://developers.google.com/search/docs/fundamentals/creating-helpful-content",
+      "vote": "0-3",
+      "verification": "deep-research 3-vote (refuted)"
+    },
+    {
+      "text": "The tool reports one of three top-level index statuses: 'URL is on Google', 'URL is on Google, but has issues', or 'URL is not on Google'.",
+      "topic": "Indexing Diagnosis",
+      "sourceUrl": "https://support.google.com/webmasters/answer/9012289?hl=en",
       "vote": "0-3",
       "verification": "deep-research 3-vote (refuted)"
     }
