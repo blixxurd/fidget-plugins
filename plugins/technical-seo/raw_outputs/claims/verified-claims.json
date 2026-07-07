@@ -1507,6 +1507,356 @@
       ],
       "sourceQuote": "To request a crawl of individual URLs, use the URL Inspection tool... You must be an owner or full user of the Search Console property to be able to request indexing.",
       "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-105",
+      "text": "Google recommends JSON-LD as the preferred structured-data format when a site's setup allows it, calling it the easiest solution to implement and maintain at scale.",
+      "topic": "Structured Data",
+      "confidence": "high",
+      "sourceId": "source-56",
+      "sourceKey": "developers-google28",
+      "sourceUrl": "https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data"
+      ],
+      "sourceQuote": "Primary source states verbatim: 'In general, Google recommends using JSON-LD for structured data if your site's setup allows it, as it's the easiest solution.' JSON-LD is also explicitly labeled '(Recommended)' in the supported-formats section, over microdata and RDFa.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-106",
+      "text": "Google's structured-data quality policies require marking up only content visible to users (no invisible or misleading markup, no empty pages created just to hold structured data), and require all of a type's required properties to be present for rich-result eligibility.",
+      "topic": "Structured Data",
+      "confidence": "high",
+      "sourceId": "source-56",
+      "sourceKey": "developers-google28",
+      "sourceUrl": "https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data"
+      ],
+      "sourceQuote": "Two verbatim primary-source statements: 'Don't create blank or empty pages just to hold structured data, and don't add structured data about information that is not visible to the user, even if the information is accurate,' and 'You must include all the required properties for an object to be eligible for appearance in Google Search with enhanced display.' Merges claims [1] and [2].",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-107",
+      "text": "Adding schema.org Product markup makes a page eligible for product snippet rich results; the required properties are name plus at least one of review, aggregateRating, or offers.",
+      "topic": "Structured Data",
+      "confidence": "high",
+      "sourceId": "source-138",
+      "sourceKey": "developers-google58",
+      "sourceUrl": "https://developers.google.com/search/docs/appearance/structured-data/product-snippet",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/appearance/structured-data/product-snippet"
+      ],
+      "sourceQuote": "Primary doc: 'When you add Product markup to your page, it can be eligible for display as a product snippet.' Required properties list name, and a dedicated block states 'Product snippets require either review or aggregateRating or offers.' JSON-LD is the first/primary example format shown. Merges claims [3] and [4].",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-108",
+      "text": "Merchant listing (shopping) structured data must use the Product type with a nested Offer whose price is greater than zero and whose priceCurrency is a three-letter ISO 4217 code; validate with the Rich Results Test before deployment and use the URL Inspection Tool to verify Google's access and request recrawl.",
+      "topic": "Structured Data",
+      "confidence": "high",
+      "sourceId": "source-139",
+      "sourceKey": "developers-google59",
+      "sourceUrl": "https://developers.google.com/search/docs/appearance/structured-data/merchant-listing",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/appearance/structured-data/merchant-listing"
+      ],
+      "sourceQuote": "Primary doc requires an Offer for merchant listings (unlike product snippets which accept Offer or AggregateOffer), states 'merchant listing experiences require a price greater than zero,' defines priceCurrency as 'three-letter ISO 4217 format,' recommends validating with the Rich Results Test before deployment, and directs owners to use the URL Inspection tool then request recrawl. JSON-LD is recommended and used in examples. Merges claims [5], [6], [7].",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-109",
+      "text": "A BreadcrumbList must contain at least two ListItem objects, each requiring an integer position and a name; the item property (page URL/@id) is required for every ListItem except the last, where Google falls back to the containing page URL.",
+      "topic": "Structured Data",
+      "confidence": "high",
+      "sourceId": "source-140",
+      "sourceKey": "developers-google60",
+      "sourceUrl": "https://developers.google.com/search/docs/appearance/structured-data/breadcrumb",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/appearance/structured-data/breadcrumb"
+      ],
+      "sourceQuote": "Primary doc: 'define a BreadcrumbList that contains at least two ListItems,' each with position (integer, starting at 1) and name. Also: 'If the breadcrumb is the last item in the breadcrumb trail, item is not required... Google uses the URL of the containing page.' Merges claims [8] and [9].",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-110",
+      "text": "Organization structured data has no required properties; Google advises adding whichever properties are relevant and using the most specific schema.org Organization subtype (e.g. OnlineStore for ecommerce, a LocalBusiness subtype for local businesses).",
+      "topic": "Structured Data",
+      "confidence": "high",
+      "sourceId": "source-141",
+      "sourceKey": "developers-google61",
+      "sourceUrl": "https://developers.google.com/search/docs/appearance/structured-data/organization",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/appearance/structured-data/organization"
+      ],
+      "sourceQuote": "Primary doc: 'There are no required properties; instead, we recommend adding as many properties that are relevant to your organization,' and 'We recommend using the most specific schema.org subtype of Organization that matches your organization,' citing OnlineStore and LocalBusiness subtypes as examples. Merges claims [10] and [11].",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-111",
+      "text": "Schema.org Recipe defines recipe-specific properties including recipeIngredient (ingredient list), recipeInstructions (preparation steps), cookTime, recipeYield, recipeCategory, recipeCuisine, and nutrition.",
+      "topic": "Structured Data",
+      "confidence": "high",
+      "sourceId": "source-142",
+      "sourceKey": "schema",
+      "sourceUrl": "https://schema.org/Recipe",
+      "allSourceUrls": [
+        "https://schema.org/Recipe"
+      ],
+      "sourceQuote": "All seven properties verified directly on schema.org/Recipe with matching expected types and descriptions (e.g. cookTime is an ISO 8601 Duration, nutrition is NutritionInformation). These are stable, long-standing properties.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-112",
+      "text": "The FAQ rich result was deprecated in stages: from ~September 2023 it was restricted to well-known authoritative government and health sites, then fully removed — no longer shown in Google Search starting May 7, 2026 (notice added May 8, 2026), with documentation, validation reports, and Rich Results Test support removed June 15, 2026.",
+      "topic": "Structured Data",
+      "confidence": "high",
+      "sourceId": "source-07",
+      "sourceKey": "developers-google7",
+      "sourceUrl": "https://developers.google.com/search/updates",
+      "allSourceUrls": [
+        "https://developers.google.com/search/updates",
+        "https://developers.google.com/search/docs/appearance/structured-data/faqpage",
+        "https://developers.google.com/search/blog/2023/08/howto-faq-changes"
+      ],
+      "sourceQuote": "FAQPage changelog states the feature became 'only shown for well-known, authoritative government and health websites' (2023), then 'no longer shown in Google Search results, as announced in the changelog entry in May 2026.' The updates changelog confirms the May 8, 2026 deprecation notice ('no longer appear in Google Search starting May 7, 2026') and the June 15, 2026 documentation removal. FAQPage remains a valid schema.org type Google still parses; only the visible rich-result feature was removed. Merges claims [13], [16], [17].",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-113",
+      "text": "How-To structured data documentation was removed September 14, 2023 because the rich result is no longer shown in search results on desktop or mobile.",
+      "topic": "Structured Data",
+      "confidence": "high",
+      "sourceId": "source-07",
+      "sourceKey": "developers-google7",
+      "sourceUrl": "https://developers.google.com/search/updates",
+      "allSourceUrls": [
+        "https://developers.google.com/search/updates",
+        "https://developers.google.com/search/blog/2023/08/howto-faq-changes"
+      ],
+      "sourceQuote": "Search Central changelog entry dated September 14, 2023: 'Removed the How-to structured data documentation, as this rich result is no longer shown in search results, on both desktop and mobile devices,' following the August 8, 2023 blog announcement.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-114",
+      "text": "Google added a deprecation notice to the practice problem structured data documentation on November 5, 2025, phasing out support in Search (no longer shown, with removal from Search Console reporting, Rich Results Test, and Search appearance filters starting January 2026).",
+      "topic": "Structured Data",
+      "confidence": "high",
+      "sourceId": "source-07",
+      "sourceKey": "developers-google7",
+      "sourceUrl": "https://developers.google.com/search/updates",
+      "allSourceUrls": [
+        "https://developers.google.com/search/updates"
+      ],
+      "sourceQuote": "Search Central updates page confirms a November 5, 2025 entry adding a deprecation notice to the practice problem documentation, stating it is no longer shown and that support is removed from tooling starting January 2026. Corroborated by Search Engine Journal, Search Engine Land, and Search Engine Roundtable.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-115",
+      "text": "The Rich Results Test is Google's official tool to check which rich results a page's structured data can generate, supporting two input methods (live URL or pasted code snippet, which can be edited and re-tested iteratively) and previewing how rich results look in Search.",
+      "topic": "Structured Data",
+      "confidence": "high",
+      "sourceId": "source-146",
+      "sourceKey": "developers-google63",
+      "sourceUrl": "https://developers.google.com/search/docs/appearance/structured-data",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/appearance/structured-data",
+        "https://search.google.com/test/rich-results",
+        "https://support.google.com/webmasters/answer/7445569?hl=en"
+      ],
+      "sourceQuote": "Primary docs describe it as 'The official Google tool for testing your structured data to see which Google rich results can be generated,' define rich results as experiences 'that go beyond the standard blue link' (carousels, images, non-textual elements), and confirm URL testing plus arbitrary code-snippet testing with 'rerun the test by clicking Run test as often as you like.' Merges claims [20], [22], [23], [24].",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-116",
+      "text": "The Schema Markup Validator validates all schema.org-based structured data embedded in web pages without applying Google feature-specific warnings, distinguishing it from the Rich Results Test.",
+      "topic": "Structured Data",
+      "confidence": "high",
+      "sourceId": "source-146",
+      "sourceKey": "developers-google63",
+      "sourceUrl": "https://developers.google.com/search/docs/appearance/structured-data",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/appearance/structured-data"
+      ],
+      "sourceQuote": "Primary doc describes it verbatim: 'Validate all Schema.org-based structured data that's embedded in web pages, without Google feature specific warnings,' contrasted with the feature-specific Rich Results Test.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-117",
+      "text": "Google Search Console's Rich Results reports show a sample of the structured data found on a site and its validity, letting owners see how many valid/invalid items Google found, understand the critical and non-critical issues causing invalidity, and verify that fixes are working.",
+      "topic": "Structured Data",
+      "confidence": "high",
+      "sourceId": "source-145",
+      "sourceKey": "support-google8",
+      "sourceUrl": "https://support.google.com/webmasters/answer/7552505?hl=en",
+      "allSourceUrls": [
+        "https://support.google.com/webmasters/answer/7552505?hl=en"
+      ],
+      "sourceQuote": "Search Console Help states the reports 'show structured data (and its validity) found on your site' as 'a sample of detected items to help assess the quality,' and enumerate identifying valid/invalid item counts, understanding 'critical and non-critical issues causing your structured data items to be invalid,' and checking 'if your fixes... are working as expected.' Merges claims [18] and [19].",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-118",
+      "text": "A single sitemap file is limited to 50MB uncompressed or 50,000 URLs in any supported format; larger sites must split into multiple sitemaps and can optionally use a sitemap index file, which itself may reference up to 50,000 individual sitemaps.",
+      "topic": "Sitemaps & Logs",
+      "confidence": "high",
+      "sourceId": "source-156",
+      "sourceKey": "developers-google70",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap",
+        "https://developers.google.com/search/docs/crawling-indexing/sitemaps/large-sitemaps"
+      ],
+      "sourceQuote": "Google's build-sitemap doc states verbatim: 'All formats limit a single sitemap to 50MB (uncompressed) or 50,000 URLs... If you have a larger file or more URLs, you must break your sitemap into multiple sitemaps. You can optionally create a sitemap index file.' The large-sitemaps doc adds: 'A sitemap index file may have up to 50,000 loc tags' and 'If you have a sitemap that exceeds the size limits, you'll need to split up your large sitemap into multiple sitemaps.' These are stable, uncontested protocol limits (sitemaps.org matches).",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-119",
+      "text": "Google only uses the lastmod value if it is consistently and verifiably accurate (e.g., verifiable by comparing to the page's actual last modification); inaccurate or inconsistent lastmod values are disregarded.",
+      "topic": "Sitemaps & Logs",
+      "confidence": "high",
+      "sourceId": "source-156",
+      "sourceKey": "developers-google70",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap"
+      ],
+      "sourceQuote": "Google states verbatim: 'Google uses the lastmod value if it's consistently and verifiably (for example by comparing to the last modification of the page) accurate.' The conditional phrasing implies Google disregards values it cannot verify — the widely-cited basis for the 'accurate or ignored' guidance.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-120",
+      "text": "Sitemaps should include only the canonical URLs you want shown in Google's search results, because Google generally shows canonical URLs in its results.",
+      "topic": "Sitemaps & Logs",
+      "confidence": "high",
+      "sourceId": "source-156",
+      "sourceKey": "developers-google70",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap"
+      ],
+      "sourceQuote": "Google's build-sitemap doc: 'Include the URLs in your sitemap that you want to see in Google's search results. Google generally shows the canonical URLs in its search results.' This is the primary-source basis for the best practice of listing only canonical, indexable URLs.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-121",
+      "text": "Sitemaps can be submitted three ways: via the Search Console Sitemaps report, via the Search Console API, or by adding a Sitemap directive in robots.txt. The robots.txt sitemap URL must be a fully-qualified (absolute) URL because Google does not assume or check http/https/www/non-www alternates.",
+      "topic": "Sitemaps & Logs",
+      "confidence": "high",
+      "sourceId": "source-156",
+      "sourceKey": "developers-google70",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap",
+        "https://developers.google.com/search/docs/crawling-indexing/robots/create-robots-txt"
+      ],
+      "sourceQuote": "build-sitemap lists all three methods verbatim ('Submit a sitemap in Search Console using the Sitemaps report... Use the Search Console API to programmatically submit... Insert the following line anywhere in your robots.txt file... Sitemap: https://example.com/my_sitemap.xml'). The robots.txt doc states: 'The sitemap URL must be a fully-qualified URL; Google doesn't assume or check http/https/www.non-www alternates.' The robots.txt Sitemap field is an open standard (sitemaps.org) supported by Google and Bing.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-122",
+      "text": "Sitemap extensions for image, video, and news are supported. Image sitemaps can be standalone or embedded in an existing sitemap, with up to 1,000 image:image tags per URL entry. Video sitemaps require per-video tags (thumbnail_loc, title, description [max 2048 chars], and either content_loc or player_loc — content_loc recommended). News sitemaps are capped at 1,000 news:news tags per sitemap (lower than the general 50,000 limit).",
+      "topic": "Sitemaps & Logs",
+      "confidence": "high",
+      "sourceId": "source-152",
+      "sourceKey": "developers-google66",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/image-sitemaps",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/sitemaps/image-sitemaps",
+        "https://developers.google.com/search/docs/crawling-indexing/sitemaps/video-sitemaps",
+        "https://developers.google.com/search/docs/crawling-indexing/sitemaps/news-sitemap"
+      ],
+      "sourceQuote": "Image doc: 'You can create a separate image sitemap or add image sitemap tags to your existing sitemap... Each url tag can contain up to 1,000 image:image tags.' Video doc requires thumbnail_loc/title/description (max 2048 chars) plus content_loc OR player_loc, and states 'We recommend that you provide the video:content_loc tag, if possible.' News doc: 'a news sitemap can contain up to 1,000 news:news tags... If there are more than 1,000... split your sitemap into several smaller sitemaps.'",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-123",
+      "text": "Multiple sitemap extensions (image, news, video, hreflang) can be combined in a single sitemap by adding each extension's tags one after another to the same URL entry; the order of extension tags after the loc tag does not matter.",
+      "topic": "Sitemaps & Logs",
+      "confidence": "high",
+      "sourceId": "source-155",
+      "sourceKey": "developers-google69",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/combine-sitemap-extensions",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/sitemaps/combine-sitemap-extensions"
+      ],
+      "sourceQuote": "Google's combine-sitemap-extensions doc: 'To combine extensions, add the tags from whatever sitemap extensions you're using, one after the other, to the appropriate url tag' and 'The order of the extension in the sitemap is irrelevant after the loc tag.' A worked example combines news, video, and hreflang in one URL entry.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-124",
+      "text": "Crawl budget is determined by two elements: the crawl capacity limit (maximum simultaneous parallel connections plus the delay between fetches, which fluctuates with site responsiveness and server errors) and crawl demand (driven by perceived inventory, popularity, and staleness). Absent guidance from the site owner, Google tries to crawl all or most URLs it knows about, which is how low-value URLs consume budget.",
+      "topic": "Sitemaps & Logs",
+      "confidence": "high",
+      "sourceId": "source-16",
+      "sourceKey": "developers-google9",
+      "sourceUrl": "https://developers.google.com/crawling/docs/crawl-budget",
+      "allSourceUrls": [
+        "https://developers.google.com/crawling/docs/crawl-budget"
+      ],
+      "sourceQuote": "Google's crawl-budget doc defines crawl capacity limit as 'the maximum number of simultaneous parallel connections that Google can use to crawl a site, as well as the time delay between fetches,' adjusting with site health. Crawl demand factors are perceived inventory, popularity, and staleness: 'Without guidance from you, Google tries to crawl all or most of the URLs that it knows about on your site.'",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-125",
+      "text": "Low-value URL categories — duplicate/differently-sorted pages, infinite-scroll duplicates, and soft 404 errors — waste crawl budget and should be consolidated or eliminated. Server log analysis reveals this waste, plus crawl frequency, crawl errors, and unexpected crawling.",
+      "topic": "Sitemaps & Logs",
+      "confidence": "high",
+      "sourceId": "source-16",
+      "sourceKey": "developers-google9",
+      "sourceUrl": "https://developers.google.com/crawling/docs/crawl-budget",
+      "allSourceUrls": [
+        "https://developers.google.com/crawling/docs/crawl-budget"
+      ],
+      "sourceQuote": "Google's crawl-budget doc lists 'infinite scrolling pages that duplicate information on linked pages, or differently sorted versions of the same page' as things to block, and 'Eliminate soft 404 errors. soft 404 pages will continue to be crawled, and waste your budget.' Consequence: 'If Google spends too much time crawling URLs that it shouldn't, Google's crawlers might decide that it's not worth the time to look at the rest of your site.'",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-126",
+      "text": "To verify a Googlebot request manually, run a reverse DNS lookup on the accessing IP (via the host command), confirm the resulting domain ends in googlebot.com, google.com, or googleusercontent.com, then run a forward DNS lookup on that domain and confirm it resolves back to the original accessing IP (bidirectional verification).",
+      "topic": "Sitemaps & Logs",
+      "confidence": "high",
+      "sourceId": "source-79",
+      "sourceKey": "developers-google39",
+      "sourceUrl": "https://developers.google.com/crawling/docs/crawlers-fetchers/verify-google-requests",
+      "allSourceUrls": [
+        "https://developers.google.com/crawling/docs/crawlers-fetchers/verify-google-requests",
+        "https://developers.google.com/search/docs/crawling-indexing/verifying-googlebot",
+        "https://support.google.com/webmasters/answer/80553"
+      ],
+      "sourceQuote": "All three primary Google pages state the identical procedure: reverse DNS lookup on the accessing IP, verify the domain is 'either googlebot.com, google.com, or googleusercontent.com,' then a forward DNS lookup confirming it resolves back to the original IP. Example given: host 66.249.66.1 -> crawl-66-249-66-1.googlebot.com -> resolves back to 66.249.66.1.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-127",
+      "text": "For automated/large-scale verification, Google publishes JSON files of crawler IP ranges in CIDR notation, segmented by crawler type — common-crawlers.json (Googlebot), special-crawlers.json (e.g. AdsBot), and user-triggered-fetchers files — that operators can match crawler IPs against.",
+      "topic": "Sitemaps & Logs",
+      "confidence": "high",
+      "sourceId": "source-79",
+      "sourceKey": "developers-google39",
+      "sourceUrl": "https://developers.google.com/crawling/docs/crawlers-fetchers/verify-google-requests",
+      "allSourceUrls": [
+        "https://developers.google.com/crawling/docs/crawlers-fetchers/verify-google-requests",
+        "https://developers.google.com/search/docs/crawling-indexing/verifying-googlebot",
+        "https://support.google.com/webmasters/answer/80553"
+      ],
+      "sourceQuote": "Google publishes common-crawlers.json ('Standard crawlers like Googlebot'), special-crawlers.json ('Specialized crawlers such as AdsBot'), and user-triggered-fetchers.json. Docs state the recommended method for large-scale lookups is to 'match the crawler's IP address to the lists of Google crawlers' and fetchers' IP ranges' and 'The IP addresses in the JSON files are represented in CIDR format' (e.g. 66.249.64.0/19). Files are at developers.google.com/static/crawling/ipranges/. Corroborated by Search Engine Journal, Search Engine Land, MERJ.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-128",
+      "text": "Search Console's Crawl Stats report complements log analysis by showing aggregated Googlebot crawl data: total crawl requests (successful or not), total download size, and average response time as totals and over-time charts, grouped by response code, crawled file type, crawl purpose (Discovery vs Refresh), and Googlebot type. It also provides example URL lists and a host-status view for availability issues (robots.txt fetch, DNS, server connectivity).",
+      "topic": "Sitemaps & Logs",
+      "confidence": "high",
+      "sourceId": "source-133",
+      "sourceKey": "developers-google57",
+      "sourceUrl": "https://developers.google.com/search/blog/2020/11/search-console-crawl-stats-report",
+      "allSourceUrls": [
+        "https://developers.google.com/search/blog/2020/11/search-console-crawl-stats-report",
+        "https://support.google.com/webmasters/answer/9679690"
+      ],
+      "sourceQuote": "The Search Central blog and Crawl Stats Help doc describe the report showing 'Total number of requests grouped by response code, crawled file type, crawl purpose, and Googlebot type' plus over-time charts for total requests, total download size, and average response time. Total crawl requests is defined as 'the total number of crawl requests issued for URLs on your site, whether successful or not.' The report also surfaces file-type/size breakdowns, example URL lists, and a host status view for availability issues — aggregated data that complements the raw, per-request detail of server logs.",
+      "verification": "deep-research 3-vote (survived)"
     }
   ],
   "dropped": [

@@ -84,6 +84,23 @@ function checkOnPageMeta() {
   if (!/<meta\s+name=["']description["']\s+content=["'][^"']+["']/i.test(h)) err(f, "missing non-empty meta description");
 }
 
+// ── sitemap.xml ──────────────────────────────────────────────────────────────
+function checkSitemap() {
+  const f = "sitemap.xml", h = read(f);
+  if (!/xmlns\s*=\s*["']http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9["']/.test(h))
+    err(f, "missing sitemaps.org 0.9 namespace on <urlset>");
+  const locs = [...h.matchAll(/<loc>\s*(https?:\/\/[^<\s]+)\s*<\/loc>/gi)];
+  if (!locs.length) err(f, "no <loc> URLs found");
+  // rough well-formedness: every opened non-self-closing tag is closed
+  for (const tag of ["urlset", "url", "loc"]) {
+    const open = (h.match(new RegExp(`<${tag}[\\s>]`, "g")) || []).length;
+    const close = (h.match(new RegExp(`</${tag}>`, "g")) || []).length;
+    if (open !== close) err(f, `unbalanced <${tag}> (${open} open / ${close} close)`);
+  }
+  for (const m of h.matchAll(/<lastmod>([^<]*)<\/lastmod>/gi))
+    if (!/^\d{4}-\d{2}-\d{2}([T ].*)?$/.test(m[1].trim())) err(f, `lastmod not W3C date: "${m[1]}"`);
+}
+
 // ── redirects.conf ───────────────────────────────────────────────────────────
 function checkRedirects() {
   const f = "redirects.conf";
@@ -103,6 +120,7 @@ const checks = [
   ["hreflang.html", checkHreflang],
   ["on-page-meta.html", checkOnPageMeta],
   ["redirects.conf", checkRedirects],
+  ["sitemap.xml", checkSitemap],
 ];
 for (const [file, fn] of checks) {
   if (!existsSync(S(file))) { err(file, "sample file missing"); continue; }

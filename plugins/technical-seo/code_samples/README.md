@@ -19,10 +19,11 @@ the skill's verify-on-use rule).
 
 | Sample | Guide section |
 |--------|---------------|
-| [`robots.txt`](robots.txt) | [#s0 Crawling & indexing](../docs/GUIDE.md#s0) |
+| [`robots.txt`](robots.txt) | [#s0 Crawling & indexing](../docs/GUIDE.md#s0), [#s7 Sitemaps & logs](../docs/GUIDE.md#s7) |
 | [`canonical-and-noindex.html`](canonical-and-noindex.html) | [#s0 Crawling & indexing](../docs/GUIDE.md#s0), [#s5 Diagnosing indexing](../docs/GUIDE.md#s5) |
 | [`rendering-decision.txt`](rendering-decision.txt) | [#s1 Rendering & performance](../docs/GUIDE.md#s1) |
-| [`structured-data.jsonld`](structured-data.jsonld) | [#s2 Architecture & structured data](../docs/GUIDE.md#s2) |
 | [`redirects.conf`](redirects.conf) | [#s3 Migrations, i18n & diagnostics](../docs/GUIDE.md#s3) |
 | [`hreflang.html`](hreflang.html) | [#s3 Migrations, i18n & diagnostics](../docs/GUIDE.md#s3) |
 | [`on-page-meta.html`](on-page-meta.html) | [#s4 On-page & content](../docs/GUIDE.md#s4) |
+| [`structured-data.jsonld`](structured-data.jsonld) | [#s6 Structured data](../docs/GUIDE.md#s6) |
+| [`sitemap.xml`](sitemap.xml) | [#s7 Sitemaps, logs & crawl diagnostics](../docs/GUIDE.md#s7) |

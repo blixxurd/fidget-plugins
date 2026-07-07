@@ -14,10 +14,12 @@ adversarially-verified claim ledger — lives in [`../raw_outputs/`](../raw_outp
 
 - [0. Crawling & indexing](#s0)
 - [1. Rendering & page performance](#s1)
-- [2. Site architecture & structured data](#s2)
+- [2. Site architecture & internal linking](#s2)
 - [3. Migrations, internationalization & diagnostics](#s3)
 - [4. On-page & content](#s4)
 - [5. Diagnosing indexing problems](#s5)
+- [6. Structured data](#s6)
+- [7. Sitemaps, logs & crawl diagnostics](#s7)
 - [Quick decision cheat-sheet](#quick-decision-cheat-sheet) · [Top anti-patterns](#top-anti-patterns) · [Sources](#sources)
 
 > Stable anchors: each numbered section has a short id (`#s0`…) that survives title edits.
@@ -132,11 +134,10 @@ content only exists for Search after render. Prefer server-side or static render
 ---
 
 <a id="s2"></a>
-## 2. Site architecture & structured data
+## 2. Site architecture & internal linking
 
 **Principle.** Google infers structure from **crawlable `<a href>` links, not URL path depth**; keep
-URLs clean, contain faceted/infinite spaces, and treat structured data as rich-result *eligibility*
-(not ranking) whose supported types change.
+URLs clean and contain faceted/infinite spaces. (Structured data has its own section — see §6.)
 
 **Key practices**
 
@@ -160,12 +161,8 @@ URLs clean, contain faceted/infinite spaces, and treat structured data as rich-r
   `?page=n`) with its own self-referencing canonical (never canonical every page to page 1, never put
   the page number in a fragment), and interlink pages with plain `<a href>` anchors so Googlebot can
   discover them (it won't trigger "load more" / infinite scroll). ([pagination][developers-google22])
-- **Structured data = rich-result eligibility, not ranking.** Use schema.org/JSON-LD so Google can
-  render rich results — but **validate the specific type against the source**, because Google
-  deprecates features. Recently sunset: the **practice-problem** type (removed Jan 2026) and the **FAQ**
-  rich result (deprecated May 2026, docs removed June 2026). ([rich-results gallery][developers-google26])
 
-→ Code: `code_samples/structured-data.jsonld`
+> Structured data lives in §6; sitemaps and crawl diagnostics in §7.
 
 ---
 
@@ -298,6 +295,86 @@ crawled≠indexed][developers-google9])
 
 ---
 
+<a id="s6"></a>
+## 6. Structured data
+
+**Principle.** Structured data makes a page **eligible** for rich results (it is not a ranking factor);
+use **JSON-LD**, mark up only content that's actually on the page, and include every **required
+property** for the type — then test before shipping, because Google retires features.
+
+**Key practices**
+
+- **Use JSON-LD.** Google recommends it as the easiest format to implement and maintain at scale, over
+  microdata/RDFa. ([intro to structured data][developers-google28])
+- **Quality policy: mark up what's visible.** Don't mark up content that isn't visible to users, don't
+  create empty pages just to hold structured data, and **include all required properties** — a type is
+  only rich-result-eligible if its required properties are present. ([intro to structured data][developers-google28])
+- **Required properties for the common types:**
+  - **Product** (product snippet): `name` plus at least one of `review`, `aggregateRating`, or
+    `offers`. ([product snippet][developers-google58])
+  - **Product** (merchant/shopping listing): a nested **`Offer`** with `price` > 0 and a 3-letter
+    ISO 4217 `priceCurrency`. ([merchant listing][developers-google59])
+  - **BreadcrumbList:** ≥ 2 `ListItem`s, each with an integer `position` and a `name` (the last item's
+    `item` URL is optional — Google uses the page URL). ([breadcrumb][developers-google60])
+  - **Organization:** no required properties; add what's relevant and use the **most specific**
+    subtype (e.g. `OnlineStore`, a `LocalBusiness` subtype). ([organization][developers-google61])
+  - **Recipe:** `recipeIngredient`, `recipeInstructions`, `cookTime`, `recipeYield`, `recipeCategory`,
+    `recipeCuisine`, `nutrition`. ([schema.org/Recipe][schema])
+- **Test before shipping, then monitor.** The **Rich Results Test** checks which Google rich results
+  your markup is eligible for (live URL or pasted code, editable/re-testable); the **Schema Markup
+  Validator** validates *all* schema.org markup without Google-feature warnings; Search Console's
+  **Rich Results reports** show valid/invalid item counts, the issues causing invalidity, and let you
+  verify fixes. ([Rich Results Test / validator][developers-google63]; [Search Console rich-results reports][support-google8])
+
+> **RECENT CHANGE.** Several rich results were retired: **How-To** docs removed Sep 14, 2023;
+> **practice problems** deprecated Nov 5, 2025 (phased out from Search/Console/Rich Results Test by
+> Jan 2026); **FAQ** restricted to authoritative gov/health sites in 2023, then fully removed — not
+> shown from May 7, 2026, docs/tooling removed June 15, 2026. Don't invest in a type without confirming
+> it's still supported. ([Search updates changelog][developers-google7])
+
+→ Code: `code_samples/structured-data.jsonld`
+
+---
+
+<a id="s7"></a>
+## 7. Sitemaps, logs & crawl diagnostics
+
+**Principle.** Sitemaps are a **discovery hint** listing your canonical, indexable URLs; **server logs**
+are ground truth for how Googlebot actually spends crawl budget. Use both alongside the Crawl Stats
+report.
+
+**Key practices**
+
+- **Sitemap limits:** one file ≤ **50 MB uncompressed** and ≤ **50,000 URLs**; beyond that, split and
+  use a **sitemap index** (itself up to 50,000 sitemaps). ([build a sitemap][developers-google70])
+- **List only canonical, indexable URLs** you want in results — not parameter/duplicate/noindex URLs.
+  ([build a sitemap][developers-google70])
+- **`<lastmod>` must be truthful.** Google only uses it when it's **consistently and verifiably
+  accurate**; if it can't be trusted (e.g. every URL shows today), Google ignores it. ([build a sitemap][developers-google70])
+- **Submit** via the Search Console Sitemaps report, the Search Console API, or a **`Sitemap:`
+  directive in robots.txt** — the robots.txt sitemap URL must be **fully-qualified** (Google doesn't
+  guess http/https/www variants). ([build a sitemap][developers-google70])
+- **Extensions** for image (≤ 1,000 `image:image` per URL), video (needs `thumbnail_loc`, `title`,
+  `description` ≤ 2048 chars, and `content_loc` or `player_loc`), and news (≤ 1,000 `news:news` per
+  file) can be **combined in one sitemap** — order after `<loc>` doesn't matter.
+  ([image sitemaps][developers-google66]; [combine extensions][developers-google69])
+- **Log-file analysis** shows what Search Console can't: exactly which URLs Googlebot fetches and how
+  often, exposing crawl-budget waste on low-value URLs (duplicate/sorted variants, infinite-scroll
+  dupes, soft 404s) to consolidate or block. ([crawl budget][developers-google9])
+- **Verify Googlebot before trusting a log line.** Manually: reverse-DNS the IP (`host`), confirm the
+  hostname ends in `googlebot.com` / `google.com` / `googleusercontent.com`, then forward-DNS it back
+  to the same IP (bidirectional). At scale: match against Google's published **CIDR IP-range JSON**
+  (`common-crawlers.json`, `special-crawlers.json`, user-triggered). Spoofed user-agents are common,
+  so this matters. ([verify Googlebot][developers-google39])
+- **Crawl Stats report** complements logs with aggregated data — total requests, download size, average
+  response time, grouped by response code, file type, purpose (Discovery vs Refresh), and Googlebot
+  type, plus a **host-status** view for robots.txt/DNS/connectivity availability issues.
+  ([Crawl Stats report][developers-google57])
+
+→ Code: `code_samples/sitemap.xml`, `code_samples/robots.txt`
+
+---
+
 <a id="quick-decision-cheat-sheet"></a>
 ## Quick decision cheat-sheet
 
@@ -309,6 +386,9 @@ crawled≠indexed][developers-google9])
 | Rendering strategy for indexable content | SSR or static/SSG (not CSR, not dynamic rendering) | JS content needs render; SSG has best crawl efficiency; dynamic rendering is deprecated ([dynamic rendering][developers-google14]; [Vercel][vercel]) |
 | Core Web Vitals to hit | LCP ≤ 2.5 s · INP ≤ 200 ms · CLS ≤ 0.1 (75th pct, field data) | The "good" thresholds Google's page-experience signals use ([defining CWV thresholds][web4]) |
 | A page won't index | Read its Page Indexing status, then fix per that status | Crawled ≠ indexed; each status has a specific cause ([indexing report][support-google4]) |
+| Structured data format | JSON-LD | Google recommends it; easiest to maintain; validate with the Rich Results Test ([intro][developers-google28]) |
+| Sitemap too big | Split at 50k URLs / 50 MB, use a sitemap index | Hard protocol limits ([build sitemap][developers-google70]) |
+| Is this really Googlebot in my logs? | Bidirectional reverse+forward DNS, or match CIDR IP JSON | User-agents are spoofed; verify before trusting ([verify Googlebot][developers-google39]) |
 | Pagination markup | Unique `?page=n` + self-canonical + `<a href>` links | Google dropped `rel=next/prev`; won't trigger infinite scroll ([pagination][developers-google22]) |
 | Container for faceted URLs | `robots.txt` disallow | More effective long-term than canonical/nofollow for crawl control ([faceted nav][developers-google21]) |
 | Redirect type for a move | 301 / 308, direct to final URL, kept ≥ 1 year | Permanent redirects pass canonical signal; chains and short lifetimes lose it ([site move][developers-google32]) |
@@ -359,7 +439,6 @@ per-claim verbatim quotes and 3-vote verification live in
 [developers-google21]: https://developers.google.com/search/docs/crawling-indexing/crawling-managing-faceted-navigation
 [developers-google22]: https://developers.google.com/search/docs/specialty/ecommerce/pagination-and-incremental-page-loading
 [developers-google23]: https://developers.google.com/search/docs/specialty/ecommerce/help-google-understand-your-ecommerce-site-structure
-[developers-google26]: https://developers.google.com/search/docs/appearance/structured-data/search-gallery
 [developers-google32]: https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes
 [developers-google33]: https://developers.google.com/search/docs/crawling-indexing/site-move-no-url-changes
 [developers-google34]: https://developers.google.com/search/docs/crawling-indexing/301-redirects
@@ -388,3 +467,16 @@ per-claim verbatim quotes and 3-vote verification live in
 [support-google5]: https://support.google.com/webmasters/answer/13144973?hl=en
 [support-google6]: https://support.google.com/webmasters/answer/9012289?hl=en
 [support-google7]: https://support.google.com/webmasters/answer/12482179?hl=en
+[developers-google28]: https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data
+[developers-google58]: https://developers.google.com/search/docs/appearance/structured-data/product-snippet
+[developers-google59]: https://developers.google.com/search/docs/appearance/structured-data/merchant-listing
+[developers-google60]: https://developers.google.com/search/docs/appearance/structured-data/breadcrumb
+[developers-google61]: https://developers.google.com/search/docs/appearance/structured-data/organization
+[schema]: https://schema.org/Recipe
+[developers-google63]: https://developers.google.com/search/docs/appearance/structured-data
+[support-google8]: https://support.google.com/webmasters/answer/7552505?hl=en
+[developers-google70]: https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap
+[developers-google66]: https://developers.google.com/search/docs/crawling-indexing/sitemaps/image-sitemaps
+[developers-google69]: https://developers.google.com/search/docs/crawling-indexing/sitemaps/combine-sitemap-extensions
+[developers-google39]: https://developers.google.com/crawling/docs/crawlers-fetchers/verify-google-requests
+[developers-google57]: https://developers.google.com/search/blog/2020/11/search-console-crawl-stats-report

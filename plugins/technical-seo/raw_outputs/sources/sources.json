@@ -1338,5 +1338,335 @@
     "quality": "primary",
     "angle": "Indexing Diagnosis",
     "claims": 3
+  },
+  {
+    "key": "searchenginejournal9",
+    "id": "source-134",
+    "file": "raw_outputs/sources/source-134.md",
+    "url": "https://www.searchenginejournal.com/google-updates-structured-data-guidance-to-clarify-supported-formats/478544/",
+    "title": "searchenginejournal.com",
+    "quality": "secondary",
+    "angle": "format recommendation",
+    "claims": 3
+  },
+  {
+    "key": "schemavalidator",
+    "id": "source-135",
+    "file": "raw_outputs/sources/source-135.md",
+    "url": "https://schemavalidator.org/guides/microdata-vs-json-ld",
+    "title": "schemavalidator.org",
+    "quality": "blog",
+    "angle": "format recommendation",
+    "claims": 4
+  },
+  {
+    "key": "rishikc",
+    "id": "source-136",
+    "file": "raw_outputs/sources/source-136.md",
+    "url": "https://rishikc.com/articles/structured-data-formats-compared-microdata-jsonld-rdfa-2026/",
+    "title": "rishikc.com",
+    "quality": "blog",
+    "angle": "format recommendation",
+    "claims": 4
+  },
+  {
+    "key": "structured-context",
+    "id": "source-137",
+    "file": "raw_outputs/sources/source-137.md",
+    "url": "https://www.structured-context.com/foundations/microdata-vs-rdfa-vs-json-ld/",
+    "title": "structured-context.com",
+    "quality": "blog",
+    "angle": "format recommendation",
+    "claims": 3
+  },
+  {
+    "key": "developers-google58",
+    "id": "source-138",
+    "file": "raw_outputs/sources/source-138.md",
+    "url": "https://developers.google.com/search/docs/appearance/structured-data/product-snippet",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "practitioner/implementation",
+    "claims": 5
+  },
+  {
+    "key": "developers-google59",
+    "id": "source-139",
+    "file": "raw_outputs/sources/source-139.md",
+    "url": "https://developers.google.com/search/docs/appearance/structured-data/merchant-listing",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "practitioner/implementation",
+    "claims": 5
+  },
+  {
+    "key": "developers-google60",
+    "id": "source-140",
+    "file": "raw_outputs/sources/source-140.md",
+    "url": "https://developers.google.com/search/docs/appearance/structured-data/breadcrumb",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "practitioner/implementation",
+    "claims": 5
+  },
+  {
+    "key": "developers-google61",
+    "id": "source-141",
+    "file": "raw_outputs/sources/source-141.md",
+    "url": "https://developers.google.com/search/docs/appearance/structured-data/organization",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "practitioner/implementation",
+    "claims": 5
+  },
+  {
+    "key": "schema",
+    "id": "source-142",
+    "file": "raw_outputs/sources/source-142.md",
+    "url": "https://schema.org/Recipe",
+    "title": "schema.org",
+    "quality": "primary",
+    "angle": "practitioner/implementation",
+    "claims": 4
+  },
+  {
+    "key": "searchenginejournal10",
+    "id": "source-143",
+    "file": "raw_outputs/sources/source-143.md",
+    "url": "https://www.searchenginejournal.com/google-deprecates-practice-problem-structured-data-in-search/560076/",
+    "title": "searchenginejournal.com",
+    "quality": "secondary",
+    "angle": "recent changes/deprecation",
+    "claims": 4
+  },
+  {
+    "key": "developers-google62",
+    "id": "source-144",
+    "file": "raw_outputs/sources/source-144.md",
+    "url": "https://developers.google.com/search/docs/appearance/structured-data/faqpage",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "recent changes/deprecation",
+    "claims": 3
+  },
+  {
+    "key": "support-google8",
+    "id": "source-145",
+    "file": "raw_outputs/sources/source-145.md",
+    "url": "https://support.google.com/webmasters/answer/7552505?hl=en",
+    "title": "support.google.com",
+    "quality": "primary",
+    "angle": "testing/monitoring",
+    "claims": 4
+  },
+  {
+    "key": "developers-google63",
+    "id": "source-146",
+    "file": "raw_outputs/sources/source-146.md",
+    "url": "https://developers.google.com/search/docs/appearance/structured-data",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "testing/monitoring",
+    "claims": 3
+  },
+  {
+    "key": "search-google",
+    "id": "source-147",
+    "file": "raw_outputs/sources/source-147.md",
+    "url": "https://search.google.com/test/rich-results",
+    "title": "search.google.com",
+    "quality": "primary",
+    "angle": "testing/monitoring",
+    "claims": 4
+  },
+  {
+    "key": "support-google9",
+    "id": "source-148",
+    "file": "raw_outputs/sources/source-148.md",
+    "url": "https://support.google.com/webmasters/answer/7445569?hl=en",
+    "title": "support.google.com",
+    "quality": "primary",
+    "angle": "testing/monitoring",
+    "claims": 5
+  },
+  {
+    "key": "developers-google64",
+    "id": "source-149",
+    "file": "raw_outputs/sources/source-149.md",
+    "url": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/large-sitemaps",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "broad/primary — Google sitemap docs",
+    "claims": 5
+  },
+  {
+    "key": "developers-google65",
+    "id": "source-150",
+    "file": "raw_outputs/sources/source-150.md",
+    "url": "https://developers.google.com/search/docs/crawling-indexing/robots/create-robots-txt",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "practitioner/implementation — sitemap submission & contents",
+    "claims": 3
+  },
+  {
+    "key": "postaffiliatepro",
+    "id": "source-151",
+    "file": "raw_outputs/sources/source-151.md",
+    "url": "https://www.postaffiliatepro.com/faq/xml-sitemap-pages-include/",
+    "title": "postaffiliatepro.com",
+    "quality": "blog",
+    "angle": "practitioner/implementation — sitemap submission & contents",
+    "claims": 5
+  },
+  {
+    "key": "developers-google66",
+    "id": "source-152",
+    "file": "raw_outputs/sources/source-152.md",
+    "url": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/image-sitemaps",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "sitemap extensions",
+    "claims": 5
+  },
+  {
+    "key": "developers-google67",
+    "id": "source-153",
+    "file": "raw_outputs/sources/source-153.md",
+    "url": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/video-sitemaps",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "sitemap extensions",
+    "claims": 4
+  },
+  {
+    "key": "developers-google68",
+    "id": "source-154",
+    "file": "raw_outputs/sources/source-154.md",
+    "url": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/news-sitemap",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "sitemap extensions",
+    "claims": 4
+  },
+  {
+    "key": "developers-google69",
+    "id": "source-155",
+    "file": "raw_outputs/sources/source-155.md",
+    "url": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/combine-sitemap-extensions",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "sitemap extensions",
+    "claims": 3
+  },
+  {
+    "key": "developers-google70",
+    "id": "source-156",
+    "file": "raw_outputs/sources/source-156.md",
+    "url": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "sitemap extensions",
+    "claims": 5
+  },
+  {
+    "key": "digitalapplied",
+    "id": "source-157",
+    "file": "raw_outputs/sources/source-157.md",
+    "url": "https://www.digitalapplied.com/blog/log-file-analysis-technical-seo-2026-crawl-budget-reference",
+    "title": "digitalapplied.com",
+    "quality": "blog",
+    "angle": "log-file analysis — Googlebot crawl data & crawl budget",
+    "claims": 5
+  },
+  {
+    "key": "adamhodson",
+    "id": "source-158",
+    "file": "raw_outputs/sources/source-158.md",
+    "url": "https://www.adamhodson.com/log-file-analysis-to-find-wasted-crawl-budget/",
+    "title": "adamhodson.com",
+    "quality": "blog",
+    "angle": "log-file analysis — Googlebot crawl data & crawl budget",
+    "claims": 4
+  },
+  {
+    "key": "support-google10",
+    "id": "source-159",
+    "file": "raw_outputs/sources/source-159.md",
+    "url": "https://support.google.com/webmasters/answer/80553",
+    "title": "support.google.com",
+    "quality": "primary",
+    "angle": "log-file analysis — Googlebot crawl data & crawl budget",
+    "claims": 4
+  },
+  {
+    "key": "developers-google71",
+    "id": "source-160",
+    "file": "raw_outputs/sources/source-160.md",
+    "url": "https://developers.google.com/search/docs/crawling-indexing/verifying-googlebot",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "authoritative — verifying Googlebot & Crawl Stats comparison",
+    "claims": 4
+  },
+  {
+    "key": "linkedin1",
+    "id": "source-161",
+    "file": "raw_outputs/sources/source-161.md",
+    "url": "https://www.linkedin.com/posts/garyillyes_the-lastmod-element-in-sitemaps-is-a-signal-activity-7198704853777285120-2-Se/",
+    "title": "linkedin.com",
+    "quality": "primary",
+    "angle": "Google engineer statements / recent guidance",
+    "claims": 3
+  },
+  {
+    "key": "ppc1",
+    "id": "source-162",
+    "file": "raw_outputs/sources/source-162.md",
+    "url": "https://ppc.land/google-search-last-modified-date-in-sitemaps-still-considered-a-signal-for-activity/",
+    "title": "ppc.land",
+    "quality": "secondary",
+    "angle": "Google engineer statements / recent guidance",
+    "claims": 5
+  },
+  {
+    "key": "searchenginejournal11",
+    "id": "source-163",
+    "file": "raw_outputs/sources/source-163.md",
+    "url": "https://www.searchenginejournal.com/googles-john-mueller-there-is-no-benchmark-for-crawl-budget/348382/",
+    "title": "searchenginejournal.com",
+    "quality": "secondary",
+    "angle": "Google engineer statements / recent guidance",
+    "claims": 3
+  },
+  {
+    "key": "seroundtable7",
+    "id": "source-164",
+    "file": "raw_outputs/sources/source-164.md",
+    "url": "https://www.seroundtable.com/google-googlebot-to-crawl-less-37156.html",
+    "title": "seroundtable.com",
+    "quality": "secondary",
+    "angle": "Google engineer statements / recent guidance",
+    "claims": 4
+  },
+  {
+    "key": "seroundtable8",
+    "id": "source-165",
+    "file": "raw_outputs/sources/source-165.md",
+    "url": "https://www.seroundtable.com/googlebot-ip-addresses-32402.html",
+    "title": "seroundtable.com",
+    "quality": "secondary",
+    "angle": "Google engineer statements / recent guidance",
+    "claims": 4
+  },
+  {
+    "key": "support-google11",
+    "id": "source-166",
+    "file": "raw_outputs/sources/source-166.md",
+    "url": "https://support.google.com/webmasters/answer/9679690",
+    "title": "support.google.com",
+    "quality": "",
+    "angle": "Sitemaps & Logs",
+    "claims": 0
   }
 ]

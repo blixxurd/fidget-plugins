@@ -1,101 +1,57 @@
 # Findings digest
 
-## Theme: Indexing Diagnosis
+## Theme: Sitemaps & Logs
 
-**Research question:** What are the current (2025–2026) statuses in the Google Search Console "Page indexing" (Index Coverage) report, and how does an experienced technical SEO diagnose why a page is not indexed? For each common reason, explain what it means and how to fix it: "Crawled - currently not indexed", "Discovered - currently not indexed", "Duplicate without user-selected canonical", "Duplicate, Google chose different canonical than user", "Excluded by 'noindex' tag", "Blocked by robots.txt", "Soft 404", "Not found (404)", "Page with redirect", "Alternate page with proper canonical tag", "Blocked due to unauthorized request (401)". Also cover the URL Inspection Tool (live test, view crawled page, request indexing) and the Crawl Stats report for diagnosis. Prioritize primary sources: Google Search Central documentation and Google Search Console Help.
+**Research question:** What are the current (2025–2026) best practices for XML sitemaps and server log-file analysis in technical SEO? For XML sitemaps cover: the format and size limits (50,000 URLs and 50MB uncompressed per sitemap file, sitemap index files for larger sites), correct use of the lastmod tag (must be accurate or Google ignores it), what to include (only canonical, indexable URLs), submission via Search Console and robots.txt Sitemap directive, and sitemap extensions (image, video, news). For log-file analysis cover: what Googlebot crawl data in server logs reveals (crawl frequency, crawl budget waste on low-value URLs, discovery of crawl errors and unexpected crawling), how to verify Googlebot by reverse DNS / Google's published IP ranges, and how log analysis complements the Search Console Crawl Stats report. Prioritize primary sources: Google Search Central documentation and Google engineer statements.
 
-**Summary.** Synthesis step was skipped or failed — returning 22 verified claims unmerged.
+**Summary.** Current (2025-2026) Google best practices for XML sitemaps and log-file analysis are well-documented across Google Search Central's primary sources. For sitemaps: a single file is capped at 50MB uncompressed or 50,000 URLs (a sitemap index can reference up to 50,000 individual sitemaps), sitemaps should contain only canonical URLs you want in search results, and Google only honors the lastmod tag if it is consistently and verifiably accurate. Sitemaps can be submitted three ways — Search Console's Sitemaps report, the Search Console API, or a robots.txt Sitemap directive (with a fully-qualified URL) — and extensions for image (up to 1,000 images per URL), video, and news (capped at 1,000 news tags per sitemap) can be combined in one file. For log analysis: server logs reveal how Googlebot spends crawl budget (governed by crawl capacity limit and crawl demand), exposing waste on low-value URLs (duplicates, faceted/sorted variants, soft 404s); Googlebot should be verified via bidirectional reverse-then-forward DNS (domains ending in googlebot.com, google.com, or googleusercontent.com) or by matching against Google's published CIDR IP-range JSON files, and this data complements Search Console's aggregated Crawl Stats report.
 
 ## Confirmed findings (survived 3-vote verification)
 
-### [0] Being crawled does not guarantee indexing; each crawled page is separately evaluated for index suitability.
+### [0] A single sitemap file is limited to 50MB uncompressed or 50,000 URLs in any supported format; larger sites must split into multiple sitemaps and can optionally use a sitemap index file, which itself may reference up to 50,000 individual sitemaps.
+Confidence: high · Sources: [developers-google70] [developers-google64]
+Evidence: Google's build-sitemap doc states verbatim: 'All formats limit a single sitemap to 50MB (uncompressed) or 50,000 URLs... If you have a larger file or more URLs, you must break your sitemap into multiple sitemaps. You can optionally create a sitemap index file.' The large-sitemaps doc adds: 'A sitemap index file may have up to 50,000 loc tags' and 'If you have a sitemap that exceeds the size limits, you'll need to split up your large sitemap into multiple sitemaps.' These are stable, uncontested protocol limits (sitemaps.org matches).
+
+### [1] Google only uses the lastmod value if it is consistently and verifiably accurate (e.g., verifiable by comparing to the page's actual last modification); inaccurate or inconsistent lastmod values are disregarded.
+Confidence: high · Sources: [developers-google70]
+Evidence: Google states verbatim: 'Google uses the lastmod value if it's consistently and verifiably (for example by comparing to the last modification of the page) accurate.' The conditional phrasing implies Google disregards values it cannot verify — the widely-cited basis for the 'accurate or ignored' guidance.
+
+### [2] Sitemaps should include only the canonical URLs you want shown in Google's search results, because Google generally shows canonical URLs in its results.
+Confidence: high · Sources: [developers-google70]
+Evidence: Google's build-sitemap doc: 'Include the URLs in your sitemap that you want to see in Google's search results. Google generally shows the canonical URLs in its search results.' This is the primary-source basis for the best practice of listing only canonical, indexable URLs.
+
+### [3] Sitemaps can be submitted three ways: via the Search Console Sitemaps report, via the Search Console API, or by adding a Sitemap directive in robots.txt. The robots.txt sitemap URL must be a fully-qualified (absolute) URL because Google does not assume or check http/https/www/non-www alternates.
+Confidence: high · Sources: [developers-google70] [developers-google65]
+Evidence: build-sitemap lists all three methods verbatim ('Submit a sitemap in Search Console using the Sitemaps report... Use the Search Console API to programmatically submit... Insert the following line anywhere in your robots.txt file... Sitemap: https://example.com/my_sitemap.xml'). The robots.txt doc states: 'The sitemap URL must be a fully-qualified URL; Google doesn't assume or check http/https/www.non-www alternates.' The robots.txt Sitemap field is an open standard (sitemaps.org) supported by Google and Bing.
+
+### [4] Sitemap extensions for image, video, and news are supported. Image sitemaps can be standalone or embedded in an existing sitemap, with up to 1,000 image:image tags per URL entry. Video sitemaps require per-video tags (thumbnail_loc, title, description [max 2048 chars], and either content_loc or player_loc — content_loc recommended). News sitemaps are capped at 1,000 news:news tags per sitemap (lower than the general 50,000 limit).
+Confidence: high · Sources: [developers-google66] [developers-google67] [developers-google68]
+Evidence: Image doc: 'You can create a separate image sitemap or add image sitemap tags to your existing sitemap... Each url tag can contain up to 1,000 image:image tags.' Video doc requires thumbnail_loc/title/description (max 2048 chars) plus content_loc OR player_loc, and states 'We recommend that you provide the video:content_loc tag, if possible.' News doc: 'a news sitemap can contain up to 1,000 news:news tags... If there are more than 1,000... split your sitemap into several smaller sitemaps.'
+
+### [5] Multiple sitemap extensions (image, news, video, hreflang) can be combined in a single sitemap by adding each extension's tags one after another to the same URL entry; the order of extension tags after the loc tag does not matter.
+Confidence: high · Sources: [developers-google69]
+Evidence: Google's combine-sitemap-extensions doc: 'To combine extensions, add the tags from whatever sitemap extensions you're using, one after the other, to the appropriate url tag' and 'The order of the extension in the sitemap is irrelevant after the loc tag.' A worked example combines news, video, and hreflang in one URL entry.
+
+### [6] Crawl budget is determined by two elements: the crawl capacity limit (maximum simultaneous parallel connections plus the delay between fetches, which fluctuates with site responsiveness and server errors) and crawl demand (driven by perceived inventory, popularity, and staleness). Absent guidance from the site owner, Google tries to crawl all or most URLs it knows about, which is how low-value URLs consume budget.
 Confidence: high · Sources: [developers-google9]
-Evidence: Not every page that is crawled will necessarily be indexed. After crawling, each page must be evaluated, consolidated, and assessed to determine its suitability for the index.
+Evidence: Google's crawl-budget doc defines crawl capacity limit as 'the maximum number of simultaneous parallel connections that Google can use to crawl a site, as well as the time delay between fetches,' adjusting with site health. Crawl demand factors are perceived inventory, popularity, and staleness: 'Without guidance from you, Google tries to crawl all or most of the URLs that it knows about on your site.'
 
-### [1] A soft 404 error occurs when a URL returns a page telling the user it does not exist while also returning a 200 (success) HTTP status code, and such pages are excluded from search results.
-Confidence: high · Sources: [developers-google54]
-Evidence: A soft 404 occurs "when a URL that returns a page telling the user that the page does not exist and also a 200 (success) status code."
+### [7] Low-value URL categories — duplicate/differently-sorted pages, infinite-scroll duplicates, and soft 404 errors — waste crawl budget and should be consolidated or eliminated. Server log analysis reveals this waste, plus crawl frequency, crawl errors, and unexpected crawling.
+Confidence: high · Sources: [developers-google9]
+Evidence: Google's crawl-budget doc lists 'infinite scrolling pages that duplicate information on linked pages, or differently sorted versions of the same page' as things to block, and 'Eliminate soft 404 errors. soft 404 pages will continue to be crawled, and waste your budget.' Consequence: 'If Google spends too much time crawling URLs that it shouldn't, Google's crawlers might decide that it's not worth the time to look at the rest of your site.'
 
-### [2] The Crawl Stats report is Google's primary diagnostic tool for showing Googlebot's crawling history and revealing when Google encountered availability issues on a site.
-Confidence: high · Sources: [developers-google54]
-Evidence: Crawl Stats Report: The primary diagnostic tool shows Googlebot's crawling history. "The report shows when Google encountered availability issues on your site."
+### [8] To verify a Googlebot request manually, run a reverse DNS lookup on the accessing IP (via the host command), confirm the resulting domain ends in googlebot.com, google.com, or googleusercontent.com, then run a forward DNS lookup on that domain and confirm it resolves back to the original accessing IP (bidirectional verification).
+Confidence: high · Sources: [developers-google39] [developers-google71] [support-google10]
+Evidence: All three primary Google pages state the identical procedure: reverse DNS lookup on the accessing IP, verify the domain is 'either googlebot.com, google.com, or googleusercontent.com,' then a forward DNS lookup confirming it resolves back to the original IP. Example given: host 66.249.66.1 -> crawl-66-249-66-1.googlebot.com -> resolves back to 66.249.66.1.
 
-### [3] Google's 'Crawled - currently not indexed' status means the page was crawled but not indexed, and Google advises against resubmitting the URL for crawling.
-Confidence: high · Sources: [support-google4]
-Evidence: The page was crawled by Google but not indexed. It may or may not be indexed in the future; no need to resubmit this URL for crawling.
+### [9] For automated/large-scale verification, Google publishes JSON files of crawler IP ranges in CIDR notation, segmented by crawler type — common-crawlers.json (Googlebot), special-crawlers.json (e.g. AdsBot), and user-triggered-fetchers files — that operators can match crawler IPs against.
+Confidence: high · Sources: [developers-google39] [developers-google71] [support-google10]
+Evidence: Google publishes common-crawlers.json ('Standard crawlers like Googlebot'), special-crawlers.json ('Specialized crawlers such as AdsBot'), and user-triggered-fetchers.json. Docs state the recommended method for large-scale lookups is to 'match the crawler's IP address to the lists of Google crawlers' and fetchers' IP ranges' and 'The IP addresses in the JSON files are represented in CIDR format' (e.g. 66.249.64.0/19). Files are at developers.google.com/static/crawling/ipranges/. Corroborated by Search Engine Journal, Search Engine Land, MERJ.
 
-### [4] 'Discovered - currently not indexed' means Google found the URL but has not crawled it yet, typically because crawling it was expected to overload the site, so the crawl was rescheduled.
-Confidence: high · Sources: [support-google4]
-Evidence: The page was found by Google, but not crawled yet. Typically, Google wanted to crawl the URL but this was expected to overload the site; therefore Google rescheduled the crawl.
+### [10] Search Console's Crawl Stats report complements log analysis by showing aggregated Googlebot crawl data: total crawl requests (successful or not), total download size, and average response time as totals and over-time charts, grouped by response code, crawled file type, crawl purpose (Discovery vs Refresh), and Googlebot type. It also provides example URL lists and a host-status view for availability issues (robots.txt fetch, DNS, server connectivity).
+Confidence: high · Sources: [developers-google57] [support-google11]
+Evidence: The Search Central blog and Crawl Stats Help doc describe the report showing 'Total number of requests grouped by response code, crawled file type, crawl purpose, and Googlebot type' plus over-time charts for total requests, total download size, and average response time. Total crawl requests is defined as 'the total number of crawl requests issued for URLs on your site, whether successful or not.' The report also surfaces file-type/size breakdowns, example URL lists, and a host status view for availability issues — aggregated data that complements the raw, per-request detail of server logs.
 
-### [5] 'Soft 404' means the page returns a user-friendly 'not found' message to users but responds with a non-404 (e.g., 200) HTTP status code rather than a proper 404.
-Confidence: high · Sources: [support-google4]
-Evidence: The page request returns what we think is a soft 404 response. This means that it returns a user-friendly 'not found' message but not a 404 HTTP response code.
+## Caveats
 
-### [6] 'Duplicate, Google chose different canonical than user' means the page declares itself canonical but Google indexed a different URL it considers a better canonical instead.
-Confidence: high · Sources: [support-google4]
-Evidence: This page is marked as canonical for a set of pages, but Google thinks another URL makes a better canonical. Google has indexed the page that we consider canonical rather than this one.
-
-### [7] Even when a site owner explicitly designates a canonical page, Google may select a different canonical URL, for reasons such as content quality, which produces the GSC status 'Duplicate, Google chose different canonical than user'.
-Confidence: high · Sources: [developers-google55]
-Evidence: Even if you explicitly designate a canonical page, Google might choose a different canonical for various reasons, such as the quality of the content.
-
-### [8] To diagnose which URL Google treats as canonical for a given page, Google recommends using the URL Inspection tool in Search Console.
-Confidence: high · Sources: [developers-google55]
-Evidence: The page recommends using the URL Inspection tool to determine which page Google considers canonical.
-
-### [9] The noindex directive can be implemented either as an HTML <meta> tag (e.g. <meta name="robots" content="noindex">) or as an HTTP response header (X-Robots-Tag: noindex), the latter being useful for non-HTML resources like PDFs.
-Confidence: high · Sources: [developers-google2]
-Evidence: `noindex` is a rule set with either a `<meta>` tag or HTTP response header and is used to prevent indexing content by search engines that support the `noindex` rule, such as Google.
-
-### [10] For a noindex rule to work, the page must NOT be blocked by robots.txt, because a crawler blocked from the page never sees the noindex directive.
-Confidence: high · Sources: [developers-google2]
-Evidence: For the `noindex` rule to be effective, the page or resource **must not** be blocked by a robots.txt file, and it has to be otherwise accessible to the crawler.
-
-### [11] A page in the "Blocked by robots.txt" status is prevented from being crawled and probably won't appear in Google Search results; if it does appear, the result won't include a description.
-Confidence: high · Sources: [support-google5]
-Evidence: probably won't appear in Google Search results ... won't include a description
-
-### [12] Verified site owners diagnose robots.txt blocking by using the URL Inspection tool in Search Console and checking the Page indexing section status for the URL.
-Confidence: high · Sources: [support-google5]
-Evidence: Access the URL Inspection tool in Search Console / Inspect the URL from your Google search result / Check the "Page indexing" section status
-
-### [13] To fix the block, use a robots.txt validator to identify which rule is blocking the page, then remove or modify that blocking rule per robots.txt syntax (or consult the hosting provider's documentation for platforms like Wix, Joomla, or Drupal).
-Confidence: high · Sources: [support-google5]
-Evidence: use a robots.txt validator to identify which rule is blocking your page ... Remove or modify the blocking rule according to robots.txt syntax guidelines
-
-### [14] A robots.txt file controls crawler access to URLs but is not a mechanism to keep a page out of Google's index; noindex or password protection is required to prevent indexing.
-Confidence: high · Sources: [developers-google3]
-Evidence: it is not a mechanism for keeping a web page out of Google. To keep a web page out of Google, block indexing with `noindex` or password-protect the page.
-
-### [15] A URL disallowed in robots.txt can still be indexed by Google if it is linked from other sites, even though Google won't crawl the blocked content.
-Confidence: high · Sources: [developers-google3]
-Evidence: A page that's disallowed in robots.txt can still be indexed if linked to from other sites. While Google won't crawl or index the content blocked by a robots.txt file, we might still find and index a disallowed URL if it is linked from other places on the web.
-
-### [16] The URL Inspection tool provides information about Google's indexed version of a specific page and lets you test whether a URL might be indexable.
-Confidence: high · Sources: [support-google6]
-Evidence: The URL Inspection tool provides information about Google's indexed version of a specific page, and also allows you to test whether a URL might be indexable.
-
-### [17] The live test feature checks the current page for indexing issues and structured data and is useful for confirming a fix, but a positive result does not guarantee appearance in Search results.
-Confidence: high · Sources: [support-google6]
-Evidence: Run a live test of a URL in your property to check for indexing issues, structured data, and more.
-
-### [18] After fixing a page problem, the URL Inspection Tool lets you re-verify the fix by clicking 'Test Live URL', which runs a real-time test whose results are less comprehensive than the indexed Google information but useful for confirming fixes.
-Confidence: high · Sources: [support-google7]
-Evidence: The results are not as comprehensive as the Google index information, but the live test is useful when fixing a problem on a page.
-
-### [19] Once indexing issues are resolved, the technical SEO can use the 'Request indexing' button to tell Google the page has changed and prompt another indexing attempt.
-Confidence: high · Sources: [support-google7]
-Evidence: click **Request indexing** to tell Google that the page has changed and is ready for another index attempt.
-
-### [20] The URL Inspection Tool's 'View crawled page' / 'View tested page' function exposes the fetched HTML, HTTP requests and responses, and a screenshot of how Googlebot renders the page.
-Confidence: high · Sources: [support-google7]
-Evidence: click **View crawled page** or **View tested page**
-
-### [21] To request a recrawl of a small number of individual URLs, use the URL Inspection tool's request indexing feature; you must be an owner or full user of the Search Console property to do so.
-Confidence: high · Sources: [developers-google56]
-Evidence: To request a crawl of individual URLs, use the URL Inspection tool... You must be an owner or full user of the Search Console property to be able to request indexing.
-
-## Refuted claims (for transparency)
-
-- "The tool reports one of three top-level index statuses: 'URL is on Google', 'URL is on Google, but has issues', or 'URL is not on Google'." (https://support.google.com/webmasters/answer/9012289?hl=en, vote 0-3)
+- All 25 claims are backed by Google's own primary documentation (Search Central docs, Search Console Help, and the 2020 Search Central blog) and passed unanimous 3-0 adversarial verification, so confidence is uniformly high. Two time-sensitivity notes: (1) The crawl-verification and crawler-IP-range docs have recently been reorganized under a new developers.google.com/crawling/ path, with the older developers.google.com/search/docs/crawling-indexing/ URLs still live as mirrors — URL paths may shift again, though the substance is stable. (2) The Crawl Stats report description leans partly on a 2020 blog post; while corroborated by the current Help doc, specific UI groupings could evolve. The 50MB/50,000-URL sitemap limits and the bidirectional-DNS verification method are long-standing and stable. Secondary sources (Search Engine Journal, Search Engine Land, MERJ, Rank Math) were used only as corroboration, never as sole support. No claim about log-file analysis mechanics comes from Google recommending a specific log-analysis tool — Google documents crawl budget, Googlebot verification, and Crawl Stats, but the practice of parsing raw server logs is an SEO-industry technique built on top of those primitives rather than a Google-prescribed workflow.
