@@ -3,9 +3,11 @@
 - **URL:** https://web.dev/explore/learn-core-web-vitals
 - **Citation key:** [web8]
 - **Quality:** primary
-- **Angle/theme:** Core Web Vitals
-- **Retrieval:** STUB — full primary text not captured by deep-research. Run the WebFetch enrichment pass to paste the extracted source text below.
+- **Retrieval:** Verified primary quotes captured by deep-research 3-vote verification (below).
 
 ---
 
-_(source text goes here)_
+## Supporting quotes for verified claims
+
+- **Claim:** The three Core Web Vitals metrics are Largest Contentful Paint (LCP), Cumulative Layout Shift (CLS), and Interaction to Next Paint (INP).
+  - **Quote:** “Largest Contentful Paint (LCP) ... Cumulative Layout Shift (CLS) ... Interaction to Next Paint (INP)”

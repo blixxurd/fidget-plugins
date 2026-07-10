@@ -60,16 +60,6 @@
     "claims": 5
   },
   {
-    "key": "developers-google6",
-    "id": "source-06",
-    "file": "raw_outputs/sources/source-06.md",
-    "url": "https://developers.google.com/search/blog/2026/03/crawler-blog-post",
-    "title": "developers.google.com",
-    "quality": "unreliable",
-    "angle": "Google engineer statements and recent changes",
-    "claims": 0
-  },
-  {
     "key": "developers-google7",
     "id": "source-07",
     "file": "raw_outputs/sources/source-07.md",
@@ -90,76 +80,6 @@
     "claims": 5
   },
   {
-    "key": "stanventures",
-    "id": "source-09",
-    "file": "raw_outputs/sources/source-09.md",
-    "url": "https://www.stanventures.com/news/crawl-budget-in-2025-why-speed-now-matters-more-than-site-size-2816/",
-    "title": "stanventures.com",
-    "quality": "unreliable",
-    "angle": "Google engineer statements and recent changes",
-    "claims": 0
-  },
-  {
-    "key": "mieco",
-    "id": "source-10",
-    "file": "raw_outputs/sources/source-10.md",
-    "url": "https://mieco.io/blog/technical-seo/why-googles-crawl-limit-clarification-demands-a-rethink-of-your-crawl-budget-strategy",
-    "title": "mieco.io",
-    "quality": "blog",
-    "angle": "Google engineer statements and recent changes",
-    "claims": 5
-  },
-  {
-    "key": "searchenginejournal",
-    "id": "source-11",
-    "file": "raw_outputs/sources/source-11.md",
-    "url": "https://www.searchenginejournal.com/googles-crawling-priorities-insights-from-analyst-gary-illyes/512876/",
-    "title": "searchenginejournal.com",
-    "quality": "secondary",
-    "angle": "Google engineer statements and recent changes",
-    "claims": 4
-  },
-  {
-    "key": "blogs-bing",
-    "id": "source-12",
-    "file": "raw_outputs/sources/source-12.md",
-    "url": "https://blogs.bing.com/webmaster/July-2025/Keeping-Content-Discoverable-with-Sitemaps-in-AI-Powered-Search",
-    "title": "blogs.bing.com",
-    "quality": "primary",
-    "angle": "Bing and non-Google crawler guidance",
-    "claims": 5
-  },
-  {
-    "key": "bing",
-    "id": "source-13",
-    "file": "raw_outputs/sources/source-13.md",
-    "url": "https://www.bing.com/webmasters/help/webmaster-guidelines-30fba23a",
-    "title": "bing.com",
-    "quality": "unreliable",
-    "angle": "Bing and non-Google crawler guidance",
-    "claims": 0
-  },
-  {
-    "key": "blogs-bing1",
-    "id": "source-14",
-    "file": "raw_outputs/sources/source-14.md",
-    "url": "https://blogs.bing.com/webmaster/June-2025/Start-Using-Bing-Webmaster-Tools-to-Improve-Your-Site-Visibility",
-    "title": "blogs.bing.com",
-    "quality": "primary",
-    "angle": "Bing and non-Google crawler guidance",
-    "claims": 5
-  },
-  {
-    "key": "bing1",
-    "id": "source-15",
-    "file": "raw_outputs/sources/source-15.md",
-    "url": "https://www.bing.com/webmasters/help/crawl-control-55a30303",
-    "title": "bing.com",
-    "quality": "unreliable",
-    "angle": "Bing and non-Google crawler guidance",
-    "claims": 0
-  },
-  {
     "key": "developers-google9",
     "id": "source-16",
     "file": "raw_outputs/sources/source-16.md",
@@ -168,86 +88,6 @@
     "quality": "primary",
     "angle": "Practitioner implementation — crawl budget and index coverage at scale",
     "claims": 5
-  },
-  {
-    "key": "sitebulb",
-    "id": "source-17",
-    "file": "raw_outputs/sources/source-17.md",
-    "url": "https://sitebulb.com/resources/guides/how-to-optimize-your-crawl-budget-insights-from-top-technical-seo-experts/",
-    "title": "sitebulb.com",
-    "quality": "blog",
-    "angle": "Practitioner implementation — crawl budget and index coverage at scale",
-    "claims": 5
-  },
-  {
-    "key": "searchengineland",
-    "id": "source-18",
-    "file": "raw_outputs/sources/source-18.md",
-    "url": "https://searchengineland.com/guide/faceted-navigation",
-    "title": "searchengineland.com",
-    "quality": "secondary",
-    "angle": "Practitioner implementation — crawl budget and index coverage at scale",
-    "claims": 5
-  },
-  {
-    "key": "oncrawl",
-    "id": "source-19",
-    "file": "raw_outputs/sources/source-19.md",
-    "url": "https://www.oncrawl.com/technical-seo/managing-faceted-navigation-scale/",
-    "title": "oncrawl.com",
-    "quality": "blog",
-    "angle": "Practitioner implementation — crawl budget and index coverage at scale",
-    "claims": 5
-  },
-  {
-    "key": "searchenginejournal1",
-    "id": "source-20",
-    "file": "raw_outputs/sources/source-20.md",
-    "url": "https://www.searchenginejournal.com/canonical-and-noindex-at-same-time/528501/",
-    "title": "searchenginejournal.com",
-    "quality": "secondary",
-    "angle": "Contrarian/edge cases — directive conflicts and myths",
-    "claims": 4
-  },
-  {
-    "key": "searchenginejournal2",
-    "id": "source-21",
-    "file": "raw_outputs/sources/source-21.md",
-    "url": "https://www.searchenginejournal.com/google-explains-why-urls-blocked-by-robots-txt-can-still-be-indexed/579634/",
-    "title": "searchenginejournal.com",
-    "quality": "secondary",
-    "angle": "Contrarian/edge cases — directive conflicts and myths",
-    "claims": 5
-  },
-  {
-    "key": "developers-google10",
-    "id": "source-22",
-    "file": "raw_outputs/sources/source-22.md",
-    "url": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview",
-    "title": "developers.google.com",
-    "quality": "",
-    "angle": "Crawling & Indexing",
-    "claims": 0
-  },
-  {
-    "key": "developers-google11",
-    "id": "source-23",
-    "file": "raw_outputs/sources/source-23.md",
-    "url": "https://developers.google.com/search/docs/crawling-indexing/javascript",
-    "title": "developers.google.com",
-    "quality": "",
-    "angle": "Crawling & Indexing",
-    "claims": 0
-  },
-  {
-    "key": "developers-google12",
-    "id": "source-24",
-    "file": "raw_outputs/sources/source-24.md",
-    "url": "https://developers.google.com/crawling/docs/changelog",
-    "title": "developers.google.com",
-    "quality": "",
-    "angle": "Crawling & Indexing",
-    "claims": 0
   },
   {
     "key": "developers-google13",
@@ -330,16 +170,6 @@
     "claims": 5
   },
   {
-    "key": "web2",
-    "id": "source-33",
-    "file": "raw_outputs/sources/source-33.md",
-    "url": "https://web.dev/client-side-rendering-of-html-and-interactivity",
-    "title": "web.dev",
-    "quality": "primary",
-    "angle": "rendering-architecture-guidance",
-    "claims": 5
-  },
-  {
     "key": "developers-google17",
     "id": "source-34",
     "file": "raw_outputs/sources/source-34.md",
@@ -360,16 +190,6 @@
     "claims": 4
   },
   {
-    "key": "developers-google18",
-    "id": "source-36",
-    "file": "raw_outputs/sources/source-36.md",
-    "url": "https://developers.google.com/search/blog/2023/05/introducing-inp",
-    "title": "developers.google.com",
-    "quality": "primary",
-    "angle": "core-web-vitals-ranking",
-    "claims": 5
-  },
-  {
     "key": "web4",
     "id": "source-37",
     "file": "raw_outputs/sources/source-37.md",
@@ -378,86 +198,6 @@
     "quality": "primary",
     "angle": "core-web-vitals-ranking",
     "claims": 5
-  },
-  {
-    "key": "support-google",
-    "id": "source-38",
-    "file": "raw_outputs/sources/source-38.md",
-    "url": "https://support.google.com/webmasters/answer/9205520",
-    "title": "support.google.com",
-    "quality": "primary",
-    "angle": "core-web-vitals-ranking",
-    "claims": 5
-  },
-  {
-    "key": "seroundtable",
-    "id": "source-39",
-    "file": "raw_outputs/sources/source-39.md",
-    "url": "https://www.seroundtable.com/google-search-indexes-javascript-37827.html",
-    "title": "seroundtable.com",
-    "quality": "secondary",
-    "angle": "google-engineer-statements",
-    "claims": 5
-  },
-  {
-    "key": "searchenginejournal3",
-    "id": "source-40",
-    "file": "raw_outputs/sources/source-40.md",
-    "url": "https://www.searchenginejournal.com/googles-martin-splitt-reveals-3-javascript-seo-mistakes-fixes/543302/",
-    "title": "searchenginejournal.com",
-    "quality": "secondary",
-    "angle": "google-engineer-statements",
-    "claims": 4
-  },
-  {
-    "key": "seroundtable1",
-    "id": "source-41",
-    "file": "raw_outputs/sources/source-41.md",
-    "url": "https://www.seroundtable.com/google-ranking-drop-core-web-vitals-38297.html",
-    "title": "seroundtable.com",
-    "quality": "secondary",
-    "angle": "google-engineer-statements",
-    "claims": 5
-  },
-  {
-    "key": "searchenginejournal4",
-    "id": "source-42",
-    "file": "raw_outputs/sources/source-42.md",
-    "url": "https://www.searchenginejournal.com/google-search-central-apac-2025-everything-from-day-two/551941/",
-    "title": "searchenginejournal.com",
-    "quality": "secondary",
-    "angle": "google-engineer-statements",
-    "claims": 2
-  },
-  {
-    "key": "thegray",
-    "id": "source-43",
-    "file": "raw_outputs/sources/source-43.md",
-    "url": "https://thegray.company/blog/diagnosing-common-javascript-seo-issues",
-    "title": "thegray.company",
-    "quality": "blog",
-    "angle": "practitioner-implementation-audit",
-    "claims": 4
-  },
-  {
-    "key": "sitebulb1",
-    "id": "source-44",
-    "file": "raw_outputs/sources/source-44.md",
-    "url": "https://sitebulb.com/resources/guides/advanced-seo-guide-to-rendering-how-to-debug-test-control-what-google-sees/",
-    "title": "sitebulb.com",
-    "quality": "secondary",
-    "angle": "practitioner-implementation-audit",
-    "claims": 5
-  },
-  {
-    "key": "web5",
-    "id": "source-45",
-    "file": "raw_outputs/sources/source-45.md",
-    "url": "https://web.dev/articles/inp",
-    "title": "web.dev",
-    "quality": "",
-    "angle": "Rendering & Performance",
-    "claims": 0
   },
   {
     "key": "developers-google19",
@@ -510,36 +250,6 @@
     "claims": 5
   },
   {
-    "key": "developers-google24",
-    "id": "source-51",
-    "file": "raw_outputs/sources/source-51.md",
-    "url": "https://developers.google.com/crawling/docs/faceted-navigation",
-    "title": "developers.google.com",
-    "quality": "primary",
-    "angle": "faceted-nav-and-pagination",
-    "claims": 5
-  },
-  {
-    "key": "searchengineland1",
-    "id": "source-52",
-    "file": "raw_outputs/sources/source-52.md",
-    "url": "https://searchengineland.com/pagination-seo-what-you-need-to-know-453707",
-    "title": "searchengineland.com",
-    "quality": "secondary",
-    "angle": "faceted-nav-and-pagination",
-    "claims": 5
-  },
-  {
-    "key": "developers-google25",
-    "id": "source-53",
-    "file": "raw_outputs/sources/source-53.md",
-    "url": "https://developers.google.com/search/blog/2011/09/pagination-with-relnext-and-relprev",
-    "title": "developers.google.com",
-    "quality": "unreliable",
-    "angle": "faceted-nav-and-pagination",
-    "claims": 0
-  },
-  {
     "key": "developers-google26",
     "id": "source-54",
     "file": "raw_outputs/sources/source-54.md",
@@ -550,16 +260,6 @@
     "claims": 4
   },
   {
-    "key": "developers-google27",
-    "id": "source-55",
-    "file": "raw_outputs/sources/source-55.md",
-    "url": "https://developers.google.com/search/docs/appearance/structured-data/sd-policies",
-    "title": "developers.google.com",
-    "quality": "primary",
-    "angle": "structured-data-implementation",
-    "claims": 5
-  },
-  {
     "key": "developers-google28",
     "id": "source-56",
     "file": "raw_outputs/sources/source-56.md",
@@ -567,86 +267,6 @@
     "title": "developers.google.com",
     "quality": "primary",
     "angle": "structured-data-implementation",
-    "claims": 5
-  },
-  {
-    "key": "developers-google29",
-    "id": "source-57",
-    "file": "raw_outputs/sources/source-57.md",
-    "url": "https://developers.google.com/search/blog/2025/06/simplifying-search-results",
-    "title": "developers.google.com",
-    "quality": "primary",
-    "angle": "structured-data-implementation",
-    "claims": 5
-  },
-  {
-    "key": "seroundtable2",
-    "id": "source-58",
-    "file": "raw_outputs/sources/source-58.md",
-    "url": "https://www.seroundtable.com/google-search-console-deprecated-structured-data-40083.html",
-    "title": "seroundtable.com",
-    "quality": "secondary",
-    "angle": "structured-data-implementation",
-    "claims": 5
-  },
-  {
-    "key": "developers-google30",
-    "id": "source-59",
-    "file": "raw_outputs/sources/source-59.md",
-    "url": "https://developers.google.com/search/blog/2023/08/howto-faq-changes",
-    "title": "developers.google.com",
-    "quality": "unreliable",
-    "angle": "recent-deprecations-changes",
-    "claims": 0
-  },
-  {
-    "key": "developers-google31",
-    "id": "source-60",
-    "file": "raw_outputs/sources/source-60.md",
-    "url": "https://developers.google.com/search/blog/2024/10/sitelinks-search-box",
-    "title": "developers.google.com",
-    "quality": "primary",
-    "angle": "recent-deprecations-changes",
-    "claims": 5
-  },
-  {
-    "key": "searchenginejournal5",
-    "id": "source-61",
-    "file": "raw_outputs/sources/source-61.md",
-    "url": "https://www.searchenginejournal.com/google-drops-faq-rich-results-from-search/574429/",
-    "title": "searchenginejournal.com",
-    "quality": "secondary",
-    "angle": "recent-deprecations-changes",
-    "claims": 5
-  },
-  {
-    "key": "searchengineland2",
-    "id": "source-62",
-    "file": "raw_outputs/sources/source-62.md",
-    "url": "https://searchengineland.com/googles-biggest-crawling-challenges-are-faceted-navigation-action-parameters-and-more-468186",
-    "title": "searchengineland.com",
-    "quality": "unreliable",
-    "angle": "google-engineer-statements",
-    "claims": 0
-  },
-  {
-    "key": "linkedin",
-    "id": "source-63",
-    "file": "raw_outputs/sources/source-63.md",
-    "url": "https://www.linkedin.com/posts/garyillyes_crawling-december-faceted-navigation-google-activity-7277298377212530688-dRru",
-    "title": "linkedin.com",
-    "quality": "primary",
-    "angle": "google-engineer-statements",
-    "claims": 4
-  },
-  {
-    "key": "seroundtable3",
-    "id": "source-64",
-    "file": "raw_outputs/sources/source-64.md",
-    "url": "https://www.seroundtable.com/mueller-schema-helps-llms-google-40693.html",
-    "title": "seroundtable.com",
-    "quality": "secondary",
-    "angle": "google-engineer-statements",
     "claims": 5
   },
   {
@@ -680,26 +300,6 @@
     "claims": 5
   },
   {
-    "key": "seroundtable4",
-    "id": "source-68",
-    "file": "raw_outputs/sources/source-68.md",
-    "url": "https://www.seroundtable.com/google-domain-variants-site-moves-41527.html",
-    "title": "seroundtable.com",
-    "quality": "secondary",
-    "angle": "primary/migration-planning",
-    "claims": 5
-  },
-  {
-    "key": "ppc",
-    "id": "source-69",
-    "file": "raw_outputs/sources/source-69.md",
-    "url": "https://ppc.land/googles-site-move-guide-now-covers-www-and-non-www-domain-variants/",
-    "title": "ppc.land",
-    "quality": "secondary",
-    "angle": "primary/migration-planning",
-    "claims": 5
-  },
-  {
     "key": "developers-google34",
     "id": "source-70",
     "file": "raw_outputs/sources/source-70.md",
@@ -708,46 +308,6 @@
     "quality": "primary",
     "angle": "primary/redirect-strategy",
     "claims": 4
-  },
-  {
-    "key": "searchenginejournal6",
-    "id": "source-71",
-    "file": "raw_outputs/sources/source-71.md",
-    "url": "https://www.searchenginejournal.com/googles-john-mueller-recommends-less-than-5-hops-per-redirect-chain/344664/",
-    "title": "searchenginejournal.com",
-    "quality": "secondary",
-    "angle": "primary/redirect-strategy",
-    "claims": 3
-  },
-  {
-    "key": "searchenginejournal7",
-    "id": "source-72",
-    "file": "raw_outputs/sources/source-72.md",
-    "url": "https://www.searchenginejournal.com/google-keep-301-redirects-in-place-for-a-year/428998/",
-    "title": "searchenginejournal.com",
-    "quality": "secondary",
-    "angle": "primary/redirect-strategy",
-    "claims": 4
-  },
-  {
-    "key": "developers-google35",
-    "id": "source-73",
-    "file": "raw_outputs/sources/source-73.md",
-    "url": "https://developers.google.com/search/docs/crawling-indexing/http-network-errors",
-    "title": "developers.google.com",
-    "quality": "primary",
-    "angle": "primary/redirect-strategy",
-    "claims": 5
-  },
-  {
-    "key": "searchengineland3",
-    "id": "source-74",
-    "file": "raw_outputs/sources/source-74.md",
-    "url": "https://searchengineland.com/how-to-fix-the-page-with-redirect-error-in-google-search-console-450184",
-    "title": "searchengineland.com",
-    "quality": "secondary",
-    "angle": "primary/redirect-strategy",
-    "claims": 5
   },
   {
     "key": "developers-google36",
@@ -780,16 +340,6 @@
     "claims": 3
   },
   {
-    "key": "developers-google38",
-    "id": "source-78",
-    "file": "raw_outputs/sources/source-78.md",
-    "url": "https://developers.google.com/search/blog/2013/04/x-default-hreflang-for-international-pages",
-    "title": "developers.google.com",
-    "quality": "primary",
-    "angle": "primary/internationalization",
-    "claims": 2
-  },
-  {
     "key": "developers-google39",
     "id": "source-79",
     "file": "raw_outputs/sources/source-79.md",
@@ -798,56 +348,6 @@
     "quality": "primary",
     "angle": "practitioner/log-analysis",
     "claims": 4
-  },
-  {
-    "key": "developers-google40",
-    "id": "source-80",
-    "file": "raw_outputs/sources/source-80.md",
-    "url": "https://developers.google.com/search/docs/crawling-indexing/large-site-managing-crawl-budget?hl=en",
-    "title": "developers.google.com",
-    "quality": "primary",
-    "angle": "practitioner/log-analysis",
-    "claims": 5
-  },
-  {
-    "key": "searchengineland4",
-    "id": "source-81",
-    "file": "raw_outputs/sources/source-81.md",
-    "url": "https://searchengineland.com/guide/log-file-analysis",
-    "title": "searchengineland.com",
-    "quality": "secondary",
-    "angle": "practitioner/log-analysis",
-    "claims": 5
-  },
-  {
-    "key": "developers-google41",
-    "id": "source-82",
-    "file": "raw_outputs/sources/source-82.md",
-    "url": "https://developers.google.com/search/blog/2025/12/ai-powered-configuration",
-    "title": "developers.google.com",
-    "quality": "unreliable",
-    "angle": "tooling/audit-workflow-recency",
-    "claims": 0
-  },
-  {
-    "key": "developers-google42",
-    "id": "source-83",
-    "file": "raw_outputs/sources/source-83.md",
-    "url": "https://developers.google.com/search/blog/2025/04/san-hourly-data",
-    "title": "developers.google.com",
-    "quality": "primary",
-    "angle": "tooling/audit-workflow-recency",
-    "claims": 4
-  },
-  {
-    "key": "support-google3",
-    "id": "source-84",
-    "file": "raw_outputs/sources/source-84.md",
-    "url": "https://support.google.com/webmasters/answer/9679690?hl=en",
-    "title": "support.google.com",
-    "quality": "primary",
-    "angle": "tooling/audit-workflow-recency",
-    "claims": 5
   },
   {
     "key": "developers-google43",
@@ -930,46 +430,6 @@
     "claims": 5
   },
   {
-    "key": "seroundtable5",
-    "id": "source-93",
-    "file": "raw_outputs/sources/source-93.md",
-    "url": "https://www.seroundtable.com/google-search-quality-raters-guidelines-update-40092.html",
-    "title": "seroundtable.com",
-    "quality": "secondary",
-    "angle": "eeat-rater-guidelines",
-    "claims": 3
-  },
-  {
-    "key": "searchengineland5",
-    "id": "source-94",
-    "file": "raw_outputs/sources/source-94.md",
-    "url": "https://searchengineland.com/google-updates-search-quality-raters-guidelines-with-a-focus-on-spam-451073",
-    "title": "searchengineland.com",
-    "quality": "secondary",
-    "angle": "eeat-rater-guidelines",
-    "claims": 4
-  },
-  {
-    "key": "searchengineland6",
-    "id": "source-95",
-    "file": "raw_outputs/sources/source-95.md",
-    "url": "https://searchengineland.com/google-quality-raters-content-ai-generated-454161",
-    "title": "searchengineland.com",
-    "quality": "secondary",
-    "angle": "eeat-rater-guidelines",
-    "claims": 4
-  },
-  {
-    "key": "developers-google50",
-    "id": "source-96",
-    "file": "raw_outputs/sources/source-96.md",
-    "url": "https://developers.google.com/search/blog/2024/03/core-update-spam-policies",
-    "title": "developers.google.com",
-    "quality": "unreliable",
-    "angle": "helpful-content-core-absorption",
-    "claims": 0
-  },
-  {
     "key": "developers-google51",
     "id": "source-97",
     "file": "raw_outputs/sources/source-97.md",
@@ -977,86 +437,6 @@
     "title": "developers.google.com",
     "quality": "primary",
     "angle": "helpful-content-core-absorption",
-    "claims": 5
-  },
-  {
-    "key": "developers-google52",
-    "id": "source-98",
-    "file": "raw_outputs/sources/source-98.md",
-    "url": "https://developers.google.com/search/blog/2023/02/google-search-and-ai-content",
-    "title": "developers.google.com",
-    "quality": "primary",
-    "angle": "helpful-content-core-absorption",
-    "claims": 5
-  },
-  {
-    "key": "searchengineland7",
-    "id": "source-99",
-    "file": "raw_outputs/sources/source-99.md",
-    "url": "https://searchengineland.com/google-danny-sullivan-seo-for-ai-is-still-seo-466368",
-    "title": "searchengineland.com",
-    "quality": "secondary",
-    "angle": "engineer-statements-practitioner",
-    "claims": 5
-  },
-  {
-    "key": "seroundtable6",
-    "id": "source-100",
-    "file": "raw_outputs/sources/source-100.md",
-    "url": "https://www.seroundtable.com/google-danny-sullivan-seo-ai-40620.html",
-    "title": "seroundtable.com",
-    "quality": "secondary",
-    "angle": "engineer-statements-practitioner",
-    "claims": 5
-  },
-  {
-    "key": "searchenginejournal8",
-    "id": "source-101",
-    "file": "raw_outputs/sources/source-101.md",
-    "url": "https://www.searchenginejournal.com/h1-headings-for-google/406720/",
-    "title": "searchenginejournal.com",
-    "quality": "secondary",
-    "angle": "engineer-statements-practitioner",
-    "claims": 5
-  },
-  {
-    "key": "zyppy",
-    "id": "source-102",
-    "file": "raw_outputs/sources/source-102.md",
-    "url": "https://zyppy.com/seo/google-title-rewrite-study/",
-    "title": "zyppy.com",
-    "quality": "blog",
-    "angle": "skeptical-evidence-check",
-    "claims": 5
-  },
-  {
-    "key": "ahrefs",
-    "id": "source-103",
-    "file": "raw_outputs/sources/source-103.md",
-    "url": "https://ahrefs.com/blog/title-tags-study/",
-    "title": "ahrefs.com",
-    "quality": "secondary",
-    "angle": "skeptical-evidence-check",
-    "claims": 5
-  },
-  {
-    "key": "ipullrank",
-    "id": "source-104",
-    "file": "raw_outputs/sources/source-104.md",
-    "url": "https://ipullrank.com/google-algo-leak",
-    "title": "ipullrank.com",
-    "quality": "secondary",
-    "angle": "skeptical-evidence-check",
-    "claims": 5
-  },
-  {
-    "key": "kopp-online-marketing",
-    "id": "source-105",
-    "file": "raw_outputs/sources/source-105.md",
-    "url": "https://www.kopp-online-marketing.com/what-we-can-learn-from-doj-trial-and-api-leak-for-seo",
-    "title": "kopp-online-marketing.com",
-    "quality": "blog",
-    "angle": "skeptical-evidence-check",
     "claims": 5
   },
   {
@@ -1090,26 +470,6 @@
     "claims": 3
   },
   {
-    "key": "corewebvitals",
-    "id": "source-109",
-    "file": "raw_outputs/sources/source-109.md",
-    "url": "https://www.corewebvitals.io/core-web-vitals",
-    "title": "corewebvitals.io",
-    "quality": "blog",
-    "angle": "Core Web Vitals",
-    "claims": 5
-  },
-  {
-    "key": "workspacein",
-    "id": "source-110",
-    "file": "raw_outputs/sources/source-110.md",
-    "url": "https://workspacein.com/tools/core-web-vitals-explainer",
-    "title": "workspacein.com",
-    "quality": "secondary",
-    "angle": "Core Web Vitals",
-    "claims": 4
-  },
-  {
     "key": "web9",
     "id": "source-111",
     "file": "raw_outputs/sources/source-111.md",
@@ -1130,16 +490,6 @@
     "claims": 4
   },
   {
-    "key": "addyosmani",
-    "id": "source-113",
-    "file": "raw_outputs/sources/source-113.md",
-    "url": "https://addyosmani.com/blog/core-web-vitals/",
-    "title": "addyosmani.com",
-    "quality": "blog",
-    "angle": "Core Web Vitals",
-    "claims": 5
-  },
-  {
     "key": "web10",
     "id": "source-114",
     "file": "raw_outputs/sources/source-114.md",
@@ -1148,56 +498,6 @@
     "quality": "primary",
     "angle": "Core Web Vitals",
     "claims": 3
-  },
-  {
-    "key": "web11",
-    "id": "source-115",
-    "file": "raw_outputs/sources/source-115.md",
-    "url": "https://web.dev/articles/cls",
-    "title": "web.dev",
-    "quality": "primary",
-    "angle": "Core Web Vitals",
-    "claims": 5
-  },
-  {
-    "key": "web12",
-    "id": "source-116",
-    "file": "raw_outputs/sources/source-116.md",
-    "url": "https://web.dev/blog/cls-web-tooling",
-    "title": "web.dev",
-    "quality": "primary",
-    "angle": "Core Web Vitals",
-    "claims": 4
-  },
-  {
-    "key": "speedcurve",
-    "id": "source-117",
-    "file": "raw_outputs/sources/source-117.md",
-    "url": "https://www.speedcurve.com/blog/cls-windows-core-web-vitals/",
-    "title": "speedcurve.com",
-    "quality": "blog",
-    "angle": "Core Web Vitals",
-    "claims": 4
-  },
-  {
-    "key": "catchpoint",
-    "id": "source-118",
-    "file": "raw_outputs/sources/source-118.md",
-    "url": "https://www.catchpoint.com/core-web-vitals/cumulative-layout-shift",
-    "title": "catchpoint.com",
-    "quality": "secondary",
-    "angle": "Core Web Vitals",
-    "claims": 4
-  },
-  {
-    "key": "webvitals",
-    "id": "source-119",
-    "file": "raw_outputs/sources/source-119.md",
-    "url": "https://webvitals.dev/cls",
-    "title": "webvitals.dev",
-    "quality": "secondary",
-    "angle": "Core Web Vitals",
-    "claims": 5
   },
   {
     "key": "developers-google54",
@@ -1220,72 +520,12 @@
     "claims": 5
   },
   {
-    "key": "onely",
-    "id": "source-122",
-    "file": "raw_outputs/sources/source-122.md",
-    "url": "https://www.onely.com/blog/how-to-fix-discovered-currently-not-indexed-in-google-search-console/",
-    "title": "onely.com",
-    "quality": "secondary",
-    "angle": "Indexing Diagnosis",
-    "claims": 5
-  },
-  {
-    "key": "onely1",
-    "id": "source-123",
-    "file": "raw_outputs/sources/source-123.md",
-    "url": "https://www.onely.com/blog/how-to-fix-crawled-currently-not-indexed-in-google-search-console/",
-    "title": "onely.com",
-    "quality": "blog",
-    "angle": "Indexing Diagnosis",
-    "claims": 5
-  },
-  {
-    "key": "searchengineland8",
-    "id": "source-124",
-    "file": "raw_outputs/sources/source-124.md",
-    "url": "https://searchengineland.com/understanding-resolving-discovered-currently-not-indexed-392659",
-    "title": "searchengineland.com",
-    "quality": "secondary",
-    "angle": "Indexing Diagnosis",
-    "claims": 5
-  },
-  {
     "key": "developers-google55",
     "id": "source-125",
     "file": "raw_outputs/sources/source-125.md",
     "url": "https://developers.google.com/search/docs/crawling-indexing/canonicalization-troubleshooting",
     "title": "developers.google.com",
     "quality": "primary",
-    "angle": "Indexing Diagnosis",
-    "claims": 5
-  },
-  {
-    "key": "onely2",
-    "id": "source-126",
-    "file": "raw_outputs/sources/source-126.md",
-    "url": "https://www.onely.com/blog/how-to-fix-duplicate-google-chose-different-canonical-than-user-in-google-search-console/",
-    "title": "onely.com",
-    "quality": "blog",
-    "angle": "Indexing Diagnosis",
-    "claims": 5
-  },
-  {
-    "key": "ahrefs1",
-    "id": "source-127",
-    "file": "raw_outputs/sources/source-127.md",
-    "url": "https://ahrefs.com/blog/duplicate-google-chose-different-canonical-than-user/",
-    "title": "ahrefs.com",
-    "quality": "blog",
-    "angle": "Indexing Diagnosis",
-    "claims": 4
-  },
-  {
-    "key": "positional",
-    "id": "source-128",
-    "file": "raw_outputs/sources/source-128.md",
-    "url": "https://www.positional.com/blog/duplicate-without-user-selected-canonical",
-    "title": "positional.com",
-    "quality": "blog",
     "angle": "Indexing Diagnosis",
     "claims": 5
   },
@@ -1340,46 +580,6 @@
     "claims": 3
   },
   {
-    "key": "searchenginejournal9",
-    "id": "source-134",
-    "file": "raw_outputs/sources/source-134.md",
-    "url": "https://www.searchenginejournal.com/google-updates-structured-data-guidance-to-clarify-supported-formats/478544/",
-    "title": "searchenginejournal.com",
-    "quality": "secondary",
-    "angle": "format recommendation",
-    "claims": 3
-  },
-  {
-    "key": "schemavalidator",
-    "id": "source-135",
-    "file": "raw_outputs/sources/source-135.md",
-    "url": "https://schemavalidator.org/guides/microdata-vs-json-ld",
-    "title": "schemavalidator.org",
-    "quality": "blog",
-    "angle": "format recommendation",
-    "claims": 4
-  },
-  {
-    "key": "rishikc",
-    "id": "source-136",
-    "file": "raw_outputs/sources/source-136.md",
-    "url": "https://rishikc.com/articles/structured-data-formats-compared-microdata-jsonld-rdfa-2026/",
-    "title": "rishikc.com",
-    "quality": "blog",
-    "angle": "format recommendation",
-    "claims": 4
-  },
-  {
-    "key": "structured-context",
-    "id": "source-137",
-    "file": "raw_outputs/sources/source-137.md",
-    "url": "https://www.structured-context.com/foundations/microdata-vs-rdfa-vs-json-ld/",
-    "title": "structured-context.com",
-    "quality": "blog",
-    "angle": "format recommendation",
-    "claims": 3
-  },
-  {
     "key": "developers-google58",
     "id": "source-138",
     "file": "raw_outputs/sources/source-138.md",
@@ -1430,26 +630,6 @@
     "claims": 4
   },
   {
-    "key": "searchenginejournal10",
-    "id": "source-143",
-    "file": "raw_outputs/sources/source-143.md",
-    "url": "https://www.searchenginejournal.com/google-deprecates-practice-problem-structured-data-in-search/560076/",
-    "title": "searchenginejournal.com",
-    "quality": "secondary",
-    "angle": "recent changes/deprecation",
-    "claims": 4
-  },
-  {
-    "key": "developers-google62",
-    "id": "source-144",
-    "file": "raw_outputs/sources/source-144.md",
-    "url": "https://developers.google.com/search/docs/appearance/structured-data/faqpage",
-    "title": "developers.google.com",
-    "quality": "primary",
-    "angle": "recent changes/deprecation",
-    "claims": 3
-  },
-  {
     "key": "support-google8",
     "id": "source-145",
     "file": "raw_outputs/sources/source-145.md",
@@ -1470,56 +650,6 @@
     "claims": 3
   },
   {
-    "key": "search-google",
-    "id": "source-147",
-    "file": "raw_outputs/sources/source-147.md",
-    "url": "https://search.google.com/test/rich-results",
-    "title": "search.google.com",
-    "quality": "primary",
-    "angle": "testing/monitoring",
-    "claims": 4
-  },
-  {
-    "key": "support-google9",
-    "id": "source-148",
-    "file": "raw_outputs/sources/source-148.md",
-    "url": "https://support.google.com/webmasters/answer/7445569?hl=en",
-    "title": "support.google.com",
-    "quality": "primary",
-    "angle": "testing/monitoring",
-    "claims": 5
-  },
-  {
-    "key": "developers-google64",
-    "id": "source-149",
-    "file": "raw_outputs/sources/source-149.md",
-    "url": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/large-sitemaps",
-    "title": "developers.google.com",
-    "quality": "primary",
-    "angle": "broad/primary — Google sitemap docs",
-    "claims": 5
-  },
-  {
-    "key": "developers-google65",
-    "id": "source-150",
-    "file": "raw_outputs/sources/source-150.md",
-    "url": "https://developers.google.com/search/docs/crawling-indexing/robots/create-robots-txt",
-    "title": "developers.google.com",
-    "quality": "primary",
-    "angle": "practitioner/implementation — sitemap submission & contents",
-    "claims": 3
-  },
-  {
-    "key": "postaffiliatepro",
-    "id": "source-151",
-    "file": "raw_outputs/sources/source-151.md",
-    "url": "https://www.postaffiliatepro.com/faq/xml-sitemap-pages-include/",
-    "title": "postaffiliatepro.com",
-    "quality": "blog",
-    "angle": "practitioner/implementation — sitemap submission & contents",
-    "claims": 5
-  },
-  {
     "key": "developers-google66",
     "id": "source-152",
     "file": "raw_outputs/sources/source-152.md",
@@ -1528,26 +658,6 @@
     "quality": "primary",
     "angle": "sitemap extensions",
     "claims": 5
-  },
-  {
-    "key": "developers-google67",
-    "id": "source-153",
-    "file": "raw_outputs/sources/source-153.md",
-    "url": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/video-sitemaps",
-    "title": "developers.google.com",
-    "quality": "primary",
-    "angle": "sitemap extensions",
-    "claims": 4
-  },
-  {
-    "key": "developers-google68",
-    "id": "source-154",
-    "file": "raw_outputs/sources/source-154.md",
-    "url": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/news-sitemap",
-    "title": "developers.google.com",
-    "quality": "primary",
-    "angle": "sitemap extensions",
-    "claims": 4
   },
   {
     "key": "developers-google69",
@@ -1568,105 +678,5 @@
     "quality": "primary",
     "angle": "sitemap extensions",
     "claims": 5
-  },
-  {
-    "key": "digitalapplied",
-    "id": "source-157",
-    "file": "raw_outputs/sources/source-157.md",
-    "url": "https://www.digitalapplied.com/blog/log-file-analysis-technical-seo-2026-crawl-budget-reference",
-    "title": "digitalapplied.com",
-    "quality": "blog",
-    "angle": "log-file analysis — Googlebot crawl data & crawl budget",
-    "claims": 5
-  },
-  {
-    "key": "adamhodson",
-    "id": "source-158",
-    "file": "raw_outputs/sources/source-158.md",
-    "url": "https://www.adamhodson.com/log-file-analysis-to-find-wasted-crawl-budget/",
-    "title": "adamhodson.com",
-    "quality": "blog",
-    "angle": "log-file analysis — Googlebot crawl data & crawl budget",
-    "claims": 4
-  },
-  {
-    "key": "support-google10",
-    "id": "source-159",
-    "file": "raw_outputs/sources/source-159.md",
-    "url": "https://support.google.com/webmasters/answer/80553",
-    "title": "support.google.com",
-    "quality": "primary",
-    "angle": "log-file analysis — Googlebot crawl data & crawl budget",
-    "claims": 4
-  },
-  {
-    "key": "developers-google71",
-    "id": "source-160",
-    "file": "raw_outputs/sources/source-160.md",
-    "url": "https://developers.google.com/search/docs/crawling-indexing/verifying-googlebot",
-    "title": "developers.google.com",
-    "quality": "primary",
-    "angle": "authoritative — verifying Googlebot & Crawl Stats comparison",
-    "claims": 4
-  },
-  {
-    "key": "linkedin1",
-    "id": "source-161",
-    "file": "raw_outputs/sources/source-161.md",
-    "url": "https://www.linkedin.com/posts/garyillyes_the-lastmod-element-in-sitemaps-is-a-signal-activity-7198704853777285120-2-Se/",
-    "title": "linkedin.com",
-    "quality": "primary",
-    "angle": "Google engineer statements / recent guidance",
-    "claims": 3
-  },
-  {
-    "key": "ppc1",
-    "id": "source-162",
-    "file": "raw_outputs/sources/source-162.md",
-    "url": "https://ppc.land/google-search-last-modified-date-in-sitemaps-still-considered-a-signal-for-activity/",
-    "title": "ppc.land",
-    "quality": "secondary",
-    "angle": "Google engineer statements / recent guidance",
-    "claims": 5
-  },
-  {
-    "key": "searchenginejournal11",
-    "id": "source-163",
-    "file": "raw_outputs/sources/source-163.md",
-    "url": "https://www.searchenginejournal.com/googles-john-mueller-there-is-no-benchmark-for-crawl-budget/348382/",
-    "title": "searchenginejournal.com",
-    "quality": "secondary",
-    "angle": "Google engineer statements / recent guidance",
-    "claims": 3
-  },
-  {
-    "key": "seroundtable7",
-    "id": "source-164",
-    "file": "raw_outputs/sources/source-164.md",
-    "url": "https://www.seroundtable.com/google-googlebot-to-crawl-less-37156.html",
-    "title": "seroundtable.com",
-    "quality": "secondary",
-    "angle": "Google engineer statements / recent guidance",
-    "claims": 4
-  },
-  {
-    "key": "seroundtable8",
-    "id": "source-165",
-    "file": "raw_outputs/sources/source-165.md",
-    "url": "https://www.seroundtable.com/googlebot-ip-addresses-32402.html",
-    "title": "seroundtable.com",
-    "quality": "secondary",
-    "angle": "Google engineer statements / recent guidance",
-    "claims": 4
-  },
-  {
-    "key": "support-google11",
-    "id": "source-166",
-    "file": "raw_outputs/sources/source-166.md",
-    "url": "https://support.google.com/webmasters/answer/9679690",
-    "title": "support.google.com",
-    "quality": "",
-    "angle": "Sitemaps & Logs",
-    "claims": 0
   }
 ]
