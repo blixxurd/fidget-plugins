@@ -3,6 +3,8 @@
   "description": "A cited, fact-checked reference on technical SEO best practices — crawling, indexing, rendering, structured data, migrations, and on-page optimization. A skill routes Claude to the one relevant, sourced section on demand instead of loading the whole guide into context.",
   "version": "1.0.0",
   "author": { "name": "Fidget Softworks, LLC" },
+  "homepage": "https://github.com/blixxurd/technical-seo-best-practices",
+  "repository": "https://github.com/blixxurd/technical-seo-best-practices",
   "license": "MIT",
-  "keywords": ["technical-seo", "reference", "context-engineering"]
+  "keywords": ["technical-seo", "seo", "google-search", "core-web-vitals", "structured-data", "reference", "context-engineering"]
 }

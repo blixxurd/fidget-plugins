@@ -3,6 +3,11 @@
 A cited reference on **technical SEO best practices — crawling, indexing, rendering, structured data, migrations, and on-page optimization** — research, a synthesized master guide, and
 config/markup samples. Durable context for humans **and** AI agents.
 
+Built from **primary sources** (Google Search Central, web.dev, Chrome DevRel, schema.org):
+**8 themed sections**, **129 claims** each put through 3-vote adversarial verification, and
+**68 cited sources** — every guide claim traceable to a stored verbatim quote. A skill routes
+Claude to the one relevant section on demand instead of loading the whole guide.
+
 ## Start here
 
 📖 **[`docs/GUIDE.md`](docs/GUIDE.md)** — the master guide. Themed sections, every claim
@@ -35,9 +40,17 @@ were synthesized into the guide, every claim cited.
 ├── docs/GUIDE.md             # the master guide
 ├── code_samples/             # config/markup samples, validated in CI (+ section map)
 ├── raw_outputs/              # raw research (search, sources, claims, synthesis)
-└── scripts/validate-index.mjs  # CI validator + --fix for derived line ranges
+├── scripts/validate-index.mjs    # CI: manifest consistency (+ --fix for line ranges)
+├── scripts/validate-samples.mjs  # CI: structural checks on the code samples
+└── .github/workflows/validate.yml  # runs both validators on push/PR
 ```
+
+> **Using this as LLM context?** Point your tool at [`llms.txt`](llms.txt) (a structured
+> index of every doc, sample, and source), or feed the master guide directly. Agents
+> editing the repo should read [`AGENTS.md`](AGENTS.md) first.
 
 ## License
 
-MIT. Guidance is distilled from publicly available primary sources, each cited in the guide.
+[MIT](LICENSE) © 2026 Fidget Softworks, LLC. The guidance is distilled from publicly
+available primary sources, each cited in the guide; please consult the originals for
+authoritative detail.
