@@ -1,32 +1,47 @@
 {
   "$comment": [
     "─────────────────────────────────────────────────────────────────────────",
-    "Sample: JSON-LD structured data (Product) — rich-result ELIGIBILITY, not ranking",
-    "Guide section: #s2 (Site architecture & structured data)",
-    "Thesis: structured data makes a page eligible for rich results; it is not a",
-    "        ranking factor, and Google periodically deprecates rich-result types,",
-    "        so validate the specific type against the source before shipping.",
-    "Sources (verified 2026-07):",
-    "  [developers-google19] https://developers.google.com/search/docs/crawling-indexing/url-structure",
-    "  structured-data gallery (confirm your type is still supported):",
-    "    https://developers.google.com/search/docs/appearance/structured-data/search-gallery",
-    "Verification: JSON parses; vocabulary matches schema.org Product; NOT submitted",
-    "  to Google's Rich Results Test. FRESHNESS: re-validate the type before relying",
-    "  on it if this file is >12 months old.",
+    "Sample: JSON-LD structured data (Product + BreadcrumbList) — rich-result",
+    "        ELIGIBILITY, not ranking.",
+    "Guide section: #s6 (Structured data)",
+    "Thesis: use JSON-LD; mark up only content visible on the page; include every",
+    "        REQUIRED property for the type (Product snippet: name + one of review/",
+    "        aggregateRating/offers; BreadcrumbList: >=2 ListItems w/ position+name).",
+    "        Structured data is not a ranking factor, and Google retires types, so",
+    "        test with the Rich Results Test before shipping.",
+    "Sources (verified 2026-07, 3-vote adversarial):",
+    "  [developers-google28] https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data",
+    "  [developers-google58] https://developers.google.com/search/docs/appearance/structured-data/product-snippet",
+    "  [developers-google60] https://developers.google.com/search/docs/appearance/structured-data/breadcrumb",
+    "Verification: JSON parses; each @graph node carries schema.org @type + required",
+    "  props; checked by scripts/validate-samples.mjs. NOT submitted to Google's live",
+    "  Rich Results Test. FRESHNESS: re-validate the type against the source if >12mo.",
     "─────────────────────────────────────────────────────────────────────────"
   ],
   "@context": "https://schema.org",
-  "@type": "Product",
-  "name": "Blue Widget",
-  "image": "https://www.example.com/img/blue-widget.jpg",
-  "description": "A durable blue widget.",
-  "sku": "BW-001",
-  "brand": { "@type": "Brand", "name": "Example" },
-  "offers": {
-    "@type": "Offer",
-    "url": "https://www.example.com/products/blue-widget",
-    "priceCurrency": "USD",
-    "price": "19.99",
-    "availability": "https://schema.org/InStock"
-  }
+  "@graph": [
+    {
+      "@type": "Product",
+      "name": "Blue Widget",
+      "image": "https://www.example.com/img/blue-widget.jpg",
+      "description": "A durable blue widget.",
+      "sku": "BW-001",
+      "brand": { "@type": "Brand", "name": "Example" },
+      "offers": {
+        "@type": "Offer",
+        "url": "https://www.example.com/products/blue-widget",
+        "priceCurrency": "USD",
+        "price": "19.99",
+        "availability": "https://schema.org/InStock"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.example.com/" },
+        { "@type": "ListItem", "position": 2, "name": "Widgets", "item": "https://www.example.com/widgets" },
+        { "@type": "ListItem", "position": 3, "name": "Blue Widget" }
+      ]
+    }
+  ]
 }

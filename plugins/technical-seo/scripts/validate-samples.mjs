@@ -34,13 +34,20 @@ function checkJsonLd() {
   catch (e) { return err(f, `invalid JSON: ${e.message}`); }
   const ctx = JSON.stringify(obj["@context"] ?? "");
   if (!ctx.includes("schema.org")) err(f, `@context must reference schema.org (got ${ctx || "none"})`);
-  if (!obj["@type"]) err(f, "missing @type");
-  // per-type required properties (Google Product rich-result essentials)
+  // support a single node or an @graph of nodes
+  const nodes = Array.isArray(obj["@graph"]) ? obj["@graph"] : [obj];
   const required = { Product: ["name"], Article: ["headline"], BreadcrumbList: ["itemListElement"] };
-  const need = required[obj["@type"]];
-  if (need) for (const k of need) if (!(k in obj)) err(f, `@type ${obj["@type"]} missing required property "${k}"`);
-  if (obj["@type"] === "Product" && obj.offers && !obj.offers.price && !obj.offers.priceSpecification)
-    err(f, "Product.offers should carry a price or priceSpecification");
+  for (const node of nodes) {
+    if (!node["@type"]) { err(f, "a node is missing @type"); continue; }
+    for (const k of required[node["@type"]] ?? []) if (!(k in node)) err(f, `@type ${node["@type"]} missing required property "${k}"`);
+    if (node["@type"] === "Product" && node.offers && !node.offers.price && !node.offers.priceSpecification)
+      err(f, "Product.offers should carry a price or priceSpecification");
+    if (node["@type"] === "BreadcrumbList") {
+      const items = node.itemListElement ?? [];
+      if (items.length < 2) err(f, "BreadcrumbList needs >=2 ListItems");
+      for (const it of items) if (typeof it.position !== "number" || !it.name) err(f, "each ListItem needs an integer position and a name");
+    }
+  }
 }
 
 // ── robots.txt ───────────────────────────────────────────────────────────────

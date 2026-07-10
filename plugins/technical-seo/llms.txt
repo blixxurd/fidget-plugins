@@ -13,9 +13,9 @@ navigate the repository.
 - [Master guide](docs/GUIDE.md): themed sections, each cited, each with a `→ Code:` pointer; plus a decision cheat-sheet and anti-patterns.
 - [README](README.md): repository overview, structure, and how the research was produced.
 
-## Code samples (runnable)
+## Code samples (config/markup, validated in CI)
 
-- [Samples index](code_samples/README.md): maps each runnable sample to a guide section.
+- [Samples index](code_samples/README.md): maps each sample to a guide section; samples are structurally validated by `scripts/validate-samples.mjs`, not executed.
 
 ## Optional / raw material
 

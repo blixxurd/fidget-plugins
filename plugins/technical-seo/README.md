@@ -1,14 +1,15 @@
 # Technical SEO
 
-A cited reference on **technical SEO best practices — crawling, indexing, rendering, structured data, migrations, and on-page optimization** — research, a synthesized master guide, and (optionally)
-runnable code samples. Durable context for humans **and** AI agents.
+A cited reference on **technical SEO best practices — crawling, indexing, rendering, structured data, migrations, and on-page optimization** — research, a synthesized master guide, and
+config/markup samples. Durable context for humans **and** AI agents.
 
 ## Start here
 
 📖 **[`docs/GUIDE.md`](docs/GUIDE.md)** — the master guide. Themed sections, every claim
-cited, each linked to its runnable sample.
+cited, each linked to its sample.
 
-💻 **[`code_samples/`](code_samples/)** — runnable, heavily-commented examples.
+💻 **[`code_samples/`](code_samples/)** — heavily-commented config/markup examples,
+structurally validated in CI (not executed — see `code_samples/README.md`).
 
 📦 **[`raw_outputs/`](raw_outputs/)** — the raw research this was built from.
 
@@ -32,7 +33,7 @@ were synthesized into the guide, every claim cited.
 ├── index.json                # machine-readable manifest: section ↔ sample ↔ source
 ├── AGENTS.md                 # orientation + ground rules for agents/humans
 ├── docs/GUIDE.md             # the master guide
-├── code_samples/             # runnable samples (+ README mapping them to sections)
+├── code_samples/             # config/markup samples, validated in CI (+ section map)
 ├── raw_outputs/              # raw research (search, sources, claims, synthesis)
 └── scripts/validate-index.mjs  # CI validator + --fix for derived line ranges
 ```
