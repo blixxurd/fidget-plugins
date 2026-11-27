@@ -22,7 +22,9 @@ web-search dumps   (full text)         adversarial verify        guide is writte
    carries `id`, `text`, `topic`, `sourceId` (→ a `sources/source-NN.md`), `sourceUrl`,
    `sourceQuote`, and the adversarial vote counts. A claim survived only if fewer than 2 of
    3 skeptics refuted it. The **heavy** artifact — load it for claim-level provenance, not a
-   quick read.
+   quick read. The receipts behind it are in `claims/<theme>/`: the researcher's
+   `claims.json`, each skeptic's `votes-N.json` with a reason per vote, and the tallied
+   `report.json`.
 4. **`synthesis/`** — `findings-digest.md`, the granular per-claim digest the guide is
    written from.
 

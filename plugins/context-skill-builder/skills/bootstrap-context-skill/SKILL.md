@@ -1,15 +1,15 @@
 ---
 name: bootstrap-context-skill
 description: >-
-  Bootstrapping a new "context skill" — running deep research on a topic and turning the
-  verified findings into a cited, LLM-navigable reference repo that ships as a Claude Code
-  plugin. Use when the user says they want to "build a context skill", "research X and
-  package it as a skill", "turn this research into a skill/guide", or points at deep-research
-  outputs and asks for the agent-harness-best-practices format (manifest + anchored guide +
-  samples + provenance chain + validator).
+  Bootstrapping a new "context skill" — researching a topic, fact-checking every claim with
+  three independent skeptics, and turning the survivors into a cited, LLM-navigable reference
+  repo that ships as a Claude Code plugin. Use when the user says they want to "build a
+  context skill", "research X and package it as a skill", "turn this research into a
+  skill/guide", or asks for the agent-harness-best-practices format (manifest + anchored
+  guide + samples + provenance chain + validator).
 ---
 
-# Bootstrap a context skill from deep research
+# Bootstrap a context skill: research, fact-check, package
 
 A **context skill** is a knowledge repository structured so an LLM agent navigates it
 cheaply, answers from it confidently, and can trust what it finds — packaged as a Claude
@@ -20,36 +20,43 @@ Code plugin whose skill routes Claude to the **one** relevant, cited section on 
 **The goal to design for** (the whole pattern serves this one sentence): drive the common
 question to **one manifest lookup + one bounded, self-contained, already-cited read.**
 
-## The engine: deep-research does the gathering and verification
+## The engine: researchers, then three skeptics per theme
 
-Don't hand-roll search or claim verification — the **`deep-research` skill** already
-fans out web searches, fetches sources, and runs **3-vote adversarial verification** per
-claim (a claim survives only if fewer than 2 of 3 skeptics refute it). This skill's job is
-to **run deep-research and materialize its verified output** into the context-skill format.
-Treat deep-research's surviving findings as the verified evidence; do **not** re-verify them.
+The evidence comes from subagents this plugin briefs itself, so it needs no other research
+skill. Per theme, one **researcher** gathers primary sources and writes claims, each with a
+verbatim supporting quote (`${CLAUDE_PLUGIN_ROOT}/assets/research/researcher.md`). Then
+**three skeptics**, independently, try to refute every claim against its source
+(`${CLAUDE_PLUGIN_ROOT}/assets/research/skeptic.md`). A claim survives only if fewer than 2
+of 3 refute it. *Why: a researcher rereads what it meant to find; an independent check that
+defaults to "refuted" when unsure is what makes "every claim verified" true.* Don't verify
+the survivors again, and don't write a claim the skeptics never saw.
 
 ## The build pipeline — follow in order
 
 Full step-by-step in `${CLAUDE_PLUGIN_ROOT}/assets/pipeline.md`. The arc:
 
 ```
-deep-research  →  scaffold  →  materialize evidence  →  enrich sources  →  synthesize  →  manifest + validate
-(per theme)       template      report → raw_outputs/    WebFetch text     guide + samples   index.json, green
+scaffold  →  research + 3-vote check  →  materialize evidence  →  enrich sources  →  synthesize  →  manifest + validate
+template     (per theme, subagents)      report → raw_outputs/    WebFetch text     guide + samples   index.json, green
 ```
 
 1. **Scaffold.** Copy `${CLAUDE_PLUGIN_ROOT}/assets/template/` into the target repo and
    replace the placeholder tokens (`__SKILL_NAME__`, `__DOMAIN__`, …; list in the pipeline
    doc). The template is born-green (passes the validator out of the box).
 
-2. **Run deep-research.** Decide the **themes** the skill should cover (each becomes a guide
-   section). For each theme, invoke the `deep-research` skill with a focused question as its
-   args; if the topic is underspecified, ask 2–3 scoping questions first. Save each returned
-   report object to a JSON file (e.g. `report-<theme>.json`).
+2. **Research and check each theme.** Decide the **themes** the skill should cover (each
+   becomes a guide section); if the topic is underspecified, ask 2–3 scoping questions
+   first. With the Agent tool, run one researcher per theme in parallel, then three skeptics
+   per theme on its `claims.json`, then tally the votes with
+   `${CLAUDE_PLUGIN_ROOT}/assets/assemble-report.mjs` into
+   `raw_outputs/claims/<theme-slug>/report.json`. Pipeline step 2 has the exact prompts,
+   paths and command.
 
-3. **Materialize the evidence (`raw_outputs/`).** For each saved report, run the mapper:
+3. **Materialize the evidence (`raw_outputs/`).** For each theme's report, one at a time,
+   run the mapper:
 
    ```bash
-   node "${CLAUDE_PLUGIN_ROOT}/assets/research-to-raw-outputs.mjs" <report.json> <target-repo> --theme "<Theme>"
+   node "${CLAUDE_PLUGIN_ROOT}/assets/research-to-raw-outputs.mjs" raw_outputs/claims/<theme-slug>/report.json <target-repo> --theme "<Theme>"
    ```
 
    It writes `raw_outputs/{sources/sources.json, sources/INDEX.md, sources/source-NN.md
@@ -94,10 +101,11 @@ Verify your output against `${CLAUDE_PLUGIN_ROOT}/assets/checklist.md` before fi
 
 ## Note on verification
 
-deep-research is the single source of verification — its survivors are already adversarially
-checked, and the ledger records that. If you add or substantially reword a claim **by hand**
-(outside deep-research), source it to a primary URL and quote the supporting text yourself;
-don't ship an unsourced claim. There is deliberately no second, duplicate verifier here.
+The skeptics' vote is the single verification: the ledger records each survivor's vote, and
+each theme's folder under `raw_outputs/claims/` keeps every skeptic's reasons. If you add or
+substantially reword a claim **by hand** afterwards, source it to a primary URL and quote the
+supporting text yourself, or better, put it through a researcher-and-skeptics round; don't
+ship an unsourced claim.
 
 ## Kickoff
 

@@ -1,8 +1,5 @@
 # Findings digest
 
 The granular, per-theme digest with per-claim source attribution that the guide is written
-from. One subsection per theme; under each, the surviving claims with their citation keys.
-
-## Theme 0 — (replace)
-
-- (claim) ([ex])
+from. `research-to-raw-outputs.mjs` adds one section per theme below: the surviving claims
+with their votes and citation keys, the caveats, and the claims the skeptics refuted.

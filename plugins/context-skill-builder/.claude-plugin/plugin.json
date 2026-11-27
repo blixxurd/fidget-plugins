@@ -1,8 +1,8 @@
 {
   "name": "context-skill-builder",
-  "description": "Run deep research on a topic and turn its verified findings into a cited, LLM-navigable context-skill — a Claude Code plugin that routes Claude to the one relevant, sourced section on demand. Ships the build pipeline, a copyable repo skeleton, a report→raw_outputs mapper, and a manifest validator.",
-  "version": "0.1.0",
+  "description": "Research a topic, fact-check every claim with three independent skeptics, and turn the survivors into a cited, LLM-navigable context-skill — a Claude Code plugin that routes Claude to the one relevant, sourced section on demand. Ships the research and verification briefs, a vote tally, a report→raw_outputs mapper, a copyable repo skeleton, and a manifest validator.",
+  "version": "0.2.0",
   "author": { "name": "Fidget Softworks LLC" },
   "license": "MIT",
-  "keywords": ["context-engineering", "skills", "deep-research", "scaffolding", "provenance", "llm-navigable"]
+  "keywords": ["context-engineering", "skills", "research", "fact-checking", "provenance", "llm-navigable"]
 }

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Map a deep-research report into a context-skill's raw_outputs/ evidence tier.
+// Map one theme's verified research report into a context-skill's raw_outputs/ evidence tier.
 //
-// The `deep-research` skill returns an in-memory report object (NOT files). Save that
-// object to a JSON file, then run this to materialize the provenance tier:
+// The report is what assemble-report.mjs writes after the skeptics have voted on a
+// researcher's claims (see pipeline.md, step 2). Run this once per theme:
 //
 //   node research-to-raw-outputs.mjs <report.json> <target-repo-dir> [--theme "Name"]
 //
@@ -12,16 +12,19 @@
 //   <repo>/raw_outputs/sources/source-NN.md    (stub per source — header only; run the
 //                                               WebFetch enrichment pass to fill the body)
 //   <repo>/raw_outputs/claims/verified-claims.json  (survivors ← findings, dropped ← refuted)
-//   <repo>/raw_outputs/synthesis/findings-digest.md (summary + caveats + per-finding block)
+//   <repo>/raw_outputs/synthesis/findings-digest.md (one section per theme: summary + caveats
+//                                               + per-finding block; a re-run replaces that
+//                                               theme's section)
 //
 // It also prints, to stdout, a ready-to-paste `sources` array for index.json.
 //
-// Re-runnable and additive: pass several reports (one per theme) in sequence; sources are
-// de-duplicated by URL and keep their assigned id/key, claims accumulate.
+// Additive across themes: pass the reports one per theme in sequence; sources are
+// de-duplicated by URL and keep their assigned id/key, claims accumulate. Run it once per
+// theme: a second run of the same report adds its claims to the ledger again.
 //
-// deep-research's findings are ALREADY 3-vote adversarially verified, so survivors come
-// straight from report.findings. There is no second verifier — if you add or reword a claim
-// by hand afterwards, source it to a primary URL and quote the supporting text yourself.
+// The report's findings have ALREADY survived the skeptics' vote, so survivors come straight
+// from report.findings. If you add or reword a claim by hand afterwards, source it to a
+// primary URL and quote the supporting text yourself.
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { join, dirname, isAbsolute, resolve } from "node:path";
@@ -64,7 +67,12 @@ for (const f of findings) for (const u of f.sources ?? []) urlsInPlay.add(u);
 
 const metaByUrl = new Map(reportSources.map((s) => [s.url, s]));
 for (const url of urlsInPlay) {
-  if (byUrl.has(url)) continue;
+  if (byUrl.has(url)) {
+    // A source an earlier theme already cited: add this theme's claims to its count.
+    const known = byUrl.get(url);
+    known.claims = (known.claims ?? 0) + (metaByUrl.get(url)?.claimCount ?? 0);
+    continue;
+  }
   const id = `source-${String(nextId++).padStart(2, "0")}`;
   let key = slug(url), n = 1;
   while (usedKeys.has(key)) key = `${slug(url)}${n++}`;
@@ -95,7 +103,7 @@ for (const s of sources) {
       `- **Citation key:** [${s.key}]\n` +
       `- **Quality:** ${s.quality || "unrated"}\n` +
       (s.angle ? `- **Angle/theme:** ${s.angle}\n` : "") +
-      `- **Retrieval:** STUB — full primary text not captured by deep-research. ` +
+      `- **Retrieval:** STUB — full primary text not captured yet. ` +
       `Run the WebFetch enrichment pass to paste the extracted source text below.\n\n` +
       `---\n\n_(source text goes here)_\n`
   );
@@ -108,9 +116,10 @@ if (existsSync(claimsPath)) {
   try { ledger = JSON.parse(readFileSync(claimsPath, "utf8")); } catch {}
 }
 ledger.$comment =
-  "Claims from deep-research, already 3-vote adversarially verified (survivors). dropped[] " +
-  "are claims the verification refuted, kept for transparency. Heavy artifact — load for " +
-  "claim-level provenance, not a quick read.";
+  "Claims that survived a 3-vote adversarial check: three independent skeptics each tried to " +
+  "refute every claim against its source, and a claim was kept only if fewer than 2 of 3 " +
+  "refuted it (survivors). dropped[] are the claims they refuted, with the vote and reasons, " +
+  "kept for transparency. Heavy artifact — load for claim-level provenance, not a quick read.";
 ledger.survivors ??= [];
 ledger.dropped ??= [];
 
@@ -128,7 +137,8 @@ for (const f of findings) {
     sourceUrl: urls[0] ?? "",
     allSourceUrls: urls,
     sourceQuote: f.evidence ?? "",
-    verification: "deep-research 3-vote (survived)",
+    vote: f.vote ?? "",
+    verification: f.verification ?? "3-vote adversarial check (survived)",
   });
 }
 for (const r of refuted) {
@@ -137,7 +147,8 @@ for (const r of refuted) {
     topic: THEME,
     sourceUrl: r.source ?? "",
     vote: r.vote ?? "",
-    verification: "deep-research 3-vote (refuted)",
+    reasons: r.reasons ?? [],
+    verification: "3-vote adversarial check (refuted)",
   });
 }
 writeFileSync(claimsPath, JSON.stringify(ledger, null, 2) + "\n");
@@ -156,28 +167,41 @@ const indexMd =
   "\n";
 writeFileSync(join(RO, "sources", "INDEX.md"), indexMd);
 
-// ── synthesis/findings-digest.md ───────────────────────────────────────────────
+// ── synthesis/findings-digest.md: one section per theme ────────────────────────
+// Each theme's section sits between markers, so a run adds its theme's section and a
+// re-run replaces it, leaving the other themes' sections alone.
 const caveats = Array.isArray(report.caveats) ? report.caveats : report.caveats ? [report.caveats] : [];
-const digest =
-  `# Findings digest\n\n` +
-  (THEME ? `## Theme: ${THEME}\n\n` : "") +
+const themeId = (THEME || report.question || "untitled").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const begin = `<!-- theme:${themeId} -->`;
+const end = `<!-- /theme:${themeId} -->`;
+const section =
+  `${begin}\n` +
+  `## Theme: ${THEME || report.question || "untitled"}\n\n` +
   (report.question ? `**Research question:** ${report.question}\n\n` : "") +
   (report.summary ? `**Summary.** ${report.summary}\n\n` : "") +
-  `## Confirmed findings (survived 3-vote verification)\n\n` +
+  `### Confirmed findings (survived the 3-vote check)\n\n` +
   findings
     .map((f, i) => {
       const keys = (f.sources ?? []).map((u) => `[${byUrl.get(u)?.key ?? hostname(u)}]`).join(" ");
-      return `### [${i}] ${f.claim}\n` +
-        `Confidence: ${f.confidence ?? "—"} · Sources: ${keys || "—"}\n` +
+      return `#### [${i}] ${f.claim}\n` +
+        `Confidence: ${f.confidence ?? "—"} · Vote: ${f.vote || "—"} · Sources: ${keys || "—"}\n` +
         (f.evidence ? `Evidence: ${f.evidence}\n` : "");
     })
     .join("\n") +
-  (caveats.length ? `\n## Caveats\n\n` + caveats.map((c) => `- ${c}`).join("\n") + "\n" : "") +
+  (caveats.length ? `\n### Caveats\n\n` + caveats.map((c) => `- ${c}`).join("\n") + "\n" : "") +
   (refuted.length
-    ? `\n## Refuted claims (for transparency)\n\n` +
-      refuted.map((r) => `- "${r.claim}" (${r.source || "—"}, vote ${r.vote || "—"})`).join("\n") + "\n"
-    : "");
-writeFileSync(join(RO, "synthesis", "findings-digest.md"), digest);
+    ? `\n### Refuted claims (for transparency)\n\n` +
+      refuted.map((r) => `- "${r.claim}" (${r.source || "—"}, ${r.vote || "vote —"})`).join("\n") + "\n"
+    : "") +
+  `${end}\n`;
+const digestPath = join(RO, "synthesis", "findings-digest.md");
+let digest = existsSync(digestPath) ? readFileSync(digestPath, "utf8") : "";
+if (!digest.startsWith("# Findings digest")) digest = `# Findings digest\n\n`;
+const at = digest.indexOf(begin);
+const until = digest.indexOf(end);
+if (at >= 0 && until > at) digest = digest.slice(0, at) + section + digest.slice(until + end.length + 1);
+else digest = digest.replace(/\n*$/, "\n\n") + section;
+writeFileSync(digestPath, digest);
 
 // ── Print a ready-to-paste index.json sources[] array ──────────────────────────
 const indexSources = sources.map((s) => ({

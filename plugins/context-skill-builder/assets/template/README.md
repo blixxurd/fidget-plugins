@@ -21,10 +21,11 @@ the content stays in `docs/`, `code_samples/`, and `raw_outputs/` — one source
 
 ## How it was built
 
-A deep-research workflow gathered sources across several angles, fetched and saved the
-primary sources, extracted falsifiable claims, and put each through **3-vote adversarial
-verification** (a claim survived only if fewer than 2 of 3 skeptics refuted it). Survivors
-were synthesized into the guide, every claim cited.
+One researcher per theme gathered primary sources and extracted falsifiable claims, each
+with a verbatim supporting quote. Three independent skeptics then tried to refute every
+claim against its source (**3-vote adversarial verification**: a claim survived only if
+fewer than 2 of 3 refuted it). Survivors were synthesized into the guide, every claim cited;
+the votes are kept in `raw_outputs/claims/`.
 
 ```
 .

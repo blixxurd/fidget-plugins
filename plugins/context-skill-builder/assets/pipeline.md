@@ -1,16 +1,18 @@
-# The build pipeline: deep research → context skill
+# The build pipeline: research → context skill
 
-Step-by-step for running deep research on a topic and turning its verified output into a
-finished, validated context-skill repo. The `bootstrap-context-skill` skill drives this;
-this file is the detailed reference.
+Step-by-step for researching a topic, fact-checking what the research found, and turning
+the survivors into a finished, validated context-skill repo. The `bootstrap-context-skill`
+skill drives this; this file is the detailed reference.
 
 ```
-deep-research  →  scaffold  →  materialize  →  enrich  →  synthesize  →  manifest + validate
-(per theme)       template      report→raw_outputs  WebFetch  guide+samples   index.json, green
+scaffold  →  research + 3-vote check  →  materialize  →  enrich  →  synthesize  →  manifest + validate
+template     (per theme, subagents)       report→raw_outputs  WebFetch  guide+samples   index.json, green
 ```
 
-The `deep-research` skill owns gathering **and** verification (3-vote adversarial). Keep
-`raw_outputs/` as **read-only evidence** (the receipts). `docs/` is the product.
+The plugin brings its own research and verification: researcher and skeptic subagents,
+briefed by `assets/research/`, and `assemble-report.mjs` to tally their votes. It needs no
+other research skill. Keep `raw_outputs/` as **read-only evidence** (the receipts). `docs/`
+is the product.
 
 ---
 
@@ -42,27 +44,54 @@ Rename `skills/__SKILL_NAME__/` to the real name. (The guide stays `docs/GUIDE.m
 you also update `index.json`'s `guide` field and the section anchors.) Keep the
 `.context-skill` marker — it opts the repo into the validator Stop hook.
 
-## Step 2 — Run deep-research (the gathering + verification engine)
+## Step 2 — Research and fact-check each theme
 
-For **each theme**, invoke the `deep-research` skill with a focused question as its args
-(weave in any scoping answers). It fans out searches, fetches sources, extracts claims, and
-runs 3-vote adversarial verification — returning a report object:
+Each theme gets its own folder of receipts, `<target-dir>/raw_outputs/claims/<theme-slug>/`.
+Use the Agent tool (subagent type `general-purpose`), and run the themes in parallel.
 
-```
-{ question, summary, findings:[{claim, confidence, sources:[urls], evidence}],
-  caveats, refuted:[{claim, vote, source}], sources:[{url, quality, angle, claimCount}], stats }
-```
+1. **Research.** Spawn one researcher subagent per theme. Its prompt names the domain, the
+   theme's title and scope, any sources to prioritize, and its two outputs:
+   `raw_outputs/claims/<theme-slug>/claims.json` and the search log
+   `raw_outputs/search/<theme-slug>.md`. It must start by reading
+   `${CLAUDE_PLUGIN_ROOT}/assets/research/researcher.md`, which sets the bar for a claim:
+   specific, from a primary source where one exists, with a verbatim supporting quote.
 
-Save each returned report to a JSON file, e.g. `report-<theme>.json`. **Do not build your
-own verifier** — deep-research's survivors are already adversarially verified.
+2. **Check.** Once a theme's `claims.json` exists, spawn **three** skeptic subagents for it,
+   independently and in parallel. Each gets the path to `claims.json` and its own output,
+   `raw_outputs/claims/<theme-slug>/votes-1.json` (then `-2`, `-3`), and must start by
+   reading `${CLAUDE_PLUGIN_ROOT}/assets/research/skeptic.md`. Tell them nothing about what
+   you expect: a skeptic given your view of the claims tends to return it.
+
+3. **Tally.**
+
+   ```bash
+   node "${CLAUDE_PLUGIN_ROOT}/assets/assemble-report.mjs" \
+     raw_outputs/claims/<theme-slug>/claims.json \
+     raw_outputs/claims/<theme-slug>/votes-{1,2,3}.json \
+     -o raw_outputs/claims/<theme-slug>/report.json
+   ```
+
+   A claim survives only if fewer than 2 of the 3 skeptics refuted it; a missing vote counts
+   as a refutation. The report is what step 3 reads:
+
+   ```
+   { question, summary, caveats, findings:[{claim, confidence, sources:[urls], evidence, vote}],
+     refuted:[{claim, source, vote, reasons}], sources:[{url, title, quality, angle, claimCount}], stats }
+   ```
+
+If a theme keeps too few survivors to carry a section, research the gap again rather than
+writing the section from memory.
 
 ## Step 3 — Materialize the evidence (`raw_outputs/`)
 
 For each saved report, run the mapper (additive; de-dupes sources by URL across runs):
 
 ```bash
-node "${CLAUDE_PLUGIN_ROOT}/assets/research-to-raw-outputs.mjs" report-<theme>.json <target-dir> --theme "<Theme>"
+node "${CLAUDE_PLUGIN_ROOT}/assets/research-to-raw-outputs.mjs" raw_outputs/claims/<theme-slug>/report.json <target-dir> --theme "<Theme>"
 ```
+
+Run it once per theme, one theme at a time: themes share the sources crosswalk, so two runs
+at once would assign the same ids.
 
 It writes and prints:
 - `raw_outputs/sources/sources.json` + `INDEX.md` — the key ↔ id ↔ file ↔ url crosswalk
@@ -71,13 +100,14 @@ It writes and prints:
 - `raw_outputs/claims/verified-claims.json` — `survivors` ← findings (with confidence,
   sourceId/key/url, the verifier evidence as the quote, and a `verification` note), `dropped`
   ← refuted (with the vote).
-- `raw_outputs/synthesis/findings-digest.md` — summary + per-finding block + caveats + refuted.
+- `raw_outputs/synthesis/findings-digest.md` — one section per theme: summary + per-finding
+  block with its vote + caveats + refuted.
 - **stdout:** a ready-to-paste `sources[]` array for `index.json` (used in Step 8).
 
 ## Step 4 — Enrich the sources
 
-deep-research returns source URLs, not full text. WebFetch each source URL and paste the
-extracted primary text into its `raw_outputs/sources/source-NN.md` (below the stub header),
+The report carries source URLs and quotes, not full text. WebFetch each source URL and paste
+the extracted primary text into its `raw_outputs/sources/source-NN.md` (below the stub header),
 so a claim resolves all the way to its supporting passage. Skip low-value/unreliable
 sources, but note that you did.
 
