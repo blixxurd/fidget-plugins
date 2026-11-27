@@ -1,0 +1,8 @@
+{
+  "name": "ai-search",
+  "description": "A cited, fact-checked reference on how AI crawlers, AI search features and AI assistants find, use and cite websites, and how a site controls that. A skill routes Claude to the one relevant, sourced section on demand instead of loading the whole guide into context.",
+  "version": "0.1.0",
+  "author": { "name": "Fidget Softworks, LLC" },
+  "license": "MIT",
+  "keywords": ["ai-search", "reference", "context-engineering"]
+}
