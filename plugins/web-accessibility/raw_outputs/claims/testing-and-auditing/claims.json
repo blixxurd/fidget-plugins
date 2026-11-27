@@ -1,0 +1,348 @@
+{
+  "question": "What can automated accessibility tools, Lighthouse scores, W3C evaluation methods (WCAG-EM, ACT Rules), manual keyboard and screen reader testing, and VPAT/ACR reports each establish about a web product's WCAG 2.2 AA conformance?",
+  "summary": "W3C is explicit that no tool alone can determine conformance; tools assist, and knowledgeable human evaluation is required. Measured evidence on automated coverage depends on the denominator: the GDS audit found the best single tool fully detected about 40% of seeded barriers and 29% were missed by every tool, while Deque reports 57% of real-world issues by volume but automated findings for only 16 of 50 WCAG 2.1 AA criteria. A Lighthouse accessibility score is a weighted pass/fail average of axe-based audits that excludes manual checks, and Lighthouse itself says it does not guarantee accessibility; WCAG-EM 2.0 (July 2026) warns that aggregated scores can mislead and that sample-based evaluation generally cannot support a site-wide conformance claim. ACT Rules (format 1.1, February 2026) harmonise how tools test, but passing them does not prove a criterion is met. Keyboard and screen reader testing fill the gap, with JAWS/NVDA on Chrome dominant in the 2026 WebAIM survey, and a VPAT is an uncertified, self-completed template that becomes an ACR.",
+  "caveats": [
+    "Automated-coverage figures are not comparable: GDS measured seeded barriers on one artificial page (143 barriers/10 tools in the 2017 post; 142 barriers/13 tools on the results page last updated April 2018), while Deque's 57% is a vendor-reported share of issue volume in its own audits. No independent, recent (2024-2026) primary study of tool coverage was found.",
+    "The GDS tool audit is from 2017-2018; tool versions have changed since, so the percentages describe those versions, not current ones.",
+    "WebAIM screen reader survey data is secondary and self-selected (WebAIM: 'The sample was not controlled and may not represent all screen reader users'); survey #11 also had more North American respondents, which raises JAWS share.",
+    "The GOV.UK assistive technology combination table was last updated May 2022 and is based on the 2016 GOV.UK AT survey and WebAIM survey #9; the combination list sits in a table, so the quoted sentence alone does not name the combinations.",
+    "The 'Not Evaluated' claim's evidence is inside the ITI VPAT 2.5Rev WCAG edition .docx (word/document.xml), not an HTML page; a checker must unzip it to find the quote.",
+    "Lighthouse audit weights (e.g. 10/7/3) are on the scoring page but were not turned into claims because they can change between Lighthouse releases; check the page before relying on specific weights.",
+    "Manual keyboard testing guidance is covered only at the procedure level (W3C technique G202); detailed key-by-key test scripts and focus-visibility checks belong to the keyboard-and-focus theme. W3C's Easy Checks keyboard-focus page is currently marked [Draft], so it was not used.",
+    "No primary source was found that quantifies how screen readers differ in behaviour (e.g. browse vs focus mode) for testing purposes; that would need AT vendor documentation not reviewed here.",
+    "Section 508 and EN 301 549 legal requirements for ACRs in procurement were not covered; only ITI's own description of the VPAT/ACR was used."
+  ],
+  "sources": [
+    {
+      "url": "https://www.w3.org/WAI/test-evaluate/",
+      "title": "Evaluating Web Accessibility Overview | WAI | W3C",
+      "quality": "primary",
+      "angle": "Testing, auditing & conformance reports"
+    },
+    {
+      "url": "https://accessibility.blog.gov.uk/2017/02/24/what-we-found-when-we-tested-tools-on-the-worlds-least-accessible-webpage/",
+      "title": "What we found when we tested tools on the world's least-accessible webpage - Accessibility in government (GOV.UK blog)",
+      "quality": "primary",
+      "angle": "Testing, auditing & conformance reports"
+    },
+    {
+      "url": "https://alphagov.github.io/accessibility-tool-audit/",
+      "title": "Accessibility tools audit results - GDS accessibility team",
+      "quality": "primary",
+      "angle": "Testing, auditing & conformance reports"
+    },
+    {
+      "url": "https://github.com/dequelabs/axe-core",
+      "title": "dequelabs/axe-core README (GitHub)",
+      "quality": "primary",
+      "angle": "Testing, auditing & conformance reports"
+    },
+    {
+      "url": "https://www.deque.com/automated-accessibility-testing-coverage/",
+      "title": "Automated Accessibility Testing Coverage Report - Deque Systems",
+      "quality": "primary",
+      "angle": "Testing, auditing & conformance reports"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/dequelabs/axe-core/develop/doc/rule-descriptions.md",
+      "title": "axe-core Rule Descriptions (doc/rule-descriptions.md)",
+      "quality": "primary",
+      "angle": "Testing, auditing & conformance reports"
+    },
+    {
+      "url": "https://developer.chrome.com/docs/lighthouse/accessibility/scoring",
+      "title": "Lighthouse accessibility score - Chrome for Developers",
+      "quality": "primary",
+      "angle": "Testing, auditing & conformance reports"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/GoogleChrome/lighthouse/main/core/config/default-config.js",
+      "title": "Lighthouse default-config.js (GoogleChrome/lighthouse source)",
+      "quality": "primary",
+      "angle": "Testing, auditing & conformance reports"
+    },
+    {
+      "url": "https://www.w3.org/TR/WCAG-EM/",
+      "title": "WCAG Evaluation Methodology (WCAG-EM) 2.0 - W3C Group Note",
+      "quality": "primary",
+      "angle": "Testing, auditing & conformance reports"
+    },
+    {
+      "url": "https://www.w3.org/WAI/standards-guidelines/act/rules/about/",
+      "title": "About ACT Rules | WAI | W3C",
+      "quality": "primary",
+      "angle": "Testing, auditing & conformance reports"
+    },
+    {
+      "url": "https://www.w3.org/WAI/standards-guidelines/act/",
+      "title": "Accessibility Conformance Testing (ACT) Overview | WAI | W3C",
+      "quality": "primary",
+      "angle": "Testing, auditing & conformance reports"
+    },
+    {
+      "url": "https://www.w3.org/TR/act-rules-format/",
+      "title": "Accessibility Conformance Testing (ACT) Rules Format 1.1 - W3C Recommendation",
+      "quality": "primary",
+      "angle": "Testing, auditing & conformance reports"
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Techniques/general/G202",
+      "title": "G202: Ensuring keyboard control for all functionality | WAI | W3C",
+      "quality": "primary",
+      "angle": "Testing, auditing & conformance reports"
+    },
+    {
+      "url": "https://webaim.org/projects/screenreadersurvey11/",
+      "title": "WebAIM: Screen Reader User Survey #11 Results",
+      "quality": "secondary",
+      "angle": "Testing, auditing & conformance reports"
+    },
+    {
+      "url": "https://www.gov.uk/service-manual/technology/testing-with-assistive-technologies",
+      "title": "Testing with assistive technologies - Service Manual - GOV.UK",
+      "quality": "primary",
+      "angle": "Testing, auditing & conformance reports"
+    },
+    {
+      "url": "https://www.itic.org/policy/accessibility/vpat",
+      "title": "Voluntary Product Accessibility Template (VPAT) - Information Technology Industry Council",
+      "quality": "primary",
+      "angle": "Testing, auditing & conformance reports"
+    },
+    {
+      "url": "https://www.itic.org/dotAsset/67270ffc-91e8-4812-9481-8067621f24fd.docx",
+      "title": "VPAT 2.5Rev WCAG Edition template (ITI, April 2025, .docx)",
+      "quality": "primary",
+      "angle": "Testing, auditing & conformance reports"
+    }
+  ],
+  "claims": [
+    {
+      "id": "c01",
+      "claim": "No automated tool can, on its own, determine whether a site meets accessibility standards; W3C says knowledgeable human evaluation is required.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/test-evaluate/"
+      ],
+      "evidence": "There are evaluation tools that help with evaluation. However, no tool alone can determine if a site meets accessibility standards. Knowledgeable human evaluation is required to determine if a site is accessible."
+    },
+    {
+      "id": "c02",
+      "claim": "In the UK Government Digital Service audit published February 2017, 42 of the 143 barriers deliberately built into a test page (29%) were missed by all 10 automated tools tested.",
+      "confidence": "high",
+      "sources": [
+        "https://accessibility.blog.gov.uk/2017/02/24/what-we-found-when-we-tested-tools-on-the-worlds-least-accessible-webpage/"
+      ],
+      "evidence": "We found that a large proportion of the barriers we created weren’t picked up by any of the 10 tools we tested – 29% in fact. Of the 143 barriers we created, a total of 42 were missed by all of the tools we tested."
+    },
+    {
+      "id": "c03",
+      "claim": "In the GDS tool audit results (last updated April 2018), the best automated tool fully detected 40% of the deliberately introduced barriers on a pass/fail basis and the worst detected 13%.",
+      "confidence": "high",
+      "sources": [
+        "https://alphagov.github.io/accessibility-tool-audit/"
+      ],
+      "evidence": "The best performing tool in this category found 40% of the problems we introduced. Whereas the worst performing tool only picked up 13% of the barriers."
+    },
+    {
+      "id": "c04",
+      "claim": "As of November 2026 the axe-core README states that axe-core finds on average 57% of WCAG issues automatically; this is the vendor's own figure.",
+      "confidence": "medium",
+      "sources": [
+        "https://github.com/dequelabs/axe-core"
+      ],
+      "evidence": "With axe-core, you can find on average 57% of WCAG issues automatically."
+    },
+    {
+      "id": "c05",
+      "claim": "Deque's 57% figure measures the share of total issues found (by volume) in first-time audits covering 13,000+ pages/page states and nearly 300,000 issues, not the share of WCAG success criteria that can be tested automatically.",
+      "confidence": "medium",
+      "sources": [
+        "https://www.deque.com/automated-accessibility-testing-coverage/"
+      ],
+      "evidence": "As previously mentioned, we analyzed 13,000+ pages/page states, and nearly 300,000 issues and found that 57.38% of issues from first-time audit customers could be found from automated testing."
+    },
+    {
+      "id": "c06",
+      "claim": "Measured by success criteria rather than issue volume, Deque's own study found automated issues for only 16 of the 50 WCAG 2.1 Level AA success criteria, which Deque says supports the common 20-30% coverage estimate.",
+      "confidence": "medium",
+      "sources": [
+        "https://www.deque.com/automated-accessibility-testing-coverage/"
+      ],
+      "evidence": "In our analysis we found automated issues for 16 out of the 50 Success Criteria under WCAG 2.1 Level AA. This supports the 20 to 30% automated coverage claims that many experts claim today."
+    },
+    {
+      "id": "c07",
+      "claim": "axe-core reports elements it cannot decide as \"incomplete\" (needs review), and these results require manual review rather than counting as passes.",
+      "confidence": "high",
+      "sources": [
+        "https://github.com/dequelabs/axe-core"
+      ],
+      "evidence": "Additionally, axe-core will return elements as \"incomplete\" where axe-core could not be certain, and manual review is needed."
+    },
+    {
+      "id": "c08",
+      "claim": "As of axe-core 4.14 (November 2026), axe-core's WCAG 2.2 Level A and AA rules (such as target-size) are disabled by default, so a default axe run does not test the WCAG 2.2-only criteria.",
+      "confidence": "high",
+      "sources": [
+        "https://raw.githubusercontent.com/dequelabs/axe-core/develop/doc/rule-descriptions.md"
+      ],
+      "evidence": "These rules are disabled by default, until WCAG 2.2 is more widely adopted and required."
+    },
+    {
+      "id": "c09",
+      "claim": "As of November 2026, the Lighthouse accessibility score is a weighted average of pass/fail audits, with weights based on axe user impact assessments.",
+      "confidence": "high",
+      "sources": [
+        "https://developer.chrome.com/docs/lighthouse/accessibility/scoring"
+      ],
+      "evidence": "The Lighthouse Accessibility score is a weighted average of all accessibility audits. Weighting is based on axe user impact assessments. Each accessibility audit is pass or fail."
+    },
+    {
+      "id": "c10",
+      "claim": "A Lighthouse accessibility audit gives no partial credit: if any instance on the page fails (for example one button without an accessible name), the page scores 0 for that audit.",
+      "confidence": "high",
+      "sources": [
+        "https://developer.chrome.com/docs/lighthouse/accessibility/scoring"
+      ],
+      "evidence": "Unlike the Performance audits, a page doesn't get points for partially passing an accessibility audit. For example, if some buttons on a page have accessible names, but others don't, the page gets a 0 for the Buttons do not have an accessible name audit."
+    },
+    {
+      "id": "c11",
+      "claim": "Lighthouse's own accessibility category text states that automatic detection finds only a subset of issues and does not guarantee accessibility, so a high or perfect Lighthouse score is not evidence of WCAG conformance.",
+      "confidence": "high",
+      "sources": [
+        "https://raw.githubusercontent.com/GoogleChrome/lighthouse/main/core/config/default-config.js",
+        "https://developer.chrome.com/docs/lighthouse/accessibility/scoring"
+      ],
+      "evidence": "Automatic detection can only detect a subset of issues and does not guarantee the accessibility of your web app, so [manual testing](https://web.dev/articles/how-to-review) is also encouraged."
+    },
+    {
+      "id": "c12",
+      "claim": "RECENT CHANGE: WCAG-EM 2.0 was published as a W3C Group Note on 23 July 2026, superseding the 2014 WCAG-EM 1.0 Working Group Note.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/TR/WCAG-EM/"
+      ],
+      "evidence": "WCAG Evaluation Methodology (WCAG-EM) 2.0 W3C Group Note 23 July 2026"
+    },
+    {
+      "id": "c13",
+      "claim": "WCAG-EM defines a five-step evaluation procedure: define the scope, explore the product, select a representative sample, evaluate the sample, and report the findings.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/TR/WCAG-EM/"
+      ],
+      "evidence": "An evaluation procedure has five steps. Sometimes the order can vary, depending on the type of digital product and the purpose of the evaluation. These are the steps: Define the evaluation scope Explore the target product Select a representative sample set Evaluate the selected sample set Report the findings"
+    },
+    {
+      "id": "c14",
+      "claim": "Because WCAG-EM usually evaluates only a sample, using it alone generally does not allow a WCAG 2 conformance claim for a whole website.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/TR/WCAG-EM/"
+      ],
+      "evidence": "WCAG 2 conformance claims cannot be made for entire websites based upon the evaluation of a selected sub-set of web pages and functionality alone, as it is always possible that there will be unidentified conformance errors on these websites."
+    },
+    {
+      "id": "c15",
+      "claim": "W3C's WCAG-EM warns that aggregated accessibility scores can be misleading, and notes that WCAG 2 provides no rating scheme.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/TR/WCAG-EM/"
+      ],
+      "evidence": "In fact, aggregated scores can be misleading and do not provide sufficient context and information to understand the actual accessibility of a digital product. For this and other reasons WCAG 2 does not provide a rating scheme."
+    },
+    {
+      "id": "c16",
+      "claim": "Passing W3C ACT Rules means only that no corresponding failures were detected, not that the content satisfies the WCAG success criterion; a failed ACT rule does mean the requirement is not met.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/standards-guidelines/act/rules/about/"
+      ],
+      "evidence": "ACT Rules are designed to check failures in satisfying WCAG 2 success criteria and other accessibility requirements. That is, when content fails ACT Rules, it means that the content does not satisfy the corresponding requirement. However, when content passes ACT Rules, it means that no corresponding failures were detected — it does not necessarily mean that the content satisfies all aspects of the corresponding accessibility requirement."
+    },
+    {
+      "id": "c17",
+      "claim": "RECENT CHANGE: The Accessibility Conformance Testing (ACT) Rules Format 1.1 was published as a W3C Recommendation in February 2026 (5 February 2026), following version 1.0 from October 2019.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/standards-guidelines/act/",
+        "https://www.w3.org/TR/act-rules-format/"
+      ],
+      "evidence": "Accessibility Conformance Testing (ACT) Rules Format 1.1 was published in February 2026"
+    },
+    {
+      "id": "c18",
+      "claim": "W3C's keyboard test procedure (technique G202) is to identify all functionality on the content and check that all of it can be accessed using only the keyboard or keyboard interface.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Techniques/general/G202"
+      ],
+      "evidence": "Identify all functionality on the content. Check that all functionality can be accessed using only the keyboard or keyboard interface."
+    },
+    {
+      "id": "c19",
+      "claim": "RECENT CHANGE: In WebAIM's Screen Reader User Survey #11 (July-August 2026, 1,780 responses, uncontrolled sample), JAWS was the most commonly used desktop screen reader (69.2%) ahead of NVDA (59.3%), and Narrator was commonly used by 36.1% though primary for only 0.4%.",
+      "confidence": "medium",
+      "sources": [
+        "https://webaim.org/projects/screenreadersurvey11/"
+      ],
+      "evidence": "JAWS is again the most commonly used screen reader at 69.2% of respondents outpacing NVDA at 59.3%. Narrator—freely available in Windows—is the primary screen reader of only .4% of respondents, but is commonly used by 36.1% of respondents."
+    },
+    {
+      "id": "c20",
+      "claim": "In WebAIM's 2026 survey, JAWS with Chrome was the most common screen reader and browser combination by a substantial margin.",
+      "confidence": "medium",
+      "sources": [
+        "https://webaim.org/projects/screenreadersurvey11/"
+      ],
+      "evidence": "There are many combinations of browsers and screen readers in use, with JAWS with Chrome the most common by a substantial margin."
+    },
+    {
+      "id": "c21",
+      "claim": "As of November 2026 (page last updated May 2022), the GOV.UK Service Manual requires services to work, before public beta, with a minimum set of assistive technology and browser combinations listed in a table: JAWS with Chrome or Edge, NVDA with Chrome, Firefox or Edge, VoiceOver on iOS with Safari, TalkBack with Chrome, Windows Magnifier or Apple Zoom, and Dragon with Chrome.",
+      "confidence": "medium",
+      "sources": [
+        "https://www.gov.uk/service-manual/technology/testing-with-assistive-technologies"
+      ],
+      "evidence": "To meet the Service Standard, your service must work with at least the following combinations of assistive technologies and browsers before it goes into public beta."
+    },
+    {
+      "id": "c22",
+      "claim": "A VPAT is ITI's blank template; once completed for a specific product it becomes an Accessibility Conformance Report (ACR).",
+      "confidence": "high",
+      "sources": [
+        "https://www.itic.org/policy/accessibility/vpat"
+      ],
+      "evidence": "A VPAT® is the template developed by ITI and is used to evaluate and document a product’s accessibility. Once the VPAT is completed for a specific product or service, the finished document is called an Accessibility Conformance Report or ACR."
+    },
+    {
+      "id": "c23",
+      "claim": "ITI does not review, approve or certify completed VPATs or ACRs, and there is no official VPAT certification; third-party review is optional unless a buyer or agency requires it.",
+      "confidence": "high",
+      "sources": [
+        "https://www.itic.org/policy/accessibility/vpat"
+      ],
+      "evidence": "ITI develops and maintains the VPAT template but does not review, approve or certify completed VPATs or ACRs. Third-party review is generally optional, although a customer or government agency may require an independent review as part of a procurement or contract."
+    },
+    {
+      "id": "c24",
+      "claim": "As of November 2026 the latest VPAT version is VPAT 2.5Rev, released April 2025.",
+      "confidence": "high",
+      "sources": [
+        "https://www.itic.org/policy/accessibility/vpat"
+      ],
+      "evidence": "The latest version, VPAT 2.5Rev, was released in April 2025."
+    },
+    {
+      "id": "c25",
+      "claim": "In the VPAT 2.5Rev template, the conformance level \"Not Evaluated\" may be used only for WCAG Level AAA criteria, so every Level A and AA criterion in an ACR must be given a determination.",
+      "confidence": "high",
+      "sources": [
+        "https://www.itic.org/dotAsset/67270ffc-91e8-4812-9481-8067621f24fd.docx"
+      ],
+      "evidence": "Not Evaluated: The product has not been evaluated against the criterion. This can only be used in WCAG Level AAA criteria."
+    }
+  ]
+}

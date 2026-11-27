@@ -1,8 +1,10 @@
 {
   "name": "web-accessibility",
-  "description": "A cited, fact-checked reference on building web pages and apps that meet WCAG 2.2 AA and work with assistive technology. A skill routes Claude to the one relevant, sourced section on demand instead of loading the whole guide into context.",
-  "version": "0.1.0",
+  "description": "A cited, fact-checked reference on building web pages and apps that meet WCAG 2.2 AA and work with assistive technology — conformance and law, semantic HTML, ARIA, keyboard and focus, forms, contrast and motion, media alternatives, and testing. A skill routes Claude to the one relevant, sourced section on demand instead of loading the whole guide into context.",
+  "version": "1.0.0",
   "author": { "name": "Fidget Softworks, LLC" },
+  "homepage": "https://github.com/blixxurd/web-accessibility-best-practices",
+  "repository": "https://github.com/blixxurd/web-accessibility-best-practices",
   "license": "MIT",
-  "keywords": ["web-accessibility", "reference", "context-engineering"]
+  "keywords": ["web-accessibility", "wcag", "a11y", "aria", "assistive-technology", "reference", "context-engineering"]
 }

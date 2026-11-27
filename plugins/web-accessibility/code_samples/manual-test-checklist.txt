@@ -1,0 +1,173 @@
+<!--
+  ─────────────────────────────────────────────────────────────────────────────
+  Sample: a WCAG 2.2 AA test plan — automated pass, keyboard, screen reader,
+          visual, content, forms — wrapped in the WCAG-EM method and reported
+          as an ACR
+  Guide section: #s7 (Testing, auditing & conformance reports)
+  Thesis: tools help, but no tool alone decides conformance. Run the
+          automated pass knowing what it skips, then test by hand with a
+          keyboard and the screen-reader and browser pairs people actually
+          use, and report a determination per criterion, never a score.
+  Sources (verified 2026-11):
+    [w384]                  https://www.w3.org/WAI/test-evaluate/
+    [github2]               https://github.com/dequelabs/axe-core
+    [raw-githubusercontent] https://raw.githubusercontent.com/dequelabs/axe-core/develop/doc/rule-descriptions.md
+    [deque]                 https://www.deque.com/automated-accessibility-testing-coverage/
+    [developer-chrome]      https://developer.chrome.com/docs/lighthouse/accessibility/scoring
+    [w385]                  https://www.w3.org/TR/WCAG-EM/
+    [w386]                  https://www.w3.org/WAI/standards-guidelines/act/rules/about/
+    [w389]                  https://www.w3.org/WAI/WCAG22/Techniques/general/G202
+    [webaim]                https://webaim.org/projects/screenreadersurvey11/
+    [gov]                   https://www.gov.uk/service-manual/technology/testing-with-assistive-technologies
+    [itic]                  https://www.itic.org/policy/accessibility/vpat
+    [itic1]                 https://www.itic.org/dotAsset/67270ffc-91e8-4812-9481-8067621f24fd.docx
+    [w3]                    https://www.w3.org/TR/WCAG22/
+  Verification: structural only. scripts/validate-samples.mjs checks that the
+    five WCAG-EM steps, the G202 keyboard procedure, the axe "incomplete" and
+    WCAG 2.2 rule notes, the screen-reader matrix and the "Not Evaluated" rule
+    are all present, and that every source key exists in index.json. It is a
+    checklist; nothing is executed. The per-criterion checks cite the guide
+    sections that carry their sources.
+  FRESHNESS: verified November 2026. Tool versions (axe-core 4.14), Lighthouse
+    scoring, the WebAIM survey and VPAT 2.5Rev are "as of" facts and change;
+    re-check them now, and everything if this is more than ~12 months old.
+  ─────────────────────────────────────────────────────────────────────────────
+-->
+
+WCAG 2.2 AA TEST PLAN
+=====================
+
+Ground rule: no automated tool can, on its own, determine whether a site meets
+accessibility standards; knowledgeable human evaluation is required. [w384]
+
+
+A. METHOD (WCAG-EM 2.0, W3C Group Note, 23 July 2026)                    [w385]
+-----------------------------------------------------------------------------
+  [ ] Step 1  Define the scope (which site or product, target: WCAG 2.2 AA).
+  [ ] Step 2  Explore the product.
+  [ ] Step 3  Select a representative sample. (WCAG conformance itself
+              covers whole pages and complete processes, such as the whole
+              checkout; see guide #s0.)
+  [ ] Step 4  Evaluate the sample (sections B to G below).
+  [ ] Step 5  Report the findings (section H).
+  Note: evaluating a sample alone generally does not support a conformance
+  claim for the whole website. WCAG 2 has no rating scheme, and aggregated
+  scores can mislead. [w385]
+
+
+B. AUTOMATED PASS (fast, partial)
+-----------------------------------------------------------------------------
+  [ ] Run axe-core. Treat every "incomplete" (needs review) result as a
+      manual check, not a pass. [github2]
+  [ ] As of axe-core 4.14, its WCAG 2.2 Level A and AA rules (such as
+      target-size) are disabled by default: a default run does not test the
+      2.2-only criteria. Enable them, or cover them by hand in C. [raw-githubusercontent]
+  [ ] Read coverage figures with their denominator (both medium confidence):
+      axe-core says it finds 57% of issues on average (vendor figure, by
+      issue volume); by criterion, Deque found automated issues for 16 of the
+      50 WCAG 2.1 AA criteria. [github2] [deque]
+  [ ] Lighthouse: the score is a weighted average of pass/fail audits with no
+      partial credit; one failing instance zeroes that audit. Use it to find
+      failures, not to report conformance. [developer-chrome]
+  [ ] ACT rules: a pass means only that no failure was detected; a fail means
+      the requirement is not met. [w386]
+
+
+C. KEYBOARD PASS (technique G202)                                        [w389]
+-----------------------------------------------------------------------------
+  Procedure: identify all functionality on the page, then check that all of
+  it can be reached and operated using only the keyboard.
+  [ ] Everything works with the keyboard, with no timing demands; the only
+      exception is path-dependent input such as freehand drawing (2.1.1).
+  [ ] Focus never gets stuck; any non-standard way out is explained (2.1.2).
+      A modal that holds focus is fine if the user knows how to leave.
+  [ ] Single-character shortcuts can be turned off, remapped, or work only
+      while their component has focus (2.1.4).
+  [ ] Focus order follows a meaningful order; no positive tabindex (2.4.3).
+  [ ] Focus is always visible and never fades out (2.4.7).
+  [ ] Focus is never entirely hidden by sticky headers, cookie banners or
+      chat widgets (2.4.11).
+  [ ] Modal dialogs: focus goes in, stays in, Escape closes, focus returns
+      to the opener.
+  [ ] A skip link, landmarks or headings let you bypass repeated blocks (2.4.1).
+  Criteria and sources: guide #s1, #s2, #s3.
+
+
+D. SCREEN READER PASS
+-----------------------------------------------------------------------------
+  Who uses what (survey data, medium confidence): in WebAIM survey #11
+  (July-August 2026, 1,780 responses, uncontrolled sample) JAWS was the most
+  commonly used desktop screen reader (69.2%), then NVDA (59.3%); JAWS with
+  Chrome was the most common pairing by a substantial margin. [webaim]
+
+  Minimum matrix used by the GOV.UK Service Manual before public beta (page
+  last updated May 2022; medium confidence): [gov]
+  [ ] JAWS with Chrome or Edge
+  [ ] NVDA with Chrome, Firefox or Edge
+  [ ] VoiceOver on iOS with Safari
+  [ ] TalkBack with Chrome
+  [ ] Windows Magnifier or Apple Zoom
+  [ ] Dragon with Chrome
+
+  On each pairing:
+  [ ] Page title announces the page or view, including after SPA route
+      changes (2.4.2).
+  [ ] Headings and landmarks give a usable outline (1.3.1, 2.4.1).
+  [ ] Every control has a name that contains its visible label (4.1.2, 2.5.3).
+  [ ] States are announced: expanded/collapsed, selected tab, invalid field.
+  [ ] Status messages ("Saved", "3 results") are announced without focus
+      moving (4.1.3).
+  [ ] Images: decorative ones are silent, others say what they mean (1.1.1).
+  Criteria and sources: guide #s1, #s2, #s6.
+
+
+E. VISUAL PASS
+-----------------------------------------------------------------------------
+  [ ] Text contrast at least 4.5:1, or 3:1 for large text, computed with the
+      WCAG 2.2 formula and never rounded (1.4.3). Tool:
+      node code_samples/contrast-ratio.mjs "#fg" "#bg"
+  [ ] Color is never the only cue; inline links are underlined or 3:1
+      against surrounding text (1.4.1).
+  [ ] Text resizes to 200% with no loss (1.4.4).
+  [ ] Text-spacing override (line height 1.5, paragraph spacing 2, letter
+      0.12, word 0.16, times the font size) causes no loss (1.4.12).
+  [ ] Pointer targets are at least 24 x 24 CSS px or spaced (2.5.8).
+  [ ] Auto-moving content over five seconds can be paused (2.2.2); nothing
+      flashes more than three times a second above thresholds (2.3.1).
+  Criteria and sources: guide #s3, #s5.
+
+
+F. CONTENT AND MEDIA PASS
+-----------------------------------------------------------------------------
+  [ ] Alt text follows the decision in code_samples/image-alternatives.html.
+  [ ] Prerecorded video has human-checked captions (1.2.2) and audio
+      description (1.2.5); audio-only has a transcript (1.2.1).
+  [ ] No sound plays on its own for more than 3 seconds without a pause, stop
+      or volume control (1.4.2).
+  Criteria and sources: guide #s6.
+
+
+G. FORMS AND AUTHENTICATION PASS
+-----------------------------------------------------------------------------
+  [ ] Visible label on every field (3.3.2); user-data fields expose their
+      purpose (1.3.5).
+  [ ] Submit with errors: each error is described in text and says how to fix
+      it (3.3.1, 3.3.3).
+  [ ] Information already entered in the process is not asked for again
+      (3.3.7).
+  [ ] Sign-in and 2FA accept paste and password managers; no transcription
+      or puzzles (3.3.8).
+  Criteria and sources: guide #s4.
+
+
+H. REPORT (VPAT / ACR)
+-----------------------------------------------------------------------------
+  [ ] Use the current ITI VPAT template (as of November 2026: VPAT 2.5Rev,
+      April 2025); completed for your product it becomes an Accessibility
+      Conformance Report (ACR). [itic]
+  [ ] Give every Level A and AA criterion a determination: in VPAT 2.5Rev,
+      "Not Evaluated" may be used only for Level AAA criteria. [itic1]
+  [ ] Do not call it certified: ITI certifies nothing, and there is no
+      official VPAT certification. [itic]
+  [ ] If you also publish a WCAG conformance claim, include the six required
+      components (code_samples/conformance-claim.txt). [w3]

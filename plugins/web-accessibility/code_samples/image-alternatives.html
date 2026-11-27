@@ -1,0 +1,127 @@
+<!--
+  ─────────────────────────────────────────────────────────────────────────────
+  Sample: choosing and writing text alternatives for images, SVG and icon buttons
+  Guide section: #s6 (Images, media & text alternatives)
+  Thesis: write the alternative for the image's job, not its pixels.
+
+  Alt decision (from the W3C WAI images tutorial and alt decision tree):
+    1. Pure decoration, or only visual formatting?
+         -> alt="" so assistive technology ignores it. Never omit alt: some
+            screen readers then read the file name. [w370] [w371]
+    2. Inside a link or button, and the control's purpose depends on it?
+         -> alt names the action or destination ("Print this page", not
+            "printer"; "Search", not "magnifying lens"). [w372] [w373]
+    3. Informative?
+         -> alt conveys the meaning in this context, usually not a literal
+            description. [w374]
+    4. Complex (chart, graph, diagram, map)?
+         -> short alt that identifies it and says where the long description
+            is, plus a long description of the essential information. [w375]
+    5. Image of text you can't avoid?
+         -> alt holds the same text. Prefer real text styled with CSS; logos
+            are exempt from 1.4.5. [w376] [w3]
+    Never: a file name or placeholder as alt (failure F30) [w370]; title in
+    place of alt, or title duplicating alt [developer-mozilla6].
+
+  Sources (verified 2026-11):
+    [w3]                 https://www.w3.org/TR/WCAG22/
+    [w370]               https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html
+    [w371]               https://www.w3.org/WAI/tutorials/images/decorative/
+    [w372]               https://www.w3.org/WAI/tutorials/images/decision-tree/
+    [w373]               https://www.w3.org/WAI/tutorials/images/functional/
+    [w374]               https://www.w3.org/WAI/tutorials/images/informative/
+    [w375]               https://www.w3.org/WAI/tutorials/images/complex/
+    [w376]               https://www.w3.org/WAI/tutorials/images/textual/
+    [developer-mozilla6] https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/img
+    [developer-mozilla7] https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/img_role
+    [developer-mozilla8] https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-label
+  Verification: static markup checks only. scripts/validate-samples.mjs checks
+    that every <img> has an alt attribute, that no alt is a file name, that no
+    title repeats an alt, that role="img" SVGs carry a label, and that every
+    button has an accessible name. Image files are not included; nothing is
+    rendered or read by a screen reader.
+    Lines marked (impl.) are implementation choices, not sourced claims.
+  FRESHNESS: verified November 2026; re-check the sources above if this is more
+    than ~12 months old.
+  ─────────────────────────────────────────────────────────────────────────────
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Store opening hours – Example Store</title>
+</head>
+<body>
+  <header>
+    <!-- Logo in a link: an image of text, so the alt holds the logo's text [w376],
+         and as a link image it also names the destination [w372]. Logotypes
+         are exempt from 1.4.5 Images of Text [w3]. -->
+    <a href="/"><img src="logo-wordmark.svg" alt="Example Store home"></a>
+  </header>
+
+  <main>
+    <h1>Opening hours</h1>
+
+    <!-- 1. Decorative: empty alt, never missing alt [w371]. -->
+    <img src="divider-flourish.svg" alt="">
+
+    <!-- 3. Informative: the meaning in context, not "photo of a sign" [w374]. -->
+    <img src="holiday-hours-sign.jpg" alt="Closed on 25 and 26 December; open 10:00 to 16:00 on 31 December.">
+
+    <!-- 4. Complex: short alt says what it is and where the long description is;
+         the long description follows as real text and a table [w375]. -->
+    <figure>
+      <img src="footfall-chart.png" alt="Bar chart of shoppers per hour on Saturdays. Details in the table below.">
+      <figcaption>Saturday footfall peaks between 12:00 and 14:00.</figcaption>
+    </figure>
+    <table>
+      <caption>Average shoppers per hour, Saturdays</caption>
+      <thead>
+        <tr><th scope="col">Hour</th><th scope="col">Shoppers</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>10:00</td><td>40</td></tr>
+        <tr><td>12:00</td><td>95</td></tr>
+        <tr><td>14:00</td><td>90</td></tr>
+        <tr><td>16:00</td><td>55</td></tr>
+      </tbody>
+    </table>
+
+    <!-- 2. Functional: the alt names the action, not the picture [w373]. -->
+    <a href="/hours/print"><img src="printer-icon.svg" alt="Print this page"></a>
+
+    <form action="/search" method="get" role="search">
+      <label for="site-search">Search the store</label>
+      <input id="site-search" name="q" type="search">
+      <!-- "Search", not "magnifying lens" [w373]. -->
+      <button type="submit"><img src="magnifier-icon.svg" alt="Search"></button>
+    </form>
+
+    <!-- Informative inline SVG: role="img" on the outer <svg> plus a label, so it
+         is read as one image rather than its child nodes [developer-mozilla7].
+         The drawing is five squares: four filled, the fifth only outlined. The
+         outline is #767676, 4.54:1 against a white page by contrast-ratio.mjs,
+         so the empty square stays visible (impl.). -->
+    <svg role="img" aria-label="Rating: 4 out of 5" width="120" height="24" viewBox="0 0 120 24">
+      <rect x="1" y="1" width="22" height="22" fill="#8a5a00"></rect>
+      <rect x="25" y="1" width="22" height="22" fill="#8a5a00"></rect>
+      <rect x="49" y="1" width="22" height="22" fill="#8a5a00"></rect>
+      <rect x="73" y="1" width="22" height="22" fill="#8a5a00"></rect>
+      <rect x="97" y="1" width="22" height="22" fill="none" stroke="#767676" stroke-width="2"></rect>
+    </svg>
+
+    <!-- Icon-only button: no usable name by default; aria-label supplies one when
+         there is no visible text to point aria-labelledby at [developer-mozilla8].
+         The inner SVG is hidden from assistive technology (impl.). -->
+    <button type="button" class="icon-button" aria-label="Close opening-hours banner">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
+        <path d="M5 5 L19 19 M19 5 L5 19" stroke="#1a1a1a" stroke-width="2"></path>
+      </svg>
+    </button>
+
+    <!-- No title attribute repeating the alt: some screen readers would read it
+         twice, and title is not a substitute for alt [developer-mozilla6]. -->
+  </main>
+</body>
+</html>

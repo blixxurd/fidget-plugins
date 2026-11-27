@@ -1,0 +1,29 @@
+{
+  "votes": [
+    { "id": "c01", "refuted": false, "reason": "Quote found verbatim in the WCAG 2.2 Recommendation under SC 1.4.3 (Level AA) and supports the 4.5:1 and 3:1 thresholds as worded." },
+    { "id": "c02", "refuted": false, "reason": "Incidental and Logotypes exceptions found verbatim in WCAG 2.2 SC 1.4.3 and match the claim's list." },
+    { "id": "c03", "refuted": false, "reason": "Contrast ratio definition and Note 1 (1:1 to 21:1) found verbatim in the WCAG 2.2 glossary." },
+    { "id": "c04", "refuted": false, "reason": "Relative luminance Note 1 found verbatim, including the 0.04045 threshold and RsRGB = R8bit/255, matching the claim." },
+    { "id": "c05", "refuted": false, "reason": "Understanding 1.4.3 states the ratios are thresholds and computed values should not be rounded, with the 4.499:1 example, as claimed." },
+    { "id": "c06", "refuted": false, "reason": "Understanding 1.4.3 gives 1pt = 1.333px and 14pt/18pt as about 18.5px/24px, and the WCAG 2.2 glossary defines large scale as at least 18pt or 14pt bold." },
+    { "id": "c07", "refuted": false, "reason": "Quote found verbatim as Note 4 of the WCAG 2.2 contrast ratio definition and supports the claim." },
+    { "id": "c08", "refuted": true, "reason": "Claim enumerates the SC 1.4.11 exceptions but drops the Graphical Objects exception for presentations that are essential, which the quoted text includes, so it widens the requirement." },
+    { "id": "c09", "refuted": false, "reason": "Quote found verbatim in Understanding 1.4.11, and the immediately following note says such a control still needs a sufficiently contrasting focus indication." },
+    { "id": "c10", "refuted": false, "reason": "Quote found verbatim in Understanding 1.4.11 with the visited-link and hover examples used in the claim." },
+    { "id": "c11", "refuted": false, "reason": "SC 1.4.1 text and Level A found verbatim in WCAG 2.2." },
+    { "id": "c12", "refuted": false, "reason": "G183 description found verbatim stating link text must have at least 3:1 against static text when color alone distinguishes it, to meet 1.4.1." },
+    { "id": "c13", "refuted": false, "reason": "Understanding 1.4.1 note says a 3:1 lightness difference counts as an additional visual distinction but identifying a particular color still needs another indicator, with the green/red outline example." },
+    { "id": "c14", "refuted": false, "reason": "SC 1.4.4 (Level AA) text found verbatim and matches the claim." },
+    { "id": "c15", "refuted": true, "reason": "The quoted SC includes 'Except for parts of the content which require two-dimensional layout' and 'without loss of information or functionality', but the claim states the 320px requirement with the exception dropped." },
+    { "id": "c16", "refuted": false, "reason": "Understanding 1.4.10 lists maps, diagrams, video, games, presentations and data tables as needing two-dimensional layout and says headings, paragraphs and pagination around an excepted table must still reflow." },
+    { "id": "c17", "refuted": false, "reason": "SC 1.4.12 (Level AA) multipliers found verbatim; the claim omits only the test-scoping wording (markup languages, no other style changed, script exception), which doesn't change the multipliers." },
+    { "id": "c18", "refuted": true, "reason": "The quoted Dismissible condition carries an exception (input errors, or content that does not obscure or replace other content) that the claim drops, making dismissibility sound unconditional." },
+    { "id": "c19", "refuted": false, "reason": "SC 2.2.2 (Level A) text found verbatim with all three conditions and the essential exception kept." },
+    { "id": "c20", "refuted": false, "reason": "SC 2.3.1 (Level A) text and its note that all content on the page must meet it found verbatim; WCAG conformance requirement 5 lists 2.3.1 as non-interference." },
+    { "id": "c21", "refuted": false, "reason": "SC 2.3.3 found verbatim as Level AAA with the essential exception, as claimed." },
+    { "id": "c22", "refuted": false, "reason": "Media Queries Level 5 is a W3C Working Draft dated 19 February 2026 defining prefers-reduced-motion as 'no-preference | reduce', and the reduce text matches the quote verbatim." },
+    { "id": "c23", "refuted": false, "reason": "MDN page shows 'Baseline Widely available' and 'available across browsers since January 2020' verbatim." },
+    { "id": "c24", "refuted": false, "reason": "WCAG 3.0 Working Draft dated 10 September 2026 has the text contrast requirement reading '@@[contrast measure to be determined]' and the editor's note quoted verbatim." },
+    { "id": "c25", "refuted": false, "reason": "W3C staff comment of 30 January 2023 found verbatim (apart from a markdown link) on PR #663, whose changes delete the APCA-based visual contrast guideline and methods, which supports the claim." }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "votes": [
+    { "id": "c01", "refuted": false, "reason": "SC 1.1.1 text found verbatim on the Understanding page; claim restates it with the exceptions condition kept." },
+    { "id": "c02", "refuted": false, "reason": "Decoration/formatting/not-presented exception found verbatim on the Understanding 1.1.1 page and supports the claim." },
+    { "id": "c03", "refuted": false, "reason": "WAI decorative-images passage found verbatim, including that omitting alt can make some screen readers announce the file name." },
+    { "id": "c04", "refuted": false, "reason": "F30 listed verbatim on the Understanding 1.1.1 page as a failure of 1.1.1 and 1.2.1 for filenames or placeholder text." },
+    { "id": "c05", "refuted": false, "reason": "Decision-tree question and answer found verbatim; claim keeps the 'would be unclear without it' condition." },
+    { "id": "c06", "refuted": false, "reason": "Functional-images passage found verbatim with the 'print this page' and 'search' examples." },
+    { "id": "c07", "refuted": false, "reason": "Informative-images passage found verbatim and supports conveying meaning rather than a literal description." },
+    { "id": "c08", "refuted": false, "reason": "Complex-images page lists graphs, charts, diagrams and maps and states a two-part text alternative is required, verbatim." },
+    { "id": "c09", "refuted": false, "reason": "Images-of-text passage found verbatim: real CSS-styled text is good practice and the alt must contain the same text when an image of text is used." },
+    { "id": "c10", "refuted": false, "reason": "SC 1.4.5 text found verbatim in WCAG 2.2 with exactly the two listed exceptions (Customizable, Essential)." },
+    { "id": "c11", "refuted": false, "reason": "WCAG 2.2 note under 1.4.5 found verbatim: logotypes are considered essential." },
+    { "id": "c12", "refuted": false, "reason": "MDN img page passage on title not substituting for alt and duplicate announcement found verbatim." },
+    { "id": "c13", "refuted": false, "reason": "MDN img role passage found verbatim, and its example uses role=\"img\" with aria-label on the outer svg." },
+    { "id": "c14", "refuted": false, "reason": "MDN aria-label page gives an icon-only SVG button as the missing-name example and says aria-label applies when nothing visible can be referenced via aria-labelledby." },
+    { "id": "c15", "refuted": false, "reason": "SC 1.2.2 text found verbatim in WCAG 2.2 including the clearly-labeled media alternative exception; it is Level A." },
+    { "id": "c16", "refuted": false, "reason": "WCAG 2.2 glossary note on captions vs dialogue-only subtitles found verbatim with the listed non-dialogue elements." },
+    { "id": "c17", "refuted": false, "reason": "Understanding 1.2.4 passage on broadcast scope and two-way calls found verbatim and restated faithfully." },
+    { "id": "c18", "refuted": true, "reason": "Page says automatic captions 'can be used as a starting point', not 'only' as one; 'only' adds a restriction that also conflicts with the quoted 'unless confirmed fully accurate' exception." },
+    { "id": "c19", "refuted": false, "reason": "H95 passage on captions vs subtitles tracks found verbatim; the technique itself is using kind captions, so the conclusion follows." },
+    { "id": "c20", "refuted": false, "reason": "MDN track page states verbatim that an omitted kind defaults to subtitles." },
+    { "id": "c21", "refuted": false, "reason": "Understanding 1.2.5 passage on the Level A choice vs Level AA audio description requirement found verbatim." },
+    { "id": "c22", "refuted": false, "reason": "WAI transcripts page quotes SC 1.2.1 (marked A) with the [transcript] gloss for prerecorded audio-only, verbatim." },
+    { "id": "c23", "refuted": false, "reason": "SC 1.4.2 text found verbatim in WCAG 2.2 and the claim keeps the 3-second threshold and both mechanism options." },
+    { "id": "c24", "refuted": false, "reason": "F93 description found verbatim: autoplay without muted and no pause/stop control fails 1.4.2." },
+    { "id": "c25", "refuted": false, "reason": "WAI media players summary found verbatim: some players are inaccessible and it is usually best to use an existing accessible one." }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "votes": [
+    { "id": "c01", "refuted": false, "reason": "Quote found verbatim on the 3.3.2 Understanding page; it says the criterion applies to all fields and 'requires' means accepts/expects/allows." },
+    { "id": "c02", "refuted": false, "reason": "Quote found verbatim; it states aria-label-only naming can pass 4.1.2 yet fail 3.3.2 because the label reaches only AT users." },
+    { "id": "c03", "refuted": false, "reason": "Quote found verbatim, and the same tutorial section says placeholder text disappears when users start entering text." },
+    { "id": "c04", "refuted": false, "reason": "Quote found verbatim; it says programmatic exposure is what matters and heuristic autofill is not sufficient." },
+    { "id": "c05", "refuted": false, "reason": "Quote found verbatim; it scopes 1.3.5 to information about the user and exempts other fields even if listed in Input Purposes." },
+    { "id": "c06", "refuted": false, "reason": "Quote found verbatim; purposes must stay programmatically determinable and the page points to form-level autocomplete off with explicit per-input purposes." },
+    { "id": "c07", "refuted": false, "reason": "Quote found verbatim in the current WHATWG autofill section and lists the three meanings of 'off' as claimed." },
+    { "id": "c08", "refuted": false, "reason": "Quote found verbatim, and the same page says color or images may indicate errors in addition to the text description." },
+    { "id": "c09", "refuted": false, "reason": "Quote found; the page says native validation 'meets the requirements' of 3.3.1 and lists drawbacks including first-error-only and generic messages that may not meet 3.3.3." },
+    { "id": "c10", "refuted": false, "reason": "Quote found verbatim on the 3.3.1 page with the 'Email is not valid' example passing 3.3.1 only." },
+    { "id": "c11", "refuted": false, "reason": "Quote is the verbatim normative text of 3.3.3, a Level AA criterion, including the security/purpose exception." },
+    { "id": "c12", "refuted": false, "reason": "Quote found verbatim, and the normative text that follows lists Reversible, Checked and Confirmed as the alternatives." },
+    { "id": "c13", "refuted": false, "reason": "Quote found verbatim; it says the intent is preventing mass loss, not confirmation for every save or edit." },
+    { "id": "c14", "refuted": false, "reason": "Quote found verbatim on the 3.3.7 (Level A) page; browser autocomplete is not sufficient and the site must supply the data or not re-ask." },
+    { "id": "c15", "refuted": false, "reason": "Quote found verbatim; no cross-session storage requirement and a third-party payment step in checkout is in scope." },
+    { "id": "c16", "refuted": false, "reason": "Quote found verbatim; blocking paste or asking for selected password characters fails unless another method is available." },
+    { "id": "c17", "refuted": false, "reason": "Quote found verbatim; manual transcription of a code is non-compliant and paste plus user-agent fill must be possible." },
+    { "id": "c18", "refuted": false, "reason": "Quote found verbatim; it ties password-manager fill, 1.3.5 and 4.1.2 accessible names to a conforming login exactly as claimed." },
+    { "id": "c19", "refuted": false, "reason": "Quote found verbatim, and the page separately says math CAPTCHAs and logic puzzles 'are not excepted'; 3.3.9 drops the object/personal-content exceptions." },
+    { "id": "c20", "refuted": false, "reason": "Quote found verbatim, and the next lines say account recovery also needs a method that is not a cognitive function test." },
+    { "id": "c21", "refuted": false, "reason": "Quote found verbatim; the criterion only covers pages that include help and its absence on some pages is not a violation." },
+    { "id": "c22", "refuted": false, "reason": "Quote found verbatim, and the same tutorial says the <legend> element acts as a heading to identify the group." },
+    { "id": "c23", "refuted": true, "reason": "The tutorial says the required attribute 'can be added' and that browsers 'display a message' in a dialog, so 'recommends both' and 'announce missing input' strengthen what the source says." },
+    { "id": "c24", "refuted": false, "reason": "Quote found verbatim on MDN, which also says to set aria-invalid from a validation process and to provide suggestions for correcting the error." },
+    { "id": "c25", "refuted": false, "reason": "Quote found verbatim for the dynamic (AJAX) case, with role=alert and the preceding advice that each listed error include an in-page link to its control." }
+  ]
+}

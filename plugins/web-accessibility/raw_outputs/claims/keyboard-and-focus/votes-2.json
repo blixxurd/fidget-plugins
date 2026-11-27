@@ -1,0 +1,29 @@
+{
+  "votes": [
+    { "id": "c01", "refuted": false, "reason": "SC 2.1.1 text found verbatim on the Understanding page, whose In Brief names freehand movements as the exception; claim matches." },
+    { "id": "c02", "refuted": false, "reason": "SC 2.1.2 text found verbatim; claim paraphrases it faithfully including the advise-the-user condition." },
+    { "id": "c03", "refuted": false, "reason": "Quote found verbatim in the 2.1.2 Understanding page and keeps the 'as long as the user knows how to untrap' condition." },
+    { "id": "c04", "refuted": false, "reason": "SC 2.1.4 text with its three options (turn off, remap, active only on focus) found verbatim; claim matches." },
+    { "id": "c05", "refuted": false, "reason": "Sentence about sequences of character keys (G then A) found verbatim on the 2.1.4 Understanding page." },
+    { "id": "c06", "refuted": false, "reason": "Quote found verbatim on the 2.4.3 Understanding page, and the page lists C27 (DOM order matches visual order) as sufficient, which supports the source-order inference." },
+    { "id": "c07", "refuted": false, "reason": "APG tabindex table found verbatim, including the 1 <= X <= 32767 range, the 'strongly advised NOT' wording and the ordering consequence." },
+    { "id": "c08", "refuted": false, "reason": "APG states tabindex=-1 is out of the tab sequence but focusable with element.focus(); MDN cites modal windows and error messages and the APG dialog pattern cites focusing the dialog title this way." },
+    { "id": "c09", "refuted": false, "reason": "Note found verbatim in the current HTML Standard interaction section." },
+    { "id": "c10", "refuted": false, "reason": "Roving tabindex sentence found verbatim in the APG keyboard interface page." },
+    { "id": "c11", "refuted": false, "reason": "Quote found verbatim on the 2.4.7 Understanding page, including 'must not be time limited'." },
+    { "id": "c12", "refuted": false, "reason": "C45 is marked Sufficient for 2.4.7 and the heuristics passage (keyboard always, pointer generally not, except input elements) is on the page verbatim." },
+    { "id": "c13", "refuted": false, "reason": "SC text found verbatim and the Understanding page says this AA criterion allows the focused component to be partially obscured." },
+    { "id": "c14", "refuted": false, "reason": "Cookie-banner passage with modal and scroll-padding remedies found verbatim on the 2.4.11 Understanding page." },
+    { "id": "c15", "refuted": false, "reason": "SC 2.4.13 text (2 CSS px perimeter, 3:1 focused vs unfocused) found verbatim; level AAA correct." },
+    { "id": "c16", "refuted": false, "reason": "G1 passage found verbatim: visible-at-all-times preferred, but focus-only visibility can meet 2.4.1." },
+    { "id": "c17", "refuted": false, "reason": "HTML Standard 6.3.1 text found verbatim: when blocked by a modal dialog every connected node except the dialog and its flat tree descendants becomes inert." },
+    { "id": "c18", "refuted": false, "reason": "H102 lists focus returning to the invoking element (if still on the page) as browser-handled, and the APG dialog pattern says focus returns to the invoker on close." },
+    { "id": "c19", "refuted": false, "reason": "Quote found verbatim in HTML Standard 4.11, following text that the dialog focusing steps might not substitute for authors choosing initial focus." },
+    { "id": "c20", "refuted": true, "reason": "The spec says inert content 'will not be perceivable by all users' (not every user can perceive it; it still renders visually), but the claim turns this into 'cannot be perceived or used by anyone' and adds a causal link the spec doesn't make." },
+    { "id": "c21", "refuted": false, "reason": "SC 2.5.3 text found verbatim; claim narrows to text labels without overreaching." },
+    { "id": "c22", "refuted": false, "reason": "Passage on aria-label/aria-labelledby precedence and 'avoided or used carefully' found verbatim on the 2.5.3 Understanding page." },
+    { "id": "c23", "refuted": false, "reason": "Passage on click as an implicit, device-independent up-event found verbatim on the 2.5.2 Understanding page." },
+    { "id": "c24", "refuted": false, "reason": "Sentence that keyboard equivalence alone does not meet 2.5.7 unless it offers clickable or tappable controls found verbatim." },
+    { "id": "c25", "refuted": false, "reason": "24 by 24 CSS px requirement, five exceptions and the spacing-circle wording found verbatim on the 2.5.8 Understanding page." }
+  ]
+}

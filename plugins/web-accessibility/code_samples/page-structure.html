@@ -1,0 +1,141 @@
+<!--
+  ─────────────────────────────────────────────────────────────────────────────
+  Sample: page skeleton with a skip link, landmarks, headings, language and a
+          data table
+  Guide section: #s1 (Semantic HTML, landmarks & page structure), #s3 (skip link)
+  Thesis: structure lives in native HTML (1.3.1). One <main>; a page-level
+          <header> (banner); two <nav>s, so each gets a label; a named <section>
+          (region); headings that never skip a level going down; lang on the
+          page and on foreign phrases; real <a href> links; a data table with
+          <th>/<td>. Repeated blocks are bypassable by the skip link, the
+          landmarks and the headings (2.4.1).
+  Sources (verified 2026-11):
+    [w3]                https://www.w3.org/TR/WCAG22/
+    [w35]               https://www.w3.org/TR/using-aria/
+    [w36]               https://www.w3.org/TR/html-aria/
+    [w37]               https://www.w3.org/WAI/WCAG22/Techniques/failures/F42
+    [html-spec-whatwg]  https://html.spec.whatwg.org/multipage/sections.html
+    [w38]               https://www.w3.org/WAI/tutorials/page-structure/headings/
+    [html-spec-whatwg1] https://html.spec.whatwg.org/multipage/grouping-content.html
+    [w310]              https://www.w3.org/WAI/tutorials/page-structure/labels/
+    [w311]              https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks.html
+    [w340]              https://www.w3.org/WAI/WCAG22/Techniques/general/G1
+    [w314]              https://www.w3.org/WAI/tutorials/tables/
+  Verification: static markup checks only. scripts/validate-samples.mjs checks
+    lang, title, unique ids, every id reference resolves, heading levels never
+    skip downward, one <main>, labelled duplicate <nav>s, the skip link target,
+    <a> always has href, no positive tabindex, no click handlers on non-link
+    elements. Not rendered in a browser; not tested with a screen reader.
+    Lines marked (impl.) are implementation choices, not sourced claims.
+  FRESHNESS: verified November 2026; re-check the sources above if this is more
+    than ~12 months old.
+  ─────────────────────────────────────────────────────────────────────────────
+-->
+<!doctype html>
+<!-- 3.1.1 Language of Page: default language via lang [w3] -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 2.4.2 Page Titled: describes topic or purpose [w3] -->
+  <title>Order history – Example Store</title>
+  <style>
+    /* G1: a skip link may stay hidden until it is focused, but always visible is
+       preferable [w340]. This sample keeps it visible. Colors are set as a pair. */
+    .skip-link { display: inline-block; padding: 0.5rem 1rem; color: #ffffff; background-color: #1a1a1a; }
+    /* role="list" below restores list semantics some user agents drop when
+       markers are removed visually [w36]. */
+    .plain-list { list-style: none; padding: 0; }
+  </style>
+</head>
+<body>
+  <!-- 2.4.1 Bypass Blocks: skip link (G1). Landmarks (ARIA11) and headings (H69)
+       are also sufficient on their own; this page has all three [w311]. -->
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- A <header> that is not inside article/aside/main/nav/section is the banner
+       landmark [w36]. -->
+  <header>
+    <a href="/">Example Store home</a>
+    <!-- Two navs on the page, so each is labelled [w310]. -->
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/shop">Shop</a></li>
+        <li><a href="/orders" aria-current="page">Orders</a></li>
+        <li><a href="/help">Help</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <nav aria-label="Breadcrumb">
+    <ol>
+      <li><a href="/account">Account</a></li>
+      <li><a href="/orders" aria-current="page">Order history</a></li>
+    </ol>
+  </nav>
+
+  <!-- One <main> per document; its parent here is <body> [html-spec-whatwg1].
+       No role="main": restating implicit semantics is NOT RECOMMENDED [w36]. -->
+  <main id="main-content">
+    <h1>Order history</h1>
+    <p>
+      Orders from the last 12 months. Your <span lang="fr">carte cadeau</span>
+      balance is shown at checkout.
+      <!-- 3.1.2 Language of Parts: lang on a foreign phrase [w3] -->
+    </p>
+
+    <h2>Recent orders</h2>
+    <!-- Data table: <th> for headers, <td> for data [w314]. scope="col" (impl.). -->
+    <table>
+      <caption>Orders placed since January 2026</caption>
+      <thead>
+        <tr>
+          <th scope="col">Order</th>
+          <th scope="col">Date</th>
+          <th scope="col">Total</th>
+          <th scope="col">Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1042</td>
+          <td>2026-11-02</td>
+          <td>€48.00</td>
+          <!-- 2.4.4: the link's context includes its table cell and the associated
+               header cell [w3]; spelling out the order number is still clearer (impl.). -->
+          <td><a href="/orders/1042">View order 1042</a></td>
+        </tr>
+        <tr>
+          <td>1017</td>
+          <td>2026-10-14</td>
+          <td>€12.50</td>
+          <td><a href="/orders/1017">View order 1017</a></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- A <section> becomes a region landmark only when it has an accessible
+         name [w36]; aria-labelledby gives it one from its visible heading. -->
+    <section aria-labelledby="returns-heading">
+      <h2 id="returns-heading">Returns</h2>
+      <p>You can return most items within 30 days.</p>
+      <h3>Start a return</h3>
+      <!-- Real links, not click handlers on a span or div: F42 [w37]. -->
+      <ul class="plain-list" role="list">
+        <li><a href="/returns/new">Return an item</a></li>
+        <li><a href="/returns/policy">Read the returns policy</a></li>
+      </ul>
+    </section>
+
+    <!-- Going down, each heading is at most one level deeper than the one before
+         [html-spec-whatwg]; going back up from h3 to h2 to close a subsection is
+         fine [w38]. -->
+    <h2>Need help?</h2>
+    <p><a href="/help/orders">Help with orders</a></p>
+  </main>
+
+  <footer>
+    <p><a href="/accessibility">Accessibility statement</a></p>
+  </footer>
+</body>
+</html>

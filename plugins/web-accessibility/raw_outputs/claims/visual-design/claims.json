@@ -1,0 +1,370 @@
+{
+  "question": "What do WCAG 2.2 and the related W3C and MDN specifications require for color, contrast, text resizing, reflow, text spacing, hover/focus content, moving and flashing content, and motion, and what is the status of APCA and WCAG 3 contrast?",
+  "summary": "WCAG 2.2 (W3C Recommendation, 12 December 2024) sets text contrast at 4.5:1, or 3:1 for large-scale text (at least 18pt, or 14pt bold), using a contrast ratio of (L1 + 0.05) / (L2 + 0.05) over sRGB relative luminance, and the Understanding docs say computed ratios are not rounded. Non-text contrast requires 3:1 for the visual information that identifies controls, their states and meaningful graphics, and Use of Color forbids color as the only visual means of conveying information, though a link color with 3:1 contrast against surrounding text is a documented sufficient technique. Layout criteria require text resizable to 200%, reflow at 320 CSS pixels wide (equal to 1280px at 400% zoom), tolerance of user text-spacing overrides at fixed multipliers, and hover/focus content that is dismissible, hoverable and persistent. Motion criteria require a pause/stop/hide mechanism for auto-starting motion over five seconds and no more than three flashes per second above thresholds (both Level A), while Animation from Interactions is Level AAA and is commonly met with the prefers-reduced-motion media feature defined in Media Queries Level 5. As of November 2026, WCAG 3 is a Working Draft whose contrast algorithm is still undetermined, and APCA is not part of any W3C standard.",
+  "caveats": [
+    "2.3.3 Animation from Interactions is Level AAA, so it is not required for WCAG 2.2 AA conformance; motion claims for AA rest on 2.2.2 and 2.3.1.",
+    "The removal of APCA from the WCAG 3 draft is sourced to a W3C staff comment on a W3C GitHub pull request (January 2023) and corroborated by a secondary blog post; no current W3C Recommendation or Note states APCA's status directly. The current WCAG 3 Working Draft simply does not mention APCA and says the algorithm is to be determined.",
+    "Media Queries Level 5, which defines prefers-reduced-motion, is still a W3C Working Draft (19 February 2026), even though MDN reports the feature as Baseline widely available.",
+    "Understanding documents and Techniques are informative, not normative; claims quoting them say what the W3C working group advises or how it interprets the normative text.",
+    "Contrast measurement over gradients, background images and semi-transparent colors was not researched in depth; the Understanding pages discuss it only briefly.",
+    "Browser-specific zoom behavior (text-only zoom versus full-page zoom across browsers) was not verified against vendor documentation."
+  ],
+  "sources": [
+    {
+      "url": "https://www.w3.org/TR/WCAG22/",
+      "title": "Web Content Accessibility Guidelines (WCAG) 2.2 (W3C Recommendation, 12 December 2024)",
+      "quality": "primary",
+      "angle": "Color, contrast, text resizing, reflow & motion"
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
+      "title": "Understanding Success Criterion 1.4.3: Contrast (Minimum)",
+      "quality": "primary",
+      "angle": "Color, contrast, text resizing, reflow & motion"
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html",
+      "title": "Understanding Success Criterion 1.4.11: Non-text Contrast",
+      "quality": "primary",
+      "angle": "Color, contrast, text resizing, reflow & motion"
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html",
+      "title": "Understanding Success Criterion 1.4.1: Use of Color",
+      "quality": "primary",
+      "angle": "Color, contrast, text resizing, reflow & motion"
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Techniques/general/G183",
+      "title": "G183: Using a contrast ratio of at least 3:1 to distinguish inline text links from surrounding text",
+      "quality": "primary",
+      "angle": "Color, contrast, text resizing, reflow & motion"
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html",
+      "title": "Understanding Success Criterion 1.4.4: Resize Text",
+      "quality": "primary",
+      "angle": "Color, contrast, text resizing, reflow & motion"
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/reflow.html",
+      "title": "Understanding Success Criterion 1.4.10: Reflow",
+      "quality": "primary",
+      "angle": "Color, contrast, text resizing, reflow & motion"
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html",
+      "title": "Understanding Success Criterion 1.4.12: Text Spacing",
+      "quality": "primary",
+      "angle": "Color, contrast, text resizing, reflow & motion"
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html",
+      "title": "Understanding Success Criterion 1.4.13: Content on Hover or Focus",
+      "quality": "primary",
+      "angle": "Color, contrast, text resizing, reflow & motion"
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html",
+      "title": "Understanding Success Criterion 2.2.2: Pause, Stop, Hide",
+      "quality": "primary",
+      "angle": "Color, contrast, text resizing, reflow & motion"
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html",
+      "title": "Understanding Success Criterion 2.3.1: Three Flashes or Below Threshold",
+      "quality": "primary",
+      "angle": "Color, contrast, text resizing, reflow & motion"
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html",
+      "title": "Understanding Success Criterion 2.3.3: Animation from Interactions",
+      "quality": "primary",
+      "angle": "Color, contrast, text resizing, reflow & motion"
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Techniques/css/C39",
+      "title": "C39: Using the CSS prefers-reduced-motion query to prevent motion",
+      "quality": "primary",
+      "angle": "Color, contrast, text resizing, reflow & motion"
+    },
+    {
+      "url": "https://www.w3.org/TR/mediaqueries-5/",
+      "title": "Media Queries Level 5 (W3C Working Draft, 19 February 2026)",
+      "quality": "primary",
+      "angle": "Color, contrast, text resizing, reflow & motion"
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion",
+      "title": "prefers-reduced-motion CSS media feature - MDN Web Docs",
+      "quality": "primary",
+      "angle": "Color, contrast, text resizing, reflow & motion"
+    },
+    {
+      "url": "https://www.w3.org/TR/wcag-3.0/",
+      "title": "W3C Accessibility Guidelines (WCAG) 3.0 (W3C Working Draft, 10 September 2026)",
+      "quality": "primary",
+      "angle": "Color, contrast, text resizing, reflow & motion"
+    },
+    {
+      "url": "https://www.w3.org/WAI/standards-guidelines/wcag/wcag3-intro/",
+      "title": "WCAG 3 Introduction - W3C WAI",
+      "quality": "primary",
+      "angle": "Color, contrast, text resizing, reflow & motion"
+    },
+    {
+      "url": "https://github.com/w3c/silver/pull/663#issuecomment-1408914402",
+      "title": "w3c/silver pull request #663: Visual contrast (W3C staff comment, 30 January 2023)",
+      "quality": "primary",
+      "angle": "Color, contrast, text resizing, reflow & motion"
+    },
+    {
+      "url": "https://adrianroselli.com/2026/04/wcag3-contrast-as-of-april-2026.html",
+      "title": "WCAG3 Contrast as of April 2026",
+      "quality": "secondary",
+      "angle": "Color, contrast, text resizing, reflow & motion"
+    }
+  ],
+  "claims": [
+    {
+      "id": "c01",
+      "claim": "WCAG 2.2 SC 1.4.3 Contrast (Minimum), Level AA, requires text and images of text to have a contrast ratio of at least 4.5:1, and large-scale text and images of large-scale text at least 3:1.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/TR/WCAG22/",
+        "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html"
+      ],
+      "evidence": "The visual presentation of text and images of text has a contrast ratio of at least 4.5:1, except for the following: Large Text Large-scale text and images of large-scale text have a contrast ratio of at least 3:1;"
+    },
+    {
+      "id": "c02",
+      "claim": "SC 1.4.3 places no contrast requirement on text in inactive user interface components, pure decoration, text not visible to anyone, text that is part of a picture with significant other visual content, or text that is part of a logo or brand name.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/TR/WCAG22/"
+      ],
+      "evidence": "Incidental Text or images of text that are part of an inactive user interface component, that are pure decoration, that are not visible to anyone, or that are part of a picture that contains significant other visual content, have no contrast requirement. Logotypes Text that is part of a logo or brand name has no contrast requirement."
+    },
+    {
+      "id": "c03",
+      "claim": "WCAG 2.2 defines the contrast ratio as (L1 + 0.05) / (L2 + 0.05), where L1 is the relative luminance of the lighter color and L2 that of the darker, giving values from 1:1 to 21:1.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/TR/WCAG22/"
+      ],
+      "evidence": "contrast ratio (L1 + 0.05) / (L2 + 0.05), where L1 is the relative luminance of the lighter of the colors, and L2 is the relative luminance of the darker of the colors. Note 1 Contrast ratios can range from 1 to 21 (commonly written 1:1 to 21:1)."
+    },
+    {
+      "id": "c04",
+      "claim": "For sRGB, WCAG 2.2 computes relative luminance as L = 0.2126 * R + 0.7152 * G + 0.0722 * B, where each 8-bit channel is divided by 255 and linearized (value/12.92 at or below 0.04045, otherwise ((value+0.055)/1.055)^2.4).",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/TR/WCAG22/"
+      ],
+      "evidence": "For the sRGB colorspace, the relative luminance of a color is defined as L = 0.2126 * R + 0.7152 * G + 0.0722 * B where R, G and B are defined as: if RsRGB <= 0.04045 then R = RsRGB/12.92 else R = ((RsRGB+0.055)/1.055) ^ 2.4"
+    },
+    {
+      "id": "c05",
+      "claim": "The 4.5:1 and 3:1 ratios are thresholds and computed values are not rounded, so a ratio of 4.499:1 does not meet 4.5:1.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html"
+      ],
+      "evidence": "The 3:1 and 4.5:1 contrast ratios referenced in this success criterion are intended to be treated as threshold values. When comparing the computed contrast ratio to the Success Criterion ratio, the computed values should not be rounded (e.g., 4.499:1 would not meet the 4.5:1 threshold)."
+    },
+    {
+      "id": "c06",
+      "claim": "Large-scale text means at least 18pt, or 14pt bold, which the Understanding doc equates to approximately 24 CSS px and 18.5 CSS px (1pt = 1.333px).",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
+        "https://www.w3.org/TR/WCAG22/"
+      ],
+      "evidence": "Point sizes are based on the CSS pt size as defined in CSS3 Values. The ratio between sizes in points and CSS pixels is 1pt = 1.333px, therefore 14pt and 18pt are equivalent to approximately 18.5px and 24px."
+    },
+    {
+      "id": "c07",
+      "claim": "Under WCAG 2.2, specifying a text color without a background color (or a background color without a text color) is a failure, because the user's default color is unknown.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/TR/WCAG22/"
+      ],
+      "evidence": "It is a failure if no background color is specified when the text color is specified, because the user's default background color is unknown and cannot be evaluated for sufficient contrast. For the same reason, it is a failure if no text color is specified when a background color is specified."
+    },
+    {
+      "id": "c08",
+      "claim": "SC 1.4.11 Non-text Contrast, Level AA, requires 3:1 against adjacent colors for the visual information that identifies user interface components and their states and for parts of graphics required to understand content, except inactive components and components whose appearance is set by the user agent and not modified by the author.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/TR/WCAG22/",
+        "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html"
+      ],
+      "evidence": "The visual presentation of the following have a contrast ratio of at least 3:1 against adjacent color(s): User Interface Components Visual information required to identify user interface components and states, except for inactive components or where the appearance of the component is determined by the user agent and not modified by the author; Graphical Objects Parts of graphics required to understand the content, except when a particular presentation of graphics is essential to the information being conveyed."
+    },
+    {
+      "id": "c09",
+      "claim": "SC 1.4.11 does not require a visible boundary around a control that already has visible content such as text or a sufficiently contrasting icon, but such a control still needs a sufficiently contrasting focus indicator.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html"
+      ],
+      "evidence": "This success criterion does not require that controls have a visual boundary indicating the hit area. If a control has visible content (such as text or a sufficiently contrasting icon), which helps users identify the presence of the control, then a border or other indication of the overall boundary of the hit area is not required, as is therefore not subject to non-text contrast requirements."
+    },
+    {
+      "id": "c10",
+      "claim": "SC 1.4.11 does not require state colors that never appear next to each other to contrast 3:1 with one another; for example, visited links need not contrast with the default link color, nor hover indicators with the default state.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html"
+      ],
+      "evidence": "This success criterion does not require that changes in color that differentiate between states of an individual component meet the 3:1 contrast ratio when they do not appear next to each other. For example, there is not a new requirement that visited links contrast with the default color, or that mouse hover indicators contrast with the default state."
+    },
+    {
+      "id": "c11",
+      "claim": "WCAG 2.2 SC 1.4.1 Use of Color is Level A and forbids color as the only visual means of conveying information, indicating an action, prompting a response, or distinguishing a visual element.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/TR/WCAG22/",
+        "https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html"
+      ],
+      "evidence": "Success Criterion 1.4.1 Use of Color Understanding Use of Color | How to Meet Use of Color (Level A) Color is not used as the only visual means of conveying information, indicating an action, prompting a response, or distinguishing a visual element."
+    },
+    {
+      "id": "c12",
+      "claim": "When inline links are distinguished from surrounding text only by color (no underline or other indicator), technique G183 requires the link text color to have at least 3:1 contrast against the surrounding non-link text color to meet SC 1.4.1.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Techniques/general/G183",
+        "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html"
+      ],
+      "evidence": "To meet Success Criterion 1.4.1 Use of Color, when inline text links are only distinguished from the surrounding static text through the use of a different color – and no other visual indicators, like an underline – then the contrast ratio between the link text and the static text must be at least 3:1."
+    },
+    {
+      "id": "c13",
+      "claim": "A 3:1 lightness difference between two colors counts as an additional visual distinction for SC 1.4.1, but content that relies on identifying a particular color (such as a green outline for valid and red for invalid) still needs another visual indicator whatever the contrast.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html"
+      ],
+      "evidence": "However, if content relies on the user's ability to accurately perceive or differentiate a particular color an additional visual indicator will be required regardless of the contrast ratio between those colors. For example, knowing whether an outline is green for valid or red for invalid."
+    },
+    {
+      "id": "c14",
+      "claim": "SC 1.4.4 Resize Text, Level AA, requires that text other than captions and images of text can be resized up to 200 percent without assistive technology and without loss of content or functionality.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/TR/WCAG22/",
+        "https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html"
+      ],
+      "evidence": "Except for captions and images of text, text can be resized without assistive technology up to 200 percent without loss of content or functionality."
+    },
+    {
+      "id": "c15",
+      "claim": "SC 1.4.10 Reflow, Level AA, requires vertically scrolling content to work without two-dimensional scrolling at a width equivalent to 320 CSS pixels, which equals a 1280 CSS pixel viewport at 400% zoom (256 CSS pixels of height for horizontally scrolling content).",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/TR/WCAG22/",
+        "https://www.w3.org/WAI/WCAG22/Understanding/reflow.html"
+      ],
+      "evidence": "Vertical scrolling content at a width equivalent to 320 CSS pixels; Horizontal scrolling content at a height equivalent to 256 CSS pixels. Except for parts of the content which require two-dimensional layout for usage or meaning. Note 1 320 CSS pixels is equivalent to a starting viewport width of 1280 CSS pixels wide at 400% zoom."
+    },
+    {
+      "id": "c16",
+      "claim": "Content needing two-dimensional layout (such as data tables, maps, diagrams, video, games and presentations) is excepted from Reflow, but the exception covers only that section; surrounding text such as headings, paragraphs and pagination must still reflow.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/reflow.html"
+      ],
+      "evidence": "If a section of content meets the exception for two-dimensional scrolling, the exception only applies to that section. When a section of content is excepted from Reflow, the exception does not automatically extend to other content that doesn't need two-dimensional scrolling for understanding or functionality."
+    },
+    {
+      "id": "c17",
+      "claim": "SC 1.4.12 Text Spacing, Level AA, requires no loss of content or functionality when a user sets line height to at least 1.5 times the font size, spacing after paragraphs to at least 2 times, letter spacing to at least 0.12 times and word spacing to at least 0.16 times the font size.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/TR/WCAG22/",
+        "https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html"
+      ],
+      "evidence": "Line height (line spacing) to at least 1.5 times the font size; Spacing following paragraphs to at least 2 times the font size; Letter spacing (tracking) to at least 0.12 times the font size; Word spacing to at least 0.16 times the font size."
+    },
+    {
+      "id": "c18",
+      "claim": "SC 1.4.13 Content on Hover or Focus, Level AA, requires that additional content shown on hover or focus be dismissible without moving hover or focus, hoverable by the pointer, and persistent until the trigger is removed, the user dismisses it, or it is no longer valid.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/TR/WCAG22/",
+        "https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html"
+      ],
+      "evidence": "Dismissible A mechanism is available to dismiss the additional content without moving pointer hover or keyboard focus, unless the additional content communicates an input error or does not obscure or replace other content; Hoverable If pointer hover can trigger the additional content, then the pointer can be moved over the additional content without the additional content disappearing; Persistent The additional content remains visible until the hover or focus trigger is removed, the user dismisses it, or its information is no longer valid."
+    },
+    {
+      "id": "c19",
+      "claim": "SC 2.2.2 Pause, Stop, Hide (Level A) requires a pause, stop or hide mechanism for moving, blinking or scrolling information that starts automatically, lasts more than five seconds and is shown in parallel with other content, unless the motion is essential.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/TR/WCAG22/",
+        "https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html"
+      ],
+      "evidence": "For any moving, blinking or scrolling information that (1) starts automatically, (2) lasts more than five seconds, and (3) is presented in parallel with other content, there is a mechanism for the user to pause, stop, or hide it unless the movement, blinking, or scrolling is part of an activity where it is essential;"
+    },
+    {
+      "id": "c20",
+      "claim": "SC 2.3.1 Three Flashes or Below Threshold (Level A) forbids anything that flashes more than three times in any one-second period unless the flash is below the general flash and red flash thresholds, and as a non-interference criterion it applies to all content on the page.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/TR/WCAG22/",
+        "https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html"
+      ],
+      "evidence": "Web pages do not contain anything that flashes more than three times in any one second period, or the flash is below the general flash and red flash thresholds. Note Since any content that does not meet this success criterion can interfere with a user's ability to use the whole page, all content on the web page (whether it is used to meet other success criteria or not) must meet this success criterion."
+    },
+    {
+      "id": "c21",
+      "claim": "SC 2.3.3 Animation from Interactions is Level AAA (not required for AA conformance) and requires that motion animation triggered by interaction can be disabled unless it is essential.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/TR/WCAG22/",
+        "https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html"
+      ],
+      "evidence": "Success Criterion 2.3.3 Animation from Interactions Understanding Animation from Interactions | How to Meet Animation from Interactions (Level AAA) Motion animation triggered by interaction can be disabled, unless the animation is essential to the functionality or the information being conveyed."
+    },
+    {
+      "id": "c22",
+      "claim": "As of November 2026, Media Queries Level 5 (a W3C Working Draft) defines prefers-reduced-motion with the values no-preference and reduce, where reduce means the user has asked for an interface that removes or replaces motion-based animation that triggers vestibular discomfort or distraction.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/TR/mediaqueries-5/",
+        "https://www.w3.org/WAI/WCAG22/Techniques/css/C39"
+      ],
+      "evidence": "reduce Indicates that user has notified the system that they prefer an interface that removes or replaces the types of motion-based animation that either trigger discomfort for those with vestibular motion sensitivity, or distraction for those with attention deficits."
+    },
+    {
+      "id": "c23",
+      "claim": "As of November 2026, MDN lists the prefers-reduced-motion media feature as Baseline widely available, supported across browsers since January 2020.",
+      "confidence": "high",
+      "sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion"
+      ],
+      "evidence": "This feature is well established and works across many devices and browser versions. It’s been available across browsers since January 2020."
+    },
+    {
+      "id": "c24",
+      "claim": "As of November 2026, WCAG 3 is a W3C Working Draft (10 September 2026) whose text contrast requirement uses a placeholder because the contrast algorithm is yet to be determined, so no WCAG 3 contrast method is normative.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/TR/wcag-3.0/",
+        "https://www.w3.org/WAI/standards-guidelines/wcag/wcag3-intro/"
+      ],
+      "evidence": "Editor's note The contrast algorithm used in WCAG 3 is yet to be determined."
+    },
+    {
+      "id": "c25",
+      "claim": "APCA was exploratory content in early WCAG 3 drafts and was marked for removal in January 2023 under the WCAG 3 process rule that exploratory content without working-group support to advance within six months is automatically removed.",
+      "confidence": "medium",
+      "sources": [
+        "https://github.com/w3c/silver/pull/663#issuecomment-1408914402",
+        "https://adrianroselli.com/2026/04/wcag3-contrast-as-of-april-2026.html"
+      ],
+      "evidence": "Exploratory content that does not gain WG support to proceed to the next stage within 6 months is automatically removed in the WCAG 3 development process. We still hope the promising contrast work will continue to mature for potential later inclusion."
+    }
+  ]
+}

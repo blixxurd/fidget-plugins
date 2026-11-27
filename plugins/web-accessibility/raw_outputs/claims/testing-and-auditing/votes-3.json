@@ -1,0 +1,29 @@
+{
+  "votes": [
+    { "id": "c01", "refuted": false, "reason": "Quote found verbatim on W3C's Evaluating Web Accessibility Overview; supports the claim as worded." },
+    { "id": "c02", "refuted": false, "reason": "Quote found in the GDS blog post dated 24 February 2017; 42 of 143 barriers missed by all 10 tools (29%) matches." },
+    { "id": "c03", "refuted": false, "reason": "Quote found on the GDS audit page, which describes the first column as fully detected on a pass/fail basis and shows 'Last updated: 13 April 2018'; 40% best and 13% worst match." },
+    { "id": "c04", "refuted": false, "reason": "Current axe-core README (develop) contains 'on average 57% of WCAG issues automatically'; it is Deque's own figure." },
+    { "id": "c05", "refuted": false, "reason": "Quote found on Deque's coverage report, which counts first-time-audit issues by volume and explicitly contrasts this with the share of success criteria." },
+    { "id": "c06", "refuted": false, "reason": "Quote found verbatim on Deque's coverage report; 16 of 50 WCAG 2.1 AA criteria and the 20-30% statement match." },
+    { "id": "c07", "refuted": false, "reason": "README quote found verbatim; 'incomplete' results need manual review, which the claim restates accurately." },
+    { "id": "c08", "refuted": false, "reason": "rule-descriptions.md (links to 4.14) says the WCAG 2.2 A/AA rules, of which target-size is the only one, are disabled by default; target-size.json on develop has enabled:false, and npm latest is 4.14.1 (16 Nov 2026)." },
+    { "id": "c09", "refuted": false, "reason": "Quote found verbatim on the Lighthouse accessibility scoring page; supports the claim as worded." },
+    { "id": "c10", "refuted": false, "reason": "Quote found verbatim on the scoring page; no partial credit and the button-name example match." },
+    { "id": "c11", "refuted": true, "reason": "The a11yCategoryDescription in default-config.js says detection 'does not guarantee' accessibility, but the claim adds its own conclusion that a high score is 'not evidence' of WCAG conformance, which is stronger than 'not a guarantee' and isn't stated by the source." },
+    { "id": "c12", "refuted": false, "reason": "The /TR/WCAG-EM/ page is 'WCAG-EM 2.0 W3C Group Note 23 July 2026' and lists the 2014 NOTE-WCAG-EM-20140710 as its previous version; W3C history confirms the 23 July 2026 Note." },
+    { "id": "c13", "refuted": false, "reason": "Quote found verbatim in WCAG-EM 2.0; the five steps match." },
+    { "id": "c14", "refuted": false, "reason": "Quote found in WCAG-EM 2.0, whose next sentences say only a sample is usually evaluated, so the method alone does not result in a conformance claim in most situations." },
+    { "id": "c15", "refuted": false, "reason": "Quote found verbatim in WCAG-EM 2.0 Step 5.4; supports the claim as worded." },
+    { "id": "c16", "refuted": false, "reason": "Quote found verbatim on About ACT Rules; passing means no failures were detected, and failing means the requirement is not met." },
+    { "id": "c17", "refuted": false, "reason": "The ACT overview says 1.1 was published in February 2026 and 1.0 in October 2019; the TR page reads 'W3C Recommendation, 5 February 2026'." },
+    { "id": "c18", "refuted": false, "reason": "G202 test procedure found verbatim; matches the claim." },
+    { "id": "c19", "refuted": false, "reason": "The WebAIM #11 page confirms July-August 2026, 1780 valid responses and an uncontrolled sample; the question asks about desktop/laptop screen readers, and the quote's JAWS 69.2%, NVDA 59.3% and Narrator 36.1%/.4% figures match." },
+    { "id": "c20", "refuted": false, "reason": "Quote found verbatim; the table shows JAWS with Chrome at 31.2% against 17.3% for the next combination." },
+    { "id": "c21", "refuted": false, "reason": "The quote and table on GOV.UK match the listed combinations, and the page shows 'Last updated: 24 May 2022'." },
+    { "id": "c22", "refuted": false, "reason": "Quote found verbatim in the ITI VPAT FAQ (fetched with browser headers after a Cloudflare 403); supports the claim." },
+    { "id": "c23", "refuted": false, "reason": "The ITI FAQ contains the quote plus 'There is no official VPAT or ACR certification, approval or pass/fail rating', which covers every part of the claim." },
+    { "id": "c24", "refuted": false, "reason": "The ITI page says 'The latest version, VPAT 2.5Rev, was released in April 2025' and lists only 2.5Rev (April 2025) templates." },
+    { "id": "c25", "refuted": false, "reason": "Quote found in the VPAT 2.5Rev WCAG .docx (word/document.xml) terms section; restricting Not Evaluated to AAA means A/AA rows that are included need a determination." }
+  ]
+}

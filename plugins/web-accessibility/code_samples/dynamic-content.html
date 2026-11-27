@@ -1,0 +1,113 @@
+<!--
+  ─────────────────────────────────────────────────────────────────────────────
+  Sample: disclosure, status messages and SPA route changes
+  Guide section: #s2 (ARIA, accessible names & dynamic content)
+  Thesis: announce changes without stealing focus by writing into a role="status"
+          container that is already in the page (4.1.3). Keep announcements
+          polite. A show/hide control is a button whose aria-expanded tells the
+          truth. On a client-side route change, retitle the page and move focus
+          to the new view's heading yourself, because routers may not.
+  Sources (verified 2026-11):
+    [w321]     https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/
+    [w328]     https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html
+    [w317]     https://www.w3.org/TR/wai-aria-1.2/
+    [w329]     https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA22
+    [w330]     https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA27
+    [w312]     https://www.w3.org/WAI/WCAG22/Understanding/page-titled.html
+    [svelte]   https://svelte.dev/docs/kit/accessibility
+    [nuxt]     https://nuxt.com/docs/4.x/guide/best-practices/accessibility
+    [gatsbyjs] https://www.gatsbyjs.com/blog/2019-07-11-user-testing-accessible-client-routing
+    [w335]     https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/
+  Verification: static markup checks only. scripts/validate-samples.mjs checks
+    that the role="status" container is in the static markup (not created by
+    script), that no aria-live="assertive" is used, that aria-expanded values
+    are true/false and aria-controls resolves, and that the route handler sets
+    document.title. Not run in a browser; announcements were not heard through
+    a screen reader. Lines marked (impl.) are implementation choices.
+  FRESHNESS: verified November 2026. The SPA guidance rests on framework docs
+    and a 2019 vendor-published study, and ariaNotify is RECENT CHANGE: re-check
+    those sources now, and everything if this is more than ~12 months old.
+  ─────────────────────────────────────────────────────────────────────────────
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Search results – Example Store</title>
+</head>
+<body>
+  <main>
+    <h1 id="view-heading" tabindex="-1">Search results</h1>
+    <!-- tabindex="-1": out of the Tab order but focusable by script [w335],
+         used below as the route-change focus target. -->
+
+    <!-- Status container, present at load: the role must be there before the
+         message is inserted (medium confidence) [w329]. role="status" is
+         implicitly polite and atomic [w317]. -->
+    <p role="status" id="results-status"></p>
+
+    <!-- Disclosure: a button; aria-expanded="false" while hidden, "true" while
+         shown; aria-controls is optional [w321]. -->
+    <button type="button" id="filters-toggle" aria-expanded="false" aria-controls="filters-panel">Filters</button>
+    <div id="filters-panel" hidden>
+      <label for="in-stock-filter">In stock only</label>
+      <input type="checkbox" id="in-stock-filter">
+    </div>
+
+    <ul id="results">
+      <li><a href="/products/blue-mug">Blue mug</a></li>
+      <li><a href="/products/green-mug">Green mug</a></li>
+    </ul>
+
+    <nav aria-label="Results pages">
+      <a href="/search?page=2" id="next-page-link">Next page</a>
+    </nav>
+  </main>
+
+  <script>
+    const toggle = document.getElementById("filters-toggle");
+    const panel = document.getElementById("filters-panel");
+    const status = document.getElementById("results-status");
+    const heading = document.getElementById("view-heading");
+
+    // Disclosure: keep aria-expanded in sync with what is visible [w321].
+    toggle.addEventListener("click", () => {
+      const open = toggle.getAttribute("aria-expanded") === "true";
+      toggle.setAttribute("aria-expanded", String(!open));
+      panel.hidden = open;
+    });
+
+    // Status message: write into the existing container. Assistive technology
+    // can present it without focus moving to it (4.1.3) [w328]. Polite, not
+    // assertive: assertive is for imperative interruptions only [w317].
+    document.getElementById("in-stock-filter").addEventListener("change", (event) => {
+      const count = event.target.checked ? 1 : 2; // stand-in for a real filter (impl.)
+      status.textContent = `${count} ${count === 1 ? "result" : "results"} shown.`;
+
+      // RECENT CHANGE: ARIA27 (document.ariaNotify) is listed as sufficient for
+      // 4.1.3, but is experimental as of April 2026; use it only as a progressive
+      // enhancement on top of the live region above [w330]. Not used here.
+    });
+
+    // Client-side route change (as of November 2026).
+    function showView(title, headingText) {
+      // 2.4.2: in a single-page app, update the title to reflect the view [w312].
+      // SvelteKit's router announces the new <title> through a live region, which
+      // is why every view needs a unique, descriptive title [svelte].
+      document.title = `${title} – Example Store`;
+      heading.textContent = headingText;
+      // Nuxt and Vue Router leave focus where it was [nuxt]; move it yourself.
+      // 2019 user testing (vendor blog, medium confidence) found focusing the heading
+      // worked best [gatsbyjs].
+      heading.focus();
+    }
+
+    document.getElementById("next-page-link").addEventListener("click", (event) => {
+      event.preventDefault(); // stand-in for a client-side router (impl.)
+      history.pushState({}, "", "/search?page=2");
+      showView("Search results, page 2", "Search results, page 2");
+    });
+  </script>
+</body>
+</html>

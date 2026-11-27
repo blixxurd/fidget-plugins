@@ -1,0 +1,29 @@
+{
+  "votes": [
+    { "id": "c01", "refuted": false, "reason": "Quote found verbatim in WCAG 2.2 SC 1.4.3, which is marked Level AA; supports the 4.5:1 and 3:1 thresholds as worded." },
+    { "id": "c02", "refuted": false, "reason": "Incidental and Logotypes exceptions found verbatim in WCAG 2.2 SC 1.4.3 and match the claim item for item." },
+    { "id": "c03", "refuted": false, "reason": "Contrast ratio definition and Note 1 (1 to 21) found verbatim in the WCAG 2.2 glossary." },
+    { "id": "c04", "refuted": false, "reason": "Relative luminance formula found verbatim in WCAG 2.2, and the same note defines RsRGB = R8bit/255, supporting the divide-by-255 detail." },
+    { "id": "c05", "refuted": false, "reason": "Threshold and no-rounding passage with the 4.499:1 example found verbatim on Understanding 1.4.3." },
+    { "id": "c06", "refuted": false, "reason": "1pt = 1.333px and the 18.5px/24px equivalence found verbatim on Understanding 1.4.3; 18pt/14pt bold matches the WCAG 2.2 large-scale definition." },
+    { "id": "c07", "refuted": false, "reason": "Quote found verbatim as Note 4 of the WCAG 2.2 contrast ratio definition and supports the failure statement for both directions." },
+    { "id": "c08", "refuted": true, "reason": "The claim lists only the UI-component exceptions as if complete and drops the Graphical Objects exception ('except when a particular presentation of graphics is essential') that appears in its own quoted SC text." },
+    { "id": "c09", "refuted": false, "reason": "Quote found verbatim on Understanding 1.4.11; the focus-indicator part is supported on the same page (Figure 1 caption and the Relationship with Focus Visible section)." },
+    { "id": "c10", "refuted": false, "reason": "Quote found verbatim on Understanding 1.4.11 and supports the visited-link and hover-state examples exactly." },
+    { "id": "c11", "refuted": false, "reason": "SC 1.4.1 text and Level A marking found verbatim in WCAG 2.2." },
+    { "id": "c12", "refuted": false, "reason": "G183 Description found verbatim and states the 3:1 link-to-surrounding-text requirement for meeting 1.4.1 when color is the only distinction." },
+    { "id": "c13", "refuted": false, "reason": "Quote found verbatim on Understanding 1.4.1, and the 3:1 lightness-difference half comes from the immediately preceding sentence of the same Note." },
+    { "id": "c14", "refuted": false, "reason": "SC 1.4.4 text found verbatim in WCAG 2.2 (Level AA) and matches the claim including the captions/images-of-text exception." },
+    { "id": "c15", "refuted": true, "reason": "The claim states the 320px requirement without condition, dropping the 'Except for parts of the content which require two-dimensional layout' clause contained in its own evidence quote." },
+    { "id": "c16", "refuted": false, "reason": "Scope-of-exception passage found verbatim on Understanding 1.4.10; the example types (SC Note 2) and heading/paragraph/pagination point are on the same page." },
+    { "id": "c17", "refuted": false, "reason": "The four text-spacing multipliers are found verbatim in WCAG 2.2 SC 1.4.12 (Level AA) and match the claim." },
+    { "id": "c18", "refuted": true, "reason": "The claim requires all hover/focus content to be dismissible, dropping the quoted condition 'unless the additional content communicates an input error or does not obscure or replace other content'." },
+    { "id": "c19", "refuted": false, "reason": "SC 2.2.2 moving/blinking/scrolling clause found verbatim in WCAG 2.2 (Level A), including the three conditions and the essential exception." },
+    { "id": "c20", "refuted": false, "reason": "SC 2.3.1 text and its non-interference note found verbatim in WCAG 2.2 (Level A)." },
+    { "id": "c21", "refuted": false, "reason": "SC 2.3.3 text and Level AAA marking found verbatim in WCAG 2.2." },
+    { "id": "c22", "refuted": false, "reason": "The current /TR/ Media Queries 5 is a Working Draft dated 19 February 2026 with 'Value: no-preference | reduce', and the reduce definition is quoted verbatim." },
+    { "id": "c23", "refuted": false, "reason": "The MDN page shows 'Baseline Widely available' and the quoted 'available across browsers since January 2020' text verbatim." },
+    { "id": "c24", "refuted": false, "reason": "The current WCAG 3.0 is a Working Draft dated 10 September 2026; the editor's note is verbatim, and the requirement reads '@@[contrast measure to be determined]', confirming the placeholder." },
+    { "id": "c25", "refuted": false, "reason": "The comment is verbatim (MEMBER, 2023-01-30) on PR #663, which 'Remove[s] guideline for visual contrast ... and early draft methods' and was merged; a later thread comment confirms the removed content was early APCA." }
+  ]
+}

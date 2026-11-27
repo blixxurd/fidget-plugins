@@ -1,0 +1,29 @@
+{
+  "votes": [
+    { "id": "c01", "refuted": false, "reason": "Using ARIA page shows 'Discontinued Draft 24 February 2026' and the quoted status text verbatim, published by the ARIA Working Group and pointing to the APG." },
+    { "id": "c02", "refuted": false, "reason": "First-rule text found verbatim on Using ARIA; claim paraphrases it faithfully." },
+    { "id": "c03", "refuted": false, "reason": "APG Read Me First contains the 'Is a promise...' and 'ARIA roles do not cause browsers to provide keyboard behaviors or styling' passage verbatim, matching the claim." },
+    { "id": "c04", "refuted": false, "reason": "Rule found verbatim on Using ARIA; claim matches it without widening." },
+    { "id": "c05", "refuted": false, "reason": "ARIA in HTML NOT RECOMMENDED sentence found verbatim, and the claim keeps its 'unnecessary' and 'unintended consequences' wording." },
+    { "id": "c06", "refuted": false, "reason": "ARIA in HTML MUST NOT sentence found verbatim in the section on roles where author naming is prohibited." },
+    { "id": "c07", "refuted": false, "reason": "WAI-ARIA 1.2 aria-label text found verbatim with the same SHOULD/SHOULD NOT levels." },
+    { "id": "c08", "refuted": false, "reason": "accname 1.2 note under the Tooltip step found verbatim; claim matches it." },
+    { "id": "c09", "refuted": false, "reason": "APG names-and-descriptions passage found verbatim; claim keeps the 'strongly recommended to avoid... except in rare circumstances' qualifier." },
+    { "id": "c10", "refuted": false, "reason": "Understanding 4.1.2 sentences found verbatim and claim keeps 'primarily' and 'when used according to specification'." },
+    { "id": "c11", "refuted": false, "reason": "Disclosure pattern WAI-ARIA section found verbatim, including the optional aria-controls." },
+    { "id": "c12", "refuted": true, "reason": "Quote says only that 'this implementation' omits the menu role, and the APG calls disclosure 'more suited' while publishing a menubar navigation example, so the general 'should not use the menu role' overstates it and misattributes the reason to site navigation in general." },
+    { "id": "c13", "refuted": false, "reason": "Menu button pattern text found verbatim; claim matches roles and states." },
+    { "id": "c14", "refuted": false, "reason": "Tabs pattern aria-controls and aria-selected sentences found verbatim." },
+    { "id": "c15", "refuted": false, "reason": "WAI-ARIA 1.2 dialog role contains the 'Authors MUST provide an accessible name for a dialog' sentence verbatim." },
+    { "id": "c16", "refuted": false, "reason": "APG modal dialog text found verbatim, including both exceptions (invoking element gone, workflow makes another element more logical)." },
+    { "id": "c17", "refuted": false, "reason": "H102 lists all five browser-handled features (focus in, focus return, focus limited to dialog and chrome, inert outside, Escape) right after the quoted text." },
+    { "id": "c18", "refuted": false, "reason": "SC 4.1.3 text found verbatim on the Understanding page; claim matches it." },
+    { "id": "c19", "refuted": false, "reason": "WAI-ARIA 1.2 status role sentence on implicit polite/atomic true found verbatim." },
+    { "id": "c20", "refuted": true, "reason": "ARIA22's test covers only role=status within a non-required technique, so the claim's unqualified 'must' for any live-region container widens scope and strength beyond the source." },
+    { "id": "c21", "refuted": false, "reason": "WAI-ARIA 1.2 live region passage found verbatim with the SHOULD NOT assertive rule." },
+    { "id": "c22", "refuted": false, "reason": "ARIA27 says 'Sufficient' for 4.1.3 and has the April 2026 experimental caveat verbatim, Understanding 4.1.3 lists it under Sufficient Techniques, and the commit is dated 2026-05-11." },
+    { "id": "c23", "refuted": false, "reason": "SvelteKit docs have the live-region and <title> sentences verbatim, plus 'every page in your app should have a unique, descriptive title'." },
+    { "id": "c24", "refuted": false, "reason": "Nuxt 4.x accessibility page contains the quoted focus sentences verbatim." },
+    { "id": "c25", "refuted": false, "reason": "Gatsby July 2019 post describes June 2019 sessions with Fable Tech Labs (engaging people with disabilities) and contains the heading-focus sentence verbatim." }
+  ]
+}

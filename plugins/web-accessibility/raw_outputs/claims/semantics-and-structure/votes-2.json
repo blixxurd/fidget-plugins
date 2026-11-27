@@ -1,0 +1,29 @@
+{
+  "votes": [
+    { "id": "c01", "refuted": false, "reason": "SC 1.3.1 text found verbatim in WCAG 2.2 and the claim restates it without overreach." },
+    { "id": "c02", "refuted": false, "reason": "First rule of ARIA found verbatim in Using ARIA; it is the defining source for that rule, and its discontinued status is covered by c03." },
+    { "id": "c03", "refuted": false, "reason": "Page header reads 'W3C Discontinued Draft 24 February 2026' and the status note about historical purposes and the APG is verbatim." },
+    { "id": "c04", "refuted": false, "reason": "NOT RECOMMENDED sentence found verbatim in ARIA in HTML (Recommendation 11 August 2026), and its Example 5 uses role=main on main as a redundant role." },
+    { "id": "c05", "refuted": false, "reason": "Quote found verbatim in the role=list on ul example of ARIA in HTML, and it supports the exception as worded." },
+    { "id": "c06", "refuted": false, "reason": "F42 description found verbatim; the same page says such links cannot be tabbed to and that 'The a and area elements are intended to mark up links', which covers every part of the claim." },
+    { "id": "c07", "refuted": false, "reason": "Heading-level 'must' rule found verbatim in HTML Standard 4.3.11, followed by an h1-then-h3 example that the spec labels non-conforming." },
+    { "id": "c08", "refuted": false, "reason": "WAI headings tutorial text found verbatim, including 'should be avoided where possible' and the exception for closing subsections." },
+    { "id": "c09", "refuted": true, "reason": "The text is on MDN, but MDN is secondary on a point of HTML conformance; the HTML Standard's sections page has no explicit rule against nested h1, and its 'must' rule allows an h1 that follows an h1, so the primary source does not clearly back the claim." },
+    { "id": "c10", "refuted": false, "reason": "Understanding 2.4.6 text found verbatim: it does not require headings and leaves markup to 1.3.1." },
+    { "id": "c11", "refuted": false, "reason": "Both main-element sentences found verbatim in HTML Standard Grouping content, along with 'Each main element must be a hierarchically correct main element'." },
+    { "id": "c12", "refuted": false, "reason": "ARIA in HTML's header mapping (banner unless scoped by article/aside/main/nav/section or matching roles, otherwise generic) found verbatim." },
+    { "id": "c13", "refuted": false, "reason": "ARIA in HTML's section mapping (region if named, otherwise generic) found verbatim." },
+    { "id": "c14", "refuted": false, "reason": "WAI Labeling Regions text found verbatim and supports the claim as worded, including that unique regions like main need no label." },
+    { "id": "c15", "refuted": false, "reason": "The 2.4.1 Understanding page lists G1 skip links and, as an alternative group, ARIA11 landmarks and H69 headings, matching the quote." },
+    { "id": "c16", "refuted": false, "reason": "SC 2.4.2 text found verbatim in WCAG 2.2." },
+    { "id": "c17", "refuted": false, "reason": "SPA sentence found verbatim in Understanding 2.4.2, and the claim keeps its 'should'." },
+    { "id": "c18", "refuted": false, "reason": "SC 3.1.1 text found verbatim; the lang-attribute parenthetical matches the standard HTML technique and adds nothing false." },
+    { "id": "c19", "refuted": false, "reason": "SC 3.1.2 text found verbatim with all four exceptions, and 'part of the surrounding language' is a fair paraphrase of the vernacular exception." },
+    { "id": "c20", "refuted": false, "reason": "Example under the WCAG 2.2 definition of programmatically determined link context found verbatim; the claim keeps 'includes', though it leaves out the example's 'in English' qualifier." },
+    { "id": "c21", "refuted": false, "reason": "Understanding 1.3.2 text found verbatim and supports both parts of the claim." },
+    { "id": "c22", "refuted": false, "reason": "Tables tutorial sentence found verbatim, including its 'must' and 'may be needed'." },
+    { "id": "c23", "refuted": false, "reason": "Tables tutorial overview found verbatim, and the linked two-headers page says to use scope for tables with a simple row and column header, so dropping 'unclear header directions' does not widen the claim." },
+    { "id": "c24", "refuted": false, "reason": "HTML Standard text found verbatim, and the same paragraph lists CSS grid, flexbox, multi-column, positioning and the CSS table model as alternatives." },
+    { "id": "c25", "refuted": false, "reason": "F43 note about layout tables without th or caption found verbatim and supports the claim." }
+  ]
+}

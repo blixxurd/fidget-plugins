@@ -1,0 +1,436 @@
+{
+  "question": "What do WCAG 2.2 and the HTML, ARIA Authoring Practices and MDN references require and recommend for keyboard operability, focus order and visibility, modal dialog focus handling, and pointer targets on web pages and apps?",
+  "summary": "WCAG 2.2 requires that everything work from a keyboard without timing demands (2.1.1), that focus never gets stuck (2.1.2), that single-character shortcuts can be turned off, remapped or scoped to focus (2.1.4), that focus order preserve meaning (2.4.3), and that a visible focus indicator exists (2.4.7) and is never entirely hidden by author content such as sticky banners (2.4.11, AA, new in 2.2); 2.4.13 Focus Appearance sets a 2px-perimeter, 3:1 bar at AAA only. The APG and HTML Standard steer authors to DOM order plus tabindex 0 and -1, warn against positive tabindex, and describe the roving tabindex pattern for composite widgets. The native dialog element opened with showModal() makes the rest of the page inert, moves focus in, returns it to the invoker on close and closes on Escape, while inert itself is meant only for visually obscured content. For pointer input, names must contain visible label text (2.5.3), actions should complete on the up-event (2.5.2), dragging needs a single-pointer alternative (2.5.7), and targets need 24 by 24 CSS pixels or equivalent spacing (2.5.8).",
+  "caveats": [
+    "The HTML Standard is a living standard: dialog focusing steps, closedby and inert behavior are dated as of November 2026 and could change; browser implementation of these steps was not independently tested.",
+    "WCAG Understanding documents and Techniques are informative, not normative; claims that rely on Intent text or a sufficient technique (C45, G1, H102) state guidance, not the success criterion text itself.",
+    "Screen reader and browser behaviors (for example whether a given assistive technology passes single-key presses through) vary by platform and version; no claim here asserts a specific AT behavior beyond what the W3C pages state.",
+    "Focus Not Obscured (Enhanced) 2.4.12 and Target Size (Enhanced) 2.5.5 are AAA and are mentioned only as context, not researched in depth.",
+    "Skip links are covered only through technique G1 and SC 2.4.1; implementation details such as focusing a target that is not natively focusable and visually hidden-until-focus CSS were not sourced to a primary page."
+  ],
+  "findings": [
+    {
+      "claim": "SC 2.1.1 Keyboard (Level A) requires all functionality to be operable through a keyboard interface without requiring specific timings for individual keystrokes; the only exception is when the underlying function requires path-dependent input (not just the endpoints), such as freehand drawing.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html"
+      ],
+      "evidence": "All functionality of the content is operable through a keyboard interface without requiring specific timings for individual keystrokes, except where the underlying function requires input that depends on the path of the user's movement and not just the endpoints.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "SC 2.1.2 No Keyboard Trap (Level A) requires that keyboard focus can be moved away from any component it can reach using only the keyboard, and if leaving needs more than unmodified arrow or Tab keys or other standard exit methods, the user must be told how.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap.html"
+      ],
+      "evidence": "If keyboard focus can be moved to a component of the page using a keyboard interface, then focus can be moved away from that component using only a keyboard interface, and, if it requires more than unmodified arrow or tab keys or other standard exit methods, the user is advised of the method for moving focus away.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "Constraining focus inside a modal dialog or popover does not fail SC 2.1.2, provided the user knows how to leave the component.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap.html"
+      ],
+      "evidence": "There may be times when it's appropriate for a web page to restrict focus to a subsection of the content – for example, when the user is inside a modal dialog or popover. This does not fail the requirements of this criterion, as long as the user knows how to \"untrap\" the focus and leave that component.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "SC 2.1.4 Character Key Shortcuts (Level A): a shortcut that uses only letter, punctuation, number or symbol characters must be able to be turned off, be remappable to include a non-printable key such as Ctrl or Alt, or be active only while its component has focus.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/character-key-shortcuts.html"
+      ],
+      "evidence": "If a keyboard shortcut is implemented in content using only letter (including upper- and lower-case letters), punctuation, number, or symbol characters, then at least one of the following is true: Turn off A mechanism is available to turn the shortcut off; Remap A mechanism is available to remap the shortcut to include one or more non-printable keyboard keys (e.g., Ctrl, Alt); Active only on focus The keyboard shortcut for a user interface component is only active when that component has focus.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "SC 2.1.4 also covers shortcuts made of a sequence of character keys, such as pressing G then A in quick succession.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/character-key-shortcuts.html"
+      ],
+      "evidence": "The success criterion also applies to situations where a shortcut is based on a sequence of character keys – for example, pressing G and then A in quick succession to trigger an action.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "Per the Understanding document for SC 2.4.3 Focus Order, when no scripting or tabindex attributes are used, the sequential navigation order is the order in which components appear in the content stream, so source order is the primary lever for a logical focus order.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html"
+      ],
+      "evidence": "If no scripting or tabindex attributes are used, the navigation order is the order that components appear in the content stream.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "The APG strongly advises authors not to use positive tabindex values (1 to 32767), because elements with tabindex=\"0\" and natively focusable elements are placed in the tab sequence after every element with a positive value;",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/",
+        "https://html.spec.whatwg.org/multipage/interaction.html",
+        "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/tabindex"
+      ],
+      "evidence": "Authors are strongly advised NOT to use these values. The element is placed in the tab sequence based on the value of tabindex. Elements with a tabindex value of 0 and elements that are focusable by default will be in the sequence after elements with a tabindex value of 1 or greater.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "tabindex=\"-1\" leaves an element out of the Tab sequence but still lets script focus it with element.focus(), which is the pattern for programmatically focused targets such as a dialog heading or an error message.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/",
+        "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/tabindex"
+      ],
+      "evidence": "The element is not included in the tab sequence but is focusable with element.focus().",
+      "vote": "1 of 3 refuted",
+      "verification": "3-vote adversarial check: 1 of 3 refuted (survived)"
+    },
+    {
+      "claim": "As of November 2026, the HTML Standard states that the tabindex attribute cannot make an element non-focusable; the only ways for an author to do that are disabling the element or making it inert.",
+      "confidence": "high",
+      "sources": [
+        "https://html.spec.whatwg.org/multipage/interaction.html"
+      ],
+      "evidence": "Note that the tabindex attribute cannot be used to make an element non-focusable. The only way a page author can do that is by disabling the element, or making it inert.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "In the APG roving tabindex pattern for composite widgets, the one element of the component included in the tab sequence has tabindex=\"0\" and every other focusable element in the composite has tabindex=\"-1\".",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/"
+      ],
+      "evidence": "When using roving tabindex to manage focus in a composite UI component, the element that is to be included in the tab sequence has tabindex=\"0\" and all other focusable elements contained in the composite have tabindex=\"-1\".",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "SC 2.4.7 Focus Visible (Level AA) requires a mode of operation in which the keyboard focus indicator is visible, and the Understanding document states that the indicator must not be time limited: once shown, it must stay visible.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html"
+      ],
+      "evidence": "Authors are responsible for providing at least one mode of operation where the focus is visible. In most cases there is only one mode of operation so this success criterion applies. The focus indicator must not be time limited: when the keyboard focus is shown, it must remain visible.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "Styling focus with the CSS :focus-visible pseudo-class is a WCAG sufficient technique (C45) for SC 2.4.7: browsers always show :focus-visible styles during keyboard navigation but generally not after a mouse or pointer interaction, except on elements such as inputs that take keyboard input.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Techniques/css/C45"
+      ],
+      "evidence": "user agents apply additional heuristics and logic to decide when to show :focus-visible styles – in particular, browsers always show these styles when a user is navigating using the keyboard, but will generally not show them as a result of a mouse/pointer interaction (with the exception of elements that also support keyboard input, such as <input> elements).",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "SC 2.4.11 Focus Not Obscured (Minimum) (Level AA) requires only that a component receiving keyboard focus is not entirely hidden by author-created content, so a partly obscured focused component can still pass.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html"
+      ],
+      "evidence": "When a user interface component receives keyboard focus, the component is not entirely hidden due to author-created content.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "A sticky notification such as a cookie banner fails SC 2.4.11 if it entirely obscures a component receiving focus; documented ways to pass include making the banner modal or using scroll padding so it does not overlap other content.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html"
+      ],
+      "evidence": "A notification implemented as sticky content, such as a cookie banner, will fail this success criterion if it entirely obscures a component receiving focus. Ways of passing include making the banner modal so the user has to dismiss the banner before navigating through the page, or using scroll padding so the banner does not overlap other content.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "SC 2.4.13 Focus Appearance (Level AAA) requires that an area of the visible focus indicator be at least as large as a 2 CSS pixel thick perimeter of the unfocused component and have at least 3:1 contrast between the same pixels in focused and unfocused states.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/focus-appearance.html"
+      ],
+      "evidence": "When the keyboard focus indicator is visible, an area of the focus indicator meets all the following: is at least as large as the area of a 2 CSS pixel thick perimeter of the unfocused component or sub-component, and has a contrast ratio of at least 3:1 between the same pixels in the focused and unfocused states.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "Per technique G1 for SC 2.4.1 Bypass Blocks, a skip link to the main content does not have to be visible until it receives keyboard focus, although keeping it visible at all times is preferable.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Techniques/general/G1",
+        "https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks.html"
+      ],
+      "evidence": "It is preferable for links to be visible at all times, since users navigating via the keyboard include switch users, those using techniques that generate keyboard strokes slowly, screen magnification software users, screen reader users working with sighted colleagues, keyboard only users and those navigating using voice recognition software. However, Success Criterion 2.4.1 Bypass Blocks does not require that they be visible when they do not have focus, and links that are visible only when they have focus can meet this success criterion.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "When a dialog element is opened with showModal(), the browser itself makes every node outside the dialog inert (as of November 2026).",
+      "confidence": "high",
+      "sources": [
+        "https://html.spec.whatwg.org/multipage/interaction.html",
+        "https://www.w3.org/WAI/WCAG22/Techniques/html/H102",
+        "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog"
+      ],
+      "evidence": "A Document document is blocked by a modal dialog subject if subject is the topmost dialog element in document's top layer. While document is so blocked, every node that is connected to document, with the exception of the subject element and its flat tree descendants, must become inert.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "When a modal opened from the native dialog element closes, the browser returns keyboard focus to the invoking element if it is still on the page; the APG expects the same of custom modal dialogs.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Techniques/html/H102",
+        "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
+        "https://html.spec.whatwg.org/multipage/interactive-elements.html"
+      ],
+      "evidence": "keyboard focus returns to the invoking element (assuming the element is still on the page) when the modal dialog is closed;",
+      "vote": "1 of 3 refuted",
+      "verification": "3-vote adversarial check: 1 of 3 refuted (survived)"
+    },
+    {
+      "claim": "The HTML Standard tells authors to put the autofocus attribute on the dialog descendant the user is expected to interact with immediately after it opens, or on the dialog element itself if there is no such element, rather than relying on the default dialog focusing steps (as of November 2026).",
+      "confidence": "high",
+      "sources": [
+        "https://html.spec.whatwg.org/multipage/interactive-elements.html",
+        "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog"
+      ],
+      "evidence": "As such, authors should use the autofocus attribute on the descendant element of the dialog that the user is expected to immediately interact with after the dialog opens. If there is no such element, then authors should use the autofocus attribute on the dialog element itself.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "SC 2.5.3 Label in Name (Level A) requires that, for a component with a visible text label, its accessible name contains the text that is presented visually.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html"
+      ],
+      "evidence": "For user interface components with labels that include text or images of text, the name contains the text that is presented visually.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "Because aria-label and aria-labelledby take precedence over visible text in the accessible name calculation, the Understanding document for SC 2.5.3 Label in Name says aria-label should be avoided or used carefully when a visible label already exists.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html"
+      ],
+      "evidence": "Both aria-label and aria-labelledby take precedence in the name calculation, overriding the visible text as the accessible name even when the visible text label is programmatically associated with the control. For this reason, when a visible label already exists, aria-label should be avoided or used carefully, and aria-labelledby should be used as a supplement with care.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "The Understanding document for SC 2.5.2 Pointer Cancellation recommends generic click/activation events, noting that the JavaScript click event fires on release of the primary button (an up-event) and is device-independent.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/pointer-cancellation.html"
+      ],
+      "evidence": "Authors can reduce the problem of users inadvertently triggering an action by using generic platform activation/click events that activate functionality on the up-event. For example, the click event in JavaScript triggers on release of the primary mouse button, and is an example of an implicit up-event. Despite its name, the click event is device-independent and also works for touch and keyboard interaction.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "A keyboard alternative to a dragging operation does not by itself satisfy SC 2.5.7 Dragging Movements (Level AA); it passes only if that alternative also provides controls that can be clicked or tapped with a single pointer.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html"
+      ],
+      "evidence": "However, achieving keyboard equivalence for a dragging operation does not automatically meet this success criterion, unless that equivalent keyboard operation also provides controls that can be clicked or tapped with a pointer.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "SC 2.5.8 Target Size (Minimum) (Level AA) requires pointer targets of at least 24 by 24 CSS pixels, unless an exception applies, the first being spacing: an undersized target passes if a 24 CSS pixel diameter circle centered on its bounding box does not intersect another target or another undersized target's circle.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html"
+      ],
+      "evidence": "The requirement is for targets to be at least 24 by 24 CSS pixels in size. There are five exceptions: Spacing: Undersized targets (those less than 24 by 24 CSS pixels) are positioned so that if a 24 CSS pixel diameter circle is centered on the bounding box of each, the circles do not intersect another target or the circle for another undersized target.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    }
+  ],
+  "refuted": [
+    {
+      "claim": "The HTML Standard says authors should make content inert only when it is also visually obscured, and that for individual form controls the disabled attribute is usually more appropriate than inert, because inert content cannot be perceived or used by anyone.",
+      "source": "https://html.spec.whatwg.org/multipage/interaction.html",
+      "vote": "3 of 3 refuted",
+      "reasons": [
+        "skeptic 1: The spec says inert content 'will not be perceivable by all users' (it stays visible but is hidden from assistive technology), so the claim's 'cannot be perceived or used by anyone', and the causal 'because' it attaches to the disabled advice, overreach the quote.",
+        "skeptic 2: The spec says inert content 'will not be perceivable by all users' (not every user can perceive it; it still renders visually), but the claim turns this into 'cannot be perceived or used by anyone' and adds a causal link the spec doesn't make.",
+        "skeptic 3: The HTML Standard says inert content 'will not be perceivable by all users', not that nobody can perceive it (inert content still renders visually), so the claim's 'cannot be perceived or used by anyone' overstates it, and 'usually' upgrades the source's 'probably'."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html",
+      "title": "Understanding SC 2.1.1: Keyboard (Level A)",
+      "quality": "primary",
+      "angle": "Keyboard, focus & pointer targets",
+      "claimCount": 1
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap.html",
+      "title": "Understanding SC 2.1.2: No Keyboard Trap (Level A)",
+      "quality": "primary",
+      "angle": "Keyboard, focus & pointer targets",
+      "claimCount": 2
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/character-key-shortcuts.html",
+      "title": "Understanding SC 2.1.4: Character Key Shortcuts (Level A)",
+      "quality": "primary",
+      "angle": "Keyboard, focus & pointer targets",
+      "claimCount": 2
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html",
+      "title": "Understanding SC 2.4.3: Focus Order (Level A)",
+      "quality": "primary",
+      "angle": "Keyboard, focus & pointer targets",
+      "claimCount": 1
+    },
+    {
+      "url": "https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/",
+      "title": "Developing a Keyboard Interface | APG | WAI | W3C",
+      "quality": "primary",
+      "angle": "Keyboard, focus & pointer targets",
+      "claimCount": 3
+    },
+    {
+      "url": "https://html.spec.whatwg.org/multipage/interaction.html",
+      "title": "HTML Standard: 6 User interaction (inert subtrees, the tabindex attribute)",
+      "quality": "primary",
+      "angle": "Keyboard, focus & pointer targets",
+      "claimCount": 3
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/tabindex",
+      "title": "tabindex HTML global attribute - HTML | MDN",
+      "quality": "primary",
+      "angle": "Keyboard, focus & pointer targets",
+      "claimCount": 2
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html",
+      "title": "Understanding SC 2.4.7: Focus Visible (Level AA)",
+      "quality": "primary",
+      "angle": "Keyboard, focus & pointer targets",
+      "claimCount": 1
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Techniques/css/C45",
+      "title": "C45: Using CSS :focus-visible to provide keyboard focus indication",
+      "quality": "primary",
+      "angle": "Keyboard, focus & pointer targets",
+      "claimCount": 1
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html",
+      "title": "Understanding SC 2.4.11: Focus Not Obscured (Minimum) (Level AA)",
+      "quality": "primary",
+      "angle": "Keyboard, focus & pointer targets",
+      "claimCount": 2
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/focus-appearance.html",
+      "title": "Understanding SC 2.4.13: Focus Appearance (Level AAA)",
+      "quality": "primary",
+      "angle": "Keyboard, focus & pointer targets",
+      "claimCount": 1
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Techniques/general/G1",
+      "title": "G1: Adding a link at the top of each page that goes directly to the main content area",
+      "quality": "primary",
+      "angle": "Keyboard, focus & pointer targets",
+      "claimCount": 1
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks.html",
+      "title": "Understanding SC 2.4.1: Bypass Blocks (Level A)",
+      "quality": "primary",
+      "angle": "Keyboard, focus & pointer targets",
+      "claimCount": 1
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Techniques/html/H102",
+      "title": "H102: Creating modal dialogs with the HTML dialog element",
+      "quality": "primary",
+      "angle": "Keyboard, focus & pointer targets",
+      "claimCount": 2
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog",
+      "title": "<dialog>: The Dialog element - HTML | MDN",
+      "quality": "primary",
+      "angle": "Keyboard, focus & pointer targets",
+      "claimCount": 2
+    },
+    {
+      "url": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
+      "title": "Dialog (Modal) Pattern | APG | WAI | W3C",
+      "quality": "primary",
+      "angle": "Keyboard, focus & pointer targets",
+      "claimCount": 1
+    },
+    {
+      "url": "https://html.spec.whatwg.org/multipage/interactive-elements.html",
+      "title": "HTML Standard: 4.11 Interactive elements (the dialog element)",
+      "quality": "primary",
+      "angle": "Keyboard, focus & pointer targets",
+      "claimCount": 2
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/inert",
+      "title": "inert HTML global attribute - HTML | MDN",
+      "quality": "primary",
+      "angle": "Keyboard, focus & pointer targets",
+      "claimCount": 0
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html",
+      "title": "Understanding SC 2.5.3: Label in Name (Level A)",
+      "quality": "primary",
+      "angle": "Keyboard, focus & pointer targets",
+      "claimCount": 2
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/pointer-cancellation.html",
+      "title": "Understanding SC 2.5.2: Pointer Cancellation (Level A)",
+      "quality": "primary",
+      "angle": "Keyboard, focus & pointer targets",
+      "claimCount": 1
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html",
+      "title": "Understanding SC 2.5.7: Dragging Movements (Level AA)",
+      "quality": "primary",
+      "angle": "Keyboard, focus & pointer targets",
+      "claimCount": 1
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html",
+      "title": "Understanding SC 2.5.8: Target Size (Minimum) (Level AA)",
+      "quality": "primary",
+      "angle": "Keyboard, focus & pointer targets",
+      "claimCount": 1
+    }
+  ],
+  "stats": {
+    "claims": 25,
+    "survived": 24,
+    "refuted": 1,
+    "skeptics": 3
+  }
+}

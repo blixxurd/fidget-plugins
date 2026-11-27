@@ -1,0 +1,105 @@
+/*
+  ─────────────────────────────────────────────────────────────────────────────
+  Sample: focus indicators, sticky content that never hides focus, and pointer
+          target sizes
+  Guide section: #s3 (Keyboard, focus & pointer targets)
+  Thesis: show focus with :focus-visible and never time it out (2.4.7). Keep
+          sticky headers and banners from entirely covering the focused element
+          with scroll padding (2.4.11). Make pointer targets at least 24 by 24
+          CSS px, or space undersized ones so 24 px circles don't intersect
+          (2.5.8).
+  Sources (verified 2026-11):
+    [w336] https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html
+    [w337] https://www.w3.org/WAI/WCAG22/Techniques/css/C45
+    [w338] https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html
+    [w339] https://www.w3.org/WAI/WCAG22/Understanding/focus-appearance.html
+    [w344] https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html
+    [w358] https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html
+    [w3]   https://www.w3.org/TR/WCAG22/
+  Verification: structural only. scripts/validate-samples.mjs checks brace
+    balance, that a :focus-visible rule exists and no :focus rule removes the
+    outline, that the focus outline reaching each rule's background color
+    contrasts at least 3:1 with it (the validator's threshold, computed with
+    contrast-ratio.mjs; impl.), that scroll-padding is set, that target rules
+    declare min sizes of at least 24px, and that any rule setting color also
+    sets a background. Not rendered in a browser; no measurements taken.
+    Lines marked (impl.) are implementation choices, not sourced claims.
+  FRESHNESS: verified November 2026; re-check the sources above if this is more
+    than ~12 months old.
+  ─────────────────────────────────────────────────────────────────────────────
+*/
+
+/* ── Focus visible (2.4.7, AA) ──────────────────────────────────────────────
+   C45: browsers show :focus-visible styles during keyboard navigation, and
+   generally not after a mouse click except on inputs that take typing [w337].
+   No transition or timeout: the indicator must stay once shown [w336].
+   Outline width, offset and color are this sample's choices (impl.). The AAA
+   bar (2.4.13) is an area at least a 2 CSS px perimeter with 3:1 change
+   between focused and unfocused pixels [w339]; AA only requires visibility. */
+:focus-visible {
+  outline: 3px solid #1a1a1a;
+  outline-offset: 2px;
+}
+
+/* Controls with visible text need no boundary for 1.4.11, but still need a
+   contrasting focus indicator [w358]. The rule above covers them on light
+   surfaces only. The 2px offset draws the outline on whatever is behind the
+   control, so on a #1a1a1a surface such as .cookie-banner (below) a #1a1a1a
+   outline is 1.00:1 and focus disappears; 2.4.7 needs it visible [w336].
+   Give every dark surface its own outline color: #ffffff on #1a1a1a is
+   17.40:1 by contrast-ratio.mjs, which uses the WCAG 2.2 formula [w3]. The
+   color is this sample's choice (impl.). */
+.cookie-banner :focus-visible {
+  outline-color: #ffffff;
+}
+
+/* ── Focus not obscured (2.4.11, AA) ────────────────────────────────────────
+   A sticky header or cookie banner fails if it entirely hides the focused
+   element. Scroll padding is a documented way to pass [w338]. Match the
+   padding to the sticky element's height (values are impl.). */
+html {
+  scroll-padding-top: 4.5rem;    /* height of .site-header (impl.) */
+  scroll-padding-bottom: 7rem;   /* height of .cookie-banner (impl.) */
+}
+
+.site-header {
+  position: sticky;
+  top: 0;
+  min-height: 4rem;
+  color: #1a1a1a;
+  background-color: #ffffff;    /* text and background colors set together [w3] */
+}
+
+.cookie-banner {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  max-height: 6.5rem;
+  color: #ffffff;
+  background-color: #1a1a1a;
+}
+
+/* ── Target size (2.5.8, AA) ────────────────────────────────────────────────
+   At least 24 by 24 CSS px [w344]. */
+.icon-button {
+  min-width: 24px;
+  min-height: 24px;
+}
+
+/* Undersized targets can pass on spacing: a 24 CSS px circle centered on each
+   target's bounding box must not intersect another target or another
+   undersized target's circle [w344]. 16 px dots whose centers sit 26 px apart
+   keep two 24 px circles from touching (geometry, impl.). Laid out in one row. */
+.carousel-dots button {
+  width: 16px;
+  height: 16px;
+  margin: 0 5px;               /* 16 + 5 + 5 = 26 px from center to center */
+}
+
+.pagination a {
+  display: inline-block;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 2px 6px;
+}

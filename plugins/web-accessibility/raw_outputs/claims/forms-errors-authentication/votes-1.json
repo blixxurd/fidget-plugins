@@ -1,0 +1,29 @@
+{
+  "votes": [
+    { "id": "c01", "refuted": false, "reason": "Quote found verbatim on the 3.3.2 Understanding page and supports applying the criterion to all fields, required or optional." },
+    { "id": "c02", "refuted": false, "reason": "Quote found verbatim on the 3.3.2 Understanding page; claim restates the aria-label pass-4.1.2/fail-3.3.2 point faithfully." },
+    { "id": "c03", "refuted": false, "reason": "Quote found in the WAI instructions tutorial, and the preceding sentence states placeholder text disappears when users start entering text." },
+    { "id": "c04", "refuted": false, "reason": "Quote found verbatim on the 1.3.5 Understanding page; heuristic autofill is stated as not sufficient." },
+    { "id": "c05", "refuted": false, "reason": "Quote found verbatim on the 1.3.5 Understanding page; scope to user's own data matches." },
+    { "id": "c06", "refuted": false, "reason": "Quote found verbatim on the 1.3.5 Understanding page and supports keeping explicit purposes while turning autofill off at form level." },
+    { "id": "c07", "refuted": false, "reason": "Quote found verbatim in the live WHATWG autofill section; the three meanings of \"off\" match." },
+    { "id": "c08", "refuted": false, "reason": "Quote found on the 3.3.1 page, which also says color, images or other visual indicators may be used in addition to the text." },
+    { "id": "c09", "refuted": false, "reason": "Quote found on the 3.3.1 page, which states native validation meets the criterion and that generic default messages may not conform to 3.3.3." },
+    { "id": "c10", "refuted": false, "reason": "Quote found verbatim on the 3.3.1 page; claim matches the example exactly." },
+    { "id": "c11", "refuted": false, "reason": "Normative 3.3.3 text found verbatim; Level AA and the security/purpose exception are correct." },
+    { "id": "c12", "refuted": false, "reason": "Normative 3.3.4 text found verbatim, and the page lists Reversible, Checked and Confirmed as the three alternatives." },
+    { "id": "c13", "refuted": false, "reason": "Quote found verbatim on the 3.3.4 page; claim matches the stated intent." },
+    { "id": "c14", "refuted": false, "reason": "Quote found verbatim on the 3.3.7 page; 3.3.7 is Level A and browser autocomplete is stated as insufficient." },
+    { "id": "c15", "refuted": false, "reason": "Quote found verbatim on the 3.3.7 page; the session and third-party payment points match." },
+    { "id": "c16", "refuted": false, "reason": "Quote found verbatim on the 3.3.8 page, including the 'unless another method is available' condition." },
+    { "id": "c17", "refuted": false, "reason": "Quote found verbatim on the 3.3.8 page; paste and user-agent fill requirements match." },
+    { "id": "c18", "refuted": false, "reason": "Quote found verbatim on the 3.3.8 page; the claim keeps the 'should be able to' hedge." },
+    { "id": "c19", "refuted": false, "reason": "Quote found on the 3.3.8 page, which also says mathematical CAPTCHAs and visual logic puzzles 'are not excepted'." },
+    { "id": "c20", "refuted": false, "reason": "Quote found on the 3.3.8 page, and the next sentences say account recovery also needs a method that is not a cognitive function test." },
+    { "id": "c21", "refuted": false, "reason": "Quote found verbatim on the 3.2.6 page, and the normative text confirms the same-relative-order requirement at Level A." },
+    { "id": "c22", "refuted": false, "reason": "Quote found in the WAI grouping tutorial, which also says the legend element acts as a heading to identify the group." },
+    { "id": "c23", "refuted": false, "reason": "Quote found in the WAI validation tutorial, whose example shows '(required)' in the label and says browsers block submission and show their own message." },
+    { "id": "c24", "refuted": false, "reason": "Quote found verbatim on MDN, which also says to set it from validation and suggest how to correct the error; the claim attributes the advice to MDN." },
+    { "id": "c25", "refuted": false, "reason": "Quote found in the WAI notifications tutorial; the 'advice above' includes an in-page link to each corresponding form control." }
+  ]
+}

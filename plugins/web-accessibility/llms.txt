@@ -1,24 +1,36 @@
 # Web Accessibility
 
 > A cited, fact-checked reference on **building web pages and apps that meet WCAG 2.2 AA and work with assistive technology**. Built from primary sources with
-> adversarially-verified claims. Read the master guide first; it links to every code
-> sample and source.
+> adversarially-verified claims: 8 sections, 192 surviving claims (3-vote check), 133 indexed sources, verified as of November 2026.
+> Read the master guide first; it links to every code sample and source.
 
 This file follows the llms.txt convention (https://llmstxt.org) to help LLMs and agents
 navigate the repository.
 
 ## Core documentation
 
-- [Navigation manifest](index.json): machine-readable map pre-joining every guide section (stable ids `#s0`…) to its samples and sources. Start here to navigate programmatically.
-- [Master guide](docs/GUIDE.md): themed sections, each cited, each with a `→ Code:` pointer; plus a decision cheat-sheet and anti-patterns.
-- [README](README.md): repository overview, structure, and how the research was produced.
+- [Navigation manifest](index.json): machine-readable map pre-joining every guide section (stable ids `#s0`…`#s7`) to its samples and source keys, with line ranges for partial reads. Start here to navigate programmatically.
+- [Master guide](docs/GUIDE.md): eight sections, each cited, each with a `→ Code:` pointer and **Gap** notes where the evidence runs out; plus a decision cheat-sheet and anti-patterns (including common myths).
+- [README](README.md): repository overview, structure, install lines, and how the research was produced.
 
-## Code samples (runnable)
+## Guide sections
 
-- [Samples index](code_samples/README.md): maps each runnable sample to a guide section.
+- [#s0 Conformance & the legal landscape](docs/GUIDE.md#s0): AA conformance, what's new in 2.2, WCAG 3 status, ADA Title II, Section 508, EAA, EN 301 549, overlays.
+- [#s1 Semantic HTML, landmarks & page structure](docs/GUIDE.md#s1): native elements, landmarks, headings, skip links, titles, language, tables.
+- [#s2 ARIA, accessible names & dynamic content](docs/GUIDE.md#s2): rules of ARIA, accessible names, APG patterns, live regions, SPA route changes.
+- [#s3 Keyboard, focus & pointer targets](docs/GUIDE.md#s3): keyboard operability, tabindex, focus visibility, dialogs, label in name, dragging, target size.
+- [#s4 Forms, errors & authentication](docs/GUIDE.md#s4): labels, autocomplete, error messages, redundant entry, accessible authentication.
+- [#s5 Color, contrast, text resizing, reflow & motion](docs/GUIDE.md#s5): contrast formula and thresholds, use of color, resize, reflow, spacing, motion.
+- [#s6 Images, media & text alternatives](docs/GUIDE.md#s6): alt text decisions, SVG, icon buttons, captions, audio description, transcripts, autoplay.
+- [#s7 Testing, auditing & conformance reports](docs/GUIDE.md#s7): tool coverage, axe-core, Lighthouse, WCAG-EM, ACT Rules, screen readers, VPAT/ACR.
+
+## Code samples (HTML/CSS/ARIA, validated in CI)
+
+- [Samples index](code_samples/README.md): maps each of the 11 samples to a guide section and states its verification level; samples are structurally validated by `scripts/validate-samples.mjs`, and `contrast-ratio.mjs` is executed.
+- [Routing skill](skills/web-accessibility/SKILL.md): how Claude routes a question to one section, plus the verify-on-use freshness rule.
 
 ## Optional / raw material
 
 - [Raw research overview](raw_outputs/README.md): how the evidence is organized (search → sources → claims → synthesis) and the join keys between them.
 - [Source index](raw_outputs/sources/INDEX.md): crosswalk from each citation key to its fetched source file and URL. Machine-readable: [sources.json](raw_outputs/sources/sources.json).
-- [Verified claims ledger](raw_outputs/claims/verified-claims.json): surviving claims, each with a `sourceId`, `sourceUrl`, and supporting quote. Heaviest artifact — load when you need claim-level provenance.
+- [Verified claims ledger](raw_outputs/claims/verified-claims.json): 192 surviving claims, each with an `id`, `sourceId`, `sourceKey` (the guide's citation key), `sourceUrl`, supporting quote and vote, plus 8 dropped ones that have no `id`, `sourceId`, `sourceKey` or quote, only text, topic, `sourceUrl`, vote, the skeptics' reasons and a verification note (full field list and join keys in the raw research overview). Heaviest artifact (~200 KB) — load only when you need claim-level provenance.
