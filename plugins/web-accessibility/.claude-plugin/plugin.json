@@ -1,0 +1,8 @@
+{
+  "name": "web-accessibility",
+  "description": "A cited, fact-checked reference on building web pages and apps that meet WCAG 2.2 AA and work with assistive technology. A skill routes Claude to the one relevant, sourced section on demand instead of loading the whole guide into context.",
+  "version": "0.1.0",
+  "author": { "name": "Fidget Softworks, LLC" },
+  "license": "MIT",
+  "keywords": ["web-accessibility", "reference", "context-engineering"]
+}

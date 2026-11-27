@@ -1,0 +1,5 @@
+{
+  "$comment": "The claim ledger. Three independent skeptics each tried to refute every claim against its source, and a claim was kept only if fewer than 2 of 3 refuted it. survivors[] feed the guide; dropped[] are recorded for honesty. Heavy artifact — load for claim-level provenance, not a quick read.",
+  "survivors": [],
+  "dropped": []
+}
