@@ -45,6 +45,25 @@ one relevant section and read only that.**
 For fast "what should I do here?" decisions, jump straight to the **Quick decision
 cheat-sheet** and **Top anti-patterns** near the end of the guide.
 
+## Verify on use — the freshness rule (important)
+
+This reference is a snapshot (researched **2026-06**; compare today's date with `generated`
+in `index.json`), and the agent SDKs it cites change fast. The principles (a bounded loop,
+tools as contracts, context as a finite budget, authorization in code) change slowly; the
+API surface changes fast. So re-check the surface, not the principles:
+
+- **Before relying on an SDK-specific detail** (an option, hook, event or type name, a
+  default, a function signature, a model name, a limit or price: mostly #s12 and the
+  samples), WebFetch the cited source or the current SDK docs and confirm it still holds.
+  The samples are pinned to `@anthropic-ai/claude-agent-sdk@0.1.77` and
+  `@anthropic-ai/sdk@0.65`; check the user's installed versions against those first.
+- **If the snapshot is more than ~6 months old**, do the same check for whatever section
+  you're about to act on before giving a firm recommendation.
+- **Vendor numbers and benchmarks** quoted in the guide come from the cited post at that
+  date; confirm before quoting them as current.
+
+When you do verify and the source has changed, prefer the live source and say so.
+
 ## Fallback if the bundled files aren't reachable
 
 Fetch the same files from the public repo with WebFetch instead:
