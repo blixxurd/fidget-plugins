@@ -1,0 +1,129 @@
+{
+  "votes": [
+    {
+      "id": "c01",
+      "refuted": false,
+      "reason": "Quote found verbatim on the Vercel post dated 17 Dec 2024, which says the data came from nextjs.org and the Vercel network; claim matches."
+    },
+    {
+      "id": "c02",
+      "refuted": false,
+      "reason": "Quote found verbatim on the Vercel post; claim restates Gemini-via-Googlebot and AppleBot rendering accurately."
+    },
+    {
+      "id": "c03",
+      "refuted": false,
+      "reason": "Quote found verbatim on the Vercel post; claim keeps the 'may still be indexed' hedge."
+    },
+    {
+      "id": "c04",
+      "refuted": false,
+      "reason": "Quote found verbatim, and the same page says 'Google Search runs JavaScript with an evergreen version of Chromium'."
+    },
+    {
+      "id": "c05",
+      "refuted": false,
+      "reason": "Quote found verbatim in the current Google AI optimization guide; claim matches."
+    },
+    {
+      "id": "c06",
+      "refuted": false,
+      "reason": "Quote found verbatim on the Googlebot page, and the updates log has a February 3 entry clarifying Googlebot's file size limits."
+    },
+    {
+      "id": "c07",
+      "refuted": false,
+      "reason": "Quote found verbatim on the AI features page; claim matches."
+    },
+    {
+      "id": "c08",
+      "refuted": false,
+      "reason": "Quote found verbatim on the AI features page; the newer Search Console control is an exclusion (opt-out) setting, so this doesn't contradict it."
+    },
+    {
+      "id": "c09",
+      "refuted": false,
+      "reason": "Quote found verbatim on the attribution page (last updated 2026-11-24), and the updates log shows the page was added November 24, 2026."
+    },
+    {
+      "id": "c10",
+      "refuted": false,
+      "reason": "Quote found verbatim in the AI optimization guide, including the advice to keep structured data for rich results."
+    },
+    {
+      "id": "c11",
+      "refuted": false,
+      "reason": "Visible-content quote found verbatim, and the same page says 'Your structured data must be a true representation of the page content'."
+    },
+    {
+      "id": "c12",
+      "refuted": false,
+      "reason": "Quote found verbatim under the guide's heading 'Create valuable, non-commodity content'; claim matches."
+    },
+    {
+      "id": "c13",
+      "refuted": false,
+      "reason": "Quote found verbatim; 'separate pages' is a fair reading of 'separate content', and the condition 'primarily to manipulate' is kept."
+    },
+    {
+      "id": "c14",
+      "refuted": false,
+      "reason": "Quote found verbatim in the guide, and the Search Central blog post announcing it is dated Friday, May 15, 2026."
+    },
+    {
+      "id": "c15",
+      "refuted": false,
+      "reason": "Quote found verbatim, and the same section says Google Search doesn't use machine-readable files, AI text files, markup or Markdown."
+    },
+    {
+      "id": "c16",
+      "refuted": false,
+      "reason": "Quote found verbatim in the guide; claim matches both the chunking point and 'no ideal page length'."
+    },
+    {
+      "id": "c17",
+      "refuted": false,
+      "reason": "Quote found verbatim in the guide; claim matches."
+    },
+    {
+      "id": "c18",
+      "refuted": false,
+      "reason": "Quote found verbatim on llmstxt.org (v2), which calls itself a proposal."
+    },
+    {
+      "id": "c19",
+      "refuted": true,
+      "reason": "The hidden-content quote is there, but 'unlike Google's' overreaches because Google's guide also advises continuing to use structured data, and the source is a Microsoft Advertising blog post, not Bing documentation."
+    },
+    {
+      "id": "c20",
+      "refuted": false,
+      "reason": "Quote found verbatim in the arXiv v3 full text; the top-5 Google fetch and LLM generation support the claim, and Perplexity is tested separately."
+    },
+    {
+      "id": "c21",
+      "refuted": false,
+      "reason": "Quote found verbatim, and the paper's abstract says GEO 'can boost visibility by up to 40%'."
+    },
+    {
+      "id": "c22",
+      "refuted": false,
+      "reason": "Quote found verbatim in the Perplexity.ai evaluation section (Table 5 context); claim matches."
+    },
+    {
+      "id": "c23",
+      "refuted": false,
+      "reason": "Quote found verbatim; the file-upload method and the 200-sample subset match."
+    },
+    {
+      "id": "c24",
+      "refuted": false,
+      "reason": "Quote found verbatim in the paper's limitations; claim matches."
+    },
+    {
+      "id": "c25",
+      "refuted": false,
+      "reason": "Quote found verbatim, and the text before it says the evaluation optimized 'all source contents simultaneously', so the claim's condition is supported."
+    }
+  ]
+}

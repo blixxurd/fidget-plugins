@@ -1,0 +1,101 @@
+<!--
+  ─────────────────────────────────────────────────────────────────────────────
+  Sample: page- and block-level controls over AI use of a page
+  Guide sections: #s1 (controlling AI access), #s2 (Google AI Overviews & AI Mode)
+  Thesis: Google has no robots.txt token for its AI features in Search. Per page,
+          nosnippet / max-snippet / noindex (meta tag or X-Robots-Tag header) and,
+          per block, data-nosnippet decide what AI Overviews and AI Mode may show
+          or use. Site-wide opt-out is the Search Console control, not markup.
+          Microsoft's 2023 NOARCHIVE / NOCACHE tags stop counting for AI after
+          1 March 2027. TDMRep's tdm-reservation expresses the EU Article 4 opt-out.
+  Sources (verified November 2026):
+    [developers-google5] https://developers.google.com/search/docs/appearance/ai-features
+    [developers-google4] https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag
+    [support-google]     https://support.google.com/webmasters/answer/16908024
+    [blogs-bing3]        https://blogs.bing.com/webmaster/2023/9/Announcing-new-options-for-webmasters-to-control-usage-of-their-content-in-Bing-Chat/
+    [blogs-bing]         https://blogs.bing.com/search/2026/10/your-content-your-choice-clearer-preferences-for-training-and-grounding/
+    [w3]                 https://www.w3.org/community/reports/tdmrep/CG-FINAL-tdmrep-20240510/
+  Verification: structurally validated by scripts/validate-samples.mjs (robots
+    meta values and X-Robots-Tag lines use only known rules; data-nosnippet and a
+    tdm-reservation of 0 or 1 are present). Tag and header syntax is copied from
+    the cited pages; what each rule does for AI features is a verified claim.
+    Not tested against a live Google, Bing or Copilot crawl.
+  FRESHNESS: verified November 2026. Both Google's and Microsoft's AI controls
+    changed during 2026; treat this as stale after about 3 months and re-check
+    the sources before relying on it.
+  ─────────────────────────────────────────────────────────────────────────────
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Article — AI snippet controls example</title>
+
+  <!-- PICK ONE page-level rule for Google (they are alternatives, not a set):
+
+       1. Cap what AI features may take. max-snippet also limits how much of the
+          content may be used as a direct input for AI Overviews and AI Mode, but
+          it does not override permissions granted separately, such as in-page
+          structured data or a license agreement with Google. [developers-google4] -->
+  <meta name="robots" content="max-snippet:160">
+
+  <!-- 2. Keep the page in Search but out of AI answers' inputs. nosnippet applies
+          to AI Overviews and AI Mode as well as classic results, and stops the
+          content being used as a direct input for them. [developers-google4]
+  <meta name="robots" content="nosnippet">
+  -->
+
+  <!-- 3. Leave Google Search entirely (and so its AI features). [support-google]
+  <meta name="robots" content="noindex">
+  -->
+
+  <!-- Same rules as an HTTP response header, for non-HTML files or when you can't
+       edit the markup. Header syntax per [developers-google4]:
+         X-Robots-Tag: max-snippet:160
+         X-Robots-Tag: nosnippet
+         X-Robots-Tag: noindex
+       Whole-site exclusion from AI Overviews, AI Mode and Discover's generative AI
+       features is NOT a tag: it is Search Console's Search generative AI control
+       (rolled out worldwide 31 August 2026). [support-google] -->
+
+  <!-- Microsoft (2023, then "Bing Chat"): NOARCHIVE content is not included or
+       linked in answers; NOCACHE content may be included showing only URL, title
+       and snippet. [blogs-bing3]  RECENT CHANGE: after 1 March 2027 Microsoft no
+       longer reads NoArchive / NoCache as training or grounding preferences;
+       move to its new AI Training / AI Grounding preferences, honored from
+       1 February 2027 (take their syntax from the post). [blogs-bing]
+       Tag syntax per [blogs-bing3]. These are alternatives; use one:
+
+       a. Keep the page out of answers (not included, not linked):
+  <meta name="robots" content="noarchive">
+
+       b. Let answers show only its URL, title and snippet (NOCACHE, in the
+          bingbot form the post shows):
+  <meta name="bingbot" content="nocache">
+
+       Don't put both on one page expecting NOARCHIVE's exclusion: what Microsoft
+       does with a page tagged both ways is not covered by a verified claim.
+  -->
+
+  <!-- TDMRep (W3C Community Group report, not a W3C Standard): tdm-reservation = 1
+       expresses the EU DSM Directive Article 4 text-and-data-mining opt-out. Also
+       declarable site-wide in /.well-known/tdmrep.json or as an HTTP header
+       ("tdm-reservation: 1"). No primary source documents a major AI crawler
+       honoring it. Meta syntax per [w3]. -->
+  <meta name="tdm-reservation" content="1">
+</head>
+<body>
+  <article>
+    <h1>Article title</h1>
+    <p>Body text that may appear in snippets and, within the max-snippet cap, feed
+       AI Overviews and AI Mode.</p>
+
+    <!-- Block-level: data-nosnippet is one of the controls Google names for
+         limiting what is shown from a page in Search, AI features included.
+         [developers-google5] Attribute syntax per [developers-google4]. -->
+    <div data-nosnippet>
+      <p>Subscriber-only detail you don't want quoted in search or AI answers.</p>
+    </div>
+  </article>
+</body>
+</html>

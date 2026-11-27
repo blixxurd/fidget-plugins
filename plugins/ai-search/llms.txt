@@ -1,24 +1,38 @@
 # AI Search Visibility
 
-> A cited, fact-checked reference on **how AI crawlers, AI search features and AI assistants find, use and cite websites, and how a site controls that**. Built from primary sources with
-> adversarially-verified claims. Read the master guide first; it links to every code
-> sample and source.
+> A cited, fact-checked reference on **how AI crawlers, AI search features and AI assistants find, use and cite websites, and how a site controls that**. 7 themed sections built from 178 adversarially-verified claims across 90 sources, verified as of November 2026. Read the manifest or the master guide first; both link to every code sample and source.
 
-This file follows the llms.txt convention (https://llmstxt.org) to help LLMs and agents
-navigate the repository.
+This file follows the llms.txt convention (https://llmstxt.org) to help LLMs and agents navigate the repository. The field changes monthly: re-check claims tagged RECENT CHANGE, and anything dated, against the cited source, and treat the snapshot as stale after about 3 months.
 
 ## Core documentation
 
-- [Navigation manifest](index.json): machine-readable map pre-joining every guide section (stable ids `#s0`…) to its samples and sources. Start here to navigate programmatically.
-- [Master guide](docs/GUIDE.md): themed sections, each cited, each with a `→ Code:` pointer; plus a decision cheat-sheet and anti-patterns.
-- [README](README.md): repository overview, structure, and how the research was produced.
+- [Navigation manifest](index.json): machine-readable map pre-joining every guide section (stable ids `#s0`…`#s6`) to its line range, samples and source keys. Start here to navigate programmatically.
+- [Master guide](docs/GUIDE.md): seven themed sections, each cited, each with stated gaps and a `→ Code:` pointer; plus a decision cheat-sheet and anti-patterns (including common myths).
+- [README](README.md): repository overview, structure, install lines, and how the research was produced.
 
-## Code samples (runnable)
+## Guide sections
 
-- [Samples index](code_samples/README.md): maps each runnable sample to a guide section.
+- [s0 The AI crawler landscape](docs/GUIDE.md#s0): training vs search vs user-triggered agents per vendor, control tokens, robots.txt behavior, verification methods.
+- [s1 Controlling AI access](docs/GUIDE.md#s1): robots.txt for AI bots, training opt-outs, Google's snippet rules and Search Console generative AI control, Microsoft, Cloudflare, EU TDM opt-out.
+- [s2 Google AI Overviews & AI Mode](docs/GUIDE.md#s2): eligibility, grounding, query fan-out, controls and reporting.
+- [s3 How ChatGPT, Claude, Perplexity and Copilot find and cite sources](docs/GUIDE.md#s3): getting in, citations, publisher programs, Gemini grounding.
+- [s4 llms.txt & emerging standards](docs/GUIDE.md#s4): llms.txt status, IETF aipref, the shared __usage_ai-training token, RSL, Content Signals, TDMRep.
+- [s5 What AI systems read](docs/GUIDE.md#s5): JavaScript rendering, Googlebot's 2MB limit, structured data, content, GEO/AEO evidence.
+- [s6 Measuring AI referrals & crawler activity](docs/GUIDE.md#s6): GA AI Assistant channel, Search Console and Bing reports, verifying bots in logs, crawl-to-refer ratios.
+
+## Code samples (checked in CI)
+
+- [Samples index](code_samples/README.md): maps each sample to its guide sections and states its exact verification level (structural checks plus offline unit checks by `scripts/validate-samples.mjs`).
+- [robots.txt](code_samples/robots.txt): per-purpose groups for AI crawlers, each token commented with what it controls.
+- [ai-snippet-controls.html](code_samples/ai-snippet-controls.html): meta robots, X-Robots-Tag, data-nosnippet, Bing NOARCHIVE/NOCACHE, TDMRep.
+- [llms.txt example](code_samples/llms.txt): marked with its adoption status.
+- [verify-ai-crawlers.mjs](code_samples/verify-ai-crawlers.mjs): find and verify AI crawlers in server logs (Node 20+, no dependencies).
+- [ai-referrals.mjs](code_samples/ai-referrals.mjs): classify AI-assistant referrals; GA custom channel rule.
+- [raw-html-check.mjs](code_samples/raw-html-check.mjs): what a crawler that runs no JavaScript gets from a page.
 
 ## Optional / raw material
 
 - [Raw research overview](raw_outputs/README.md): how the evidence is organized (search → sources → claims → synthesis) and the join keys between them.
 - [Source index](raw_outputs/sources/INDEX.md): crosswalk from each citation key to its fetched source file and URL. Machine-readable: [sources.json](raw_outputs/sources/sources.json).
-- [Verified claims ledger](raw_outputs/claims/verified-claims.json): surviving claims, each with a `sourceId`, `sourceUrl`, and supporting quote. Heaviest artifact — load when you need claim-level provenance.
+- [Verified claims ledger](raw_outputs/claims/verified-claims.json): the 178 surviving claims (seven themes plus a follow-up round), each with a `sourceId`, `sourceKey`, `sourceUrl`, `allSourceUrls`, verbatim quote and vote, plus the 5 dropped claims and why. Heaviest artifact (about 190 KB) — load only when you need claim-level provenance.
+- [Findings digest](raw_outputs/synthesis/findings-digest.md): the per-theme digest the guide was written from. Heavy (about 135 KB) — load only to trace how a section was written. Only its numbered "Confirmed findings" entries are verified; the Summary and Caveats paragraphs are unverified researcher notes.

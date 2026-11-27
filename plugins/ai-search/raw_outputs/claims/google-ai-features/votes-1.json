@@ -1,0 +1,29 @@
+{
+  "votes": [
+    { "id": "c01", "refuted": false, "reason": "Quote found verbatim on the AI features page, whose footer reads 'Last updated 2025-12-10 UTC', matching the claim." },
+    { "id": "c02", "refuted": false, "reason": "Quote found verbatim on the optimization guide (last updated 2026-07-10); it states the Search Console inclusion condition in addition to the Search technical requirements." },
+    { "id": "c03", "refuted": false, "reason": "Quote found verbatim on the AI features page and supports the claim as worded." },
+    { "id": "c04", "refuted": false, "reason": "Quote found verbatim in the blog post dated May 20, 2025, which also says 'AI Mode will start to roll out for everyone in the U.S. today'." },
+    { "id": "c05", "refuted": false, "reason": "Quote found verbatim under the 'LLMS.txt files and other special markup' heading, and the same section says such files neither harm nor help visibility because Google Search ignores them." },
+    { "id": "c06", "refuted": false, "reason": "Quote found verbatim on the optimization guide and supports the claim as worded." },
+    { "id": "c07", "refuted": false, "reason": "Quote found verbatim on the optimization guide and supports the claim, including the rich-results recommendation." },
+    { "id": "c08", "refuted": false, "reason": "Quote found verbatim, and the same paragraph states 'There's no ideal page length', so both parts of the claim are supported." },
+    { "id": "c09", "refuted": false, "reason": "Quote found verbatim; the preceding sentence says the features 'are rooted in our core Search ranking and quality systems', supporting the claim as worded." },
+    { "id": "c10", "refuted": false, "reason": "Quote found verbatim on the AI features page and supports the claim, including 'may' and the wider and more diverse set of links." },
+    { "id": "c11", "refuted": false, "reason": "Quote found verbatim on the optimization guide, and the claim keeps the 'primarily to manipulate' condition." },
+    { "id": "c12", "refuted": false, "reason": "Quote found verbatim on the AI features page and supports the claim as worded." },
+    { "id": "c13", "refuted": false, "reason": "Quote found verbatim under the nosnippet rule on the current robots meta tag page." },
+    { "id": "c14", "refuted": false, "reason": "Quote found verbatim under the max-snippet rule on the current robots meta tag page." },
+    { "id": "c15", "refuted": false, "reason": "Quote found verbatim on the Search Console help page, which lists AI Overviews, AI Mode and generative AI features in Discover and gives the August 31, 2026 worldwide rollout." },
+    { "id": "c16", "refuted": false, "reason": "Quote found verbatim in the blog post whose datePublished is 2026-06-03 (updated 2026-08-31)." },
+    { "id": "c17", "refuted": false, "reason": "Quote found verbatim on the Search Console help page and supports all three parts of the claim." },
+    { "id": "c18", "refuted": false, "reason": "Quote found verbatim on the Search Console help page and supports the claim as worded." },
+    { "id": "c19", "refuted": false, "reason": "Quote found verbatim on the help page, and the claim keeps both the 1-2 days figure and the caching/propagation caveat." },
+    { "id": "c20", "refuted": false, "reason": "Quote found verbatim on the Google-Extended overview page and supports the claim as worded." },
+    { "id": "c21", "refuted": false, "reason": "Quote found verbatim on the AI features page; reporting within the 'Web' search type supports the claim that AI features are not a separate search type." },
+    { "id": "c22", "refuted": false, "reason": "Quote found verbatim on the Search Console impressions/position/clicks help page and supports the claim." },
+    { "id": "c23", "refuted": false, "reason": "Quote found verbatim on the same help page and supports both the follow-up attribution and the Search Labs exclusion." },
+    { "id": "c24", "refuted": false, "reason": "Quote found verbatim on the Generative AI performance report help page, which lists AI Overviews and AI Mode." },
+    { "id": "c25", "refuted": false, "reason": "Quote found verbatim in the blog post dated May 14, 2024, and supports the claim as worded." }
+  ]
+}

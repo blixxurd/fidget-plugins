@@ -1,0 +1,29 @@
+{
+  "votes": [
+    { "id": "c01", "refuted": false, "reason": "Fetched platform.openai.com/docs/bots; GPTBot passage found verbatim and supports the claim as worded." },
+    { "id": "c02", "refuted": false, "reason": "OAI-SearchBot passage found verbatim on the OpenAI bots page, including the navigational-links exception." },
+    { "id": "c03", "refuted": false, "reason": "ChatGPT-User passage found verbatim on the OpenAI bots page; claim mirrors 'may not apply' and the OAI-SearchBot opt-out pointer." },
+    { "id": "c04", "refuted": false, "reason": "ClaudeBot passage found verbatim on the Claude Help Center article; claim keeps 'future materials'." },
+    { "id": "c05", "refuted": false, "reason": "Claude-SearchBot passage found verbatim on the Claude Help Center article and the claim keeps the 'may reduce' hedge." },
+    { "id": "c06", "refuted": false, "reason": "Claude-User passage found verbatim on the Claude Help Center article; claim matches it." },
+    { "id": "c07", "refuted": false, "reason": "Robots.txt and Crawl-delay passages found verbatim on the Claude Help Center article." },
+    { "id": "c08", "refuted": false, "reason": "Passages found verbatim, and the 'this list' link in the page HTML points to https://claude.com/crawling/bots.json as the claim states." },
+    { "id": "c09", "refuted": false, "reason": "Page says recognition began October 30, 2026, is 'rolling this out ... over time', follows an IETF aipref draft, and that rules naming ClaudeBot take priority." },
+    { "id": "c10", "refuted": false, "reason": "Google-Extended passage found verbatim on developers.google.com/crawling/docs/google-extended, including the Search Console control for AI Overviews and AI Mode." },
+    { "id": "c11", "refuted": true, "reason": "The source says 'Googlebot, GoogleOther, or other training- and grounding-related crawlers' record the status, and the claim drops that qualifier to 'other crawlers', which widens the scope." },
+    { "id": "c12", "refuted": false, "reason": "Googlebot passage found verbatim on the Google common crawlers page and the claim matches the listed products." },
+    { "id": "c13", "refuted": true, "reason": "The verify page says user-triggered fetchers 'ignore' robots.txt, but Google's dedicated user-triggered fetchers page, which the claim also cites, says they 'generally ignore' it, so the unqualified claim drops a condition." },
+    { "id": "c14", "refuted": false, "reason": "Reverse/forward DNS steps found verbatim on the verify page, which also describes matching IPs against the published JSON IP lists." },
+    { "id": "c15", "refuted": false, "reason": "Apple page says Applebot data powers search in Spotlight, Siri and Safari, may help train Apple foundation models, and that disallowing Applebot-Extended opts out." },
+    { "id": "c16", "refuted": false, "reason": "Applebot-Extended passage found verbatim on support.apple.com/en-us/119829." },
+    { "id": "c17", "refuted": false, "reason": "Identification passage found verbatim on the Apple page (reverse DNS in applebot.apple.com or the Applebot CIDR JSON file)." },
+    { "id": "c18", "refuted": false, "reason": "PerplexityBot passage and the perplexitybot.json IP list URL found verbatim on the Perplexity crawlers page." },
+    { "id": "c19", "refuted": false, "reason": "The 'generally ignores robots.txt' sentence for Perplexity-User found verbatim and the claim keeps 'generally'." },
+    { "id": "c20", "refuted": false, "reason": "The Bing post of October 2026 contains the passages verbatim; the robots.txt and page-level split for AI Training, page-level AI Grounding, the February 1, 2027 date and the NoArchive/NoCache replacement all match." },
+    { "id": "c21", "refuted": false, "reason": "Meta-ExternalAgent sentence found verbatim on the Meta web crawlers page." },
+    { "id": "c22", "refuted": false, "reason": "Meta-ExternalFetcher passage found verbatim, including the agentic task use and 'may bypass robots.txt rules'." },
+    { "id": "c23", "refuted": false, "reason": "CCBot robots.txt passages found verbatim on commoncrawl.org/faq." },
+    { "id": "c24", "refuted": false, "reason": "commoncrawl.org/ccbot contains the spoofing warning, dedicated IP ranges with reverse DNS except over IPv6, crawl.commoncrawl.org hostnames in its example, and the ccbot.json URL." },
+    { "id": "c25", "refuted": false, "reason": "The Amazon page says Amazonbot 'may be used to train Amazon AI models', and that Amzn-SearchBot (search experiences such as Alexa) and Amzn-User 'do not crawl content for generative AI model training'." }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "votes": [
+    { "id": "c01", "refuted": false, "reason": "Fetched commoncrawl.org/about: the sentence appears verbatim under 'Role in AI Development' and the claim keeps its 'typically after filtering and processing by third parties' condition." },
+    { "id": "c02", "refuted": false, "reason": "Fetched commoncrawl.org/faq: both quoted passages appear verbatim, and neither the listed example uses nor any other FAQ text mentions AI, language models or training." },
+    { "id": "c03", "refuted": false, "reason": "Fetched the live Meta crawler page (Updated May 21, 2026): the Meta-WebIndexer paragraph appears verbatim and supports both the purpose and the cite-and-link statement as worded." },
+    { "id": "c04", "refuted": false, "reason": "The live Meta page's raw HTML lists exactly 'meta-webindexer/1.1 (+/documentation/sharing/webmasters/web-crawlers)' and 'meta-webindexer/1.1' as code items after the quoted 'similar to one of the following' sentence." },
+    { "id": "c05", "refuted": false, "reason": "Read the whole live Meta page text: the robots.txt passage is verbatim, its only example groups are meta-externalagent and meta-externalads, and only Meta-ExternalFetcher and FacebookExternalHit are said to bypass robots.txt." },
+    { "id": "c06", "refuted": false, "reason": "arXiv v3 (latest) HTML with MathML annotations stripped and the PDF both show Table 5 rows 'No Optimization 24.1 24.7' and 'Keyword Stuffing 21.9 28.1' under Position-Adjusted Word Count then Subjective Impression, with the quoted caption." },
+    { "id": "c07", "refuted": false, "reason": "Same Table 5 check in arXiv v3 HTML and PDF: Keyword Stuffing 28.1 against No Optimization 24.7 in the Subjective Impression column, matching the evidence string exactly." },
+    { "id": "c08", "refuted": false, "reason": "Appendix C Table 7 in arXiv v3 HTML and PDF -layout output gives No Optimization 24.0/24.4/24.1 and 24.7 across all eight Subjective Impression columns, and Keyword Stuffing 21.9/21.4/21.9 then 26.3, 27.2, 27.2, 30.2, 27.9, 28.2, 26.9, 28.1, exactly as claimed." }
+  ]
+}

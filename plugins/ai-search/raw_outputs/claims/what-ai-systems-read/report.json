@@ -1,0 +1,378 @@
+{
+  "question": "What do AI crawlers, AI search features and AI assistants actually read on a website (rendered vs raw HTML, structured data, content), and does any primary source support the tactics sold as GEO or AEO?",
+  "summary": "The only systematic public evidence on AI crawler JavaScript execution is a December 2024 vendor study by Vercel with MERJ, which found that the major non-Google AI crawlers (OpenAI, Anthropic, Meta, ByteDance, Perplexity) did not render JavaScript, while Gemini (via Googlebot) and AppleBot did; none of those AI vendors documents rendering behavior itself. Google renders JavaScript for Search, but still recommends server-side or pre-rendering because not all bots can run JavaScript, and Googlebot reads only the first 2MB of an HTML file. For its AI features Google says there are no extra requirements: a page must be indexed and snippet-eligible (and, as of November 2026, the site included via the Search Console generative AI setting), structured data is not required and must match visible content, and llms.txt, chunking and other 'AEO/GEO hacks' are ignored. The GEO paper (KDD 2024) measured visibility gains of 30-40% from adding citations, quotations and statistics, but in a lab setup (top-5 Google results fed to gpt-3.5-turbo, LLM-rewritten sources, a 200-sample Perplexity test via file uploads) and without measuring effects on rankings.",
+  "caveats": [
+    "No AI vendor reviewed (OpenAI bots page, Anthropic crawler help article, Perplexity bots guide) documents whether its crawlers execute JavaScript; the rendering evidence rests on a single vendor study (Vercel with MERJ) with data from late 2024, so crawler behavior may have changed since.",
+    "Microsoft Copilot/Bingbot rendering is not covered: the Vercel study excluded Copilot, and Bing's Webmaster Guidelines page is rendered client-side and could not be read with curl or WebFetch to quote.",
+    "Google and Microsoft disagree in emphasis: Google says structured data and chunking are unnecessary for its AI features, while Microsoft's October 2025 advertising-blog guidance recommends schema and snippable, self-contained blocks. Microsoft's guidance is a marketing blog post, not Bing documentation.",
+    "No primary source was found that supports common paid 'GEO/AEO' claims such as llms.txt improving AI citations, FAQ schema raising Copilot or ChatGPT citation rates by a fixed percentage, or 'AI-optimized' rewriting; third-party figures of this kind were found only on vendor marketing pages and are not included.",
+    "The GEO paper's results come from a benchmark in which the answer model was GPT-3.5 turbo (stated in the paper's appendix: 'GPT-3.5 turbo was used for all experiments') and the optimized pages were rewritten by an LLM; whether the same gains hold in current production systems (AI Overviews, AI Mode, ChatGPT search, Claude) is not established by any primary source found.",
+    "Whether OpenAI, Anthropic or Perplexity read structured data (JSON-LD) or llms.txt files is not documented by those vendors in the pages reviewed."
+  ],
+  "findings": [
+    {
+      "claim": "In a vendor study published December 2024 (Vercel with MERJ, from Vercel network and nextjs.org logs), none of the major AI crawlers measured rendered JavaScript: OpenAI's OAI-SearchBot, ChatGPT-User and GPTBot, Anthropic's ClaudeBot, Meta-ExternalAgent, ByteDance's Bytespider and PerplexityBot.",
+      "confidence": "medium",
+      "sources": [
+        "https://vercel.com/blog/the-rise-of-the-ai-crawler"
+      ],
+      "evidence": "The results consistently show that none of the major AI crawlers currently render JavaScript. This includes: OpenAI (OAI-SearchBot, ChatGPT-User, GPTBot) Anthropic (ClaudeBot) Meta (Meta-ExternalAgent) ByteDance (Bytespider) Perplexity (PerplexityBot)",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "The same December 2024 Vercel/MERJ vendor study reported that Google's Gemini uses Googlebot's infrastructure and so gets full JavaScript rendering, and that AppleBot renders JavaScript through a browser-based crawler.",
+      "confidence": "medium",
+      "sources": [
+        "https://vercel.com/blog/the-rise-of-the-ai-crawler"
+      ],
+      "evidence": "Google's Gemini leverages Googlebot's infrastructure, enabling full JavaScript rendering. AppleBot renders JavaScript through a browser-based crawler, similar to Googlebot.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "The Vercel/MERJ vendor study notes that content shipped in the initial HTML response, such as embedded JSON data or delayed React Server Components payloads, may still be indexed by AI crawlers that do not execute JavaScript; it is client-side rendered content they cannot read.",
+      "confidence": "medium",
+      "sources": [
+        "https://vercel.com/blog/the-rise-of-the-ai-crawler"
+      ],
+      "evidence": "They can't read client-side rendered content. Note, however, that content included in the initial HTML response, like JSON data or delayed React Server Components, may still be indexed since AI models can interpret non-HTML content.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "Google states that Google Search runs JavaScript with an evergreen version of Chromium, but still calls server-side or pre-rendering a great idea because not all bots can run JavaScript.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics"
+      ],
+      "evidence": "Keep in mind that server-side or pre-rendering is still a great idea because it makes your website faster for users and crawlers, and not all bots can run JavaScript.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "As of November 2026, Google's generative AI optimization guide says Google can process content within JavaScript as long as it isn't blocked, while noting that SEO on JavaScript-framework sites is generally more complex.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide"
+      ],
+      "evidence": "Google is able to process content within JavaScript as long as it isn't blocked. That said, working on SEO with a website that uses JavaScript frameworks is generally more complex than when working with other kinds of websites.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "RECENT CHANGE: As of November 2026, Google documents that when crawling for Google Search, Googlebot crawls only the first 2MB of a supported file type (first 64MB of a PDF), and each referenced CSS or JavaScript resource is fetched separately under the same limit; Google updated this part of its documentation on February 3, 2026.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/search/docs/crawling-indexing/googlebot",
+        "https://developers.google.com/search/updates",
+        "https://developers.google.com/search/blog/2026/03/crawler-blog-post"
+      ],
+      "evidence": "When crawling for Google Search, Googlebot crawls the first 2MB of a supported file type, and the first 64MB of a PDF file. From a rendering perspective, each resource referenced in the HTML (such as CSS and JavaScript) is fetched separately, and each resource fetch is bound by the same file size limit that applies to other files (except PDF files).",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "As of November 2026, Google says there are no additional requirements and no special optimizations needed to appear in AI Overviews or AI Mode; standard SEO best practices apply.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/search/docs/appearance/ai-features"
+      ],
+      "evidence": "The best practices for SEO remain relevant for AI features in Google Search (such as AI Overviews and AI Mode). There are no additional requirements to appear in AI Overviews or AI Mode, nor other special optimizations necessary.",
+      "vote": "1 of 3 refuted",
+      "verification": "3-vote adversarial check: 1 of 3 refuted (survived)"
+    },
+    {
+      "claim": "To be shown as a supporting link in AI Overviews or AI Mode, a page must be indexed and eligible to be shown in Google Search with a snippet; Google states there are no additional technical requirements.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/search/docs/appearance/ai-features"
+      ],
+      "evidence": "To be eligible to be shown as a supporting link in AI Overviews or AI Mode, a page must be indexed and eligible to be shown in Google Search with a snippet, fulfilling the Search technical requirements. There are no additional technical requirements.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "RECENT CHANGE: As of November 2026, Google's documentation adds that a site must also be included in Search generative AI features via the Search Console setting to be shown as a supporting link in its generative AI features.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/search/docs/fundamentals/gen-ai-attribution-factuality",
+        "https://developers.google.com/search/updates"
+      ],
+      "evidence": "Only pages that are indexed and eligible to be shown in Search with a snippet, meeting the technical requirements, can be shown as supporting links. Your site must also be included in Search generative AI features in Search Console.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "As of November 2026, Google says structured data isn't required for its generative AI search features and no special schema.org markup is needed, though it recommends continuing to use structured data for rich result eligibility.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide"
+      ],
+      "evidence": "Overfocusing on structured data: Structured data isn't required for generative AI search, and there's no special schema.org markup you need to add. However, it's a good idea to continue using it as part of your overall SEO strategy, as it helps with being eligible for rich results on Google Search.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "Google's structured data guidelines prohibit marking up content that is not visible to readers of the page, and require structured data to be a true representation of the page content.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/search/docs/appearance/structured-data/sd-policies"
+      ],
+      "evidence": "Don't mark up content that is not visible to readers of the page. For example, if the JSON-LD markup describes a performer, the HTML body must describe that same performer.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "Google's generative AI optimization guide says creating unique, non-commodity content is likely to influence a site's presence in generative AI search more in the long run than any other suggestion in the guide.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide"
+      ],
+      "evidence": "Creating content that people find unique, compelling, and useful will likely influence your website's presence in generative AI search in the long run more than any of the other suggestions in this guide.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "Google states that creating separate pages for every query variation or fan-out query primarily to manipulate rankings or generative AI responses violates its scaled content abuse spam policy.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide"
+      ],
+      "evidence": "While it might be tempting to create separate content for every possible variation of how people might search (for example, by focusing on other queries that people have asked, or fan-out queries), doing so primarily to manipulate rankings or generative AI responses in Google Search violates Google's scaled content abuse spam policy.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "RECENT CHANGE: In a guide published May 15, 2026, Google states that from Google Search's perspective, 'AEO' and 'GEO' work is still SEO, and points people considering third-party AEO/GEO services to its guidance on evaluating SEO advice.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide",
+        "https://developers.google.com/search/blog/2026/05/a-new-resource-for-optimizing",
+        "https://developers.google.com/search/updates"
+      ],
+      "evidence": "From Google Search's perspective, optimizing for generative AI search is optimizing for the search experience, and thus still SEO. If you're considering third-party \"AEO\" or \"GEO\" advice or services, review our guidance on evaluating third-party SEO advice.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "RECENT CHANGE: As of November 2026, Google states Google Search does not use llms.txt files, AI text files, special markup or Markdown versions, and that publishing llms.txt will neither help nor harm visibility in Google Search.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide"
+      ],
+      "evidence": "It's completely fine if you decide to create and maintain LLMS.txt files (or other similar files) for other services or systems that use these files. Doing so will neither harm nor help your site's visibility or rankings in Google Search, as Google Search ignores them.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "Google says there is no requirement to 'chunk' content into small pieces for AI and that there is no ideal page length.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide"
+      ],
+      "evidence": "\"Chunking\" content: There's no requirement to break your content into tiny pieces for AI to better understand it. Google systems are able to understand the nuance of multiple topics on a page and show the relevant piece to users. However, sometimes shorter (or longer!) pages can work well depending on your audience and subject matter. There's no ideal page length, and in the end, make pages for your audience, not just for generative AI search.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "Google states that no third-party tool has access to Google's internal ranking or AI systems, and warns against tools promising ranking success or claiming to use internal Google metrics.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide"
+      ],
+      "evidence": "Be wary of third-party tools that promise ranking success or claim to use \"internal\" Google metrics. No third-party tool has access to our internal ranking or AI systems.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "llms.txt is described on its own site (llmstxt.org) as a proposal to standardise an /llms.txt file that helps agents use a website, not as an adopted web standard.",
+      "confidence": "high",
+      "sources": [
+        "https://llmstxt.org/"
+      ],
+      "evidence": "A proposal to standardise on using an /llms.txt file to provide information to help agents use a website.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "The GEO paper (arXiv 2311.09735, KDD 2024) did not test a production AI search system in its main experiments: its two-step generative engine fetched only the top 5 Google results per query and had an LLM write the answer from them.",
+      "confidence": "high",
+      "sources": [
+        "https://arxiv.org/html/2311.09735v3",
+        "https://arxiv.org/abs/2311.09735"
+      ],
+      "evidence": "The first step involves fetching relevant sources for input query, followed by a second step where an LLM generates a response based on the fetched sources. Similar to prevous works, we do not use summarization and provide the whole response for each source. Due to context length limitations and quadratic scaling cost based on the context size of transformer models, only the top 5 sources are fetched from the Google search engine for every query.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "In the GEO paper's benchmark, the best methods (Cite Sources, Quotation Addition, Statistics Addition) improved a source's visibility in generated answers by 30-40% relative on Position-Adjusted Word Count and 15-30% on Subjective Impression, the source of the widely quoted 'up to 40%' figure.",
+      "confidence": "high",
+      "sources": [
+        "https://arxiv.org/html/2311.09735v3",
+        "https://arxiv.org/abs/2311.09735"
+      ],
+      "evidence": "Specifically, our top-performing methods, Cite Sources, Quotation Addition, and Statistics Addition, achieved a relative improvement of 30-40% on the Position-Adjusted Word Count metric and 15-30% on the Subjective Impression metric.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "The GEO paper found keyword stuffing ineffective: on Perplexity.ai it performed 10% worse than the unoptimized baseline.",
+      "confidence": "high",
+      "sources": [
+        "https://arxiv.org/html/2311.09735v3"
+      ],
+      "evidence": "Our observations, such as the ineffectiveness of traditional SEO methods like Keyword Stuffing, are further highlighted, as it performs 10% worse than the baseline.",
+      "vote": "1 of 3 refuted",
+      "verification": "3-vote adversarial check: 1 of 3 refuted (survived)"
+    },
+    {
+      "claim": "The GEO paper's Perplexity.ai test did not use live web retrieval: because Perplexity does not let users specify source URLs, the authors uploaded source text as files, and evaluated a 200-sample subset.",
+      "confidence": "high",
+      "sources": [
+        "https://arxiv.org/html/2311.09735v3"
+      ],
+      "evidence": "Since perplexity.ai does not allow the user to specify source URLs, we instead provide source text as file uploads to perplexity.ai while ensuring all answers are generated only using the file sources provided. We evaluate all our methods on a subset of 200 samples of our test set.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "The GEO paper's authors state they did not evaluate how GEO methods affect search rankings.",
+      "confidence": "high",
+      "sources": [
+        "https://arxiv.org/html/2311.09735v3"
+      ],
+      "evidence": "Further, owing to the black-box nature of search engine algorithms, we didn’t evaluate how GEO methods affect search rankings.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "The GEO paper found gains are relative to competing sources: when all sources were optimized at once, Cite Sources raised visibility of the fifth-ranked site by 115.1% while the top-ranked site's visibility fell by 30.3% on average.",
+      "confidence": "high",
+      "sources": [
+        "https://arxiv.org/html/2311.09735v3"
+      ],
+      "evidence": "For example, the Cite Sources method led to a substantial 115.1% increase in visibility for websites ranked fifth in SERP, while on average, the visibility of the top-ranked website decreased by 30.3%.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    }
+  ],
+  "refuted": [
+    {
+      "claim": "Microsoft's October 2025 guidance for AI search answers (Bing/Copilot), unlike Google's, recommends schema markup and warns not to hide important answers in tabs or expandable menus because AI systems may not render hidden content.",
+      "source": "https://about.ads.microsoft.com/en/blog/post/october-2025/optimizing-your-content-for-inclusion-in-ai-search-answers",
+      "vote": "2 of 3 refuted",
+      "reasons": [
+        "skeptic 2: Hidden-content quote and schema section are on the October 8, 2025 Microsoft Advertising blog, but 'unlike Google's' overreaches because Google's guide also recommends continuing to use structured data (it only says it isn't required for generative AI).",
+        "skeptic 3: The hidden-content quote is there, but 'unlike Google's' overreaches because Google's guide also advises continuing to use structured data, and the source is a Microsoft Advertising blog post, not Bing documentation."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://developers.google.com/search/docs/appearance/ai-features",
+      "title": "AI features and your website (Google Search Central)",
+      "quality": "primary",
+      "angle": "What AI systems read: rendering, structured data & content",
+      "claimCount": 2
+    },
+    {
+      "url": "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide",
+      "title": "Optimizing your website for generative AI features on Google Search (Google Search Central)",
+      "quality": "primary",
+      "angle": "What AI systems read: rendering, structured data & content",
+      "claimCount": 8
+    },
+    {
+      "url": "https://developers.google.com/search/docs/fundamentals/gen-ai-attribution-factuality",
+      "title": "Attribution and factuality in Search generative AI features (Google Search Central)",
+      "quality": "primary",
+      "angle": "What AI systems read: rendering, structured data & content",
+      "claimCount": 1
+    },
+    {
+      "url": "https://developers.google.com/search/docs/appearance/structured-data/sd-policies",
+      "title": "General structured data guidelines (Google Search Central)",
+      "quality": "primary",
+      "angle": "What AI systems read: rendering, structured data & content",
+      "claimCount": 1
+    },
+    {
+      "url": "https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics",
+      "title": "Understand the JavaScript SEO basics (Google Search Central)",
+      "quality": "primary",
+      "angle": "What AI systems read: rendering, structured data & content",
+      "claimCount": 1
+    },
+    {
+      "url": "https://developers.google.com/search/docs/crawling-indexing/googlebot",
+      "title": "Googlebot (Google Search Central)",
+      "quality": "primary",
+      "angle": "What AI systems read: rendering, structured data & content",
+      "claimCount": 1
+    },
+    {
+      "url": "https://developers.google.com/search/blog/2026/03/crawler-blog-post",
+      "title": "Inside Googlebot: demystifying crawling, fetching, and the bytes we process (Search Central Blog, March 2026)",
+      "quality": "primary",
+      "angle": "What AI systems read: rendering, structured data & content",
+      "claimCount": 1
+    },
+    {
+      "url": "https://developers.google.com/search/updates",
+      "title": "Search Central documentation updates (Google)",
+      "quality": "primary",
+      "angle": "What AI systems read: rendering, structured data & content",
+      "claimCount": 3
+    },
+    {
+      "url": "https://developers.google.com/search/blog/2026/05/a-new-resource-for-optimizing",
+      "title": "A new resource for optimizing for generative AI in Google Search (Search Central Blog, May 2026)",
+      "quality": "primary",
+      "angle": "What AI systems read: rendering, structured data & content",
+      "claimCount": 1
+    },
+    {
+      "url": "https://vercel.com/blog/the-rise-of-the-ai-crawler",
+      "title": "The rise of the AI crawler (Vercel with MERJ, December 2024; vendor study)",
+      "quality": "secondary",
+      "angle": "What AI systems read: rendering, structured data & content",
+      "claimCount": 3
+    },
+    {
+      "url": "https://arxiv.org/html/2311.09735v3",
+      "title": "GEO: Generative Engine Optimization (arXiv 2311.09735v3, KDD 2024), full text",
+      "quality": "primary",
+      "angle": "What AI systems read: rendering, structured data & content",
+      "claimCount": 6
+    },
+    {
+      "url": "https://arxiv.org/abs/2311.09735",
+      "title": "GEO: Generative Engine Optimization (arXiv abstract page)",
+      "quality": "primary",
+      "angle": "What AI systems read: rendering, structured data & content",
+      "claimCount": 2
+    },
+    {
+      "url": "https://llmstxt.org/",
+      "title": "The /llms.txt file, v2 (llmstxt.org proposal)",
+      "quality": "primary",
+      "angle": "What AI systems read: rendering, structured data & content",
+      "claimCount": 1
+    },
+    {
+      "url": "https://about.ads.microsoft.com/en/blog/post/october-2025/optimizing-your-content-for-inclusion-in-ai-search-answers",
+      "title": "Optimizing Your Content for Inclusion in AI Search Answers (Microsoft Advertising blog, October 2025)",
+      "quality": "primary",
+      "angle": "What AI systems read: rendering, structured data & content",
+      "claimCount": 0
+    }
+  ],
+  "stats": {
+    "claims": 25,
+    "survived": 24,
+    "refuted": 1,
+    "skeptics": 3
+  }
+}

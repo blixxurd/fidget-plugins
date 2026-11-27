@@ -1,0 +1,29 @@
+{
+  "votes": [
+    { "id": "c01", "refuted": false, "reason": "Quote found verbatim on the ai-features page, whose footer reads last updated 2025-12-10; supports the claim as worded." },
+    { "id": "c02", "refuted": false, "reason": "Quote found verbatim in the optimization guide (last updated 2026-07-10); it states the Search Console inclusion condition as worded." },
+    { "id": "c03", "refuted": false, "reason": "Quote found verbatim on the ai-features page and supports the claim as worded." },
+    { "id": "c04", "refuted": false, "reason": "Quote found verbatim in the blog post dated May 20, 2025; supports the U.S. rollout without Labs sign-up after earlier Labs testing." },
+    { "id": "c05", "refuted": true, "reason": "Source scopes this to 'new' files and 'special markup' (section heading 'llms.txt files and other special markup') and the neither-harms-nor-helps line covers llms.txt and similar files only, so 'Google Search does not use markup' with no qualifier widens the scope, since Google does use structured data markup." },
+    { "id": "c06", "refuted": false, "reason": "Quote found verbatim in the optimization guide and supports the claim as worded." },
+    { "id": "c07", "refuted": false, "reason": "Quote found verbatim in the optimization guide; supports both the not-required point and the rich-results recommendation." },
+    { "id": "c08", "refuted": false, "reason": "Chunking quote found verbatim, and the same section of the optimization guide states 'there's no ideal page length', so both parts are supported." },
+    { "id": "c09", "refuted": false, "reason": "Quote found verbatim, and the page's preceding sentence says the features 'are rooted in our core Search ranking and quality systems'; supports the claim." },
+    { "id": "c10", "refuted": false, "reason": "Quote found verbatim on the ai-features page and supports the fan-out and wider-links claim as worded." },
+    { "id": "c11", "refuted": false, "reason": "Quote found verbatim in the optimization guide; the claim keeps the 'primarily to manipulate' condition." },
+    { "id": "c12", "refuted": false, "reason": "Quote found verbatim on the ai-features page and supports both parts of the claim." },
+    { "id": "c13", "refuted": false, "reason": "Quote found verbatim in the nosnippet section of the robots meta tag spec (last updated 2026-03-24) and supports the claim." },
+    { "id": "c14", "refuted": true, "reason": "The robots meta tag spec follows the quote with 'this limit does not apply' where the publisher separately granted permission (in-page structured data or a license agreement), a condition the claim drops." },
+    { "id": "c15", "refuted": false, "reason": "Quote found verbatim on the Search generative AI control help page, which lists AI Overviews, AI Mode and Discover generative AI features." },
+    { "id": "c16", "refuted": false, "reason": "Quote found verbatim in the blog.google post whose datePublished is 2026-06-03; supports the claim as worded." },
+    { "id": "c17", "refuted": false, "reason": "Quote found verbatim on the control help page and supports all three parts of the claim." },
+    { "id": "c18", "refuted": false, "reason": "Quote found verbatim on the control help page and supports the claim as worded." },
+    { "id": "c19", "refuted": false, "reason": "Quote found verbatim on the control help page; the claim keeps the 1-2 day figure and the caching caveat." },
+    { "id": "c20", "refuted": false, "reason": "Quote found verbatim on the Google-Extended page and supports the claim as worded." },
+    { "id": "c21", "refuted": false, "reason": "Quote found verbatim on the ai-features page and supports the claim that AI feature traffic is counted under the Web search type." },
+    { "id": "c22", "refuted": false, "reason": "Quote found verbatim in the Search Console Performance data help page and supports the claim as worded." },
+    { "id": "c23", "refuted": false, "reason": "Quote found verbatim in the Search Console Performance data help page and supports both parts of the claim." },
+    { "id": "c24", "refuted": false, "reason": "Quote found verbatim on the Generative AI performance report help page; supports impressions for AI Overviews and AI Mode." },
+    { "id": "c25", "refuted": false, "reason": "Quote found verbatim in the blog.google post dated May 14, 2024 and supports the claim as worded." }
+  ]
+}

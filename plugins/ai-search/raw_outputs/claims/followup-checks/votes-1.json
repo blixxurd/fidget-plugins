@@ -1,0 +1,12 @@
+{
+  "votes": [
+    { "id": "c01", "refuted": false, "reason": "Fetched commoncrawl.org/about; the evidence sentence appears verbatim and the claim restates it without widening scope." },
+    { "id": "c02", "refuted": false, "reason": "Fetched commoncrawl.org/faq; the 501(c)(3) purpose sentence and the example-uses sentence appear verbatim, and the FAQ text contains no mention of AI, training or language models (only a 'Search AI Agent' nav link)." },
+    { "id": "c03", "refuted": false, "reason": "Fetched the Meta crawler page (Updated: May 21, 2026); the Meta-WebIndexer purpose and 'helps us cite and link to your content in Meta AI's responses' text appear verbatim and support the claim as worded." },
+    { "id": "c04", "refuted": false, "reason": "Live Meta page lists exactly 'meta-webindexer/1.1 (+/documentation/sharing/webmasters/web-crawlers)' and 'meta-webindexer/1.1' as the log UA strings." },
+    { "id": "c05", "refuted": false, "reason": "Live Meta page says to 'add a disallow for the relevant crawler', its only robots.txt example groups are meta-externalagent and meta-externalads, and all four 'bypass' mentions concern only Meta-ExternalFetcher and FacebookExternalHit." },
+    { "id": "c06", "refuted": false, "reason": "Table 5 in both the arXiv v3 HTML (TeX annotations stripped) and PDF shows No Optimization 24.1 and Keyword Stuffing 21.9 on Position-Adjusted Word Count with the quoted caption; v3 is the latest version on the abs page." },
+    { "id": "c07", "refuted": false, "reason": "Table 5 in both the arXiv v3 HTML and PDF shows No Optimization 24.7 and Keyword Stuffing 28.1 on Subjective Impression with the quoted caption." },
+    { "id": "c08", "refuted": false, "reason": "Appendix C.1 Table 7 in both HTML and PDF -layout output matches every cited cell (No Optimization 24.0/24.4/24.1 and 24.7 x8; Keyword Stuffing 21.9/21.4/21.9 and 26.3/27.2/27.2/30.2/27.9/28.2/26.9/28.1), so below baseline on all three PAWC columns and above on all eight SI columns." }
+  ]
+}

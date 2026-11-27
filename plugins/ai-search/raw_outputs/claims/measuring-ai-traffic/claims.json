@@ -1,0 +1,368 @@
+{
+  "question": "How can a site owner see AI assistant referrals and AI search traffic in analytics and Search Console, identify and verify AI crawlers in server logs, and what published data says about AI crawl-to-referral ratios?",
+  "summary": "As of November 2026, Google Analytics has a default AI Assistant channel (added May 13, 2026) that groups recognized AI-assistant referrers under medium \"ai-assistant\", while clicks from Google's AI Overviews and AI Mode stay in Organic Search. Search Console counts AI Overviews and AI Mode inside the Performance report's \"Web\" search type, and since August 31, 2026 offers every site a separate Generative AI performance report that shows impressions only. Every major vendor documents a way to check a crawler: Google and Bing by reverse-then-forward DNS, and Google, OpenAI, Perplexity and Anthropic by published IP range files per bot; Google-Extended can't be seen in logs at all. OpenAI documented a utm_source=chatgpt.com tag on ChatGPT referral links, but that article now redirects away. Crawl-to-referral ratios come only from Cloudflare's own network data (secondary): Anthropic crawled tens of thousands of pages per referral in 2025, against single or low double digits for Google.",
+  "caveats": [
+    "The only OpenAI statement found for utm_source=chatgpt.com was in the 'Publishers and Developers - FAQ' (help.openai.com article 12627856), an Atlas-era article. As of November 2026 that URL redirects to 'ChatGPT Atlas retirement', so c06 rests on a Wayback Machine copy from 2026-10-04. No live OpenAI page found states the UTM behavior, and OpenAI's current commerce docs give no fixed utm_source value for product-feed links.",
+    "No vendor publishes a list of the referrer hostnames its assistant sends (chatgpt.com, perplexity.ai, claude.ai, gemini.google.com, copilot.microsoft.com and so on). Google Analytics doesn't publish the list of AI-assistant referrers behind the AI Assistant channel: its downloadable source-category list holds only search, social, video and shopping sites. Claims about specific referrer domains are therefore left out.",
+    "Perplexity, Anthropic, Microsoft Copilot and Google Gemini document no UTM parameter on outbound citation links.",
+    "Search Console shows no AI-only click data. The Generative AI report documents impressions only, and AI Mode and AI Overview clicks are mixed into the 'Web' search type. No primary source says outright that clicks are missing; c11 says only what the help page documents.",
+    "Google Analytics' help page names example AI assistants inconsistently. The channel definition lists ChatGPT, Gemini, Deepseek, Copilot and Grok, while the May 13, 2026 announcement lists ChatGPT, Gemini and Claude. Perplexity is not named in either.",
+    "Anthropic's help page links its crawler IP list (claude.com/crawling/bots.json) through the words 'this list' without spelling out the URL in the text. The file was live and returned JSON on 2026-11-27.",
+    "Microsoft's Bingbot verification steps come from a 2012 Bing blog post. Bing has also published https://www.bing.com/toolbox/bingbot.json (live on 2026-11-27), but no current Microsoft page was fetched that documents it, so no claim cites it.",
+    "Microsoft documents no IP range file or reverse-DNS method for Copilot's user-initiated fetches. None was found, so log verification for Copilot is not covered.",
+    "All crawl-to-referral figures come from Cloudflare's own network (blog posts dated 2025-07-01, 2025-08-29 and 2025-12-15) and are secondary data. The ratios vary a lot by period and site cohort (70,900:1, 38,000:1 and 25,000-100,000:1 have all been reported for Anthropic), they undercount native-app referrals that carry no Referer header, and no 2026 Cloudflare figure was confirmed from a Cloudflare page.",
+    "The Bing AI Performance report was still described as a preview in its June 2026 update; third-party coverage says it shows citations, not clicks, but no Microsoft page fetched states that."
+  ],
+  "sources": [
+    {
+      "url": "https://support.google.com/analytics/answer/9756891",
+      "title": "Default channel group - Analytics Help",
+      "quality": "primary",
+      "angle": "Measuring AI referrals & crawler activity"
+    },
+    {
+      "url": "https://support.google.com/analytics/answer/9164320",
+      "title": "What's new in Google Analytics - Analytics Help",
+      "quality": "primary",
+      "angle": "Measuring AI referrals & crawler activity"
+    },
+    {
+      "url": "https://web.archive.org/web/20261004224023/https://help.openai.com/en/articles/12627856-publishers-and-developers-faq",
+      "title": "Publishers and Developers - FAQ | OpenAI Help Center (archived 2026-10-04)",
+      "quality": "primary",
+      "angle": "Measuring AI referrals & crawler activity"
+    },
+    {
+      "url": "https://help.openai.com/en/articles/12627856-publishers-and-developers-faq",
+      "title": "Publishers and Developers - FAQ (live URL; now redirects to 'ChatGPT Atlas retirement')",
+      "quality": "primary",
+      "angle": "Measuring AI referrals & crawler activity"
+    },
+    {
+      "url": "https://developers.google.com/search/docs/appearance/ai-features",
+      "title": "AI features and your website | Google Search Central",
+      "quality": "primary",
+      "angle": "Measuring AI referrals & crawler activity"
+    },
+    {
+      "url": "https://support.google.com/webmasters/answer/7042828",
+      "title": "What are impressions, position, and clicks? - Search Console Help",
+      "quality": "primary",
+      "angle": "Measuring AI referrals & crawler activity"
+    },
+    {
+      "url": "https://support.google.com/webmasters/answer/16984139",
+      "title": "Generative AI performance report (Search) - Search Console Help",
+      "quality": "primary",
+      "angle": "Measuring AI referrals & crawler activity"
+    },
+    {
+      "url": "https://developers.google.com/search/blog/2026/06/gen-ai-performance-reports",
+      "title": "Introducing Search Generative AI performance reports in Search Console | Google Search Central Blog",
+      "quality": "primary",
+      "angle": "Measuring AI referrals & crawler activity"
+    },
+    {
+      "url": "https://developers.google.com/search/docs/monitor-debug/identify-google-search-traffic",
+      "title": "Identify Google Search traffic in your web analytics or server logs | Google Search Central",
+      "quality": "primary",
+      "angle": "Measuring AI referrals & crawler activity"
+    },
+    {
+      "url": "https://developers.google.com/crawling/docs/crawlers-fetchers/verify-google-requests",
+      "title": "Verify requests from Google crawlers and fetchers | Google Crawling Infrastructure",
+      "quality": "primary",
+      "angle": "Measuring AI referrals & crawler activity"
+    },
+    {
+      "url": "https://developers.google.com/crawling/docs/crawlers-fetchers/google-user-triggered-fetchers",
+      "title": "Google's user-triggered fetchers | Google Crawling Infrastructure",
+      "quality": "primary",
+      "angle": "Measuring AI referrals & crawler activity"
+    },
+    {
+      "url": "https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers",
+      "title": "Google's common crawlers | Google Crawling Infrastructure",
+      "quality": "primary",
+      "angle": "Measuring AI referrals & crawler activity"
+    },
+    {
+      "url": "https://platform.openai.com/docs/bots",
+      "title": "Overview of OpenAI Crawlers",
+      "quality": "primary",
+      "angle": "Measuring AI referrals & crawler activity"
+    },
+    {
+      "url": "https://docs.perplexity.ai/guides/bots",
+      "title": "Perplexity Crawlers | Perplexity docs",
+      "quality": "primary",
+      "angle": "Measuring AI referrals & crawler activity"
+    },
+    {
+      "url": "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler",
+      "title": "Does Anthropic crawl data from the web, and how can site owners block the crawler? | Claude Help Center",
+      "quality": "primary",
+      "angle": "Measuring AI referrals & crawler activity"
+    },
+    {
+      "url": "https://support.claude.com/en/articles/18234133-how-do-anthropic-hosted-browsers-identify-themselves-when-they-browse-the-web-on-a-user-s-behalf",
+      "title": "How do Anthropic-hosted browsers identify themselves when they browse the web on a user's behalf? | Claude Help Center",
+      "quality": "primary",
+      "angle": "Measuring AI referrals & crawler activity"
+    },
+    {
+      "url": "https://blogs.bing.com/webmaster/2012/8/How-to-Verify-that-Bingbot-is-Bingbot/",
+      "title": "How to Verify that Bingbot is Bingbot | Bing Webmaster Blog",
+      "quality": "primary",
+      "angle": "Measuring AI referrals & crawler activity"
+    },
+    {
+      "url": "https://blogs.bing.com/webmaster/2026/2/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview/",
+      "title": "Introducing AI Performance in Bing Webmaster Tools Public Preview | Bing Webmaster Blog",
+      "quality": "primary",
+      "angle": "Measuring AI referrals & crawler activity"
+    },
+    {
+      "url": "https://blog.cloudflare.com/ai-search-crawl-refer-ratio-on-radar/",
+      "title": "The crawl before the fall… of referrals: understanding AI's impact on content providers | Cloudflare Blog",
+      "quality": "secondary",
+      "angle": "Measuring AI referrals & crawler activity"
+    },
+    {
+      "url": "https://blog.cloudflare.com/radar-2025-year-in-review/",
+      "title": "Cloudflare Radar 2025 Year in Review | Cloudflare Blog",
+      "quality": "secondary",
+      "angle": "Measuring AI referrals & crawler activity"
+    }
+  ],
+  "claims": [
+    {
+      "id": "c01",
+      "claim": "RECENT CHANGE: As of November 2026, Google Analytics' default channel group has an \"AI Assistant\" channel for visits from sources like ChatGPT, Gemini, Deepseek, Copilot or Grok, and that channel excludes Google's own AI Overviews and AI Mode.",
+      "confidence": "high",
+      "sources": [
+        "https://support.google.com/analytics/answer/9756891"
+      ],
+      "evidence": "AI Assistant is the channel by which users arrive at your site from sources like ChatGPT, Gemini, Deepseek, Copilot, or Grok. It excludes Google’s AI Overviews and AI Mode."
+    },
+    {
+      "id": "c02",
+      "claim": "As of November 2026, Google Analytics counts clicks from Google's AI Overviews and AI Mode in the Organic Search channel, not in the AI Assistant channel.",
+      "confidence": "high",
+      "sources": [
+        "https://support.google.com/analytics/answer/9756891"
+      ],
+      "evidence": "Organic Search is the channel by which users arrive at your site/app via non-ad links in organic-search results, including Google’s AI Overviews and AI Mode."
+    },
+    {
+      "id": "c03",
+      "claim": "In Google Analytics, a session lands in the AI Assistant channel when its medium is exactly \"ai-assistant\"; Analytics sets that medium, and the campaign \"(ai-assistant)\", when the referrer matches its list of AI assistants.",
+      "confidence": "high",
+      "sources": [
+        "https://support.google.com/analytics/answer/9756891"
+      ],
+      "evidence": "The medium exactly matches “ai-assistant”. The medium is set to “ai-assistant” and the campaign is set to “(ai-assistant)” if the referrer matches a list of AI Assistants."
+    },
+    {
+      "id": "c04",
+      "claim": "RECENT CHANGE: Google Analytics announced the AI Assistant channel on May 13, 2026, naming ChatGPT, Gemini and Claude as examples of the chatbots it covers.",
+      "confidence": "high",
+      "sources": [
+        "https://support.google.com/analytics/answer/9164320"
+      ],
+      "evidence": "Google Analytics now provides a dedicated way to measure and analyze traffic originating from popular AI assistants. You can now identify how users are discovering your site through chatbots like ChatGPT, Gemini, and Claude via a new AI Assistant channel in your Default Channel Group reports."
+    },
+    {
+      "id": "c05",
+      "claim": "The Google Analytics default channel group can't be edited; to classify AI referrers it doesn't recognize, a site has to create its own custom channel group.",
+      "confidence": "high",
+      "sources": [
+        "https://support.google.com/analytics/answer/9756891"
+      ],
+      "evidence": "Default channel groups can't be edited in Google Analytics. You have the option to create custom channel groups, which let you create your own rule-based categories of web-traffic sources."
+    },
+    {
+      "id": "c06",
+      "claim": "OpenAI's help center has documented that ChatGPT automatically adds the UTM parameter utm_source=chatgpt.com to referral URLs, for publishers that allow OAI-SearchBot; as of November 2026 the article saying so (an Atlas-era FAQ) redirects to an Atlas retirement page, so the quote survives only in an archived copy from October 2026.",
+      "confidence": "medium",
+      "sources": [
+        "https://web.archive.org/web/20261004224023/https://help.openai.com/en/articles/12627856-publishers-and-developers-faq",
+        "https://help.openai.com/en/articles/12627856-publishers-and-developers-faq"
+      ],
+      "evidence": "Publishers who allow OAI-SearchBot to access their content can track referral traffic from ChatGPT using analytics platforms such as Google Analytics. ChatGPT automatically includes the UTM parameter utm_source=chatgpt.com in referral URLs, enabling clear tracking and analysis of inbound traffic from ChatGPT search results."
+    },
+    {
+      "id": "c07",
+      "claim": "As of November 2026, Google counts sites shown in AI Overviews and AI Mode in Search Console's overall search traffic, reporting them in the Performance report under the \"Web\" search type rather than as a separate search type.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/search/docs/appearance/ai-features"
+      ],
+      "evidence": "Just like the rest of the search results page, sites appearing in AI features (such as AI Overviews and AI Mode) are included in the overall search traffic in Search Console. In particular, they're reported on in the Performance report, within the \"Web\" search type."
+    },
+    {
+      "id": "c08",
+      "claim": "In Search Console, clicking a link in an AI Overview counts as a click, and every link in an AI Overview is given the same single position.",
+      "confidence": "high",
+      "sources": [
+        "https://support.google.com/webmasters/answer/7042828"
+      ],
+      "evidence": "Click: Clicking a link to an external page in the AI Overview counts as a click. Impression: Standard impression rules apply. Position: An AI Overview occupies a single position in search results, and all links in the AI Overview are assigned that same position."
+    },
+    {
+      "id": "c09",
+      "claim": "In Search Console, a follow-up question in AI Mode is treated as a new query, and the impressions, positions and clicks in its response are attributed to that new query.",
+      "confidence": "high",
+      "sources": [
+        "https://support.google.com/webmasters/answer/7042828"
+      ],
+      "evidence": "If a user asks a follow-up question within AI Mode, they are essentially performing a new query. All impression, position, and click data in the new response are counted as coming from this new user query."
+    },
+    {
+      "id": "c10",
+      "claim": "RECENT CHANGE: Search Console's Generative AI performance report (Search) shows impressions from AI Overviews and AI Mode; announced June 3, 2026 for a subset of sites, it was rolled out to all websites worldwide as of August 31, 2026.",
+      "confidence": "high",
+      "sources": [
+        "https://support.google.com/webmasters/answer/16984139",
+        "https://developers.google.com/search/blog/2026/06/gen-ai-performance-reports"
+      ],
+      "evidence": "Note: As of August 31, 2026, we’ve rolled out these insights to all websites worldwide."
+    },
+    {
+      "id": "c11",
+      "claim": "As of November 2026, the metric documented for Search Console's Generative AI performance report is impressions (how many times links to the site were shown in a generative AI feature); Google says it may add more metrics over time.",
+      "confidence": "medium",
+      "sources": [
+        "https://support.google.com/webmasters/answer/16984139",
+        "https://developers.google.com/search/blog/2026/06/gen-ai-performance-reports"
+      ],
+      "evidence": "The default view of the report shows impression data for your site in the supported features. Impressions are how many times links to your site were shown to a user in a generative AI feature on Google Search."
+    },
+    {
+      "id": "c12",
+      "claim": "Search Console's Generative AI performance report may not appear for a site that has too few generative AI impressions or has excluded itself from Search generative AI features.",
+      "confidence": "high",
+      "sources": [
+        "https://support.google.com/webmasters/answer/16984139"
+      ],
+      "evidence": "This usually happens when your site hasn't received enough impressions in generative AI features on Google Search. Note: This may be because you've excluded your site from Search generative AI features."
+    },
+    {
+      "id": "c13",
+      "claim": "Google Search uses the origin referrer policy, so the Referer header a site receives from a Google Search click holds only the scheme and host (for example https://www.google.com/), with no path, query parameters or search query.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/search/docs/monitor-debug/identify-google-search-traffic"
+      ],
+      "evidence": "Google Search uses the origin referrer policy, which means that the Referer header contains only the scheme and host of the referring page, without the URL path or query parameters."
+    },
+    {
+      "id": "c14",
+      "claim": "To verify a Google crawler from a log entry by hand, run a reverse DNS lookup on the IP, check that the name is in googlebot.com, google.com or googleusercontent.com, then run a forward DNS lookup on that name and confirm it returns the original IP.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/crawling/docs/crawlers-fetchers/verify-google-requests"
+      ],
+      "evidence": "Run a reverse DNS lookup on the accessing IP address from your logs, using the host command. Verify that the domain name is either googlebot.com, google.com, or googleusercontent.com. Run a forward DNS lookup on the domain name retrieved in step 1 using the host command on the retrieved domain name. Verify that it's the same as the original accessing IP address from your logs."
+    },
+    {
+      "id": "c15",
+      "claim": "As of November 2026, Google-Agent is the user agent for agents hosted on Google infrastructure that browse and act on a user's request, and its traffic comes from the IP ranges in Google's user-triggered-agents.json file.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/crawling/docs/crawlers-fetchers/google-user-triggered-fetchers"
+      ],
+      "evidence": "Google-Agent is used by agents hosted on Google infrastructure to navigate the web and perform actions upon user request. It uses IP ranges from user-triggered-agents.json."
+    },
+    {
+      "id": "c16",
+      "claim": "Google-Extended can't be identified in server logs because it has no user agent string of its own; Google crawls with its existing user agents and uses Google-Extended only as a robots.txt control token.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers"
+      ],
+      "evidence": "Google-Extended doesn't have a separate HTTP request user agent string. Crawling is done with existing Google user agent strings; the robots.txt user-agent token is used in a control capacity."
+    },
+    {
+      "id": "c17",
+      "claim": "As of November 2026, OpenAI publishes a separate IP range file for each of its bots (searchbot.json for OAI-SearchBot, gptbot.json for GPTBot, chatgpt-user.json for ChatGPT-User, adsbot.json for OAI-AdsBot) under openai.com.",
+      "confidence": "high",
+      "sources": [
+        "https://platform.openai.com/docs/bots"
+      ],
+      "evidence": "Published IP addresses: https://openai.com/searchbot.json"
+    },
+    {
+      "id": "c18",
+      "claim": "ChatGPT-User requests in server logs are user-initiated visits, not automatic crawling; OpenAI says robots.txt rules may not apply to them and they don't decide whether content appears in ChatGPT search.",
+      "confidence": "high",
+      "sources": [
+        "https://platform.openai.com/docs/bots"
+      ],
+      "evidence": "ChatGPT-User is not used for crawling the web in an automatic fashion. Because these actions are initiated by a user, robots.txt rules may not apply. ChatGPT-User is not used to determine whether content may appear in Search."
+    },
+    {
+      "id": "c19",
+      "claim": "As of November 2026, Perplexity publishes its crawler IP ranges at https://www.perplexity.ai/perplexitybot.json (PerplexityBot) and https://www.perplexity.ai/perplexity-user.json (Perplexity-User).",
+      "confidence": "high",
+      "sources": [
+        "https://docs.perplexity.ai/guides/bots"
+      ],
+      "evidence": "Example user-agent string (the version number may change): Mozilla/5.0 (compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot) Published IP addresses: https://www.perplexity.ai/perplexitybot.json"
+    },
+    {
+      "id": "c20",
+      "claim": "As of November 2026, Anthropic says a crawler whose source IP is on its published list (linked to https://claude.com/crawling/bots.json) is coming from Anthropic, and it warns that blocking by IP may not reliably opt a site out.",
+      "confidence": "medium",
+      "sources": [
+        "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler"
+      ],
+      "evidence": "Alternate methods like blocking IP address(es) from which Anthropic Bots operates may not work correctly or persistently guarantee an opt-out, as doing so impedes our ability to read your robots.txt file. If a crawler has a source IP address on this list, it indicates that the crawler is coming from Anthropic."
+    },
+    {
+      "id": "c21",
+      "claim": "As of November 2026, Anthropic-hosted browsers acting for a user add the token Claude-Agent to a normal browser user-agent and come from IPs published at https://claude.com/.well-known/sail; Anthropic says to check the IP because anyone can send that user-agent.",
+      "confidence": "high",
+      "sources": [
+        "https://support.claude.com/en/articles/18234133-how-do-anthropic-hosted-browsers-identify-themselves-when-they-browse-the-web-on-a-user-s-behalf"
+      ],
+      "evidence": "IP addresses: This traffic comes from the IP addresses published at https://claude.com/.well-known/sail, listed under Claude-Agent. These addresses may change over time, so we recommend updating your rules from this file automatically rather than hardcoding them. Anyone can send the same User-Agent header, so be sure to check that the traffic originated from one of the listed IPs before concluding that it is genuine."
+    },
+    {
+      "id": "c22",
+      "claim": "To verify Bingbot, Microsoft says to reverse-resolve the log IP to a name ending in search.msn.com, then forward-resolve that name and confirm it returns the same IP.",
+      "confidence": "high",
+      "sources": [
+        "https://blogs.bing.com/webmaster/2012/8/How-to-Verify-that-Bingbot-is-Bingbot/"
+      ],
+      "evidence": "Perform a reverse DNS lookup using the IP address from the logs to verify that it resolves to a name that end with search.msn.com Do a forward DNS lookup using the name from step 1 to confirm that it resolves back to the same IP address"
+    },
+    {
+      "id": "c23",
+      "claim": "RECENT CHANGE: Since February 10, 2026, Bing Webmaster Tools has an AI Performance report (public preview) that counts how often a site is cited in Microsoft Copilot, AI-generated summaries in Bing and select partner integrations.",
+      "confidence": "high",
+      "sources": [
+        "https://blogs.bing.com/webmaster/2026/2/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview/"
+      ],
+      "evidence": "We are happy to introduce AI Performance in Bing Webmaster Tools, a new set of insights that shows how publisher content appears across Microsoft Copilot, AI-generated summaries in Bing, and select partner integrations. For the first time, you can understand how often your content is cited in generative answers, with clear visibility into which URLs are referenced and how citation activity changes over time."
+    },
+    {
+      "id": "c24",
+      "claim": "Cloudflare's crawl-to-refer ratio divides a platform's crawler requests for HTML pages by the HTML page requests whose Referer names that platform; Cloudflare notes that Claude's native app sends no Referer, so the ratios may be overstated (secondary data).",
+      "confidence": "medium",
+      "sources": [
+        "https://blog.cloudflare.com/ai-search-crawl-refer-ratio-on-radar/"
+      ],
+      "evidence": "However, traffic referred by Claude’s native app does not include a Referer: header, and we believe that the same holds true for traffic generated from other native apps as well. As such, because the referral counts only include traffic from the Web-based tools from these providers, these calculations may overstate the respective ratios, but it is unclear by how much."
+    },
+    {
+      "id": "c25",
+      "claim": "Per Cloudflare Radar's 2025 Year in Review (secondary data), Anthropic had the highest crawl-to-refer ratio among leading AI and search platforms in 2025, ranging from about 25,000:1 to 100,000:1 after May, while Perplexity had the lowest of the major AI platforms, staying below 200:1 from September.",
+      "confidence": "medium",
+      "sources": [
+        "https://blog.cloudflare.com/radar-2025-year-in-review/"
+      ],
+      "evidence": "After that, the ratios became more consistent, but remained higher than others, ranging from ~25,000:1 to ~100,000:1."
+    }
+  ]
+}

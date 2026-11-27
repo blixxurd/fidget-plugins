@@ -1,8 +1,10 @@
 {
   "name": "ai-search",
-  "description": "A cited, fact-checked reference on how AI crawlers, AI search features and AI assistants find, use and cite websites, and how a site controls that. A skill routes Claude to the one relevant, sourced section on demand instead of loading the whole guide into context.",
-  "version": "0.1.0",
+  "description": "A cited, fact-checked reference on how AI crawlers, AI search features and AI assistants find, use and cite websites, and how a site controls that: AI crawler user agents and robots.txt tokens, Google AI Overviews and AI Mode controls, ChatGPT/Claude/Perplexity/Copilot citations, llms.txt and AI-preference standards, and measuring AI referrals and crawler traffic. A skill routes Claude to the one relevant, sourced section on demand instead of loading the whole guide into context.",
+  "version": "1.0.0",
   "author": { "name": "Fidget Softworks, LLC" },
+  "homepage": "https://github.com/blixxurd/ai-search-best-practices",
+  "repository": "https://github.com/blixxurd/ai-search-best-practices",
   "license": "MIT",
-  "keywords": ["ai-search", "reference", "context-engineering"]
+  "keywords": ["ai-search", "ai-crawlers", "robots-txt", "ai-overviews", "llms-txt", "geo", "reference"]
 }

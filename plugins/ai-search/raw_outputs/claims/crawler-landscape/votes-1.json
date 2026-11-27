@@ -1,0 +1,29 @@
+{
+  "votes": [
+    { "id": "c01", "refuted": false, "reason": "Quote found verbatim on platform.openai.com/docs/bots; it supports GPTBot as the training crawler and the meaning of disallowing it." },
+    { "id": "c02", "refuted": false, "reason": "Quote found verbatim on the OpenAI bots page, including the navigational-links exception, and supports the claim as worded." },
+    { "id": "c03", "refuted": false, "reason": "Quote found verbatim on the OpenAI bots page; 'may not apply' and the OAI-SearchBot opt-out pointer match the claim." },
+    { "id": "c04", "refuted": false, "reason": "Quote found verbatim on the Claude Help Center article, including 'future materials' and exclusion from training datasets." },
+    { "id": "c05", "refuted": false, "reason": "Quote found verbatim on the Claude Help Center article; claim keeps the 'may reduce' hedge." },
+    { "id": "c06", "refuted": false, "reason": "Quote found verbatim on the Claude Help Center article and supports Claude-User as the user-initiated fetcher whose disabling prevents retrieval." },
+    { "id": "c07", "refuted": false, "reason": "Quote found verbatim on the Claude Help Center article: bots honor robots.txt and Crawl-delay is supported." },
+    { "id": "c08", "refuted": false, "reason": "Both quote fragments found verbatim, and the 'this list' link on the page points to https://claude.com/crawling/bots.json as claimed." },
+    { "id": "c09", "refuted": false, "reason": "Quote found verbatim; the same page says the signal follows an IETF aipref-based draft and is rolling out over time, and that rules naming ClaudeBot take priority." },
+    { "id": "c10", "refuted": false, "reason": "Quote found verbatim on Google's Google-Extended page and supports both halves of the claim." },
+    { "id": "c11", "refuted": false, "reason": "Quote found verbatim on Google's Google-Extended page: no separate crawler, status recorded by Googlebot/GoogleOther and applied to downstream training and non-Search grounding." },
+    { "id": "c12", "refuted": false, "reason": "Quote found verbatim on Google's common crawlers page and the claim lists the same products." },
+    { "id": "c13", "refuted": false, "reason": "Both fragments found verbatim on the first source (verify-google-requests); the user-triggered-fetchers page hedges to 'generally ignore', a minor softening that doesn't contradict the claim." },
+    { "id": "c14", "refuted": false, "reason": "Quote found verbatim, and the same page names automatic IP matching against Google's published JSON IP-range lists as the second method." },
+    { "id": "c15", "refuted": false, "reason": "Quote found verbatim on Apple's Applebot page, which also says Applebot data powers search in Spotlight, Siri and Safari." },
+    { "id": "c16", "refuted": false, "reason": "Quote found verbatim on Apple's Applebot page and supports the claim as worded." },
+    { "id": "c17", "refuted": false, "reason": "Quote found verbatim on Apple's Applebot page: reverse DNS in applebot.apple.com or a CIDR match against the published JSON file." },
+    { "id": "c18", "refuted": false, "reason": "Both fragments found verbatim on Perplexity's crawler docs, including the perplexitybot.json IP list." },
+    { "id": "c19", "refuted": false, "reason": "Quote found verbatim on Perplexity's crawler docs, and the claim keeps 'generally'." },
+    { "id": "c20", "refuted": false, "reason": "Both fragments found verbatim on the Bing blog post dated October 30, 2026, with the February 1, 2027 start and the robots.txt/page-level scope as claimed." },
+    { "id": "c21", "refuted": false, "reason": "Quote found verbatim on Meta's web crawlers page and supports the claim as worded." },
+    { "id": "c22", "refuted": false, "reason": "Quote found verbatim on Meta's web crawlers page, which says the fetcher works at a user's request, helps AI complete tasks and 'may bypass' robots.txt." },
+    { "id": "c23", "refuted": false, "reason": "Both fragments found verbatim on the Common Crawl FAQ and support the claim." },
+    { "id": "c24", "refuted": false, "reason": "Quote found verbatim on commoncrawl.org/ccbot; its DNS examples resolve under crawl.commoncrawl.org and the page gives the ccbot.json URL." },
+    { "id": "c25", "refuted": false, "reason": "All three fragments found verbatim on Amazon's crawler page, which also names Alexa as an Amzn-SearchBot search experience." }
+  ]
+}

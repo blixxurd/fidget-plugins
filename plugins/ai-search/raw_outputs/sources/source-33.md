@@ -1,0 +1,102 @@
+# support.google.com
+
+- **URL:** https://support.google.com/webmasters/answer/16984139
+- **Citation key:** [support-google1]
+- **Quality:** primary
+- **Angle/theme:** Google AI Overviews & AI Mode
+- **Retrieval:** Fetched 2026-11-27 with curl; main content, verbatim.
+
+---
+
+# Generative AI performance report (Search)
+
+**Note**: As of August 31, 2026, we’ve rolled out these insights to all websites worldwide.
+
+The generative AI performance report shows data about how your site performs in generative AI features on Google Search. You can use this report to:
+
+- See how your organic impressions from Search generative AI features changes over time
+- See what pages are getting the highest (or lowest) impressions in generative AI features
+- Understand where your generative AI impressions are originating (for example, by device or country)
+
+ 
+
+[Open the Generative AI performance report](https://search.google.com/search-console/performance/search-analytics/ai)
+
+## Not seeing the report?
+
+This usually happens when your site hasn't received enough impressions in generative AI features on Google Search.
+
+**Note**: This may be because you've [excluded your site from Search generative AI features](https://support.google.com/webmasters/answer/16908024#exclusion). To make your site eligible for display in generative AI features, make sure that you've [included your site in Search generative AI features](https://support.google.com/webmasters/answer/16908024).
+
+## What's included
+
+The generative AI performance report includes impressions for the following generative AI capabilities on Google Search:
+
+- [AI Overviews](https://support.google.com/websearch/answer/14901683)
+- [AI Mode](https://support.google.com/websearch/answer/16011537)
+
+We expect to update this list over time as we develop Google Search. For Google Discover, see the [generative AI performance report for Discover](https://support.google.com/webmasters/answer/16983858).
+
+**Note**: Search Console doesn't include data from [experiments in Search Labs](https://support.google.com/websearch/answer/14184960), as these experiments are still in active development.
+
+## Configuring the report
+
+The default view of the report shows impression data for your site in the supported features. Impressions are how many times links to your site were shown to a user in a generative AI feature on Google Search. Learn [how impressions are counted](https://support.google.com/webmasters/answer/17011364).
+
+You can modify this view by choosing different dimensions and date ranges.
+
+### Choosing dimensions
+
+The dimension defines how the data in the table is grouped. For example, the "pages" dimension groups your data by the page users saw in a generative AI feature in Google Search. You can choose a dimension by selecting the appropriate tab above the table:
+
+- **Pages**: Groups data by the final URL linked by a generative AI feature after any redirects. Just like the performance report, most performance data in this report is assigned to the page's [canonical URL](https://developers.google.com/search/docs/crawling-indexing/canonicalization), not to a duplicate URL. [Learn more](https://support.google.com/webmasters/answer/17011259#canonical-url).
+- **Countries**: Groups data by the country where the search originated.
+- **Dates**: Groups your data by days, weeks, or months (based on the selected time granularity). All dates are in Pacific Time Zone (PT).
+
+  **Note**: Date and time works the same in this report as it does in the performance report. For more details on the date dimension works, including time zones and time granularity, see the [performance report documentation](https://support.google.com/webmasters/answer/17011259#dates-and-time-zones).
+- **Devices**: Groups data by the type of device on which the user is searching: desktop, tablet, or mobile.
+
+### Search type
+
+You can filter by search type using the filter at the top of the report.
+
+- **Web: text-based -** Includes search traffic originating from text queries entered into the standard Google search bar.
+- **Web: multimodal -** Includes search traffic when users search using images (such as with a smartphone camera). This includes searches originating from Google Lens, Circle to Search on Android, uploaded images, and Chrome image search.
+
+See [advanced filtering and comparison](https://support.google.com/webmasters/answer/17011165) for more information.
+
+## Reading the chart and table
+
+Report data is presented in two sections: the chart and the table.
+
+### Reading the chart
+
+The chart displays total impressions for your property over the selected time period.
+
+- **Aggregation**: Data on the chart is aggregated by property. For example, if two results from the same site appeared in a generative AI search results feature, they count as a single impression in the chart total. If you add a URL filter, the chart data is aggregated by URL.
+- **Preliminary data**: The newest data can be preliminary, meaning it's still being collected and might change in the next few hours. Preliminary data is indicated by a dotted line on the graph.
+
+### Reading the table
+
+The table shows data grouped by the dimension you selected (for example, by page, country, or device).
+
+Note that the usual data limitations (1,000 row limitation, time period, etc) for the Search performance report also apply to this report; refer to the [Search performance documentation](https://support.google.com/webmasters/answer/17010575) for details.
+
+- **Aggregation**: Table data aggregation changes depending on the dimension you select. Data grouped by country, device, or date is aggregated by property. Data grouped by page is aggregated by page.
+- **Discrepancies**: The chart totals can sometimes differ from the table totals. This is usually due to differences in aggregation (property vs. page). See [troubleshooting and data discrepancies](https://support.google.com/webmasters/answer/17010575) to learn more; the same tips from the usual performance reporting also apply to the generative AI performance report.
+
+## More about the data
+
+The generative AI performance report includes data from the [Web search type in the Performance report (Search results)](https://support.google.com/webmasters/answer/7576553#by_search_type&zippy=%2Csearch-type-filter-only).
+
+Learn more [about data included in performance reports](https://support.google.com/webmasters/answer/17011364?hl=en&ref_topic=17010766&sjid=17110901904998286317-EU).
+
+## Exporting report data
+
+The generative AI performance report provides an export button to download both the chart and table data. Values shown as either ~ or - in the report (not available/not a number) will be zeros in the downloaded data.
+
+## Submitting feedback
+
+You can [submit feedback on the generative AI performance report](https://goo.gle/sc-reporting-feedback). Note that this feedback helps improve Search Console overall, and we generally can't act upon individual submissions.
+
+If you have feedback about other Search Console features, use the feedback link within Search Console. If you have questions about how your site appears in Search, visit the [Search Central help community](http://goo.gle/sc-forum) to discuss with peers.

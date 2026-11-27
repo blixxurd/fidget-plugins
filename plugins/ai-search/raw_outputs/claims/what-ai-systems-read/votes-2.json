@@ -1,0 +1,29 @@
+{
+  "votes": [
+    { "id": "c01", "refuted": false, "reason": "Quote found verbatim on the Vercel post (datePublished 2024-12-17), which names nextjs.org and the Vercel network as its data; claim matches." },
+    { "id": "c02", "refuted": false, "reason": "Quote found verbatim on the Vercel post and the claim restates it without widening it." },
+    { "id": "c03", "refuted": false, "reason": "Quote found verbatim on the Vercel post; the claim keeps the 'may still be indexed' hedge." },
+    { "id": "c04", "refuted": false, "reason": "JavaScript SEO basics page says both 'runs JavaScript with an evergreen version of Chromium' and the quoted pre-rendering advice verbatim." },
+    { "id": "c05", "refuted": false, "reason": "Quote found verbatim in the live AI optimization guide (last updated 2026-07-10)." },
+    { "id": "c06", "refuted": false, "reason": "Googlebot page has the 2MB/64MB quote verbatim and the updates page lists a February 3 (2026) entry clarifying Googlebot file size limits." },
+    { "id": "c07", "refuted": true, "reason": "The quote is on the ai-features page (last updated 2025-12-10), but Google's newer attribution page (2026-11-24) adds that a site 'must also be included in Search generative AI features in Search Console', so the unqualified 'no additional requirements' as of November 2026 is outdated." },
+    { "id": "c08", "refuted": false, "reason": "Quote found verbatim on the ai-features page; the claim gives indexing and snippet eligibility as necessary conditions and correctly reports Google's 'no additional technical requirements' wording." },
+    { "id": "c09", "refuted": false, "reason": "Attribution page (2026-11-24) has the quote verbatim and the updates page's November 2026 entry confirms the page was added; the gen-ai-controls page confirms the setting is in Search Console." },
+    { "id": "c10", "refuted": false, "reason": "Quote found verbatim in the AI optimization guide, including the rich-results recommendation." },
+    { "id": "c11", "refuted": false, "reason": "sd-policies has the 'Don't mark up content that is not visible' quote verbatim and also says 'Your structured data must be a true representation of the page content'." },
+    { "id": "c12", "refuted": false, "reason": "Quote found verbatim under the guide's heading 'Create valuable, non-commodity content for your audience'." },
+    { "id": "c13", "refuted": false, "reason": "Quote found verbatim and the claim keeps the 'primarily to manipulate' condition." },
+    { "id": "c14", "refuted": false, "reason": "Quote found verbatim in the guide; blog post is dated Friday, May 15, 2026 and the updates page lists the new guide under May 15." },
+    { "id": "c15", "refuted": false, "reason": "Guide says Google Search doesn't use 'machine readable files, AI text files, markup, or Markdown' and that LLMS.txt 'will neither harm nor help', as claimed." },
+    { "id": "c16", "refuted": false, "reason": "Quote found verbatim and supports both the no-chunking and no-ideal-length points." },
+    { "id": "c17", "refuted": false, "reason": "Quote found verbatim and the claim matches it." },
+    { "id": "c18", "refuted": false, "reason": "llmstxt.org opens with 'A proposal to standardise on using an /llms.txt file', which supports the claim that it calls itself a proposal." },
+    { "id": "c19", "refuted": true, "reason": "Hidden-content quote and schema section are on the October 8, 2025 Microsoft Advertising blog, but 'unlike Google's' overreaches because Google's guide also recommends continuing to use structured data (it only says it isn't required for generative AI)." },
+    { "id": "c20", "refuted": false, "reason": "Quote found verbatim in the GEO v3 full text (top 5 Google sources, LLM-generated answer; appendix confirms GPT-3.5 turbo)." },
+    { "id": "c21", "refuted": false, "reason": "Quote found verbatim in the full text, and the abstract's 'boost visibility by up to 40%' confirms it is the source of that figure." },
+    { "id": "c22", "refuted": false, "reason": "Quote is in the Perplexity.ai evaluation paragraph (Table 5), so the Perplexity-specific attribution is correct." },
+    { "id": "c23", "refuted": false, "reason": "Quote found verbatim: source text was given as file uploads and a 200-sample subset was evaluated." },
+    { "id": "c24", "refuted": false, "reason": "Quote found verbatim in the GEO full text." },
+    { "id": "c25", "refuted": false, "reason": "Section 5.2 says all source contents were optimized at the same time and gives the 115.1% rank-5 gain and the 30.3% rank-1 fall verbatim." }
+  ]
+}

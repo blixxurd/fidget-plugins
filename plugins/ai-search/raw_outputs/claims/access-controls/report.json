@@ -1,0 +1,456 @@
+{
+  "question": "How can a website control whether AI crawlers, AI search features and AI assistants fetch, use, train on and cite its content, and what does each control actually cover?",
+  "summary": "robots.txt (RFC 9309) is a request, not access control, and each AI vendor splits its controls by purpose: training tokens (Google-Extended, GPTBot, ClaudeBot, Applebot-Extended) are separate from search crawlers (OAI-SearchBot, PerplexityBot, Claude-SearchBot), and user-triggered fetchers (Google's, ChatGPT-User, Perplexity-User) may not follow robots.txt at all. In Google Search, AI Overviews and AI Mode are governed by Googlebot plus nosnippet, max-snippet, data-nosnippet and noindex, and since August 2026 by a Search Console 'Search generative AI control'; Google-Extended affects training and non-Search grounding only. Cloudflare offers edge-level Search/Agent/Training policies and a pay-per-crawl beta, but its stated defaults for new domains changed during 2026 and its own sources currently disagree. In the EU, the DSM Directive Article 4(3) lets rightholders reserve text-and-data-mining rights by machine-readable means, the AI Act obliges general-purpose model providers to honor those reservations, the GPAI Code of Practice commits signatories to RFC 9309 robots.txt, and TDMRep offers a dedicated reservation format. Google (early 2027) and Anthropic (from October 2026) have announced support for a shared IETF AIPREF-based 'no AI training' robots.txt signal.",
+  "caveats": [
+    "Cloudflare's sources conflict on new-domain defaults: the 1 July 2026 blog and bots changelog announce Training and Agent blocked on pages with ads from 15 September 2026, while the AI Crawler and Agent access policies doc (updated 2 November 2026) says new domains default to Allow for all three. No source found explains the difference; the July 2025 'block AI crawlers by default' announcement is also superseded.",
+    "Cloudflare's July 2026 blog says customers who block Training will block multi-purpose crawlers such as Googlebot, Applebot and Bingbot, while the current docs say mixed-purpose crawlers are excluded from the Bot Preference Sync edge block for Disallow; the two describe different actions (Block versus Disallow) and were not reconciled into a claim.",
+    "The shared AI-training preference signal (IETF AIPREF) is announced, not standardized: Google says early 2027 and Anthropic says it is rolling out from 30 October 2026. The IETF draft itself was not read for this theme, so its exact syntax (beyond Google's 'user-agent: __usage_ai-training') is not claimed.",
+    "EUR-Lex returned a bot challenge to automated fetches; the DSM Directive and AI Act quotes were taken from the Official Journal text served by the EU Publications Office (Cellar), with the EUR-Lex ELI URLs listed as secondary pointers to the same law.",
+    "Whether robots.txt alone counts as an 'appropriate' machine-readable reservation under DSM Article 4(3) is a legal question the primary sources do not settle; the GPAI Code commits only its signatories, and court rulings on this were not researched.",
+    "Perplexity's and Anthropic's statements describe their own intended behavior; no independent source verifying compliance was used.",
+    "Microsoft/Bing controls for Copilot and other vendors' tokens (Meta, Amazon, Common Crawl, ByteDance) were not covered; Cloudflare's managed robots.txt example lists several of them but that is not their own documentation."
+  ],
+  "findings": [
+    {
+      "claim": "RFC 9309 robots.txt rules are a request that crawlers are asked to honor, not access authorization; a crawler that ignores them is not technically prevented from fetching pages.",
+      "confidence": "high",
+      "sources": [
+        "https://www.rfc-editor.org/rfc/rfc9309.txt"
+      ],
+      "evidence": "This document specifies the rules originally defined by the \"Robots Exclusion Protocol\" [ROBOTSTXT] that crawlers are requested to honor when accessing URIs. These rules are not a form of access authorization.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "Under RFC 9309 a crawler falls back to the 'user-agent: *' group only when no group matches its own product token, so a group that names a specific AI crawler (for example GPTBot) replaces the '*' rules for that crawler rather than adding to them.",
+      "confidence": "high",
+      "sources": [
+        "https://www.rfc-editor.org/rfc/rfc9309.txt"
+      ],
+      "evidence": "If no matching group exists, crawlers MUST obey the group with a user-agent line with the \"*\" value, if present.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "Disallowing Google-Extended does not remove a site from Google Search, is not a ranking signal, and does not control grounding in AI Overviews or AI Mode; as of November 2026 Google points site owners to the Search generative AI control in Search Console for that.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/crawling/docs/google-extended"
+      ],
+      "evidence": "Google-Extended doesn't impact a site's inclusion in Google Search nor is it used as a ranking signal in Google Search. To manage whether your content is used for grounding in generative AI features on Google Search (such as AI Overviews and AI Mode), use the Search generative AI control in Google Search Console.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "Disallowing Google-Extended does not guarantee a site is never mentioned or linked in Google's generative AI responses: if other sites that allow Google-Extended mention or link to it, it may still appear (as of November 2026).",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/crawling/docs/google-extended"
+      ],
+      "evidence": "Models may still output references or links to domains that have disallowed Google-Extended. Even if your website disallows Google-Extended, if other websites (that haven't disallowed Google-Extended) mention or link to your site, then your site might be mentioned or linked to in generative AI responses as a result.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "RECENT CHANGE: Since 31 August 2026 every website worldwide can use the Search generative AI control in Google Search Console to manage inclusion in Google Search's generative AI features (the page lists AI Overviews, AI Mode and generative AI features in Google Discover).",
+      "confidence": "high",
+      "sources": [
+        "https://support.google.com/webmasters/answer/16908024",
+        "https://developers.google.com/crawling/docs/google-extended"
+      ],
+      "evidence": "Note: As of August 31, 2026, we’ve rolled out this control to all websites worldwide. Use the Search generative AI control to manage your site's inclusion in the following generative AI features on Google Search.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "RECENT CHANGE: Choosing 'Exclude' in Google's Search generative AI control removes a site's links and content from those features, including use for grounding, and the site then receives no traffic or impressions from them (as of November 2026).",
+      "confidence": "high",
+      "sources": [
+        "https://support.google.com/webmasters/answer/16908024"
+      ],
+      "evidence": "Exclude my site's links and content from Search generative AI features: Your site's content is prevented from being visible to users in Search generative AI features, including being linked to within these features and helping with grounding AI responses in these features. You won't receive any traffic or impressions from these features.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "Google's Search generative AI control does not affect AI training: Google says to use Google-Extended to limit training and noindex to remove content from Google Search entirely (as of November 2026).",
+      "confidence": "high",
+      "sources": [
+        "https://support.google.com/webmasters/answer/16908024"
+      ],
+      "evidence": "This control doesn't affect AI training; to limit training of the models used to generate responses in Search generative AI features, use Google-Extended. To block your content from appearing in Google Search completely, use noindex.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "Google's nosnippet rule applies to AI Overviews and AI Mode as well as classic results, and also stops the page's content being used as a direct input for AI Overviews and AI Mode (as of November 2026).",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag"
+      ],
+      "evidence": "This applies to all forms of search results (at Google: web search, Google Images, Discover, AI Overviews, AI Mode) and will also prevent the content from being used as a direct input for AI Overviews and AI Mode.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "Google's max-snippet limit also caps how much page content may be used as direct input for AI Overviews and AI Mode, but it does not override separately granted permissions such as in-page structured data or a license agreement with Google (as of November 2026).",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag"
+      ],
+      "evidence": "will also limit how much of the content may be used as a direct input for AI Overviews and AI Mode. However, this limit does not apply in cases where a publisher has separately granted permission for use of content. For instance, if the publisher supplies content in the form of in-page structured data or has a license agreement with Google, this setting does not interrupt those more specific permitted uses.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "Google has no separate robots.txt token for its AI features in Search: robots.txt rules for Googlebot govern crawling for Search, and nosnippet, data-nosnippet, max-snippet or noindex limit what is shown (as of the page's December 2025 update).",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/search/docs/appearance/ai-features"
+      ],
+      "evidence": "AI is built into Search and integral to how Search functions, which is why robots.txt directives for Googlebot is the control for site owners to manage access to how their sites are crawled for Search. To limit the information shown from your pages in Search, use nosnippet, data-nosnippet, max-snippet, or noindex controls.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "Google's user-triggered fetchers (a list that includes, for example, Google-Agent for agents acting on user requests and the Gemini Notebook fetcher for user-supplied source URLs) generally ignore robots.txt because a user requested the fetch (as of November 2026).",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/crawling/docs/crawlers-fetchers/google-user-triggered-fetchers"
+      ],
+      "evidence": "Because the fetch was requested by a user, these fetchers generally ignore robots.txt rules.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "RECENT CHANGE: As of November 2026 Google says it intends to support a shared, cross-vendor machine-readable AI-training preference in robots.txt, addressed as 'user-agent: __usage_ai-training', in early 2027; it is announced, not yet in effect.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/crawling/docs/google-extended",
+        "https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers",
+        "https://developers.google.com/search/blog/2026/10/ai-training-control"
+      ],
+      "evidence": "Google intends to support the shared machine-readable training preference signal (with user-agent: __usage_ai-training) in early 2027.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "Blocking OAI-SearchBot keeps a site out of ChatGPT search answers, though it can still appear as a navigational link; OAI-SearchBot is separate from GPTBot, which governs training (as of November 2026).",
+      "confidence": "high",
+      "sources": [
+        "https://developers.openai.com/api/docs/bots"
+      ],
+      "evidence": "OAI-SearchBot is used to surface websites in search results in ChatGPT’s search features. Sites that are opted out of OAI-SearchBot will not be shown in ChatGPT search answers, though can still appear as navigational links.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "OpenAI's ChatGPT-User fetches pages when a user asks ChatGPT or a custom GPT a question; robots.txt rules may not apply to it, and it is not the control for appearing in ChatGPT search (OAI-SearchBot is) (as of November 2026).",
+      "confidence": "high",
+      "sources": [
+        "https://developers.openai.com/api/docs/bots"
+      ],
+      "evidence": "ChatGPT-User is not used for crawling the web in an automatic fashion. Because these actions are initiated by a user, robots.txt rules may not apply. ChatGPT-User is not used to determine whether content may appear in Search. Please use OAI-SearchBot in robots.txt for managing Search opt outs and automatic crawl.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "Perplexity says its user-triggered fetcher Perplexity-User generally ignores robots.txt rules because a user requested the fetch (as of November 2026).",
+      "confidence": "high",
+      "sources": [
+        "https://docs.perplexity.ai/docs/resources/perplexity-crawlers"
+      ],
+      "evidence": "Since a user requested the fetch, this fetcher generally ignores robots.txt rules.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "RECENT CHANGE: Anthropic now also honors a general 'no AI training' preference signal, but a robots.txt rule that names ClaudeBot (its training crawler) takes priority over that general signal for the path; if ClaudeBot is not named, Anthropic follows the general signal (as of November 2026).",
+      "confidence": "high",
+      "sources": [
+        "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler"
+      ],
+      "evidence": "ClaudeBot is our training crawler, and we treat rules that name it directly as more specific than the general signal. In practice, for a given path: If your robots.txt file names ClaudeBot, we follow that rule, even if your general setting says something different. If your robots.txt file doesn’t mention ClaudeBot, we follow the general setting described above.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "Applebot-Extended is a control token, not a crawler: disallowing it opts content out of Apple foundation-model training, but pages can still be crawled by Applebot and appear in Apple search results (as of November 2026).",
+      "confidence": "high",
+      "sources": [
+        "https://support.apple.com/en-us/119829"
+      ],
+      "evidence": "Applebot-Extended does not crawl webpages. Webpages that disallow Applebot-Extended can still be included in search results. Applebot-Extended is only used to determine how to use the data crawled by the Applebot user agent.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "RECENT CHANGE: On 1 July 2026 Cloudflare announced that from 15 September 2026 new domains onboarding to Cloudflare would by default have Training and Agent bots blocked on pages that display ads, with Search allowed.",
+      "confidence": "medium",
+      "sources": [
+        "https://blog.cloudflare.com/content-independence-day-ai-options/",
+        "https://developers.cloudflare.com/bots/changelog/"
+      ],
+      "evidence": "On September 15, 2026, we’ll be setting new defaults for each of these three classifications. For all new domains onboarding to Cloudflare, the categories of Training and Agent will be blocked by default on the pages that display ads, while Search will remain allowed by default.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "RECENT CHANGE: Cloudflare's AI Crawler and Agent access policies documentation (last updated 2 November 2026) states that new domains default to 'Allow (do not block)' for Search, Agents and Training, which conflicts with the ad-page blocking default Cloudflare announced in July 2026; check the dashboard rather than assume either default.",
+      "confidence": "medium",
+      "sources": [
+        "https://developers.cloudflare.com/bots/additional-configurations/block-ai-bots/"
+      ],
+      "evidence": "For new domains, Search, Agents, and Training use Allow (do not block) by default.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "Cloudflare's 'Disallow' option for Training only writes robots.txt directives, which crawlers can ignore; it is enforced at Cloudflare's edge only when Bot Preference Sync is enabled, and mixed Search-and-Training crawlers are excluded from that edge block (as of November 2026).",
+      "confidence": "high",
+      "sources": [
+        "https://developers.cloudflare.com/bots/additional-configurations/block-ai-bots/"
+      ],
+      "evidence": "robots.txt directives are voluntary. Crawlers can ignore them. When Bot Preference Sync is enabled, Disallow also blocks AI training crawlers at Cloudflare's edge. Mixed-purpose crawlers used for both Search and Training are excluded from this edge block.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "Under Cloudflare's pay per crawl (a beta feature of AI Crawl Control as of November 2026), an AI crawler either sends payment intent in request headers and gets HTTP 200, or receives HTTP 402 Payment Required with pricing; Cloudflare acts as Merchant of Record.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.cloudflare.com/ai-crawl-control/features/pay-per-crawl/what-is-pay-per-crawl/"
+      ],
+      "evidence": "Each time an AI crawler requests content, they either present payment intent via request headers for successful HTTP 200 access, or receive an HTTP 402 Payment Required response with pricing. Cloudflare acts as the Merchant of Record for pay per crawl and also provides the underlying technical infrastructure.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "The EU text-and-data-mining exception in Article 4 of Directive (EU) 2019/790 applies only if rightholders have not expressly reserved use in an appropriate manner, such as machine-readable means for content made publicly available online.",
+      "confidence": "high",
+      "sources": [
+        "https://publications.europa.eu/resource/cellar/214471fe-786e-11e9-9f05-01aa75ed71a1.0006.03/DOC_1",
+        "https://eur-lex.europa.eu/eli/dir/2019/790/oj/eng"
+      ],
+      "evidence": "The exception or limitation provided for in paragraph 1 shall apply on condition that the use of works and other subject matter referred to in that paragraph has not been expressly reserved by their rightholders in an appropriate manner, such as machine-readable means in the case of content made publicly available online.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "Article 53(1)(c) of the EU AI Act requires providers of general-purpose AI models to put in place a copyright policy that identifies and complies with Article 4(3) DSM Directive rights reservations, including through state-of-the-art technologies.",
+      "confidence": "high",
+      "sources": [
+        "https://publications.europa.eu/resource/cellar/dc8116a1-3fe6-11ef-865a-01aa75ed71a1.0006.03/DOC_1",
+        "https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng"
+      ],
+      "evidence": "put in place a policy to comply with Union law on copyright and related rights, and in particular to identify and comply with, including through state-of-the-art technologies, a reservation of rights expressed pursuant to Article 4(3) of Directive (EU) 2019/790;",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "Signatories of the EU General-Purpose AI Code of Practice (a voluntary tool published 10 July 2025) commit, in Measure 1.3 of the Copyright chapter, to use web crawlers that read and follow robots.txt as specified in RFC 9309 when crawling for text and data mining and model training.",
+      "confidence": "high",
+      "sources": [
+        "https://ec.europa.eu/newsroom/dae/redirection/document/118115",
+        "https://digital-strategy.ec.europa.eu/en/policies/contents-code-gpai"
+      ],
+      "evidence": "to employ web-crawlers that read and follow instructions expressed in accordance with the Robot Exclusion Protocol (robots.txt), as specified in the Internet Engineering Task Force (IETF) Request for Comments No. 9309, and any subsequent version of this Protocol for which the IETF demonstrates that it is technically feasible and implementable by AI providers and content providers, including rightsholders",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "In the TDM Reservation Protocol (TDMRep), the DSM Directive Article 4 opt-out is expressed by setting tdm-reservation to 1 (declared in /.well-known/tdmrep.json, an HTTP response header, or HTML/EPUB/PDF metadata); TDMRep is a W3C Community Group report, not a W3C Standard.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/community/reports/tdmrep/CG-FINAL-tdmrep-20240510/"
+      ],
+      "evidence": "The \"opt-out\" option specified by the Article 4 of the CDSM Directive is expressed by the use of tdm-reservation with value equal 1.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    }
+  ],
+  "refuted": [],
+  "sources": [
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc9309.txt",
+      "title": "RFC 9309: Robots Exclusion Protocol",
+      "quality": "primary",
+      "angle": "Controlling AI access",
+      "claimCount": 2
+    },
+    {
+      "url": "https://developers.google.com/crawling/docs/google-extended",
+      "title": "Overview of the Google-Extended token (Google Crawling Infrastructure)",
+      "quality": "primary",
+      "angle": "Controlling AI access",
+      "claimCount": 4
+    },
+    {
+      "url": "https://support.google.com/webmasters/answer/16908024",
+      "title": "Search generative AI control - Search Console Help",
+      "quality": "primary",
+      "angle": "Controlling AI access",
+      "claimCount": 3
+    },
+    {
+      "url": "https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag",
+      "title": "Robots Meta Tags Specifications (Google Search Central)",
+      "quality": "primary",
+      "angle": "Controlling AI access",
+      "claimCount": 2
+    },
+    {
+      "url": "https://developers.google.com/search/docs/appearance/ai-features",
+      "title": "AI Features and Your Website (Google Search Central)",
+      "quality": "primary",
+      "angle": "Controlling AI access",
+      "claimCount": 1
+    },
+    {
+      "url": "https://developers.google.com/crawling/docs/crawlers-fetchers/google-user-triggered-fetchers",
+      "title": "Google User-Triggered Fetchers (Google Crawling Infrastructure)",
+      "quality": "primary",
+      "angle": "Controlling AI access",
+      "claimCount": 1
+    },
+    {
+      "url": "https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers",
+      "title": "Google's common crawlers and user agents (Google Crawling Infrastructure)",
+      "quality": "primary",
+      "angle": "Controlling AI access",
+      "claimCount": 1
+    },
+    {
+      "url": "https://developers.google.com/search/blog/2026/10/ai-training-control",
+      "title": "Supporting a shared AI training control for websites (Google Search Central Blog, 30 October 2026)",
+      "quality": "primary",
+      "angle": "Controlling AI access",
+      "claimCount": 1
+    },
+    {
+      "url": "https://developers.openai.com/api/docs/bots",
+      "title": "Overview of OpenAI Crawlers (OpenAI API docs)",
+      "quality": "primary",
+      "angle": "Controlling AI access",
+      "claimCount": 2
+    },
+    {
+      "url": "https://docs.perplexity.ai/docs/resources/perplexity-crawlers",
+      "title": "Perplexity Crawlers (Perplexity docs)",
+      "quality": "primary",
+      "angle": "Controlling AI access",
+      "claimCount": 1
+    },
+    {
+      "url": "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler",
+      "title": "Does Anthropic crawl data from the web, and how can site owners block the crawler? (Claude Help Center)",
+      "quality": "primary",
+      "angle": "Controlling AI access",
+      "claimCount": 1
+    },
+    {
+      "url": "https://support.apple.com/en-us/119829",
+      "title": "About Applebot (Apple Support)",
+      "quality": "primary",
+      "angle": "Controlling AI access",
+      "claimCount": 1
+    },
+    {
+      "url": "https://blog.cloudflare.com/content-independence-day-ai-options/",
+      "title": "Your site, your rules: new AI traffic options for all customers (Cloudflare Blog, 1 July 2026)",
+      "quality": "primary",
+      "angle": "Controlling AI access",
+      "claimCount": 1
+    },
+    {
+      "url": "https://developers.cloudflare.com/bots/changelog/",
+      "title": "Bots changelog (Cloudflare docs)",
+      "quality": "primary",
+      "angle": "Controlling AI access",
+      "claimCount": 1
+    },
+    {
+      "url": "https://developers.cloudflare.com/bots/additional-configurations/block-ai-bots/",
+      "title": "AI Crawler and Agent access policies (Cloudflare Bots docs)",
+      "quality": "primary",
+      "angle": "Controlling AI access",
+      "claimCount": 2
+    },
+    {
+      "url": "https://developers.cloudflare.com/ai-crawl-control/features/pay-per-crawl/what-is-pay-per-crawl/",
+      "title": "What is Pay Per Crawl? (Cloudflare AI Crawl Control docs)",
+      "quality": "primary",
+      "angle": "Controlling AI access",
+      "claimCount": 1
+    },
+    {
+      "url": "https://publications.europa.eu/resource/cellar/214471fe-786e-11e9-9f05-01aa75ed71a1.0006.03/DOC_1",
+      "title": "Directive (EU) 2019/790 on copyright and related rights in the Digital Single Market (Official Journal text, Publications Office)",
+      "quality": "primary",
+      "angle": "Controlling AI access",
+      "claimCount": 1
+    },
+    {
+      "url": "https://eur-lex.europa.eu/eli/dir/2019/790/oj/eng",
+      "title": "Directive (EU) 2019/790 (EUR-Lex ELI)",
+      "quality": "primary",
+      "angle": "Controlling AI access",
+      "claimCount": 1
+    },
+    {
+      "url": "https://publications.europa.eu/resource/cellar/dc8116a1-3fe6-11ef-865a-01aa75ed71a1.0006.03/DOC_1",
+      "title": "Regulation (EU) 2024/1689 (Artificial Intelligence Act) (Official Journal text, Publications Office)",
+      "quality": "primary",
+      "angle": "Controlling AI access",
+      "claimCount": 1
+    },
+    {
+      "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng",
+      "title": "Regulation (EU) 2024/1689 (EUR-Lex ELI)",
+      "quality": "primary",
+      "angle": "Controlling AI access",
+      "claimCount": 1
+    },
+    {
+      "url": "https://ec.europa.eu/newsroom/dae/redirection/document/118115",
+      "title": "General-Purpose AI Code of Practice: Copyright chapter (PDF)",
+      "quality": "primary",
+      "angle": "Controlling AI access",
+      "claimCount": 1
+    },
+    {
+      "url": "https://digital-strategy.ec.europa.eu/en/policies/contents-code-gpai",
+      "title": "The General-Purpose AI Code of Practice (European Commission, Shaping Europe's digital future)",
+      "quality": "primary",
+      "angle": "Controlling AI access",
+      "claimCount": 1
+    },
+    {
+      "url": "https://www.w3.org/community/reports/tdmrep/CG-FINAL-tdmrep-20240510/",
+      "title": "TDM Reservation Protocol (TDMRep), W3C Community Group Final Report",
+      "quality": "primary",
+      "angle": "Controlling AI access",
+      "claimCount": 1
+    },
+    {
+      "url": "https://developers.cloudflare.com/bots/additional-configurations/managed-robots-txt/",
+      "title": "robots.txt setting / managed robots.txt (Cloudflare Bots docs)",
+      "quality": "primary",
+      "angle": "Controlling AI access",
+      "claimCount": 0
+    },
+    {
+      "url": "https://blog.cloudflare.com/content-independence-day-no-ai-crawl-without-compensation/",
+      "title": "Content Independence Day: no AI crawl without compensation! (Cloudflare Blog, 1 July 2025)",
+      "quality": "primary",
+      "angle": "Controlling AI access",
+      "claimCount": 0
+    }
+  ],
+  "stats": {
+    "claims": 25,
+    "survived": 25,
+    "refuted": 0,
+    "skeptics": 3
+  }
+}

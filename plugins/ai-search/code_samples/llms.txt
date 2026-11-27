@@ -1,0 +1,62 @@
+# Example Outdoor Co.
+
+> Example Outdoor Co. sells tents, sleeping bags and repair kits, and publishes
+> repair guides. This file points agents at clean Markdown versions of the pages
+> that answer most customer questions.
+
+<!--
+  ─────────────────────────────────────────────────────────────────────────────
+  Sample: llms.txt — an example file for a small shop with docs
+  ADOPTION STATUS: a PROPOSAL, not an adopted web standard (llmstxt.org). It is
+    not access control. Google Search ignores it: it neither helps nor harms
+    Google Search visibility. No primary documentation from OpenAI, Anthropic,
+    Google, Microsoft or Perplexity says their crawlers or assistants read other
+    sites' llms.txt files. Publish it for agents that look for it; expect no
+    ranking or citation effect.
+  Guide section: #s4 (llms.txt & emerging standards)
+  Why this comment sits here: the proposal's fixed order puts the H1 first and
+    detail sections between the blockquote and the H2 link lists; this comment is
+    a detail section, not a heading. Delete it in your copy.
+  Format (verified claims): H1 with the site name is the only required part;
+    the blockquote summary, detail sections and H2-delimited link lists are
+    optional and come in that fixed order. A file covers the URLs under its path
+    (/llms.txt for the site, /docs/llms.txt for /docs/); where several apply,
+    agents should use the most specific one.
+  v2 discovery (August 2026): from each page, link its Markdown version and the
+    llms.txt that covers it, as HTML <link> elements or an HTTP Link header:
+      <link rel="alternate" type="text/markdown" href="/guides/tent-repair.md">
+      <link rel="describedby" href="/llms.txt">
+  Chrome Lighthouse audits llms.txt: a server error is flagged; a 404 is
+    "Not Applicable", because the file is optional.
+  Sources (verified November 2026):
+    [llmstxt]            https://llmstxt.org/
+    [llmstxt1]           https://llmstxt.org/changes.html
+    [developers-google7] https://developers.google.com/search/docs/fundamentals/ai-optimization-guide
+    [developer-chrome]   https://developer.chrome.com/docs/lighthouse/agentic-browsing/llms-txt
+  Verification: structurally validated by scripts/validate-samples.mjs (H1 first
+    and only once, blockquote before any H2, every H2 section a list of
+    "[name](url)" links with optional ": notes", adoption status present).
+    Not read by any agent or crawler as a test.
+  FRESHNESS: verified November 2026; the proposal reached v2 in August 2026.
+    Re-check its status and vendor adoption after about 3 months.
+  ─────────────────────────────────────────────────────────────────────────────
+-->
+
+Prices and stock change daily: use the product pages, not this file, for them.
+Repair guides apply to all tent models unless the guide says otherwise.
+
+## Guides
+
+- [Tent repair](https://www.example.com/guides/tent-repair.md): patching fabric, replacing poles and seam sealing
+- [Sleeping bag care](https://www.example.com/guides/sleeping-bag-care.md): washing, drying and storage
+- [Warranty](https://www.example.com/policies/warranty.md): what is covered and how to claim
+
+## Products
+
+- [Tents](https://www.example.com/products/tents.md): models, capacity and packed weight
+- [Repair kits](https://www.example.com/products/repair-kits.md): what each kit contains
+
+## Company
+
+- [Shipping and returns](https://www.example.com/policies/shipping-returns.md)
+- [Contact](https://www.example.com/contact.md): support hours and channels

@@ -1,0 +1,29 @@
+{
+  "votes": [
+    { "id": "c01", "refuted": false, "reason": "Quote found verbatim on developers.openai.com/api/docs/bots and supports the claim including the navigational-links exception." },
+    { "id": "c02", "refuted": false, "reason": "Quote found verbatim on the OpenAI bots page; the independence of OAI-SearchBot and GPTBot settings is stated as claimed." },
+    { "id": "c03", "refuted": false, "reason": "Quote found verbatim; surrounding text says ChatGPT-User is used for certain user actions, matching the claim, and 'may not apply' is kept as 'may not be bound'." },
+    { "id": "c04", "refuted": false, "reason": "Quote found verbatim in the OpenAI help center article, which states eligibility steps (allow OAI-Searchbot, allow published IPs) and that placement is not guaranteed." },
+    { "id": "c05", "refuted": false, "reason": "Quote found verbatim in the OpenAI help article; 'sometimes partners' and 'typically rewrites' are reflected in the claim." },
+    { "id": "c06", "refuted": false, "reason": "Quote found verbatim in the 2026-10-04 Wayback copy, and the live FAQ URL 302-redirects to the 'ChatGPT Atlas retirement' article with no utm_source mention, as claimed." },
+    { "id": "c07", "refuted": false, "reason": "Quote found verbatim in the OpenAI web search tool guide, with the same conditional 'when your interface displays web results' and 'must'." },
+    { "id": "c08", "refuted": false, "reason": "Quote found verbatim; the page says Claude-SearchBot navigates the web to improve search result quality and that disabling it prevents indexing and may reduce visibility." },
+    { "id": "c09", "refuted": false, "reason": "Quote found verbatim on the Claude help center crawler article and supports the claim as worded, keeping 'may reduce'." },
+    { "id": "c10", "refuted": false, "reason": "Quote found verbatim under 'How Anthropic honors website preferences for AI training' with the October 30, 2026 date matching the claim." },
+    { "id": "c11", "refuted": false, "reason": "Quote found verbatim in the Claude 'Enable and use web search' article: 'Every response includes citations'." },
+    { "id": "c12", "refuted": false, "reason": "Quote found verbatim; image results are stated as powered by Bing with a source link per image." },
+    { "id": "c13", "refuted": false, "reason": "Quote found verbatim in the Claude API web search tool docs with 'must' and the 'when displaying API outputs directly to end users' condition kept." },
+    { "id": "c14", "refuted": false, "reason": "Quote found verbatim on the Perplexity crawlers page; 'recommend' is kept and nothing is added." },
+    { "id": "c15", "refuted": false, "reason": "Quote found verbatim; surrounding text says Perplexity-User visits pages when users ask a question, and 'generally ignores' is preserved." },
+    { "id": "c16", "refuted": false, "reason": "Quote found verbatim in the Perplexity help center 'How does Perplexity work?' article." },
+    { "id": "c17", "refuted": false, "reason": "Quote found verbatim in the Publishers' Program post, which is dated Jul 30, 2024, and the claim is framed historically as a promise." },
+    { "id": "c18", "refuted": false, "reason": "Quote found verbatim in the Comet Plus post dated Aug 25, 2025, naming the three traffic types." },
+    { "id": "c19", "refuted": false, "reason": "Quote found verbatim on the Copilot Chat privacy page, which also names 'the Bing search service'; the claim describes the grounding mechanism without overreaching." },
+    { "id": "c20", "refuted": false, "reason": "Quote found verbatim in the consumer Microsoft Copilot transparency note, including the condition that the response is text grounded in web data." },
+    { "id": "c21", "refuted": false, "reason": "Quote found verbatim in the Bing Webmaster blog post dated February 10, 2026, covering Copilot, Bing AI summaries, partner integrations and cited URLs." },
+    { "id": "c22", "refuted": false, "reason": "Quote found verbatim in the September 22, 2023 Bing post, and the claim keeps the Bing Chat scope and 'may be included'." },
+    { "id": "c23", "refuted": false, "reason": "Quote found verbatim in the February 10, 2026 Bing post under 'Keeping Content Fresh with IndexNow', which supports the AI-freshness rationale as worded." },
+    { "id": "c24", "refuted": false, "reason": "Quote found verbatim on the Google-Extended developer page." },
+    { "id": "c25", "refuted": false, "reason": "Quote found verbatim on the live Google Cloud Grounding with Google Search page, scoped to Gemini Enterprise Agent Platform as claimed." }
+  ]
+}

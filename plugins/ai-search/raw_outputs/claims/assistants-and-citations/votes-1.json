@@ -1,0 +1,29 @@
+{
+  "votes": [
+    { "id": "c01", "refuted": false, "reason": "Quote found verbatim on developers.openai.com/api/docs/bots; supports the opt-out and navigational-link exception as worded." },
+    { "id": "c02", "refuted": false, "reason": "Quote found verbatim on the OpenAI crawlers page; the independence example matches the claim." },
+    { "id": "c03", "refuted": false, "reason": "Quote found verbatim in the ChatGPT-User section, which also says it visits pages for user actions; 'may not apply' is kept as 'may not be bound'." },
+    { "id": "c04", "refuted": false, "reason": "Quote found verbatim in the OpenAI help article; allow OAI-SearchBot, allow searchbot IPs at host/CDN, and 'placement is not guaranteed' all match." },
+    { "id": "c05", "refuted": false, "reason": "Quote found verbatim in the OpenAI help article; 'sometimes partners' and 'typically rewrites' support the claim without overreach." },
+    { "id": "c06", "refuted": false, "reason": "Quote found verbatim in the 2026-10-04 Wayback copy, and the live FAQ URL 302-redirects to an article titled 'ChatGPT Atlas retirement' as claimed." },
+    { "id": "c07", "refuted": false, "reason": "Quote found verbatim on the OpenAI web search tool guide; the 'must' and the display condition are kept." },
+    { "id": "c08", "refuted": false, "reason": "Quote found verbatim; the same section says Claude-SearchBot navigates the web to improve search result quality, matching the claim's description." },
+    { "id": "c09", "refuted": false, "reason": "Quote found verbatim in the Claude-User section of the Anthropic help article; 'may reduce' is kept." },
+    { "id": "c10", "refuted": false, "reason": "Quote found verbatim under 'How Anthropic honors website preferences for AI training' with the October 30, 2026 date matching." },
+    { "id": "c11", "refuted": false, "reason": "Quote found verbatim in the Claude 'Enable and use web search' help article; 'every response includes citations' matches." },
+    { "id": "c12", "refuted": false, "reason": "Quote found verbatim in the same help article; image results powered by Bing with a source link per image." },
+    { "id": "c13", "refuted": false, "reason": "Quote found verbatim on the Claude API web search tool page; the 'directly to end users' condition is kept." },
+    { "id": "c14", "refuted": false, "reason": "Quote found verbatim on Perplexity's crawlers page; the purpose, no-training statement and robots.txt/IP recommendation all match." },
+    { "id": "c15", "refuted": false, "reason": "Quote found verbatim; the Perplexity-User section says it may visit a page when users ask a question and 'generally ignores robots.txt rules'." },
+    { "id": "c16", "refuted": false, "reason": "Quote found verbatim in the Perplexity help center article 'How does Perplexity work?'." },
+    { "id": "c17", "refuted": false, "reason": "Quote found verbatim; page metadata shows publishedAt 2024-07-30, matching the July 30, 2024 date." },
+    { "id": "c18", "refuted": false, "reason": "Quote found verbatim; page metadata shows publishedAt 2025-08-25, matching the August 25, 2025 date." },
+    { "id": "c19", "refuted": false, "reason": "Quote found verbatim on Microsoft Learn, and the same paragraph says grounding goes 'via the Bing search service' for Copilot Chat." },
+    { "id": "c20", "refuted": false, "reason": "Quote found verbatim in the consumer Microsoft Copilot transparency note; the grounded-text condition is kept." },
+    { "id": "c21", "refuted": false, "reason": "Quote found verbatim in the February 2026 Bing Webmaster blog post; the surfaces and URL-level citation visibility match." },
+    { "id": "c22", "refuted": false, "reason": "Quote found verbatim in the September 2023 Bing post; the claim keeps the Bing Chat scope and the NOCACHE/NOARCHIVE behavior." },
+    { "id": "c23", "refuted": false, "reason": "Quote found verbatim in the February 2026 Bing post, which also says to go to indexnow.org to get started, so it is a recommendation." },
+    { "id": "c24", "refuted": false, "reason": "Quote found verbatim on Google's Google-Extended page; it supports both 'no inclusion impact' and 'not a ranking signal'." },
+    { "id": "c25", "refuted": false, "reason": "Quote found verbatim on the Google Cloud Grounding with Google Search page; the scope is kept to Gemini Enterprise Agent Platform." }
+  ]
+}

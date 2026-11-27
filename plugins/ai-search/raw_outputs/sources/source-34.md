@@ -1,0 +1,431 @@
+# support.google.com
+
+- **URL:** https://support.google.com/webmasters/answer/7042828
+- **Citation key:** [support-google2]
+- **Quality:** primary
+- **Angle/theme:** Google AI Overviews & AI Mode
+- **Retrieval:** Fetched 2026-11-27 with curl; main content, verbatim.
+
+---
+
+# What are impressions, position, and clicks?
+
+This page helps explain impressions, position values, and click data as used in Search Console, and especially in the [Performance reports](https://www.google.com/webmasters/tools/search-analytics).
+
+The heuristics described here—such as the visibility requirement for an item in a carousel, or the position numbering—are subject to change.
+
+**Topics**
+
+- What is an impression?
+- What is search result position?
+- What is a click?
+- What URL is my data assigned to?
+- Additional methodology details by result type
+
+## Introduction
+
+Search Console provides data showing how often users saw or interacted with links to or content from your site, in Google Search, News, and Discover. This data is available in the various [performance reports](https://support.google.com/webmasters/topic/9384513).
+
+The performance reports show the following metrics:
+
+- **Impressions**: How often someone saw a link to your site on Google. Depending on the result type, the link might need to be scrolled or expanded into view. See more details below.
+- **Clicks**: How often someone clicked a link from Google to your site. See more details below.
+- **(average) Position**: A relative ranking of the position of your link on Google, where 1 is the topmost position, 2 is the next position, and so on. Shown only for Google Search results. See more details below.
+- **Click-through rate**: The calculation of (clicks ÷ impressions).
+
+This document describes these metrics in more detail, and some implementation specifics for many types of items that you might see in Google Search results.
+
+### Anatomy of a search result
+
+Content can be displayed in [many different formats](https://developers.google.com/search/docs/advanced/appearance/search-result-features) in Google Search, including links, images, or snippets of information. For example, here is a very basic search result that includes only one link (the classic "[plain blue link](https://developers.google.com/search/docs/advanced/appearance/search-result-features#general-categories-of-search-results)"):
+
+An element can also be a compound element that contains many links, and even interactive elements. For example, a [horizontally scrolling list](https://developers.google.com/search/docs/data-types/carousel) of AMP pages, or a [knowledge panel entry](https://developers.google.com/search/docs/advanced/appearance/search-result-features#expandable-4) with many links.
+
+All data is assigned to links in the element (or rather, to the URL that each link points to). Click, impression, and position data are attributed to the *canonical* URL of the link. A canonical URL is basically the URL that Google chooses as the URL that best represents a page, when multiple URLs point to what is essentially the same page (for example, if a site has separate URLs for the mobile and desktop versions of a page). See more details.
+
+Sometimes a link is obviously a link, such as in the plain blue link above. Sometimes a link is less obvious: for example, an image in image search is actually a link to the image within the host page. Each link in an element can potentially be assigned its own data (impressions, clicks, and so on). More details given later.
+
+## What is an impression?
+
+An impression means that a user has seen (or potentially seen) a link to your site in Search, Discover, or News.
+
+In general, an impression is counted whenever an item appears in the current page of results, whether or not the item is scrolled into view, as long as the user need not click to see more results (such as being required to click "see more" to see the link).
+
+However, inside independently scrolling or expanding search result widgets, such a [results carousel](https://developers.google.com/search/docs/data-types/carousel) or an expanding section like an FAQ result, the item must typically be scrolled into view within the carousel, or expanded by a click, to register an impression.
+
+For scrolled results without paging (*infinite scrolling*), such as image search in mobile or a card in Discover, the item must typically be scrolled into view to count an impression.
+
+The general rule is that if you must click to see more results, an impression is counted when a link is in the current set of results, whether or not it's scrolled into view, but please read the details below for a specific item type to be sure.
+
+Scrolling away and back, or paging away and back, during a single query or session does not count as multiple impressions.
+
+### Why are impressions important?
+
+Impressions are important because someone needs to see a link to your property in order to click to visit it. However, you should aim not simply for *more* impressions, but *meaningful* impressions. This means being seen by people who will find your information useful and worth reading. Being seen, or clicked, by people who don't find your content useful and will quickly leave is not a healthy way to build website traffic and loyalty. Whoever said "there's no such thing as bad publicity" didn't have their user's best interests in mind.
+
+#### Aggregating impressions by property or by page
+
+If a single search element contains several links, impressions are counted either by URL or by property, depending on various filtering options in the Performance report.
+
+Here's an example of grouping by property versus grouping by URL, based on a user seeing the following knowledge panel with several image and text links:
+
+- If you look at the Performance report with data **grouped by property**, only one impression is counted for the entire card:
+  - www.example.com - *1 impression*
+- However, if you look at the report with data **grouped by page**, you would see five pages with one impression each:
+  - www.example.com (text link) - *1 impression*
+  - www.example.com/rain (one text link, one image link) - *1 impression*
+  - www.example.com/rainbow (one text link, one image link) - *1 impression*
+  - www.example.com/shamrock (one image link) - *1 impression*
+  - www.example.com/lightning (one image link) - *1 impression*
+
+Although some of these URLs have multiple links in the knowledge panel, all impressions for the same page are combined into a single impression when grouping data by page.
+
+See element-specific details for additional information about what counts as an impression.
+
+## What is position?
+
+Position is calculated only for Google Search Results.
+
+A Google Search results page is composed of many search result elements. The "position" metric is an attempt to show approximately where on the page a given link was seen, relative to other results on the page. In Search Console, the metric is shown as average position, which averages the position value for all impressions (because the position of the link will be different each time it is seen).
+
+Position in Google Search is typically calculated from top to bottom on the primary side of the page, then top to bottom on the secondary side of the page. (In left-to-right languages, the left is the primary side; in right-to-left languages, the right side is the primary side). Note that this method of calculation might change in the future.
+
+Each *element* in Search results occupies a single position, whether it contains a single link or many different links or child elements. In most Search results, all links in the element occupy the same position--that of the containing element. However, in a few compound elements, such as List/detail rich results, the position reported might be the position *within* the container, not the rank of the container itself. Read the details for your specific element type to get more details. If your element type is not described here, assume that the element position level applies to all links within each element.
+
+Here is a schematic diagram of a search results page on a desktop computer, with several types of results:
+
+- **Positions 1, 3, 4, 5** are occupied by plain blue links.
+- **Position 2** is occupied by an AMP carousel (a compound element). This carousel has several AMP results, all of which have position 2
+- **Position 6** is occupied by a knowledge panel (a compound element). All links in the panel have position 6.
+
+### Average position
+
+The position value shown in the Performance report is the **topmost** position occupied by a link to your property or page in search results, **averaged across all queries** in which your property appeared.
+
+**Example:**
+
+1. Query 1 returns your property at positions 2, 4, and 6: its position is counted as 2 (the topmost position).
+2. Query 2 returns your property at positions 3, 5, and 9: its position is counted as 3 (the topmost position).
+3. The average position across these two queries is (2 + 3)/2 = 2.5.
+
+A link must get an impression for its position to be recorded. If a result does not get an impression—for example, if the result is on page 3 of search results, but the user only views page 1—then its position is not recorded for that query. In some report configurations you might see a dash (-) for the position value. This means that there is no recorded position because the user never saw your property for that query. For example, if you compare desktop and mobile results for a page that has 10 impressions on desktop but none on mobile, you'd see 10 for desktop and - for mobile.
+
+### Analyzing your position
+
+The position value is a complex metric that can be misleading if you don't understand the subtleties. For example, in the previous diagram, the knowledge panel in position 6 has the largest value on the page, which might seem bad, but in fact it appears in a very prominent position. Furthermore, in image search, the number of results shown per row and page depends on the width of the screen and other factors, so the position describes only very roughly how far down the image appeared.
+
+For example, here are just a few possible explanations of position value 11 for an element:
+
+- In a desktop search, it could mean the top right side position in a knowledge panel
+- In a desktop search, it could mean first item on page 2 (if the first page had 10 items, and nothing on the secondary side)
+- In desktop image results, it could mean the second or third row of results (visible without scrolling)
+- On mobile image search, it could mean the sixth row of results (visible only with scrolling)
+
+As you can see, a position number can mean different things in different situations, and so you should not make simple assumptions. We recommend that you monitor change in position over time, particularly sudden position changes, as well as absolute position.
+
+**The Performance report says my page position is 5, but when I do a search it's in position 8!**
+
+Position value is the *average* position for *all* searches. For your specific search your position might be different than the average because of many variables, such as your search history, location, and so on.
+
+#### Calculating the position
+
+Google Search pages are very complex, and trying to determine a position for any given element is not very straightforward. In Search results, only elements containing at least one non-query-refinement link occupy a position. Elements that have no links, or have only query refinement links, do not occupy a position. For example, a [carousel of van Gogh paintings](https://www.google.com/search?q=van+gogh+paintings&oq=van+gogh+paintings), in which each image opens a "query refinement" (a new Google search) is not counted as a position placeholder, and the carousel presence does not affect the position value of elements below it on the page. If a non-positional carousel had appeared in the example above above the AMP page carousel (at position 2), it would not affect the position values anywhere on the page.
+
+On the other hand, some image thumbnails in the main search page do (eventually) lead to a web page (perhaps after an extra click to expand it), and so count as a position placeholder. For example, a featured snippet has a link to the source property, and so it (typically) occupies position 1. Note that ads do not occupy a search position.
+
+## What is a click?
+
+For most result types, any click that sends the user to a page outside of Google Search, Discover, or News is counted as a click; clicking a link that stays inside the Google platform is not counted as a click. (AMP clicks typically open the Google AMP reader, which *is* considered a click.) See What is a query refinement? for more information about clicks that don't leave Google Search.
+
+Clicking a search result to an outside page, returning, then clicking the same link again counts as only one click. Clicking a different link counts as a click for each link clicked.
+
+Some types of search results count clicks differently; read the documentation for your search element type for more details.
+
+**What is a query refinement?**
+
+If you click on a link within Search results that performs a new query, this is called a query refinement. For example, if you search for "[cat breeds](https://www.google.com/search?q=cat+breeds&oq=cat+breeds)" the results might include a gallery of photos of different breeds. Clicking one of the images in the gallery performs a new query for the chosen breed, but doesn't leave Google Search.
+
+Similarly, if you search for "fat cats" in the default web view, then switch to the image results view, (or video results, or news results, or any other result type), each time you change your view you are performing a query refinement.
+
+If a link is a query refinement link, clicks and impressions are not counted for that link. This makes sense if you think about it: the owner of the query refinement link's target page is... Google! Only clicks or impressions that (eventually) lead out of the search results page can log clicks or impressions in Search Console.
+
+If a user follows a query refinement link they are essentially performing the new query shown in the search terms box. All impression, position, and click data in the new result page are counted as coming from this new user query.
+
+## What URL is data assigned to?
+
+Search Console simplifies analyzing your performance data by choosing one [*canonical URL*](https://developers.google.com/search/docs/advanced/crawling/consolidate-duplicate-urls#definition) that represents all variations of a page. These variants include variations by device (desktop or mobile), variant URLs that point to the same page, and possibly even alternate language versions of a page.
+
+Click, impression, and position data for all variations of a page are assigned to the canonical URL that Google selects for each page (although in some cases data might be assigned to the actual URL, rather than the canonical URL). This means that even if you have separate URLs for the mobile and desktop version of a page, all click data will be assigned to the same URL in the Performance report. This way, you don't have to manually add all data for your mobile URLs to the equivalent desktop URLs to see how your page is performing. (Note that you can add a [filter](https://support.google.com/webmasters/answer/7576553#filteringdata) in the report to split your data by device or other category, if you choose).
+
+If your website redirects the user to another page after they've landed from Google, that has no effect on the URL assigned the impression or click.
+
+## Additional methodology details by result type
+
+Here are additional methodology details about how clicks, impressions, and position are recorded for specific types of results. This list is not exhaustive.
+
+## AI Mode
+
+[AI Mode](https://support.google.com/websearch/answer/16011537) expands on AI Overviews to show a more interactive AI-powered response with links to web resources that support the information or direct the user to view relevant webpages. AI Mode groups the user's question into subtopics and searches for each one simultaneously, and users can go deeper.
+
+- **Click**: Clicking a link to an external page in AI Mode counts as a click.
+- **Impression**: [Standard impression rules apply](https://support.google.com/webmasters/answer/7042828#impressions).
+- **Position**: Position in AI Mode follows the [same methodology as a Google Search results page](https://support.google.com/webmasters/answer/7042828#position). Generally, carousel and image blocks within AI Mode are calculated using the standard position rules for those elements.
+
+If a user asks a follow-up question within AI Mode, they are essentially performing a new query. All impression, position, and click data in the new response are counted as coming from this new user query.
+
+**Note**: Search Console doesn't include data from [experiments in Search Labs](https://support.google.com/websearch/answer/14184960), as these experiments are still in active development.
+
+## AI Overviews
+
+[AI Overviews](https://developers.google.com/search/docs/appearance/ai-overviews) show an overview with links to web resources that support the information.
+
+- **Click**: Clicking a link to an external page in the AI Overview counts as a click.
+- **Impression**: Standard impression rules apply.
+- **Position**: An AI Overview occupies a single position in search results, and all links in the AI Overview are assigned that same position.
+
+**Note**: Search Console doesn't include data from [experiments in Search Labs](https://support.google.com/websearch/answer/14184960), as these experiments are still in active development.
+
+## AMP page
+
+An [AMP page](https://www.ampproject.org/docs/get_started/about-amp.html) can appear as a standard result link or in summarized format inside a carousel. Clicking a summarized AMP page in a carousel opens the full AMP page in a special AMP viewer. Users can page through full AMP pages in this viewer in the order in which they are hosted in the carousel. The URL reported is the canonical URL for the AMP page.
+
+- **Click:** Clicking a summarized AMP page in the carousel (opening the page) counts as a click. Viewing a full AMP page in the AMP viewer counts as both a click and an impression; therefore, if you have the AMP viewer open and page through it, a click (and impression) is counted for each page the first (and only the first) time you see it.
+- **Impression:** An impression for an AMP page is counted when the AMP page is visible either in the carousel in search results or in the full-page AMP viewer. An impression is counted only once no matter how many times the user sees the page in either the carousel or in the viewer. If a search result link points to the AMP page as a simple "blue link" result (not in a carousel), that is also counted as an impression.
+- **Position:** The position is the position of the containing search result element (the carousel, the blue link group, and so on). The position within a carousel is not noted.
+
+## App install link
+
+When a user searches on a mobile device, if the result includes an app page for an app that isn't on the device, the user may see a link to install the app on the device (and results that point to pages in the app will be omitted from results).
+
+- **Click:** Clicking the link to the install location counts as a click. This does not guarantee that the user actually completed installation of the app.
+- **Impression:** Standard impression rules apply.
+- **Position:** Standard position rules apply.
+- **URL:** The URL associated with an app install link is the root URI of the device (without the app://<*package\_or\_id*> prefix), which is "/".
+
+## Carousel [rich result](https://support.google.com/webmasters/answer/7506797)
+
+[Carousel](https://developers.google.com/search/docs/guides/mark-up-listings) rich results are scrolling containers (typically horizontally scrolling) that contain a set of items of the same type, such as image thumbnails or AMP pages.
+
+- **Click:** Behavior depends on the contained item type.
+- **Impression:** An item must be scrolled into view in the carousel to register an impression. The carousel itself need not be scrolled into view in the current page.
+- **Position:** A carousel occupies a single position in search results, and all items in the carousel are assigned that same position. However, a carousel occupies a search position **only if the contained element type can occupy a search position**: for example, a carousel of AMP pages has a position because AMP pages can have a position, but a carousel of links to refined Google queries would not occupy a search position, because such links cannot occupy a search position.
+
+## Discover result
+
+[Discover](https://support.google.com/webmasters/answer/9046777) is a scrollable list of topic cards that users can browse on their mobile devices. Discover content is shown to users based on their interests. Each topic card includes a title, a few lines of text, and an image from the source page. Users tap the card to visit the source page.
+
+Discover can also host a horizontally scrollable carousel within a card. This carousel contains a set of related pages for a given topic.
+
+**Unlike Search results, Discover impressions are never aggregated by property**; if two Discover results from the same property appear in the same Discover list, each impression is counted separately.
+
+- **Impression:** An impression is counted when a Discover card is scrolled into view, either in the standard list, or embedded within a carousel contained in the list. Only one impression is counted per result per session; if a user scrolls past a card and then scrolls back, only one impression is recorded.
+- **Click:** A click (tap) is counted toward the result URL only when the user clicks the card, not when the user shares or performs another action on the result.
+- **Position:** Position is not recorded for Discover results.
+
+## FAQ rich result and "People also ask" result
+
+[FAQ rich results](https://developers.google.com/search/docs/data-types/faqpage) and "People also ask" suggestions are expandable question/answer items in search results that contain content from your site. FAQ is a rich result, and can be explicitly coded with structured data on your site. "People also ask" sections are algorithmic suggestions by Google that provides information from, and a link to, your site.
+
+- **Click:** Clicking to expand the item is not counted. Clicking any link to your site in the expanded section counts as a click.
+- **Impression:** When the item is expanded, an impression is counted for any links within the expanding section.
+- **Position:** Standard position rules apply.
+
+## Featured snippet
+
+A [featured snippet](https://support.google.com/webmasters/answer/6229325) displays information extracted from a single, specific web page. It includes a link to the source web page.
+
+- **Click:** Clicking the link to the external page in the featured snippet counts as a click.
+- **Impression:** Standard impression rules apply.
+- **Position:** Standard position rules apply.
+
+## Generic rich result
+
+[Rich results are defined using structured data](https://developers.google.com/search/docs/advanced/appearance/search-result-features?hl=en#rich-result) and can be displayed in a variety of ways in Google Search results. The following general rules apply to all rich results that aren't described elsewhere on this page.
+
+- **Click:** Clicking a link in a result that takes the user outside of search results counts as a click.
+- **Impression:** Standard impression rules apply..
+- **Position:** Standard position rules apply.
+
+## Image search result
+
+Image results can appear as embedded thumbnails in the [combined search results page](https://www.google.com/search?q=daffodils) or inline in the [image search results page](https://www.google.com/search?q=daffodils&tbm=isch). In the combined search results page they sometimes appear in a carousel of images.
+
+In search analytics data, an image is simply a link to the URL of the host page. This means that Search Console doesn't distinguish between different images on the same page; all are considered identical links as far as clicks, impressions, and position are concerned.
+
+An image can appear in both web and image search results. Search Analytics records data for each search type separately; it does not combine the data across search types.
+
+**Click:** Clicks to expand a thumbnail image are not counted as clicks. Clicks on expanded images, or any image clicks that navigate the user out of Google Search, are counted as a click.
+
+**Impression:** Impressions are counted when the user sees either the thumbnail or expanded image. An impression is counted only once per host page URL, so if a user scrolls away and returns, or expands a thumbnail into a large image, it is counted as a single impression. Only a single impression is recorded per URL; if a query shows multiple different images from the same page, only one impression is recorded. When an impression is recorded depends on the search view that the user has open:
+
+- **Combined results tab** - In the default search results page, which combines results of all types, image impressions are counted whether or not the image is scrolled into view in the browser window; however, if an image is inside a carousel on this (or any) page, it must be scrolled into view within the carousel for an impression to be counted.
+- **Image search tab** - Image impressions are counted only when the image has been scrolled into view.
+
+**Position:**
+
+- Position in the **combined results tab** is calculated using the standard position rules, where a block of images occupies the same position.
+- Position in **image search results** is counted left to right, then top to bottom, (or right to left for right-to-left languages). For example, English language image results in a left-to-right page would count positions this way:
+
+In the image search results page, a wider screen shows more results per row. Because the number of images per row varies depending on the screen size as well as each image's width, it can be hard to judge the exact meaning of a position value in image search results.
+
+**URL:** The URL is the URL of the image canonical host page.
+
+## List/Details rich result types (Job and Event)
+
+Some rich result types have a two-stage search result: the initial search result is a short list containing the top results, with minimal information and a link to a detailed view of each item (*list view*); clicking a list item opens a detailed view of the selected item (*details view*), which contains links to one or more providers for that item.
+
+The list view supports the following actions:
+
+- **Click to expand the list**:
+  - In mobile results, this expands to a full list of list view items.
+  - In desktop results, this expands the list, and also opens the details view of the first item in the list.
+- **Click a specific result** in the short list:
+  - In mobile results, this opens only the detail view of the clicked item.
+  - In desktop results, this expands the list and also shows the detail view for the clicked item.
+
+See the sections below to learn how clicks, impressions, and position are calculated for each view.
+
+Here is a mobile result showing the initial list view and a details view for a specific job posting.
+
+The following rich result types are list/details types:
+
+- [Job posting](https://developers.google.com/search/docs/data-types/job-postings)
+- [Event](https://developers.google.com/search/docs/data-types/event)
+
+Filter the Performance report to show list view or details view data for a given rich result type (for example, Job listing/Job details, Event listing/Event details).
+
+#### List view metrics
+
+If a list view item has multiple providers, only the first provider is shown. For example, if a job is available through 3 different agencies, only the first agency in the provider list is shown (and gets an impression) in list view. In list view, only one provider is shown for each list item. This is the URL credited with the click, impression, and position.
+
+- **Click:** Clicking an item in list view (in the short or full list) counts as a click for the provider shown in the list item. Expanding the short list on desktop automatically opens the details view for the first item, but does *not* count as a click on the first list item.
+- **Impression:** An impression is counted when a list item is ***visible*** in the short list view, and ***also*** when the list view is expanded, whether or not the item is actually scrolled into view. Therefore, if an item is visible in the short view and the user then clicks to expand the list, **two** impressions are counted. If the item were not visible in the short view, and the user clicks to expand the list, only one impression is counted.
+- **Position:** All visible list items in the short view are assigned a single position: the position of the list view container. In the expanded list, each list item is assigned its position within the list, where the top item is 1, the second item is 2, and so on. Therefore, if an item is in position 2 in the short list and the user clicks to expand the list, the listing item's position is calculated like this:
+
+  (*List container position* (usually 1) + *position within the list* (2)) / 2 = 1.5.
+
+#### Details view metrics
+
+- **Click:** Clicking a provider in the details view counts as a click only for the selected provider. Details view can show multiple providers, but the user must choose only one.
+- **Impression:** All providers listed in the details view get an impression, no matter how the user got to the details view. A details view can be opened in the following ways:
+  - By clicking a list item
+  - Following a direct link to a details view (for example, someone shares the link with them). This can cause your impressions to be higher than your clicks.
+- **Position:** The position of the provider in the list of providers for this item.
+- **URL:** The URL of the provider is credited with the metric.
+
+**Why are my details *impressions* higher than my list *clicks*?** There are a few reasons this can happen:
+
+- If you share a direct link to a details pane with a friend and they open it, there will be one impression for the details view and zero clicks or impressions for the listing view.
+- On desktop, expanding the list view automatically shows the the details view for the first list item, which counts as a details impression without a click for its corresponding list item.
+- When a list item is clicked, only a single provider gets the click. However, in the resulting details view, all providers that posted details will get an impression.
+
+#### Examples
+
+Here are some example scenarios, for a job posting rich result:
+
+**Example 1: Job listing visible in short list view (position 2).**
+
+**Actions**: User clicks to expand the list, clicks on the job listing to see details, then clicks the job details view to visit the provider page.
+
+- Job listing:
+  - Impressions: 2 (1 from minimized list, 1 from expanded list)
+  - Clicks: 1 (click to open job details).
+  - Position: 1.5 ((1 for short list view + 2 for position in expanded list) / 2) = 1.5)
+- Job details:
+  - Impressions: 1
+  - Clicks: 1
+  - Position: 2
+
+**Example 2: Job listing not visible in minimized list (position 5).**
+
+**Actions**: User clicks to expand the list, clicks the job listing to see details, does not click to visit page.
+
+- Job listing:
+  - Impressions: 1 (0 from minimized list, 1 from expanded list)
+  - Clicks: 1 (to open job details)
+  - Position: 5 (position in the expanded list)
+- Job details:
+  - Impressions: 1
+  - Clicks: 0
+  - Position: 1
+
+**Example 3: Job listing not visible in minimized list (position 10)**
+
+**Actions**: User clicks to expand the list, but does not scroll down to see job listing.
+
+- Job listing:
+  - Impressions: 1 (0 from minimized list, 1 from expanded list)
+  - Clicks: 0
+  - Position: 10 for the expanded list, even though not scrolled into view
+- Job details:
+  - Impressions: 0
+  - Clicks: 0
+  - Position: none
+
+**Example 4: Job listing in position 1 on desktop**
+
+**Actions**: User clicks to expand the list, which automatically opens the first item, which has 2 providers: X first, and Y second. User then clicks provider X in the expanded item.
+
+**Provider X**
+
+- **Job listing:**
+  - Impressions: 1
+  - Clicks: 0 (Auto-expand in desktop does not count as a click on the job listing.)
+  - Position: 1
+- **Job details:**
+  - Impressions: 1
+  - Clicks: 1
+  - Position: 1
+
+**Provider Y**
+
+- **Job listing:**
+  - Impressions/Clicks/Position: 0
+- **Job details:**
+  - Impressions: 1
+  - Clicks: 0
+  - Position: 2
+
+## Media Action
+
+A [Media Action](https://developers.google.com/actions/media/) result enables a user to initiate playback of audio or video content directly from search results. (Podcast results are not counted as media action results.)
+
+- **Click:** The user clicked to begin playback on a browser or application.
+- **Impression:** The user saw a search result with a media action.
+- **Position:** Standard position rules apply.
+- **URL:** The Action.url value, which is the URL of the page or application opened when the user clicks the result.
+
+## News app and news.google.com
+
+Data from [news.google.com](https://news.google.com/topstories), and from the Google News app on [Android](https://play.google.com/store/apps/details?id=com.google.android.apps.magazines) and [iOS](https://apps.apple.com/us/app/google-news/id459182288) is shown in the [Performance report for News](https://support.google.com/webmasters/answer/10083653).
+
+- **Click:** A click from [Google News](https://support.google.com/webmasters/answer/10083653?hl=en&ref_topic=9384513#covered_platforms) that landed the user on your property.
+- **Impression:**How many links to your site a user saw on [Google News](https://support.google.com/webmasters/answer/10083653?hl=en&ref_topic=9384513#covered_platforms). Impressions are counted only when the link is scrolled into view. Scrolling away and scrolling back, or paging away then back, is counted as a single impression during a single session.
+- **Position:**Not recorded.
+
+## News tab in Search results
+
+When viewing News results in the News tab in Google Search, results are loaded in pages, the same as plain blue links.
+
+- **Click**: Clicking a news link counts as a click for the receiving URL.
+- **Impression**: All links in the current page receive an impression, whether or not they are scrolled into view, on either mobile or desktop.
+- **Position**: Standard position rules apply.
+
+## Plain blue link
+
+The standard, unadorned search result that everyone loves. The data is attributed to the canonical URL for this result.
+
+Note that the visible link URL below the title is not a hyperlink and so it is not recorded as impression. Also note that the visible URL is not necessarily the target URL where the user is sent when they click this result.
+
+- **Click**: The user clicks the main link
+- **Impression:** Standard impression rules apply.
+- **Position**: Standard position rules apply.
+
+## Practice problem
+
+A [practice problem result](https://developers.google.com/search/docs/advanced/structured-data/practice-problems) is a practice problem that users can answer on the search page that contains a link to the source site.
+
+- **Click:** Clicks are counted when the user clicks the corresponding link to open your site. Clicks associated with answering the practice problem on the search page are not included.
+- **Impression:** When a practice problem is viewed, an impression is counted for the associated URL. Only a single impression is counted per URL even if the same URL is associated with multiple practice problems.
+- **Position:** Standard position rules apply.
+- **URL:** The URL of the page to which the user is directed.

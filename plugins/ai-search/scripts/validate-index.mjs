@@ -63,7 +63,7 @@ for (const [name, p] of Object.entries(index.indexes ?? {})) {
 
 // 2. Derive section anchors and their line ranges from the guide ---------------
 //    Anchor line: <a id="sN"></a>. Range = [anchorLine, nextAnchorLine-1]; the last
-//    section stops before the next top-level "## " heading after its own heading.
+//    section stops before the next top-level "## " heading or <a id> anchor after its own heading.
 const anchorLineOf = new Map();
 guideLines.forEach((line, i) => {
   const m = line.match(/^<a id="(s\d+)"><\/a>\s*$/);
@@ -78,7 +78,7 @@ sortedAnchors.forEach(([id, start], idx) => {
   } else {
     let next = guideLines.length;
     for (let ln = start + 1; ln < guideLines.length; ln++) {
-      if (/^## /.test(guideLines[ln])) { next = ln + 1; break; }
+      if (/^## /.test(guideLines[ln]) || /^<a id="/.test(guideLines[ln])) { next = ln + 1; break; }
     }
     end = next - 1;
   }
