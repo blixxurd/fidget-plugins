@@ -82,6 +82,6 @@ When you do verify and the source has changed, prefer the live source and say so
 
 Fetch the same files from the public repo with WebFetch instead:
 
-- Manifest: `https://raw.githubusercontent.com/blixxurd/technical-seo-best-practices/main/index.json`
-- Guide: `https://raw.githubusercontent.com/blixxurd/technical-seo-best-practices/main/docs/GUIDE.md`
-- Source index: `https://raw.githubusercontent.com/blixxurd/technical-seo-best-practices/main/raw_outputs/sources/INDEX.md`
+- Manifest: `https://raw.githubusercontent.com/blixxurd/fidget-plugins/main/plugins/technical-seo/index.json`
+- Guide: `https://raw.githubusercontent.com/blixxurd/fidget-plugins/main/plugins/technical-seo/docs/GUIDE.md`
+- Source index: `https://raw.githubusercontent.com/blixxurd/fidget-plugins/main/plugins/technical-seo/raw_outputs/sources/INDEX.md`
