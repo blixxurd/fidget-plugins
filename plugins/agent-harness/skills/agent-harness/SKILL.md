@@ -68,6 +68,6 @@ When you do verify and the source has changed, prefer the live source and say so
 
 Fetch the same files from the public repo with WebFetch instead:
 
-- Manifest: `https://raw.githubusercontent.com/blixxurd/context-agent-harnesses/main/index.json`
-- Guide: `https://raw.githubusercontent.com/blixxurd/context-agent-harnesses/main/docs/agent-harness-best-practices.md`
-- Source index: `https://raw.githubusercontent.com/blixxurd/context-agent-harnesses/main/raw_outputs/sources/INDEX.md`
+- Manifest: `https://raw.githubusercontent.com/blixxurd/fidget-plugins/main/plugins/agent-harness/index.json`
+- Guide: `https://raw.githubusercontent.com/blixxurd/fidget-plugins/main/plugins/agent-harness/docs/agent-harness-best-practices.md`
+- Source index: `https://raw.githubusercontent.com/blixxurd/fidget-plugins/main/plugins/agent-harness/raw_outputs/sources/INDEX.md`
