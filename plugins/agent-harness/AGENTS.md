@@ -1,10 +1,11 @@
 # AGENTS.md
 
-Orientation for AI agents and humans working in this repository. (This repo's own
-guide recommends putting durable rules in `AGENTS.md`/`CLAUDE.md` so they survive
-compaction — this file practices that.)
+Orientation for AI agents and humans working on this plugin, the folder
+`plugins/agent-harness/` in `blixxurd/fidget-plugins`. (The plugin's own guide recommends
+putting durable rules in `AGENTS.md`/`CLAUDE.md` so they survive compaction — this file
+practices that.)
 
-## What this repo is
+## What this is
 
 A cited, fact-checked **reference** on building agent harnesses. It is documentation +
 runnable examples, **not** a deployable application or installable package. Treat it as
@@ -31,12 +32,9 @@ context to read from, and as a place to extend with more verified guidance.
 - **Every claim must be sourced.** This repo's value is that its guidance is verified.
   When you add or change a best-practice claim in `docs/` or `code_samples/`, cite a
   primary source (link it), and prefer the primary source over secondary commentary.
-- **Code samples must type-check.** Before committing TypeScript changes:
-  ```bash
-  cd code_samples/typescript && npm install && npm run typecheck
-  ```
+- **Code samples must type-check.** `make check` type-checks them (see *Verifying*).
   Samples are pinned to and verified against `@anthropic-ai/claude-agent-sdk@0.1.77`
-  and `@anthropic-ai/sdk@0.65`. If you bump versions, re-run the type-check and update
+  and `@anthropic-ai/sdk@0.65`. If you bump versions, re-run `make check` and update
   the version notes in `code_samples/README.md` and `docs/...md` §12.
 - **Don't assert undocumented API behavior.** Where the live SDK and the published docs
   disagree, the samples follow the *installed* SDK and call out the discrepancy in a
@@ -52,16 +50,25 @@ context to read from, and as a place to extend with more verified guidance.
 
 ## Verifying
 
-```bash
-# 1. Code samples type-check (TypeScript)
-cd code_samples/typescript
-npm install
-npm run typecheck        # tsc --noEmit --strict, must exit 0
+`make check` in this folder (or `make check P=agent-harness` from the repo root) runs both
+checks; the repo's commit gate and CI run it on every change to this folder.
 
-# 2. Navigation manifest is consistent (zero-dependency Node script, run from repo root)
+```bash
+# 1. Navigation manifest is consistent (zero-dependency Node script)
 node scripts/validate-index.mjs        # anchors, line ranges, sample/source links — exit 0
 node scripts/validate-index.mjs --fix  # regenerate stale section line ranges in index.json
+
+# 2. Code samples type-check (TypeScript)
+cd code_samples/typescript
+npm ci
+npm run typecheck        # tsc --noEmit --strict, must exit 0
 ```
 
-CI runs both checks on pushes and PRs: `.github/workflows/typecheck.yml` (type-check)
-and `.github/workflows/validate-index.yml` (manifest consistency).
+`make check` runs `npm ci` itself when `node_modules/` is missing or older than
+`package.json`/`package-lock.json`; that needs the network once, and after it the checks
+run offline.
+
+## Committing and releasing
+
+- Commit subjects read `type(agent-harness): subject`, and a commit touches only this folder.
+- Release by the repo's rule: [Releasing a plugin](https://github.com/blixxurd/fidget-plugins/blob/main/CLAUDE.md#releasing-a-plugin).

@@ -24,13 +24,13 @@ cheap for an LLM agent to navigate, with a copyable template and checklist.
 
 ## Use it as a Claude Code plugin
 
-This repo is also a [Claude Code](https://code.claude.com/docs/en/plugins) plugin: it
+This reference is also a [Claude Code](https://code.claude.com/docs/en/plugins) plugin: it
 ships a skill that routes Claude through the bundled guide, samples, and sources on
 demand (it navigates the manifest and reads only the relevant section — it does not load
 the whole guide into context). Install it in any project:
 
 ```
-/plugin marketplace add blixxurd/fidget-marketplace
+/plugin marketplace add https://fidget.io/marketplace.json
 /plugin install agent-harness@fidget
 ```
 
@@ -55,23 +55,23 @@ Cognition, OpenAI, and LangChain.
 ├── index.json                        # machine-readable manifest: section ↔ sample ↔ source
 ├── AGENTS.md                         # orientation + ground rules for agents/humans
 ├── LICENSE                           # MIT
+├── Makefile                          # make check: the manifest validator + the TS type-check
 ├── docs/
 │   └── agent-harness-best-practices.md   # the master guide
 ├── code_samples/
 │   ├── README.md                     # index mapping samples → doc sections
 │   ├── typescript/                   # 10 samples (primary), type-checked
 │   └── python/                       # 3 illustrative parallels
-├── raw_outputs/                      # raw research material
-│   ├── README.md                     # provenance pipeline + join keys
-│   ├── search/                       # 13 per-angle search dumps
-│   ├── sources/                      # 26 fetched source pages (full text)
-│   │   ├── INDEX.md                  # citation key ↔ source file ↔ URL ↔ claims
-│   │   └── sources.json              # machine-readable crosswalk
-│   ├── claims/verified-claims.json   # 150 survivors + 4 dropped, with sourceId
-│   └── synthesis/
-│       ├── findings-digest.md        # granular 12-theme cited digest
-│       └── themes.json               # machine-readable themes
-└── .github/workflows/typecheck.yml   # CI: tsc --noEmit on the TS samples
+└── raw_outputs/                      # raw research material
+    ├── README.md                     # provenance pipeline + join keys
+    ├── search/                       # 13 per-angle search dumps
+    ├── sources/                      # 26 fetched source pages (full text)
+    │   ├── INDEX.md                  # citation key ↔ source file ↔ URL ↔ claims
+    │   └── sources.json              # machine-readable crosswalk
+    ├── claims/verified-claims.json   # 150 survivors + 4 dropped, with sourceId
+    └── synthesis/
+        ├── findings-digest.md        # granular 12-theme cited digest
+        └── themes.json               # machine-readable themes
 ```
 
 > **Using this as LLM context?** Point your tool at [`llms.txt`](llms.txt) (a structured
