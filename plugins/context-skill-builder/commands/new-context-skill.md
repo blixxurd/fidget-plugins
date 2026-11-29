@@ -19,10 +19,12 @@ Then:
 - Scaffold the target, a new or empty folder (pipeline step 1), the monorepo branch first:
   - **Monorepo build:** don't copy the template yourself. Run
     `node ${CLAUDE_PLUGIN_ROOT}/assets/monorepo-layout.mjs <target>`, which copies it and lays
-    the folder out, and refuses a folder that holds files. If it says the folder is a copy of
-    the template made by hand, delete that copy and rerun. If it exits 2, ask the user for the
-    GitHub owner and repo and rerun it with `--owner` and `--repo`. If it says it assumed
-    `main` and that isn't the default branch, rerun it with `--relayout --branch <branch>`.
+    the folder out, and refuses a folder that holds files. Delete a folder only when it says
+    the folder is an untouched copy of the template and this run made that copy, with nothing
+    written in it since; then rerun. If it says the folder holds work, keep it and ask the
+    user. If it exits 2, ask the user for the GitHub owner and repo and rerun it with
+    `--owner` and `--repo`. If it says it assumed `main` and that isn't the default branch,
+    rerun it with `--relayout --branch <branch>`.
   - **Standalone:** copy `${CLAUDE_PLUGIN_ROOT}/assets/template/` into the target with
     pipeline step 1's guarded copy; if the target holds files, stop and ask for another
     rather than copy over it.

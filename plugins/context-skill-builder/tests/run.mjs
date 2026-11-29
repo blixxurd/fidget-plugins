@@ -302,12 +302,48 @@ r = layout(hand, "--relayout");
 check("--relayout on a hand copy says the same", r.status === 1 && r.stderr.includes("rm -rf plugins/hand"), r.stderr);
 rmSync(hand, { recursive: true });
 check("after deleting the copy, the rerun builds", layout(hand).status === 0 && existsSync(join(hand, "Makefile")));
+// A hand copy with every placeholder filled in, as a run would, and the skill folder renamed:
+// still the template, so still safe to delete.
+const fill = (dir, values) => {
+  for (const f of readdirSync(dir, { recursive: true })) {
+    const p = join(dir, f);
+    const t = text(p);
+    if (t) writeFileSync(p, Object.entries(values).reduce((acc, [k, v]) => acc.replaceAll(k, v), t));
+  }
+};
+const placeholders = { __SKILL_NAME__: "hand-replaced", __SKILL_TITLE__: "Hand Replaced", __DOMAIN__: "replacing placeholders",
+  __AUTHOR__: "Someone, LLC", __OWNER__: "acme", __REPO__: "widgets" };
 const handReplaced = scaffold(join(built, "plugins", "hand-replaced"));
+fill(handReplaced, placeholders);
 renameSync(join(handReplaced, "skills", "__SKILL_NAME__"), join(handReplaced, "skills", "hand-replaced"));
-const handPj = join(handReplaced, ".claude-plugin", "plugin.json");
-writeFileSync(handPj, text(handPj).replaceAll("__SKILL_NAME__", "hand-replaced"));
 r = layout(handReplaced);
-check("a hand copy with its placeholders replaced and skill renamed is recognized too", r.status === 1 && r.stderr.includes("rm -rf plugins/hand-replaced"), r.stderr);
+check("a hand copy with its placeholders filled in and skill renamed still gets the delete advice",
+  r.status === 1 && r.stderr.includes("rm -rf plugins/hand-replaced"), r.stderr);
+// A hand copy with work written in it is never called safe to delete.
+const handWork = scaffold(join(built, "plugins", "hand-work"));
+fill(handWork, { ...placeholders, __SKILL_NAME__: "hand-work" });
+renameSync(join(handWork, "skills", "__SKILL_NAME__"), join(handWork, "skills", "hand-work"));
+writeFileSync(join(handWork, "docs", "GUIDE.md"),
+  "# Hand Work\n\n" + Array.from({ length: 449 }, (_, i) => `Line ${i + 1} of a guide someone wrote.`).join("\n") + "\n");
+const handWorkBefore = snapshot(handWork);
+r = layout(handWork);
+check("a hand copy with a written guide gets no delete advice, and says it holds work",
+  r.status === 1 && !/rm -rf|delete/i.test(r.stderr) && /work in them/.test(r.stderr) && snapshot(handWork) === handWorkBefore, r.stderr);
+r = layout(handWork, "--relayout");
+check("--relayout on it says the same, and changes nothing",
+  r.status === 1 && !/rm -rf|delete/i.test(r.stderr) && /work in them/.test(r.stderr) && snapshot(handWork) === handWorkBefore, r.stderr);
+for (const [what, file, change] of [
+  ["index.json edited", "index.json", (t) => t.replace("Replace me — first themed section", "Caching")],
+  ["the skill's SKILL.md edited", "skills/__SKILL_NAME__/SKILL.md", (t) => t + "\nA routing rule someone added.\n"],
+  ["a source index edited", "raw_outputs/sources/INDEX.md", (t) => t + "| `web` | `source-00` | `source-00.md` | https://web.dev | 3 | web.dev |\n"],
+  ["paragraphs written where a placeholder was", "docs/GUIDE.md",
+    (t) => t.replace("__DOMAIN__", "caching**.\n\nA paragraph someone wrote.\n\nAnother one, with **its own claims")],
+]) {
+  const dir = scaffold(join(built, "plugins", `hand-${what.replace(/\W+/g, "-")}`));
+  writeFileSync(join(dir, file), change(text(join(dir, file))));
+  r = layout(dir);
+  check(`a hand copy with ${what} gets no delete advice`, r.status === 1 && !/rm -rf/.test(r.stderr), r.stderr);
+}
 const empty = join(built, "plugins", "empty");
 mkdirSync(empty);
 check("a build into an empty folder goes ahead", layout(empty).status === 0 && existsSync(join(empty, "index.json")));

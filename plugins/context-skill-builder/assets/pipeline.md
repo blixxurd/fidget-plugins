@@ -41,9 +41,12 @@ node "${CLAUDE_PLUGIN_ROOT}/assets/monorepo-layout.mjs" <target-dir>
 ```
 
 - **It refuses** a folder that already holds anything, such as an existing plugin (ask for a
-  new name), and any target that isn't `<git root>/plugins/<name>/`. If the folder is a copy
-  of the template made by hand, it says so: delete that copy and rerun the script, rather
-  than pick a new name and leave the copy behind.
+  new name), and any target that isn't `<git root>/plugins/<name>/`. If the folder is an
+  untouched copy of the template made by hand (its files and text, placeholders aside, none
+  committed), it says so and gives the `rm -rf` line: when this run made that copy and wrote
+  nothing in it since, delete it and rerun, rather than pick a new name and leave it behind.
+  If the folder holds any other work, it says that instead: keep it and ask the user. Git
+  can't bring back work that was never committed.
 - **It lays out the folder:** removes `CLAUDE.md` (`claude plugin validate --strict` fails on
   one at a plugin root, and `AGENTS.md` carries the rules) and `.github/` (the monorepo's CI is
   at its root); points `plugin.json` `homepage` at the folder and `repository` at the

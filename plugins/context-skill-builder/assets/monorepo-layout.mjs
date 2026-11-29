@@ -8,8 +8,9 @@
 //
 // The first form copies the template into <git root>/plugins/<name>/, which must not exist
 // yet or be empty: it refuses (exit 1) a folder that holds anything, so a build never writes
-// over a plugin that is already there. When the folder is a copy of the template made by hand
-// (only the template's files, none tracked by git), the refusal says to delete it and rerun.
+// over a plugin that is already there. Only when the folder is an untouched copy of the
+// template made by hand (its files and text, placeholders aside, none tracked by git) does the
+// refusal say to delete it and rerun; with any other work in it, it says so and nothing more.
 // Then it lays the folder out:
 //   - removes CLAUDE.md (strict plugin validation fails on one at a plugin root; AGENTS.md
 //     carries the rules) and .github/ (the monorepo's CI is at its root);
@@ -87,25 +88,41 @@ if (join(realpathSync(near), relative(near, target)) !== join(realpathSync(root)
 const folder = `plugins/${name}`;
 const markerPath = join(target, ".context-skill");
 const laidOut = existsSync(markerPath) && readFileSync(markerPath, "utf8").includes(LAID_OUT);
-// A copy of the template made by hand before this script ran: the template's files and nothing
-// else (its skill folder may be renamed and its placeholders replaced), not laid out, and not
-// one file tracked by git. A plugin already in the monorepo is committed, so it never fits.
+// A copy of the template made by hand before this script ran, and nothing written since: the
+// template's files and no others, each still the template's text apart from placeholders filled
+// in (a __TOKEN__ may have become any one-line value) and the skill folder's name; not laid out,
+// and not one file tracked by git. Only such a folder is safe to delete, since git can't bring
+// back untracked work: a folder with the template's files but other contents is refused
+// without that advice, and a plugin already in the monorepo is committed, so it never fits.
 const filesIn = (dir, base = dir) =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
     e.name === ".DS_Store" ? [] : e.isDirectory() ? filesIn(join(dir, e.name), base) : [relative(base, join(dir, e.name))]
   );
-const shape = (dir) => filesIn(dir).map((f) => f.replace(/^skills\/[^/]+\//, "skills/*/")).sort().join("\n");
-const handCopy = () =>
-  existsSync(target) && !laidOut && !git(root, "ls-files", "--", folder) && shape(target) === shape(TEMPLATE);
-const deleteIt = `${folder}/ looks like a copy of the template made by hand (only the template's files, none tracked by git). ` +
-  `This script makes that copy itself: delete the folder (rm -rf ${folder}) and rerun it without --relayout.`;
+const generic = (f) => f.replace(/^skills\/[^/]+\//, "skills/*/");
+const shape = (dir) => filesIn(dir).map(generic).sort().join("\n");
+const asTemplate = (text) =>
+  new RegExp(`^${text.split(/__[A-Z_]+__/).map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("[^\\n]*?")}$`);
+const templateText = (dir) => {
+  const ours = new Map(filesIn(dir).map((f) => [generic(f), f]));
+  return filesIn(TEMPLATE).every((f) => {
+    const mine = ours.get(generic(f));
+    return mine !== undefined && asTemplate(readFileSync(join(TEMPLATE, f), "utf8")).test(readFileSync(join(dir, mine), "utf8"));
+  });
+};
+const untracked = () => !git(root, "ls-files", "--", folder);
+const templateShaped = () => existsSync(target) && !laidOut && untracked() && shape(target) === shape(TEMPLATE);
+const deleteIt = `${folder}/ is an untouched copy of the template made by hand (the template's files and text, placeholders aside, ` +
+  `none tracked by git). This script makes that copy itself: delete the folder (rm -rf ${folder}) and rerun it without --relayout.`;
+const keepIt = `${folder}/ holds the template's files, but with work in them that isn't the template, none of it committed, ` +
+  "and git can't bring that back once it's gone. Keep it: a build never writes over it, so pick a new name, or ask the user what to do with that work.";
+const refuseTemplateShaped = () => templateShaped() && die(1, templateText(target) ? deleteIt : keepIt);
 if (build && existsSync(target) && readdirSync(target).length) {
-  if (handCopy()) die(1, deleteIt);
+  refuseTemplateShaped();
   die(1, `${folder}/ already holds files, and a build never writes over them; pick a new name. ` +
     "To redo the layout of a folder this script laid out (a corrected owner or repo, a renamed folder), rerun with --relayout.");
 }
 if (args.includes("--relayout") && !laidOut) {
-  if (handCopy()) die(1, deleteIt);
+  refuseTemplateShaped();
   die(1, `${folder}/ was not laid out by this script, so --relayout leaves it alone`);
 }
 if (!build && !existsSync(manifestPath)) die(1, `${folder}/ has no .claude-plugin/plugin.json`);
