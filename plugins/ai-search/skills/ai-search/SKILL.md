@@ -96,8 +96,8 @@ When you do verify and the source has changed, prefer the live source and say so
 
 Fetch the same files from the public repo with WebFetch instead:
 
-- Manifest: `https://raw.githubusercontent.com/blixxurd/ai-search-best-practices/main/index.json`
-- Guide: `https://raw.githubusercontent.com/blixxurd/ai-search-best-practices/main/docs/GUIDE.md`
-- Samples: `https://raw.githubusercontent.com/blixxurd/ai-search-best-practices/main/code_samples/README.md`
-- Source index: `https://raw.githubusercontent.com/blixxurd/ai-search-best-practices/main/raw_outputs/sources/INDEX.md`
-- Claims ledger (heavy): `https://raw.githubusercontent.com/blixxurd/ai-search-best-practices/main/raw_outputs/claims/verified-claims.json`
+- Manifest: `https://raw.githubusercontent.com/blixxurd/fidget-plugins/main/plugins/ai-search/index.json`
+- Guide: `https://raw.githubusercontent.com/blixxurd/fidget-plugins/main/plugins/ai-search/docs/GUIDE.md`
+- Samples: `https://raw.githubusercontent.com/blixxurd/fidget-plugins/main/plugins/ai-search/code_samples/README.md`
+- Source index: `https://raw.githubusercontent.com/blixxurd/fidget-plugins/main/plugins/ai-search/raw_outputs/sources/INDEX.md`
+- Claims ledger (heavy): `https://raw.githubusercontent.com/blixxurd/fidget-plugins/main/plugins/ai-search/raw_outputs/claims/verified-claims.json`

@@ -1,9 +1,10 @@
 # AGENTS.md
 
-Orientation for AI agents and humans working in this repository. (Durable rules live here,
-not in chat preamble, so they survive context compaction.)
+Orientation for AI agents and humans working on this plugin, the `plugins/ai-search/` folder of
+`blixxurd/fidget-plugins`. (Durable rules live here, not in chat preamble, so they survive context
+compaction.)
 
-## What this repo is
+## What this plugin is
 
 A cited, fact-checked **reference** on how AI crawlers, AI search features and AI assistants find,
 use and cite websites, and how a site controls that. It is documentation plus config, markup and
@@ -48,7 +49,10 @@ Current contents (see `counts` in `index.json`): **7 sections**, **178 surviving
 - **Name no person, email address or machine** in any file; where an author is needed it is
   "Fidget Softworks, LLC".
 
-## Verifying
+## Checking, committing, releasing
+
+`make check` in this folder, or `make check P=ai-search` from the repo root, runs both validators
+offline; the commit gate and CI run the same.
 
 ```bash
 node scripts/validate-index.mjs        # anchors, line ranges, sample/source links — exit 0
@@ -56,4 +60,5 @@ node scripts/validate-index.mjs --fix  # regenerate stale section line ranges
 node scripts/validate-samples.mjs      # structural + offline unit checks on code_samples/ — exit 0
 ```
 
-CI (`.github/workflows/validate.yml`) runs both validators on every push and PR.
+Commit subjects read `type(ai-search): subject`. Release by the "Releasing a plugin" rule in the
+repo root's `CLAUDE.md`.
