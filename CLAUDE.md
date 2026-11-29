@@ -26,6 +26,7 @@ A folder is named for its catalog entry on fidget.io, and its `plugin.json` name
 2. A finished change ends in a commit through the gate, and the gate stays green. Fix what it flags; never change, skip or delete a check to get past it.
 3. A folder stands alone: nothing in it refers to a file in another folder or at the repo root, so it still works when copied out on its own, which is what installing it does.
 4. Docs stay true: a folder's `README.md` and `AGENTS.md` change with its behavior.
+5. Don't use `git stash`. Every worktree of this repo shares one stash, so agents working in parallel take each other's. To commit part of your changes, stage the paths you mean; to set a file aside, copy it.
 
 ## Releasing a plugin
 

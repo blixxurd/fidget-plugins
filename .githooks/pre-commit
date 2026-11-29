@@ -9,7 +9,7 @@ left=$(git diff --name-only; git ls-files --others --exclude-standard)
 if [ -n "$left" ]; then
   echo 'pre-commit: refused. The checks run on the files on disk, and these are not what this commit holds:' >&2
   printf '%s\n' "$left" | sed 's/^/  /' >&2
-  echo 'Add them to the commit, ignore them, or set them aside first: git stash push --include-untracked -- <files>' >&2
+  echo 'Add them to the commit, ignore them, or copy them aside first. Not git stash: every worktree of this repo shares one stash.' >&2
   exit 1
 fi
 which=$(git diff --cached --name-only | sh scripts/plugins-touched.sh)
