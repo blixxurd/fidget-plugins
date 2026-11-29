@@ -200,6 +200,9 @@ the template's `REPLACE-WITH-…` slots in it:
   for no sources, and the skill goes unused.
 - **Describe kinds of question, not the prompts you test with.** Frontmatter fitted to test
   prompts fires on those and little else.
+- **Tie each kind to the domain.** "What a status code does" also catches a REST API
+  question; "what a status code does in Google Search" doesn't. A kind that could belong to
+  any field routes questions from that field to this reference.
 - **Stay well under the cap.** Claude Code appends `when_to_use` to `description` in the
   skill listing and cuts the two at 1,536 characters together; aim for about 1,200 or fewer.
 

@@ -21,7 +21,7 @@ Run this before calling a generated context-skill done.
 
 ## Packaging (as a Claude Code plugin)
 - [ ] `.claude-plugin/plugin.json` has the right `name`/`description`/`keywords`.
-- [ ] `skills/<name>/SKILL.md`: `description` says what the reference covers; `when_to_use` covers any question in the domain, short factual ones included, names kinds of question rather than test prompts, and says to cite the sources unasked; the two together are well under 1,536 characters; no `REPLACE-WITH-…` slot is left; the body routes via the manifest.
+- [ ] `skills/<name>/SKILL.md`: `description` says what the reference covers; `when_to_use` covers any question in the domain, short factual ones included, names kinds of question tied to the domain rather than test prompts, and says to cite the sources unasked; the two together are well under 1,536 characters; no `REPLACE-WITH-…` slot is left; the body routes via the manifest.
 - [ ] The skill uses `${CLAUDE_PLUGIN_ROOT}` for bundled paths and has a WebFetch fallback to the public repo.
 - [ ] `.context-skill` marker present (opts the repo into the validator Stop hook).
 - [ ] In a monorepo build: no `CLAUDE.md` or `.github/`, `homepage` points at the folder and `repository` at the monorepo, and `make check` and the monorepo's own checks pass.
