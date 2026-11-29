@@ -51,6 +51,20 @@ for (const f of jsonFiles(PLUGIN)) {
   check(`${f.slice(PLUGIN.length + 1)} parses as JSON`, !problem, problem);
 }
 
+// ---- what people are told to type -------------------------------------------------------
+// A plugin's command runs only under its full name, /context-skill-builder:new-context-skill;
+// the bare name reaches the model as plain text. No file may tell anyone to type the bare one.
+// (The pattern is built in pieces so this file doesn't match it.)
+const bareCommand = new RegExp("(?<![\\w:./-])/" + "new-context-skill\\b");
+const textFiles = (dir) =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.name === "node_modules" ? [] : e.isDirectory() ? textFiles(join(dir, e.name)) : /\.(md|mjs|json|txt)$/.test(e.name) ? [join(dir, e.name)] : []
+  );
+const bareAt = textFiles(PLUGIN).flatMap((f) =>
+  readFileSync(f, "utf8").split("\n").flatMap((l, i) => (bareCommand.test(l) ? [`${f.slice(PLUGIN.length + 1)}:${i + 1}`] : []))
+);
+check("no file tells people to type the command's bare name", bareAt.length === 0, bareAt.join(" "));
+
 // ---- the template's index.json matches the schema --------------------------------------
 // Only the keywords index.schema.json uses. Any other keyword throws, so a schema change this
 // check doesn't understand fails it instead of passing unchecked.
@@ -97,6 +111,16 @@ for (const [name, breakIt] of Object.entries(broken)) {
   breakIt(m);
   check(`the schema check refuses ${name}`, errorsOf(m).length > 0);
 }
+
+// ---- the template's routing skill has the frontmatter that makes it fire -----------------
+// description says what the reference covers; when_to_use says to use it for any question in
+// the domain. Claude Code cuts the two at 1,536 characters together.
+const frontmatter = readFileSync(join(TEMPLATE, "skills", "__SKILL_NAME__", "SKILL.md"), "utf8").split("\n---")[0];
+const field = (k) => (frontmatter.match(new RegExp(`^${k}: >-\\n((?:  .*\\n?)+)`, "m"))?.[1] ?? "").split("\n").map((l) => l.trim()).filter(Boolean).join(" ");
+check("the template's routing skill has a description and a when_to_use", field("description") !== "" && field("when_to_use") !== "",
+  frontmatter);
+check("the template's description and when_to_use together stay under 1,536 characters",
+  (field("description") + field("when_to_use")).length < 1536);
 
 // ---- the template is born-green, and its validator catches drift -----------------------
 const validate = (dir, ...args) => node([join(dir, "scripts", "validate-index.mjs"), ...args], { cwd: dir });
@@ -273,9 +297,63 @@ writeJson(join(existing, ".claude-plugin", "plugin.json"), { name: "existing", v
 run("git", ["add", "plugins/existing"], built);
 const existingBefore = snapshot(existing);
 r = layout(existing);
-check("a build over a folder that holds a plugin is refused, unchanged", r.status === 1 && snapshot(existing) === existingBefore, r.stderr);
+check("a build over a folder that holds a plugin is refused, unchanged, and never told to delete it",
+  r.status === 1 && snapshot(existing) === existingBefore && !/rm -rf/.test(r.stderr), r.stderr);
 r = layout(existing, "--relayout");
-check("--relayout refuses a folder this script didn't lay out, unchanged", r.status === 1 && snapshot(existing) === existingBefore, r.stderr);
+check("--relayout refuses a folder this script didn't lay out, unchanged", r.status === 1 && snapshot(existing) === existingBefore && !/rm -rf/.test(r.stderr), r.stderr);
+// A copy of the template made by hand before the script ran: both refusals say to delete it
+// and rerun, and after that the build goes ahead.
+const hand = scaffold(join(built, "plugins", "hand"));
+const handBefore = snapshot(hand);
+r = layout(hand);
+check("a build over a hand copy of the template says to delete it and rerun, unchanged",
+  r.status === 1 && r.stderr.includes("rm -rf plugins/hand") && snapshot(hand) === handBefore, r.stderr);
+r = layout(hand, "--relayout");
+check("--relayout on a hand copy says the same", r.status === 1 && r.stderr.includes("rm -rf plugins/hand"), r.stderr);
+rmSync(hand, { recursive: true });
+check("after deleting the copy, the rerun builds", layout(hand).status === 0 && existsSync(join(hand, "Makefile")));
+// A hand copy with every placeholder filled in, as a run would, and the skill folder renamed:
+// still the template, so still safe to delete.
+const fill = (dir, values) => {
+  for (const f of readdirSync(dir, { recursive: true })) {
+    const p = join(dir, f);
+    const t = text(p);
+    if (t) writeFileSync(p, Object.entries(values).reduce((acc, [k, v]) => acc.replaceAll(k, v), t));
+  }
+};
+const placeholders = { __SKILL_NAME__: "hand-replaced", __SKILL_TITLE__: "Hand Replaced", __DOMAIN__: "replacing placeholders",
+  __AUTHOR__: "Someone, LLC", __OWNER__: "acme", __REPO__: "widgets" };
+const handReplaced = scaffold(join(built, "plugins", "hand-replaced"));
+fill(handReplaced, placeholders);
+renameSync(join(handReplaced, "skills", "__SKILL_NAME__"), join(handReplaced, "skills", "hand-replaced"));
+r = layout(handReplaced);
+check("a hand copy with its placeholders filled in and skill renamed still gets the delete advice",
+  r.status === 1 && r.stderr.includes("rm -rf plugins/hand-replaced"), r.stderr);
+// A hand copy with work written in it is never called safe to delete.
+const handWork = scaffold(join(built, "plugins", "hand-work"));
+fill(handWork, { ...placeholders, __SKILL_NAME__: "hand-work" });
+renameSync(join(handWork, "skills", "__SKILL_NAME__"), join(handWork, "skills", "hand-work"));
+writeFileSync(join(handWork, "docs", "GUIDE.md"),
+  "# Hand Work\n\n" + Array.from({ length: 449 }, (_, i) => `Line ${i + 1} of a guide someone wrote.`).join("\n") + "\n");
+const handWorkBefore = snapshot(handWork);
+r = layout(handWork);
+check("a hand copy with a written guide gets no delete advice, and says it holds work",
+  r.status === 1 && !/rm -rf|delete/i.test(r.stderr) && /work in them/.test(r.stderr) && snapshot(handWork) === handWorkBefore, r.stderr);
+r = layout(handWork, "--relayout");
+check("--relayout on it says the same, and changes nothing",
+  r.status === 1 && !/rm -rf|delete/i.test(r.stderr) && /work in them/.test(r.stderr) && snapshot(handWork) === handWorkBefore, r.stderr);
+for (const [what, file, change] of [
+  ["index.json edited", "index.json", (t) => t.replace("Replace me — first themed section", "Caching")],
+  ["the skill's SKILL.md edited", "skills/__SKILL_NAME__/SKILL.md", (t) => t + "\nA routing rule someone added.\n"],
+  ["a source index edited", "raw_outputs/sources/INDEX.md", (t) => t + "| `web` | `source-00` | `source-00.md` | https://web.dev | 3 | web.dev |\n"],
+  ["paragraphs written where a placeholder was", "docs/GUIDE.md",
+    (t) => t.replace("__DOMAIN__", "caching**.\n\nA paragraph someone wrote.\n\nAnother one, with **its own claims")],
+]) {
+  const dir = scaffold(join(built, "plugins", `hand-${what.replace(/\W+/g, "-")}`));
+  writeFileSync(join(dir, file), change(text(join(dir, file))));
+  r = layout(dir);
+  check(`a hand copy with ${what} gets no delete advice`, r.status === 1 && !/rm -rf/.test(r.stderr), r.stderr);
+}
 const empty = join(built, "plugins", "empty");
 mkdirSync(empty);
 check("a build into an empty folder goes ahead", layout(empty).status === 0 && existsSync(join(empty, "index.json")));
@@ -310,6 +388,74 @@ writeFileSync(skillPath, text(skillPath) + "\nUpstream: `https://raw.githubuserc
 layout(renamed, "--relayout");
 check("--relayout leaves a raw link to another repo's file alone",
   text(skillPath).includes("https://raw.githubusercontent.com/other/project/main/spec/rules.md"));
+
+// AGENTS.md: a relayout rewrites only the note, never what the run wrote after it, and a note
+// in 0.3.0's unmarked form is recognized and marked.
+const appended = "\n### Sections\n\n- s0: the first theme\n\nA paragraph the run added.\n\n# Appendix\n\nMore text.\n";
+const notes = firstBuild("git@github.com:acme/widgets.git", "notes");
+const notesAgents = join(notes, "AGENTS.md");
+writeFileSync(notesAgents, text(notesAgents) + appended);
+r = layout(notes, "--relayout", "--owner", "neworg", "--repo", "newrepo");
+const notesText = text(notesAgents);
+check("--relayout keeps text added after the AGENTS.md note", r.status === 0 && notesText.endsWith(appended), notesText);
+check("--relayout updates the note itself",
+  notesText.includes("`plugins/notes/` of `neworg/newrepo`") && !notesText.includes("acme/widgets") && notesText.split("## In the monorepo").length === 2, notesText);
+const legacyNote = "## In the monorepo\n\nThis reference is the folder `plugins/notes/` of `acme/widgets`. `make check` here runs\n" +
+  "its validators. The repo root's own rules cover commits, releases and anything else a\nfolder there needs.\n";
+writeFileSync(notesAgents, "# AGENTS.md\n\nIntro.\n\n" + legacyNote + appended);
+r = layout(notes, "--relayout", "--owner", "neworg", "--repo", "newrepo");
+const legacyText = text(notesAgents);
+check("a 0.3.0 note without markers is replaced and marked, the text after it kept",
+  r.status === 0 && legacyText.startsWith("# AGENTS.md\n\nIntro.\n\n<!-- monorepo-layout:begin") && legacyText.endsWith(appended) &&
+  legacyText.includes("of `neworg/newrepo`") && !legacyText.includes("acme/widgets"), legacyText);
+const handEdited = "# AGENTS.md\n\n## In the monorepo\n\nRewritten by hand.\n" + appended;
+writeFileSync(notesAgents, handEdited);
+r = layout(notes, "--relayout");
+check("a note edited by hand is left alone, with a warning", r.status === 0 && text(notesAgents) === handEdited && /edited by hand/.test(r.stdout), r.stdout);
+
+// Fallback URLs: a relayout rewrites every URL under the prefix it owns, however the text
+// around it ends, and no other raw link, even one whose file name exists here.
+const urls = firstBuild("git@github.com:acme/widgets.git", "urls");
+const urlsSkill = join(urls, "skills", "__SKILL_NAME__", "SKILL.md");
+const own = "https://raw.githubusercontent.com/acme/widgets/main/plugins/urls/";
+const foreign = "https://raw.githubusercontent.com/anthropics/claude-code/main/README.md";
+const forms = [
+  `See ${own}index.json.`, `**${own}docs/GUIDE.md**`, `"${own}llms.txt"`, `[guide](${own}docs/GUIDE.md)`, `<${own}README.md>`,
+  `Upstream readme: ${foreign}`,
+];
+writeFileSync(urlsSkill, text(urlsSkill) + "\n" + forms.join("\n") + "\n");
+r = layout(urls, "--relayout", "--owner", "neworg", "--repo", "newrepo");
+const urlsText = text(urlsSkill);
+const moved = "https://raw.githubusercontent.com/neworg/newrepo/main/plugins/urls/";
+check("--relayout moves owned URLs ending in a full stop, bold, quotes, a link or angle brackets",
+  r.status === 0 && !urlsText.includes("acme/widgets") &&
+  [`See ${moved}index.json.`, `**${moved}docs/GUIDE.md**`, `"${moved}llms.txt"`, `[guide](${moved}docs/GUIDE.md)`, `<${moved}README.md>`].every((f) => urlsText.includes(f)),
+  urlsText.match(/https:\/\/raw\S+/g)?.join("\n"));
+check("--relayout leaves another repo's raw link alone, even when its file name exists here", urlsText.includes(`Upstream readme: ${foreign}`));
+const slashed = firstBuild("git@github.com:acme/widgets.git", "slashed", "--branch", "release/v1");
+r = layout(slashed, "--relayout", "--owner", "neworg", "--repo", "newrepo", "--branch", "release/v1");
+const slashedFresh = firstBuild("git@github.com:acme/widgets.git", "slashed", "--owner", "neworg", "--repo", "newrepo", "--branch", "release/v1");
+const slashedSkill = text(join(slashed, "skills", "__SKILL_NAME__", "SKILL.md"));
+check("after a build on a branch with a slash, a relayout to a new owner moves every URL",
+  r.status === 0 && !slashedSkill.includes("acme/widgets") && slashedSkill.includes("neworg/newrepo/release/v1/plugins/slashed/index.json") &&
+  snapshot(slashed) === snapshot(slashedFresh), slashedSkill.match(/https:\/\/raw\S+/g)?.join("\n"));
+// A folder laid out by 0.3.0 has no record of its prefix: the homepage it wrote stands in.
+const old030 = firstBuild("git@github.com:acme/widgets.git", "old030");
+const old030Marker = join(old030, ".context-skill");
+writeFileSync(old030Marker, text(old030Marker).split("\n").filter((l) => !l.startsWith("Last layout's")).join("\n"));
+r = layout(old030, "--relayout", "--owner", "neworg", "--repo", "newrepo");
+const old030Skill = text(join(old030, "skills", "__SKILL_NAME__", "SKILL.md"));
+check("a 0.3.0 folder with no recorded prefix is relaid out from its homepage",
+  r.status === 0 && !old030Skill.includes("acme/widgets") && old030Skill.includes("neworg/newrepo/main/plugins/old030/") &&
+  text(old030Marker).includes("Last layout's fallback URLs: https://raw.githubusercontent.com/neworg/newrepo/main/plugins/old030/"));
+// The record wins over a homepage changed by hand.
+const docsSite = firstBuild("git@github.com:acme/widgets.git", "docs-site");
+const docsPj = join(docsSite, ".claude-plugin", "plugin.json");
+writeFileSync(docsPj, text(docsPj).replace(/"homepage": "[^"]*"/, '"homepage": "https://docs.example/ref"'));
+r = layout(docsSite, "--relayout", "--owner", "neworg", "--repo", "newrepo");
+const docsSkill = text(join(docsSite, "skills", "__SKILL_NAME__", "SKILL.md"));
+check("with the homepage changed by hand, the recorded prefix still moves the URLs",
+  r.status === 0 && !docsSkill.includes("acme/widgets") && docsSkill.includes("neworg/newrepo/main/plugins/docs-site/"));
 
 r = layout(ref, "--entry");
 check("--entry refuses while placeholders remain", r.status !== 0 && /placeholder/.test(r.stderr));

@@ -28,7 +28,7 @@ trust. No other research skill is needed.
 
 - **`skills/bootstrap-context-skill/`** — the skill that fires when you want to research a
   topic and package it as a context skill, and routes through the pipeline.
-- **`commands/new-context-skill.md`** — `/new-context-skill <name> [dir] [themes...]`
+- **`commands/new-context-skill.md`** — `/context-skill-builder:new-context-skill <name> [dir] [themes...]`
   to kick off a run.
 - **`hooks/`** — a **self-gating** Stop hook that runs the manifest validator only inside
   generated context-skill repos, marked by a `.context-skill` file at the session's working
@@ -60,7 +60,7 @@ In Claude Code:
 ## Usage
 
 ```
-/new-context-skill <skill-name> [target-dir] [themes...]
+/context-skill-builder:new-context-skill <skill-name> [target-dir] [themes...]
 ```
 
 or just tell Claude "research X and package it as a context skill" with the

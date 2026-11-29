@@ -28,48 +28,32 @@ fill a gap — an unsourced claim shouldn't ship.
 ## Step 1 — Scaffold
 
 The target must be a new or empty folder: a build never writes over files already there.
-Copy the template skeleton into it, only if it is empty:
-
-```bash
-mkdir -p <target-dir> && [ -z "$(ls -A <target-dir>)" ] && cp -R "${CLAUDE_PLUGIN_ROOT}/assets/template/." <target-dir>/
-```
-
-If the emptiness test fails, the target holds files: stop and ask for a new one rather than
-copy over it, which would replace what is there. (A monorepo build copies with the layout
-script instead; see below.)
-
-Then replace these placeholder tokens across the copied files (name is kebab-case):
-
-| token              | meaning                                  | example                       |
-|--------------------|------------------------------------------|-------------------------------|
-| `__SKILL_NAME__`   | skill / plugin name (kebab-case)         | `react-perf`                  |
-| `__SKILL_TITLE__`  | human title                              | `React Performance`           |
-| `__DOMAIN__`       | one-line description of the subject      | `optimizing React render cost`|
-| `__AUTHOR__`       | author name                              | `Fidget Softworks LLC`        |
-| `__OWNER__`/`__REPO__` | GitHub owner/repo for the skill's fetch fallback | `your-handle` / `react-perf` |
-
-Rename `skills/__SKILL_NAME__/` to the real name. (The guide stays `docs/GUIDE.md` unless
-you also update `index.json`'s `guide` field and the section anchors.) Keep the
-`.context-skill` marker — it opts the repo into the validator Stop hook.
+How the template gets in depends on the target, so pick the branch first.
 
 ### In a plugins monorepo
 
-When the target is `<git root>/plugins/<name>/` of a GitHub repo, don't copy by hand. The
-layout script copies the template into the new folder and lays it out; then replace the
-placeholders as above:
+When the target is `<git root>/plugins/<name>/` of a GitHub repo, don't copy the template
+yourself. The layout script copies it into the new folder and lays the folder out; then
+replace the placeholders (below):
 
 ```bash
 node "${CLAUDE_PLUGIN_ROOT}/assets/monorepo-layout.mjs" <target-dir>
 ```
 
 - **It refuses** a folder that already holds anything, such as an existing plugin (ask for a
-  new name), and any target that isn't `<git root>/plugins/<name>/`.
+  new name), and any target that isn't `<git root>/plugins/<name>/`. If the folder is an
+  untouched copy of the template made by hand (its files and text, placeholders aside, none
+  committed), it says so and gives the `rm -rf` line: when this run made that copy and wrote
+  nothing in it since, delete it and rerun, rather than pick a new name and leave it behind.
+  If the folder holds any other work, it says that instead: keep it and ask the user. Git
+  can't bring back work that was never committed.
 - **It lays out the folder:** removes `CLAUDE.md` (`claude plugin validate --strict` fails on
   one at a plugin root, and `AGENTS.md` carries the rules) and `.github/` (the monorepo's CI is
   at its root); points `plugin.json` `homepage` at the folder and `repository` at the
   monorepo; fills the skill's fallback URLs (`__OWNER__`/`__REPO__`) with the folder's raw
-  URLs; adds a `Makefile` whose `check` runs the validators; notes the folder in `AGENTS.md`;
-  copies the root's `LICENSE` in if it has one; and keeps the `.context-skill` marker.
+  URLs; adds a `Makefile` whose `check` runs the validators; notes the folder in `AGENTS.md`,
+  between two markers; copies the root's `LICENSE` in if it has one; and keeps the
+  `.context-skill` marker.
 - **The owner and repo** come from the first GitHub remote, `origin` first. With none it
   exits 2: ask the user for them and rerun with `--owner <owner> --repo <repo>`, always the
   two together.
@@ -79,10 +63,41 @@ node "${CLAUDE_PLUGIN_ROOT}/assets/monorepo-layout.mjs" <target-dir>
 - **To redo a layout** it made, after a wrong owner or repo, a wrong branch or a renamed
   folder, run it again with `--relayout` and the corrected flags. That copies nothing,
   refuses a folder it didn't lay out, and leaves the URLs and the `AGENTS.md` note as a first
-  build with those flags would. After a rename, change `plugin.json`'s `name` to match by hand.
+  build with those flags would. It moves only the fallback URLs under the prefix it wrote,
+  which `.context-skill` records, so other raw links in the skill stay as they are. After a
+  rename, change `plugin.json`'s `name` to match by hand.
 
 The monorepo's own rules (its root `CLAUDE.md` or `AGENTS.md`) still apply to the folder:
 follow them for anything else it needs, such as install lines in the README.
+
+### Standalone (any other target)
+
+Copy the template skeleton into the target, only if it is empty:
+
+```bash
+mkdir -p <target-dir> && [ -z "$(ls -A <target-dir>)" ] && cp -R "${CLAUDE_PLUGIN_ROOT}/assets/template/." <target-dir>/
+```
+
+If the emptiness test fails, the target holds files: stop and ask for a new one rather than
+copy over it, which would replace what is there.
+
+### Placeholders
+
+Then, either way, replace these placeholder tokens across the copied files (name is
+kebab-case):
+
+| token              | meaning                                  | example                       |
+|--------------------|------------------------------------------|-------------------------------|
+| `__SKILL_NAME__`   | skill / plugin name (kebab-case)         | `react-perf`                  |
+| `__SKILL_TITLE__`  | human title                              | `React Performance`           |
+| `__DOMAIN__`       | one-line description of the subject      | `optimizing React render cost`|
+| `__AUTHOR__`       | author name                              | `Fidget Softworks LLC`        |
+| `__OWNER__`/`__REPO__` | GitHub owner/repo for the skill's fetch fallback | `your-handle` / `react-perf` |
+
+In a monorepo build the layout has already filled `__OWNER__`/`__REPO__`. Rename
+`skills/__SKILL_NAME__/` to the real name. (The guide stays `docs/GUIDE.md` unless
+you also update `index.json`'s `guide` field and the section anchors.) Keep the
+`.context-skill` marker — it opts the repo into the validator Stop hook.
 
 ## Step 2 — Research and fact-check each theme
 
@@ -171,11 +186,28 @@ comment** (thesis, key levers, sources). Pin versions. **State the exact verific
 
 ## Step 7 — Author the routing skill
 
-Edit `skills/<name>/SKILL.md` so its `description` triggers on the domain, and its body
-routes: **read `index.json` → read only the matched section's `lines` range → open its
+Edit `skills/<name>/SKILL.md`. Its frontmatter decides when Claude uses the reference; fill
+the template's `REPLACE-WITH-…` slots in it:
+
+- **`description`** says what the reference covers: the subjects of its sections, with the
+  key terms, tools and standards in them.
+- **`when_to_use`** says to use it for **any** question in the domain, including a short
+  factual one that seems easy to answer from memory, naming the kinds of question (what a
+  term or rule means, a number or threshold, which option fits, what the authority
+  documents); then the tasks (writing, reviewing, auditing…); then to answer from the
+  reference and cite its sources even when no one asks. A "Use when writing…" list of tasks,
+  or a conditional like "whenever an answer should cite X", misses a short question that asks
+  for no sources, and the skill goes unused.
+- **Describe kinds of question, not the prompts you test with.** Frontmatter fitted to test
+  prompts fires on those and little else.
+- **Stay well under the cap.** Claude Code appends `when_to_use` to `description` in the
+  skill listing and cuts the two at 1,536 characters together; aim for about 1,200 or fewer.
+
+Its body routes: **read `index.json` → read only the matched section's `lines` range → open its
 sample/source → load the claims ledger only if provenance is in question.** Fill in the
 WebFetch fallback URLs (`__OWNER__`/`__REPO__`); in a monorepo build the layout script
-already did.
+already did, and a `--relayout` moves only URLs under the prefix it wrote, so keep that
+prefix for any fallback URL you add.
 
 ## Step 8 — Emit the manifest, then validate
 
@@ -194,6 +226,8 @@ Fix every error (warnings are advisory). The repo isn't done until the validator
 
 Run the adoption **checklist** (`${CLAUDE_PLUGIN_ROOT}/assets/checklist.md`). Update
 `llms.txt`, `README.md`, and `AGENTS.md` so the redundant entry points match the manifest.
+In a monorepo build, keep your own `AGENTS.md` text outside the layout's note markers: a
+`--relayout` rewrites what is between them.
 Then hand it over:
 
 - **Standalone:** optionally `git init` and add CI (the validator + any sample type-check),

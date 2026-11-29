@@ -1,9 +1,15 @@
 ---
 name: __SKILL_NAME__
 description: >-
-  __DOMAIN__ — REPLACE with the concrete triggers for this reference: the tasks, terms,
-  and decisions where Claude should consult it. Use when writing, debugging, or reviewing
-  work in this domain. Be specific; the description is what makes the skill fire.
+  Cited, primary-source guidance on __DOMAIN__: REPLACE-WITH-WHAT-THE-REFERENCE-COVERS (the
+  subjects of its sections, with the key terms, tools, standards and decisions in each).
+when_to_use: >-
+  Use for any question about __DOMAIN__, including a short factual one that seems easy to answer
+  from memory: REPLACE-WITH-THE-KINDS-OF-QUESTION (what a term or rule means, what a number or
+  threshold is, which option fits, what the authority documents). Also use when
+  REPLACE-WITH-THE-TASKS (writing, reviewing, auditing or debugging work in this domain). Answer
+  from this reference and cite REPLACE-WITH-THE-PRIMARY-SOURCES, not memory, even when no one
+  asks for sources.
 ---
 
 # __SKILL_TITLE__ — cited reference

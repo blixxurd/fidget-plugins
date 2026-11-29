@@ -40,12 +40,13 @@ scaffold  →  research + 3-vote check  →  materialize evidence  →  enrich s
 template     (per theme, subagents)      report → raw_outputs/    WebFetch text     guide + samples   index.json, green
 ```
 
-1. **Scaffold.** Copy `${CLAUDE_PLUGIN_ROOT}/assets/template/` into the target repo, a new or
-   empty folder (never copy over files already there), and replace the placeholder tokens
-   (`__SKILL_NAME__`, `__DOMAIN__`, …; list in the pipeline doc). The template is born-green
-   (passes the validator out of the box). For a target of `plugins/<name>/` at a git repo's
-   root (a monorepo build), `${CLAUDE_PLUGIN_ROOT}/assets/monorepo-layout.mjs` does the copy
-   instead and lays the folder out; pipeline step 1 has the details.
+1. **Scaffold** into a new or empty folder (never copy over files already there). For a
+   target of `plugins/<name>/` at a git repo's root (a monorepo build), don't copy the
+   template yourself: run `${CLAUDE_PLUGIN_ROOT}/assets/monorepo-layout.mjs <target>`, which
+   copies it and lays the folder out. Otherwise copy `${CLAUDE_PLUGIN_ROOT}/assets/template/`
+   into the target. Then replace the placeholder tokens (`__SKILL_NAME__`, `__DOMAIN__`, …;
+   list in the pipeline doc). The template is born-green (passes the validator out of the
+   box). Pipeline step 1 has the details.
 
 2. **Research and check each theme.** Decide the **themes** the skill should cover (each
    becomes a guide section); if the topic is underspecified, ask 2–3 scoping questions
@@ -80,9 +81,12 @@ template     (per theme, subagents)      report → raw_outputs/    WebFetch tex
 6. **Code samples (optional, preferred).** One runnable, dense-header, version-pinned sample
    per theme under `code_samples/`. State the exact verification level.
 
-7. **Author the routing skill.** Edit `skills/<name>/SKILL.md` in the target so it triggers
-   on the domain and routes: read `index.json` → read just the matched section's line range →
-   open its sample/source → claims ledger only if provenance is in question.
+7. **Author the routing skill.** Edit `skills/<name>/SKILL.md` in the target: its
+   `description` says what the reference covers, and its `when_to_use` makes it fire on any
+   question in the domain, short factual ones included, and says to cite the sources unasked
+   (pipeline step 7 has the rules). Its body routes: read `index.json` → read just the
+   matched section's line range → open its sample/source → claims ledger only if provenance
+   is in question.
 
 8. **Emit + validate the manifest.** Write `index.json` (paste in the mapper's `sources[]`,
    add `sections[]` with the anchors and the keys each cites), then
@@ -114,7 +118,7 @@ ship an unsourced claim.
 
 ## Kickoff
 
-The `/new-context-skill <name>` command (in `commands/`) sets up a run. If invoked without
-it, ask for: the **domain/topic**, the **themes** to cover, and the **target directory**
-(`plugins/<name>/` at a git repo's root makes it a monorepo build).
+The `/context-skill-builder:new-context-skill <name>` command (in `commands/`) sets up a
+run. If invoked without it, ask for: the **domain/topic**, the **themes** to cover, and the
+**target directory** (`plugins/<name>/` at a git repo's root makes it a monorepo build).
 Then start at step 1.

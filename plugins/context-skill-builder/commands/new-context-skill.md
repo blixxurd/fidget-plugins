@@ -16,13 +16,20 @@ researching, confirm (ask only for whatever wasn't supplied above):
    reference becomes one folder of that plugins monorepo instead of a repo of its own.
 
 Then:
-- Copy `${CLAUDE_PLUGIN_ROOT}/assets/template/` into the target and replace placeholders.
-  The target must be new or empty: if it holds files, stop and ask for another rather than
-  copy over it (pipeline step 1 has the guarded copy). In a monorepo build,
-  `node ${CLAUDE_PLUGIN_ROOT}/assets/monorepo-layout.mjs <target>` does the copy instead and
-  lays the folder out, and refuses a folder that holds files. If it exits 2, ask the user for
-  the GitHub owner and repo and rerun it with `--owner` and `--repo`. If it says it assumed
-  `main` and that isn't the default branch, rerun it with `--relayout --branch <branch>`.
+- Scaffold the target, a new or empty folder (pipeline step 1), the monorepo branch first:
+  - **Monorepo build:** don't copy the template yourself. Run
+    `node ${CLAUDE_PLUGIN_ROOT}/assets/monorepo-layout.mjs <target>`, which copies it and lays
+    the folder out, and refuses a folder that holds files. Delete a folder only when it says
+    the folder is an untouched copy of the template and this run made that copy, with nothing
+    written in it since; then rerun. If it says the folder holds work, keep it and ask the
+    user. If it exits 2, ask the user for the GitHub owner and repo and rerun it with
+    `--owner` and `--repo`. If it says it assumed `main` and that isn't the default branch,
+    rerun it with `--relayout --branch <branch>`.
+  - **Standalone:** copy `${CLAUDE_PLUGIN_ROOT}/assets/template/` into the target with
+    pipeline step 1's guarded copy; if the target holds files, stop and ask for another
+    rather than copy over it.
+
+  Then replace the placeholders.
 - For each theme, in parallel: a researcher subagent briefed by
   `${CLAUDE_PLUGIN_ROOT}/assets/research/researcher.md`, then three independent skeptic
   subagents briefed by `${CLAUDE_PLUGIN_ROOT}/assets/research/skeptic.md`, then
