@@ -39,5 +39,7 @@ lot of tokens. Ask before starting one.
 
 ## Commits and releases
 
-Commit subjects read `type(context-skill-builder): subject`. Releases follow the rule in the
-repo root's `CLAUDE.md`; don't raise `version` as part of a change.
+The repo's commit gate and CI run `make check` on this folder. Commit subjects read
+`type(context-skill-builder): subject`. Release by the repo's rule:
+[Releasing a plugin](https://github.com/blixxurd/fidget-plugins/blob/main/CLAUDE.md#releasing-a-plugin).
+Don't raise `version` as part of a change.
