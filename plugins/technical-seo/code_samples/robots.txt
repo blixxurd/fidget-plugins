@@ -1,0 +1,31 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Sample: robots.txt — crawl control (NOT index control)
+# Guide section: #s0 (Crawling & indexing)
+# Thesis: robots.txt manages crawler traffic; it does NOT keep pages out of the
+#         index. A disallowed URL can still be indexed via inbound links. Use it
+#         to stop wasteful crawling (facets, sorts, search results), and use
+#         `noindex` (on a CRAWLABLE page) to actually de-index.
+# Sources (verified 2026-07):
+#   [developers-google3]  https://developers.google.com/search/docs/crawling-indexing/robots/intro
+#   [developers-google21] https://developers.google.com/search/docs/crawling-indexing/crawling-managing-faceted-navigation
+#   [developers-google]   https://developers.google.com/search/docs/crawling-indexing/large-site-managing-crawl-budget
+# Verification: syntax-illustrative; not fetched/tested against a live crawler.
+# FRESHNESS: re-check the sources above before relying on this if >12 months old.
+# ─────────────────────────────────────────────────────────────────────────────
+
+User-agent: *
+
+# Contain faceted navigation / infinite URL spaces (crawl-budget waste).
+# These are DISALLOW-to-stop-crawling, not a way to de-index — do not also expect
+# a noindex on these to be seen (the crawler won't fetch them).
+Disallow: /*?*sort=
+Disallow: /*?*filter=
+Disallow: /*?*sessionid=
+Disallow: /search
+Disallow: /*?*add-to-cart=
+
+# Do NOT disallow URLs you want de-indexed — a disallowed page can still be
+# indexed from inbound links. To remove from the index, leave it crawlable and
+# serve `noindex` (see canonical-and-noindex.html), or password-protect / remove it.
+
+Sitemap: https://www.example.com/sitemap.xml

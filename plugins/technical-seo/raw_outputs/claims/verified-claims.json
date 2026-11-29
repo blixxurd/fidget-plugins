@@ -1,0 +1,1906 @@
+{
+  "$comment": "Claims from deep-research, already 3-vote adversarially verified (survivors). dropped[] are claims the verification refuted, kept for transparency. Heavy artifact — load for claim-level provenance, not a quick read.",
+  "survivors": [
+    {
+      "id": "claim-000",
+      "text": "Crawl budget is a large-site concern only — roughly 1M+ unique pages changing weekly, or 10k+ pages changing daily (plus sites with many 'Discovered - currently not indexed' URLs); most smaller sites should not attempt to manage it. Budget is set by two factors: the crawl capacity limit (max parallel connections plus fetch delay, which rises with fast server responses and falls with slow responses or errors) and crawl demand (driven by perceived inventory, popularity, and staleness).",
+      "topic": "Crawling & Indexing",
+      "confidence": "high",
+      "sourceId": "source-00",
+      "sourceKey": "developers-google",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/large-site-managing-crawl-budget",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/large-site-managing-crawl-budget"
+      ],
+      "sourceQuote": "Google's crawl-budget guide states verbatim in 'Who should read this guide': 'Large sites (1 million+ unique pages) with content that changes moderately often (once a week)' and 'Medium or larger sites (10,000+ unique pages) with very rapidly changing content (daily),' calling these rough estimates. It defines crawl capacity limit as 'the maximum number of simultaneous parallel connections... as well as the time delay between fetches' (up with fast responses, down with slow/errors) and crawl demand via 'perceived inventory,' 'popularity,' and 'staleness.' Merges claims 0 and 1 (both 3-0). Caveat: claim 0's word 'only' omits Google's third qualifying category (many 'Discovered - currently not indexed' URLs).",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-001",
+      "text": "Concrete crawl-budget optimizations Google recommends: block unimportant pages with robots.txt disallow (NOT noindex, since Googlebot must still fetch a noindex page and then drop it, wasting crawl time); return 404/410 for permanently removed pages; eliminate soft 404s; avoid long redirect chains; consolidate duplicate content; and keep sitemaps current with the <lastmod> tag.",
+      "topic": "Crawling & Indexing",
+      "confidence": "high",
+      "sourceId": "source-00",
+      "sourceKey": "developers-google",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/large-site-managing-crawl-budget",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/large-site-managing-crawl-budget"
+      ],
+      "sourceQuote": "The guide says 'Don't use noindex, as Google will still request, but then drop the page when it sees a noindex' and recommends blocking unimportant pages via robots.txt. It also lists near-verbatim: 'Return a 404 or 410 status code for permanently removed pages,' 'Eliminate soft 404 errors,' 'Avoid long redirect chains,' 'Consolidate duplicate content,' and 'Keep your sitemaps up to date... include the <lastmod> tag.' Merges claims 2 and 3 (both 3-0). Note: robots.txt disallow prevents crawling but does not guarantee non-indexing.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-002",
+      "text": "Page resources (JavaScript, CSS, images, video) consume the crawl budget of the hostname hosting them, in addition to the HTML's own budget — so hosting resources on a separate hostname/CDN shifts that load. Google's Web Rendering Service caches resources for up to 30 days, and this cache TTL ignores HTTP Cache-Control directives, which helps preserve crawl budget.",
+      "topic": "Crawling & Indexing",
+      "confidence": "high",
+      "sourceId": "source-08",
+      "sourceKey": "developers-google8",
+      "sourceUrl": "https://developers.google.com/search/blog/2024/12/crawling-december-resources",
+      "allSourceUrls": [
+        "https://developers.google.com/search/blog/2024/12/crawling-december-resources"
+      ],
+      "sourceQuote": "Google's 'Crawling December' blog (Dec 2024) states: 'Crawling the resources needed to render a page will chip away from the crawl budget of the hostname that's hosting the resource,' and recommends hosting resources on a separate hostname to shift crawl-budget concerns. It also states: 'The time to live of the WRS cache is unaffected by HTTP caching directives; instead WRS caches everything for up to 30 days, which helps preserve the site's crawl budget.' Merges claims 22 and 23 (both 3-0). Source is an official Google engineering blog (slightly lower tier than core docs but primary).",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-003",
+      "text": "Google supports three canonicalization methods of differing signal strength — redirects (strong), rel=\"canonical\" link annotations (strong), and sitemap inclusion (weak) — and these signals stack, becoming more effective when combined. All are hints, not directives: none are required, and if a site specifies none, Google picks the version it judges best.",
+      "topic": "Crawling & Indexing",
+      "confidence": "high",
+      "sourceId": "source-01",
+      "sourceKey": "developers-google1",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls"
+      ],
+      "sourceQuote": "The consolidate-duplicate-urls doc states redirects are 'A strong signal that the target of the redirect should become canonical,' rel=canonical is 'A strong signal,' sitemap inclusion is 'A weak signal,' and that these methods 'can stack and thus become more effective when combined.' It also states: 'While we encourage you to use these methods, none of them are required; your site will likely do just fine without specifying a canonical preference,' and that Google will otherwise identify 'the objectively best version.' Merges claims 4 and 5 (both 3-0).",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-004",
+      "text": "Google warns against several canonicalization anti-patterns: don't use robots.txt for canonicalization, don't use the URL removal tool for canonicalization, don't send conflicting canonical signals via different techniques, don't specify a URL fragment as canonical, and don't use noindex to force canonical selection within a single site (it blocks the page entirely from Search).",
+      "topic": "Crawling & Indexing",
+      "confidence": "high",
+      "sourceId": "source-01",
+      "sourceKey": "developers-google1",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls"
+      ],
+      "sourceQuote": "The primary doc states verbatim: 'Don't use the robots.txt file for canonicalization purposes'; 'Don't use the URL removal tool for canonicalization'; 'Don't specify different URLs as canonical for the same page using different canonicalization techniques'; 'Don't specify a URL fragment as canonical'; and 'We don't recommend using noindex to prevent selection of a canonical page within a single site, because it will completely block the page from Search.' Claim 6 (3-0). The noindex warning is scoped 'within a single site.'",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-005",
+      "text": "A noindex rule is implemented either as an HTML robots meta tag (<meta name=\"robots\" content=\"noindex\">) or an X-Robots-Tag HTTP response header; when Googlebot crawls the page and sees it, Google drops the page entirely from Search. For noindex to work the page MUST be crawlable — combining noindex with a robots.txt disallow is self-defeating, because Google ignores indexing rules on disallowed pages (it never fetches them to read the directive). Consequently a robots.txt-blocked page can still appear in Search via inbound links even if it carries noindex. Google's documented blocking mechanism (noindex) is listed separately from robots.txt crawler controls.",
+      "topic": "Crawling & Indexing",
+      "confidence": "high",
+      "sourceId": "source-02",
+      "sourceKey": "developers-google2",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/block-indexing",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/block-indexing",
+        "https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag",
+        "https://developers.google.com/search/docs/crawling-indexing"
+      ],
+      "sourceQuote": "block-indexing states: 'When Googlebot crawls that page and extracts the tag or header, Google will drop that page entirely from Google Search results'; 'For the noindex rule to be effective, the page or resource must not be blocked by a robots.txt file, and it has to be otherwise accessible to the crawler'; and 'If the page is blocked by a robots.txt file... the crawler will never see the noindex rule, and the page can still appear in search results, for example if other pages link to it.' The robots-meta-tag doc reinforces: 'If a page is disallowed from crawling through the robots.txt file, then any information about indexing or serving rules will not be found and will therefore be ignored.' Merges claims 7, 8, 9, 13, 18 (all 3-0). This is the single most consequential and most-misapplied rule in the set.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-006",
+      "text": "robots.txt is a crawler-access control mechanism (it tells crawlers which URLs/files they may request), designed to manage crawler traffic and avoid overloading a server — NOT to keep pages out of Google's index. A disallowed URL can still be indexed if other sites link to it, with the URL and its anchor text potentially appearing in results. To reliably keep a page out of the index, Google recommends password protection, a noindex meta tag or response header, or removing the page — not robots.txt.",
+      "topic": "Crawling & Indexing",
+      "confidence": "high",
+      "sourceId": "source-03",
+      "sourceKey": "developers-google3",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/robots/intro",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/robots/intro",
+        "https://developers.google.com/search/docs/crawling-indexing"
+      ],
+      "sourceQuote": "robots/intro states: 'A robots.txt file tells search engine crawlers which URLs the crawler can access on your site. This is used mainly to avoid overloading your site with requests; it is not a mechanism for keeping a web page out of Google.' It adds that a disallowed page 'can still be indexed if linked to from other sites... the URL address and, potentially, other publicly available information such as anchor text... can still appear in Google Search results,' and directs users to 'password-protect the files on your server, use the noindex meta tag or response header, or remove the page entirely.' Merges claims 10, 11, 12, 16 (all 3-0).",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-007",
+      "text": "Any rule usable in a robots meta tag can also be delivered via the X-Robots-Tag HTTP response header, which is the mechanism required to control indexing of non-HTML resources such as PDFs, videos, and images (where an HTML meta tag cannot be embedded).",
+      "topic": "Crawling & Indexing",
+      "confidence": "high",
+      "sourceId": "source-04",
+      "sourceKey": "developers-google4",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag"
+      ],
+      "sourceQuote": "The robots-meta-tag doc states 'Any rule that can be used in a robots meta tag can also be specified as an X-Robots-Tag,' and 'To block indexing of non-HTML resources, such as PDF files, video files, or image files, use the X-Robots-Tag response header instead.' Claim 15 (3-0). 'Required' is a fair characterization since binary files cannot carry an HTML meta tag.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-008",
+      "text": "Google's recommended purpose for XML sitemaps is to tell Google about new or updated pages, and Google supports sitemap extensions for image, video, and news content.",
+      "topic": "Crawling & Indexing",
+      "confidence": "high",
+      "sourceId": "source-05",
+      "sourceKey": "developers-google5",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing",
+        "https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview"
+      ],
+      "sourceQuote": "The crawling-indexing hub uses 'Tell Google about pages on your site that are new or updated,' and the sitemap overview states sitemaps 'provide information about specific types of content on your pages, including video, image, and news content,' with dedicated docs for each extension. Claim 17 (3-0). Caveat: a 2022 Google change deprecated some individual video/image tags, but the extension categories remain supported.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-009",
+      "text": "RECENT CHANGE: The nosnippet rule now also prevents page content from being used as a direct input to Google's AI Overviews and AI Mode, in addition to suppressing snippets across web search, Images, and Discover.",
+      "topic": "Crawling & Indexing",
+      "confidence": "high",
+      "sourceId": "source-04",
+      "sourceKey": "developers-google4",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag"
+      ],
+      "sourceQuote": "The robots-meta-tag doc states under nosnippet: 'This applies to all forms of search results (at Google: web search, Google Images, Discover, AI Overviews, AI Mode) and will also prevent the content from being used as a direct input for AI Overviews and AI Mode.' The 'recent extension' framing is corroborated by Search Engine Journal ('Google Updates Robots Meta Tag Document To Include AI Mode') and PPC.land. Claim 14 (3-0). Practically relevant for publishers deciding whether to opt content out of AI features.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-010",
+      "text": "RECENT CHANGE (Dec 2025): Google added a 'canonicalization best practices for JavaScript' section stating canonicalization happens both before and after rendering, so the canonical URL (in raw HTML and post-render) should be made as clear as possible. Separately (Dec 2025), Google clarified that its handling of noindex on JavaScript-rendered pages is 'not well defined and might change,' implying reliance on JS-inserted/JS-page noindex is unreliable — if there's any chance you want a page indexed, do not put noindex in the original page code.",
+      "topic": "Crawling & Indexing",
+      "confidence": "high",
+      "sourceId": "source-07",
+      "sourceKey": "developers-google7",
+      "sourceUrl": "https://developers.google.com/search/updates",
+      "allSourceUrls": [
+        "https://developers.google.com/search/updates",
+        "https://developers.google.com/search/docs/crawling-indexing/javascript"
+      ],
+      "sourceQuote": "The Search updates changelog's Dec 17, 2025 entry states: 'Canonicalization happens before and after rendering, so it's important to make the canonical URL as clear as possible,' and the Dec 15, 2025 entry states: 'While Google may be able to render a page that uses JavaScript, the behavior of this is not well defined and might change. If there's a possibility that you do want the page indexed, don't use a noindex tag in the original page code.' Corroborated by Search Engine Journal, Search Engine Land, and Search Engine Roundtable (all Dec 2025). Merges claims 20 and 21 (both 3-0).",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-011",
+      "text": "RECENT CHANGE (Nov 20, 2025): Google migrated core crawling documentation — crawlers/fetchers overview, verification, crawl rate reduction, common crawlers, and the robots.txt specification — from Search Central to a new dedicated /crawling infrastructure site, reflecting that Google's crawling infrastructure is shared across products beyond Search (Shopping, News, Gemini, AdSense, etc.).",
+      "topic": "Crawling & Indexing",
+      "confidence": "high",
+      "sourceId": "source-07",
+      "sourceKey": "developers-google7",
+      "sourceUrl": "https://developers.google.com/search/updates",
+      "allSourceUrls": [
+        "https://developers.google.com/search/updates",
+        "https://developers.google.com/crawling/docs/changelog"
+      ],
+      "sourceQuote": "The Search updates changelog's Nov 20, 2025 entry documents the migration to '/crawling' with rationale: 'Google's crawling infrastructure is shared across a variety of Google products beyond Search, including Google Shopping, News, Gemini, AdSense, and more. The new site is a more logical home for this documentation.' The new pages (developers.google.com/crawling, /crawling/docs/changelog, /crawling/docs/crawlers-fetchers/overview-google-crawlers) are live, and PPC.land independently reported the migration. Claim 19 (3-0). Actionable implication: update bookmarks and internal references — old Search Central crawler URLs now point to /crawling.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-012",
+      "text": "Google processes JavaScript sites in three deferred phases — crawling, rendering, and indexing — and every page returning a 200 HTTP status is queued for rendering (regardless of whether it contains JavaScript) unless a robots meta tag or header blocks indexing; a headless, recent-version Chrome later executes the JavaScript when resources allow, mirroring a normal browser. Rendering is required for Google to see JavaScript-injected content — without it that content may be missed.",
+      "topic": "Rendering & Performance",
+      "confidence": "high",
+      "sourceId": "source-25",
+      "sourceKey": "developers-google13",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics",
+        "https://developers.google.com/search/docs/fundamentals/how-search-works"
+      ],
+      "sourceQuote": "Google Search Central states verbatim: 'All pages with a 200 HTTP status code are sent to the rendering queue, no matter whether JavaScript is present on the page' and 'Once Google's resources allow, a headless Chromium renders the page and executes the JavaScript.' The how-search-works doc adds: 'During the crawl, Google renders the page and runs any JavaScript it finds using a recent version of Chrome, similar to how your browser renders pages you visit' and 'without rendering Google might not see that content.' Claims 0, 1, 11, 12 merged, all 3-0 primary.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-013",
+      "text": "The rendering-queue delay is far shorter than commonly assumed: a 2024 measurement study of Googlebot fetches found a median of ~10 seconds between crawl and render, with the 25th percentile rendered within 4 seconds, though the 90th percentile stretched to ~3 hours and the 99th to ~18 hours.",
+      "topic": "Rendering & Performance",
+      "confidence": "medium",
+      "sourceId": "source-28",
+      "sourceKey": "vercel",
+      "sourceUrl": "https://vercel.com/blog/how-google-handles-javascript-throughout-the-indexing-process",
+      "allSourceUrls": [
+        "https://vercel.com/blog/how-google-handles-javascript-throughout-the-indexing-process"
+      ],
+      "sourceQuote": "The Vercel/MERJ study reports median 10s, 25th percentile within 4s, 90th ~3 hours, 99th ~18 hours, 'challenging the notion of a long queue.' Confidence medium: single vendor-authored study on a Next.js-heavy site set with commercial interest, though figures were independently corroborated (Swipe Insight) and the vote was 3-0. Note the related overreach claim that '100% of HTML pages resulted in full-page renders' was refuted 0-3.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-014",
+      "text": "Google now classifies dynamic rendering as a deprecated workaround, not a long-term or recommended solution, because it adds complexity and resource requirements — and instead recommends server-side rendering, static rendering (prerendering), or hydration.",
+      "topic": "Rendering & Performance",
+      "confidence": "high",
+      "sourceId": "source-26",
+      "sourceKey": "developers-google14",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/javascript/dynamic-rendering",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/javascript/dynamic-rendering"
+      ],
+      "sourceQuote": "Google's dynamic-rendering doc states verbatim: 'Dynamic rendering was a workaround and not a long-term solution for problems with JavaScript-generated content in search engines' and 'a workaround and not a recommended solution, because it creates additional complexities and resource requirements,' directing users to SSR, static rendering, or hydration. Corroborated by Search Engine Land and Onely. Claims 3 and 4 merged, both 3-0 primary.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-015",
+      "text": "Google recommends server-side rendering or pre-rendering because it makes sites faster for users and crawlers and because not all bots can execute JavaScript; while crawlers can understand JavaScript, there are limitations to how they render, so SSR is favored for delivering a complete-looking experience crawlers can interpret, whereas CSR needs additional testing and overhead.",
+      "topic": "Rendering & Performance",
+      "confidence": "high",
+      "sourceId": "source-25",
+      "sourceKey": "developers-google13",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics",
+        "https://web.dev/articles/rendering-on-the-web"
+      ],
+      "sourceQuote": "Google: 'server-side or pre-rendering is still a great idea because it makes your website faster for users and crawlers, and not all bots can run JavaScript.' web.dev: crawlers 'can understand JavaScript, but there are often limitations to how they render,' and SSR is 'a popular choice for delivering a complete looking experience that crawlers can interpret.' Claims 2 and 8 merged, both 3-0 primary.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-016",
+      "text": "Rendering strategy affects crawl efficiency: Static Site Generation and Incremental Static Regeneration deliver excellent crawl efficiency while Client-Side Rendering delivers poor crawl efficiency, even though CSR pages can ultimately still be indexed.",
+      "topic": "Rendering & Performance",
+      "confidence": "medium",
+      "sourceId": "source-28",
+      "sourceKey": "vercel",
+      "sourceUrl": "https://vercel.com/blog/how-google-handles-javascript-throughout-the-indexing-process",
+      "allSourceUrls": [
+        "https://vercel.com/blog/how-google-handles-javascript-throughout-the-indexing-process"
+      ],
+      "sourceQuote": "The Vercel/MERJ rendering-strategy table rates SSG/ISR crawl efficiency 'Excellent' and CSR 'Poor,' with a footnote that rendering usually doesn't fail and CSR pages still get indexed. Confidence medium: 'crawl efficiency' is a Vercel-defined qualitative label, not an official Google metric, and Vercel has commercial interest in SSG/ISR — but it aligns directionally with Google docs noting JS rendering is deferred and resource-intensive. Vote 3-0.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-017",
+      "text": "Server-side rendering produces a fast First Contentful Paint and reduces Total Blocking Time, which can lead to lower INP (the main thread isn't blocked as often during load), though generating pages on the server can increase TTFB. Favoring SSR over CSR improves multiple Core Web Vitals — INP, LCP, and TBT — since streamed HTML gives incremental parsing and automatic main-thread yielding, and the LCP element arrives in the first response.",
+      "topic": "Rendering & Performance",
+      "confidence": "high",
+      "sourceId": "source-27",
+      "sourceKey": "web",
+      "sourceUrl": "https://web.dev/articles/rendering-on-the-web",
+      "allSourceUrls": [
+        "https://web.dev/articles/rendering-on-the-web",
+        "https://web.dev/client-side-rendering-of-html-and-interactivity"
+      ],
+      "sourceQuote": "web.dev: 'SSR generally produces a fast FCP and helps reduce a page's TTBT, which can also lead to a lower INP... generating pages on the server takes time, which can increase your page's TTFB.' The CSR article: 'you'll improve not just your website's INP, but other metrics such as LCP, TBT,' and streamed HTML gives 'incremental parsing and rendering of HTML and automatic yielding to the main thread for free.' Claims 5 and 23 merged, both 3-0 primary Chrome DevRel.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-018",
+      "text": "Client-side rendering's core performance risk is that JavaScript grows with the application, degrading INP; CSR JavaScript tasks are not automatically chunked, producing long tasks that block the main thread and harm responsiveness. Client-rendered content also isn't discovered by the preload scanner, hurting LCP.",
+      "topic": "Rendering & Performance",
+      "confidence": "high",
+      "sourceId": "source-27",
+      "sourceKey": "web",
+      "sourceUrl": "https://web.dev/articles/rendering-on-the-web",
+      "allSourceUrls": [
+        "https://web.dev/articles/rendering-on-the-web",
+        "https://web.dev/client-side-rendering-of-html-and-interactivity"
+      ],
+      "sourceQuote": "web.dev: 'the amount of JavaScript required tends to grow as an application grows, which can impact a page's INP.' And: 'JavaScript tasks on the client are not automatically chunked up, which may result in long tasks that block the main thread.' Corroborated by web.dev optimize-long-tasks (50ms threshold, scheduler.yield). Claims 6 and 22 merged, both 3-0 primary.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-019",
+      "text": "web.dev/Chrome DevRel recommends against SSR-with-full-rehydration as a general default, stating real-world performance data shows it is 'rarely the best option' — because rehydration creates an uncanny-valley gap where a server-rendered page looks loaded and interactive but cannot respond to input until client-side component scripts execute and event handlers attach, harming TBT and INP. Prefer static rendering or incremental/progressive/partial hydration.",
+      "topic": "Rendering & Performance",
+      "confidence": "high",
+      "sourceId": "source-31",
+      "sourceKey": "web1",
+      "sourceUrl": "https://web.dev/rendering-on-the-web/",
+      "allSourceUrls": [
+        "https://web.dev/rendering-on-the-web/",
+        "https://web.dev/articles/rendering-on-the-web"
+      ],
+      "sourceQuote": "web.dev (last updated Jan 5, 2026): 'Performance metrics collected from real websites using server-side rendering and rehydration indicate that it's rarely the best option.' And: 'server-side rendered pages can appear to be loaded and interactive, but can't actually respond to input until the client-side scripts for components are executed and event handlers have been attached... a page looks ready but none of its interactive features work.' Claims 7, 15, 17 merged, all 3-0 primary.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-020",
+      "text": "Static rendering (SSG) delivers consistently fast TTFB and lower INP/TBT than CSR because HTML is pre-generated at build time and pages are interactive without executing much client-side JavaScript — but it requires generating an individual HTML file for every possible URL, which becomes infeasible for sites with very large numbers of unique pages.",
+      "topic": "Rendering & Performance",
+      "confidence": "high",
+      "sourceId": "source-31",
+      "sourceKey": "web1",
+      "sourceUrl": "https://web.dev/rendering-on-the-web/",
+      "allSourceUrls": [
+        "https://web.dev/rendering-on-the-web/"
+      ],
+      "sourceQuote": "web.dev: static rendering gives 'a consistently fast TTFB, because the HTML for a page doesn't have to be dynamically generated on the server,' 'a fast FCP, and also a lower TBT and INP,' pages 'interactive without needing to execute much client-side JavaScript,' but 'must generate individual HTML files for every possible URL... challenging or even infeasible... for sites with a large number of unique pages.' Claim 16, 3-0 primary.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-021",
+      "text": "INP replaced FID as a stable Core Web Vital on March 12, 2024. INP measures full-lifecycle interaction responsiveness — from interaction start to the next paint (input delay + processing duration + presentation delay) — whereas FID only measured the first input's delay. A 'good' INP is 200 milliseconds or below (measured at the 75th percentile), 200-500ms needs improvement, and above 500ms is poor.",
+      "topic": "Rendering & Performance",
+      "confidence": "high",
+      "sourceId": "source-32",
+      "sourceKey": "developer-chrome",
+      "sourceUrl": "https://developer.chrome.com/docs/aurora/inp-in-frameworks",
+      "allSourceUrls": [
+        "https://developer.chrome.com/docs/aurora/inp-in-frameworks",
+        "https://web.dev/articles/inp"
+      ],
+      "sourceQuote": "web.dev INP article: 'An INP below or at 200 milliseconds means a page has good responsiveness' (200-500 needs improvement, >500 poor), measured at 75th percentile, INP stable Core Web Vital replacing FID as of March 12, 2024. 'INP considers the full duration of all interactions, while FID only measures the input delay of the first interaction.' Claims 18 and 19 merged, both 3-0 primary Google/Chrome.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-022",
+      "text": "Hydration in SSR frameworks harms INP because server-rendered HTML must be augmented with event handlers and application state — a heavy load-time process whose cost depends on how long JavaScript takes to load, and which blocks responsiveness via main-thread contention. Server-streamed HTML, by contrast, gets incremental parsing and automatic yielding to the main thread for free, which CSR does not.",
+      "topic": "Rendering & Performance",
+      "confidence": "high",
+      "sourceId": "source-32",
+      "sourceKey": "developer-chrome",
+      "sourceUrl": "https://developer.chrome.com/docs/aurora/inp-in-frameworks",
+      "allSourceUrls": [
+        "https://developer.chrome.com/docs/aurora/inp-in-frameworks",
+        "https://web.dev/client-side-rendering-of-html-and-interactivity"
+      ],
+      "sourceQuote": "Chrome Aurora: hydration involves the server generating 'the initial HTML for a page which then needs to be augmented with event handlers and application state,' 'a heavy process during load, depending on how long JavaScript takes to load and for hydration to finish,' which 'can impact INP.' web.dev: streamed HTML gives 'incremental parsing and rendering of HTML and automatic yielding to the main thread for free.' Claims 20 and 21 merged, both 3-0 primary.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-023",
+      "text": "Googlebot's Web Rendering Service is stateless (it clears local storage, session storage, and cookies across page loads, each load starting clean) and retrieves content only over HTTP — it does not support WebSockets or WebRTC — so sites must provide an HTTP fallback or content delivered over those protocols will not be indexed.",
+      "topic": "Rendering & Performance",
+      "confidence": "high",
+      "sourceId": "source-30",
+      "sourceKey": "developers-google16",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/javascript/fix-search-javascript",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/javascript/fix-search-javascript"
+      ],
+      "sourceQuote": "Google: 'WRS does not retain state across page loads. Local Storage and Session Storage data are cleared across page loads' and 'HTTP Cookies are cleared across page loads.' Also: 'Googlebot uses HTTP requests to retrieve content from your server. It does not support other types of connections, such as WebSockets or WebRTC connections... make sure to provide an HTTP fallback.' Claims 13 and 14 merged, both 3-0 primary.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-024",
+      "text": "URL best practices: use hyphens (not underscores) to separate words, use readable words in the audience's language rather than long ID numbers, trim parameters that don't change content, and use the standard '&' parameter separator (commas/semicolons/brackets are hard for crawlers to detect); Google revamped this documentation on June 18, 2025 with real-world examples.",
+      "topic": "Architecture & Structured Data",
+      "confidence": "high",
+      "sourceId": "source-46",
+      "sourceKey": "developers-google19",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/url-structure",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/url-structure",
+        "https://developers.google.com/search/docs/crawling-indexing/crawling-managing-faceted-navigation",
+        "https://developers.google.com/search/updates"
+      ],
+      "sourceQuote": "Google URL structure doc states verbatim: 'use hyphens (-) instead of underscores (_)', 'use readable words rather than long ID numbers', and 'shorten URLs by trimming unnecessary parameters (parameters that don't change the content)'. The faceted navigation doc adds 'Use the industry standard URL parameter separator &... comma, semicolon and brackets are hard for crawlers to detect.' The updates changelog confirms the June 18, 2025 revamp 'with added examples based on real-world URLs.'",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-025",
+      "text": "Google Search generally does not support URL fragments in crawling/indexing, so sites must not use fragments to change or serve distinct page content or to encode pagination page numbers; conversely, fragment-based facet filters keep those variations out of crawling entirely.",
+      "topic": "Architecture & Structured Data",
+      "confidence": "high",
+      "sourceId": "source-46",
+      "sourceKey": "developers-google19",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/url-structure",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/url-structure",
+        "https://developers.google.com/crawling/docs/faceted-navigation",
+        "https://developers.google.com/search/docs/specialty/ecommerce/pagination-and-incremental-page-loading"
+      ],
+      "sourceQuote": "URL structure doc: 'Don't use fragments to change the content of a page, as Google Search generally doesn't support URL fragments.' Faceted nav doc: 'Google Search generally doesn't support URL fragments in crawling and indexing' — so fragment-based filters 'will have no impact on crawling.' Pagination doc: 'Don't use URL fragment identifiers for page numbers... Google ignores fragment identifiers.'",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-026",
+      "text": "Google determines site structure and relative page importance from crawlable internal links between pages, not from URL path structure; every page you care about must have at least one internal link, there is no ideal link count per page, and hierarchy is conveyed by linking menus to category pages, categories to sub-categories, and sub-categories to all product pages so every product is discoverable.",
+      "topic": "Architecture & Structured Data",
+      "confidence": "high",
+      "sourceId": "source-50",
+      "sourceKey": "developers-google23",
+      "sourceUrl": "https://developers.google.com/search/docs/specialty/ecommerce/help-google-understand-your-ecommerce-site-structure",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/specialty/ecommerce/help-google-understand-your-ecommerce-site-structure",
+        "https://developers.google.com/search/docs/crawling-indexing/links-crawlable"
+      ],
+      "sourceQuote": "Ecommerce structure doc: 'Google generally doesn't look at the structure of URLs to work out the structure of a site. Instead, it analyzes the linkages between pages,' and recommends 'add links from menus to category pages, from category pages to sub-category pages, and finally from sub-category pages to all product pages.' Links doc: 'Every page you care about should have a link from at least one other page' and 'There's no magical ideal number of links a given page should contain.'",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-027",
+      "text": "Google only crawls links implemented as HTML <a> anchor elements with an href attribute that resolves to a real web address; JavaScript event-handler navigation and javascript: pseudo-URLs (e.g. javascript:goTo('products')) are not reliably crawlable, so navigation links must use plain <a href> anchors.",
+      "topic": "Architecture & Structured Data",
+      "confidence": "high",
+      "sourceId": "source-47",
+      "sourceKey": "developers-google20",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/links-crawlable",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/links-crawlable",
+        "https://developers.google.com/search/docs/specialty/ecommerce/help-google-understand-your-ecommerce-site-structure"
+      ],
+      "sourceQuote": "Links-crawlable doc: 'Google can only crawl your link if it's an <a> HTML element with an href attribute'; lists onclick-only, routerLink, and javascript: URLs as not recommended, requiring the href to 'resolve into an actual web address.' Ecommerce doc: 'use <a href> tags when creating links to other content. Don't use JavaScript events on other HTML DOM elements for navigation.'",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-028",
+      "text": "For faceted navigation you don't want crawled, Google's preferred method is to disallow those URL patterns in robots.txt (e.g. /*?*color=), since crawling filtered views consumes server resources for negligible benefit; rel=canonical and rel=nofollow can signal preferences but are generally less effective long-term. This became explicitly documented guidance in December 2024.",
+      "topic": "Architecture & Structured Data",
+      "confidence": "high",
+      "sourceId": "source-48",
+      "sourceKey": "developers-google21",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/crawling-managing-faceted-navigation",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/crawling-managing-faceted-navigation",
+        "https://developers.google.com/crawling/docs/faceted-navigation",
+        "https://developers.google.com/search/updates"
+      ],
+      "sourceQuote": "Faceted nav doc: 'Use robots.txt to disallow crawling of faceted navigation URLs. Oftentimes there's no good reason to allow crawling of filtered items, as it consumes server resources for no or negligible benefit,' and rel=canonical/rel=nofollow 'are generally less effective in the long term.' The updates changelog (Dec 17, 2024) confirms 'Added new documentation about crawling faceted navigation URLs.'",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-029",
+      "text": "For faceted/infinite URL spaces, Google recommends robots.txt-blocking additive filtering URLs, sorting/referral/session parameters, and dynamic search-result pages, and adding rel=nofollow to links to dynamically created future calendar pages; if faceted URLs must be indexable, use the '&' separator.",
+      "topic": "Architecture & Structured Data",
+      "confidence": "high",
+      "sourceId": "source-46",
+      "sourceKey": "developers-google19",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/url-structure",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/url-structure"
+      ],
+      "sourceQuote": "URL structure doc lists problematic patterns (additive filtering '?Ne=292&N=...', referral '?referrerid=249406', sorting '&search_sort=relevance', session IDs, dynamic calendars '?d=13&m=8&y=2011'), advises 'Consider using a robots.txt file to block Googlebot's access to problematic URLs,' and for calendars 'add a nofollow attribute to links to dynamically created future calendar pages.'",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-030",
+      "text": "For pagination, Google no longer uses rel=next/prev; each page should have a unique URL (e.g. ?page=n) with its own self-referencing canonical (never canonicalize the sequence to page 1), and pages must be interlinked with plain <a href> anchors because crawlers don't click buttons or trigger the JavaScript behind infinite-scroll / load-more patterns.",
+      "topic": "Architecture & Structured Data",
+      "confidence": "high",
+      "sourceId": "source-49",
+      "sourceKey": "developers-google22",
+      "sourceUrl": "https://developers.google.com/search/docs/specialty/ecommerce/pagination-and-incremental-page-loading",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/specialty/ecommerce/pagination-and-incremental-page-loading"
+      ],
+      "sourceQuote": "Pagination doc: 'Google no longer uses these tags [rel=next/prev], although these links may still be used by other search engines'; 'Give each page a unique URL. For example, include a ?page=n query parameter'; 'Don't use the first page of a paginated sequence as the canonical page. Instead, give each page its own canonical URL'; 'include links from each page to the following page using <a href> tags' because 'Google's crawlers don't click buttons and generally don't trigger JavaScript functions that require user actions.'",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-031",
+      "text": "Google uses structured data (schema.org/JSON-LD) to understand page content and render it as a 'rich result,' but two rich-result features were recently sunset: the practice-problem structured data type (deprecation notice Nov 2025, documentation removed Jan 6, 2026) and the FAQ rich result (deprecation notice May 8, 2026, documentation removed June 15, 2026) — the FAQ visual feature no longer appears in Search, though the schema markup itself is not obsolete.",
+      "topic": "Architecture & Structured Data",
+      "confidence": "high",
+      "sourceId": "source-54",
+      "sourceKey": "developers-google26",
+      "sourceUrl": "https://developers.google.com/search/docs/appearance/structured-data/search-gallery",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/appearance/structured-data/search-gallery",
+        "https://developers.google.com/search/updates"
+      ],
+      "sourceQuote": "Search gallery doc: 'Google uses structured data to understand the content on the page and show that content in a richer appearance in search results, which is called a rich result.' Updates changelog confirms the practice-problem removal (Jan 2026, 'no longer shown in Google Search results') and FAQ deprecation (May 8, 2026 notice; June 15, 2026 'Removed documentation for the FAQ rich result feature').",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-032",
+      "text": "For site moves with URL changes, use server-side permanent redirects (HTTP 301 or 308), which Google treats as a strong canonicalization signal that the redirect target should be canonical; temporary redirects (302/303/307) are followed but are only a weak signal and leave the source page eligible to remain in search results.",
+      "topic": "Migrations, i18n & Diagnostics",
+      "confidence": "high",
+      "sourceId": "source-65",
+      "sourceKey": "developers-google32",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes",
+        "https://developers.google.com/search/docs/crawling-indexing/301-redirects",
+        "https://developers.google.com/search/docs/crawling-indexing/http-network-errors"
+      ],
+      "sourceQuote": "Three primary Google docs agree: the site-move doc recommends 'HTTP permanent redirects if possible, such as 301 and 308'; the 301-redirects doc states permanent redirects are 'a signal that the redirect target should be canonical' while temporary redirects are not; http-network-errors frames 301/308 as a 'strong signal.' Merges claims [1], [12], [13], [15]. Unanimous 3-0 votes.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-033",
+      "text": "Redirect directly to the final destination; if a chain is unavoidable keep it to no more than 3 hops and fewer than 5, since Googlebot follows up to 10 redirect hops by default before giving up.",
+      "topic": "Migrations, i18n & Diagnostics",
+      "confidence": "high",
+      "sourceId": "source-65",
+      "sourceKey": "developers-google32",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes",
+        "https://developers.google.com/search/docs/crawling-indexing/http-network-errors"
+      ],
+      "sourceQuote": "Site-move doc: 'we advise redirecting to the final destination directly. If this is not possible, keep the number of redirects in the chain low, ideally no more than 3 and fewer than 5.' http-network-errors: 'By default, Google's crawlers follow up to 10 redirect hops.' The 3/5 figures are Google's exact wording, corroborated by Mueller's 'less than five' guidance. Merges claims [2] and [14]. Unanimous 3-0.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-034",
+      "text": "Keep redirects in place after a migration for as long as possible, generally at least 1 year, so Google can transfer all ranking signals (recrawling, reassigning links) to the new URLs; the Change of Address tool specifically requires maintaining redirects at least 180 days, longer if old URLs still receive traffic.",
+      "topic": "Migrations, i18n & Diagnostics",
+      "confidence": "high",
+      "sourceId": "source-65",
+      "sourceKey": "developers-google32",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes",
+        "https://support.google.com/webmasters/answer/9370220?hl=en"
+      ],
+      "sourceQuote": "Site-move doc: 'Keep the redirects for as long as possible, generally at least 1 year.' Change of Address help: 'Maintain the redirects for at least 180 days--longer if you still see any traffic to them.' The two figures apply to different contexts (general migration vs. the CoA tool process) and are not contradictory. Merges claims [0] and [5]. Unanimous 3-0.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-035",
+      "text": "Use the Search Console Change of Address tool for domain moves, submitting requests for all subdomains plus www and non-www variants of the old domain, with a 301 redirect from old homepage to new homepage as a prerequisite; it tells Google to prioritize crawling/indexing the new site, forwards signals, and prefers the new site as canonical.",
+      "topic": "Migrations, i18n & Diagnostics",
+      "confidence": "high",
+      "sourceId": "source-65",
+      "sourceKey": "developers-google32",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes",
+        "https://support.google.com/webmasters/answer/9370220?hl=en"
+      ],
+      "sourceQuote": "Change of Address help states the tool 'tells Google to emphasize crawling and indexing your new site... forwards various signals... and tells Google to prefer the new site over the old when determining canonical pages,' and requires 'a 301 redirect from your old homepage to your new homepage.' Site-move doc requires submitting CoA for all subdomains and www/non-www variants. Merges claims [3-partial], [4], [5-partial]. Unanimous 3-0.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-036",
+      "text": "Do NOT use the Change of Address tool for HTTP-to-HTTPS migrations; Google detects the protocol change automatically and figures out the move without the tool.",
+      "topic": "Migrations, i18n & Diagnostics",
+      "confidence": "high",
+      "sourceId": "source-65",
+      "sourceKey": "developers-google32",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes",
+        "https://support.google.com/webmasters/answer/9370220?hl=en"
+      ],
+      "sourceQuote": "Both primary docs agree verbatim: site-move doc says 'If you're moving your site from HTTP to HTTPS, you don't need to use the Change of Address tool'; CoA help says 'for an http to https move... don't use this tool; Google will figure out your changes for you.' Merges claims [3-partial] and [6]. Unanimous 3-0.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-037",
+      "text": "As of June 17, 2026, Google's site move guide explicitly requires using the Change of Address tool for all subdomain variants (including www and non-www) during domain migrations.",
+      "topic": "Migrations, i18n & Diagnostics",
+      "confidence": "high",
+      "sourceId": "source-07",
+      "sourceKey": "developers-google7",
+      "sourceUrl": "https://developers.google.com/search/updates",
+      "allSourceUrls": [
+        "https://developers.google.com/search/updates",
+        "https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes"
+      ],
+      "sourceQuote": "developers.google.com/search/updates entry dated June 17, 2026: 'The site move guide now includes information on using the Change of Address tool for all subdomain variants (including www and non-www) during domain migrations.' Corroborated by Search Engine Land, Search Engine Journal, Search Engine Roundtable, PPC Land. This is the most recent notable change. Claim [11]. Unanimous 3-0.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-038",
+      "text": "For an infrastructure-only move (hosting/CDN, no URL changes), follow a four-phase workflow: prepare/test the new infra on an IP-restricted, noindexed test host and verify Googlebot access via the URL Inspection Tool; lower DNS TTL to a few hours at least a week before switching; update DNS and monitor traffic/server logs; then shut down the old host only after its traffic reaches zero.",
+      "topic": "Migrations, i18n & Diagnostics",
+      "confidence": "high",
+      "sourceId": "source-67",
+      "sourceKey": "developers-google33",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/site-move-no-url-changes",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/site-move-no-url-changes"
+      ],
+      "sourceQuote": "Single but authoritative primary doc supports every step: IP-restricted noindexed test env, 'Check that Googlebot can access your new infrastructure using the URL Inspection Tool,' 'lowering the TTL to a conservative low value (for example, a few hours) at least a week in advance,' update DNS, and 'Once the traffic to the old provider reaches zero, you can shut down your old hosting.' Merges claims [7], [9], [10]. Unanimous 3-0.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-039",
+      "text": "After an infrastructure change it is normal to see a temporary drop in Googlebot's crawl rate immediately after launch, followed by a steady increase over the next few days (potentially higher than before).",
+      "topic": "Migrations, i18n & Diagnostics",
+      "confidence": "high",
+      "sourceId": "source-67",
+      "sourceKey": "developers-google33",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/site-move-no-url-changes",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/site-move-no-url-changes"
+      ],
+      "sourceQuote": "Primary doc verbatim: 'When you change hosting infrastructure, it's normal to see a temporary drop in Googlebot's crawl rate immediately after the launch, followed by a steady increase over the next few days.' Actionable for diagnostics: don't panic-diagnose a normal post-migration dip. Claim [8]. Unanimous 3-0.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-040",
+      "text": "Indicate localized/alternate page versions to Google using any of three equivalent methods — HTML link tags in the head, HTTP headers, or XML sitemap entries — chosen by convenience.",
+      "topic": "Migrations, i18n & Diagnostics",
+      "confidence": "high",
+      "sourceId": "source-75",
+      "sourceKey": "developers-google36",
+      "sourceUrl": "https://developers.google.com/search/docs/specialty/international/localized-versions",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/specialty/international/localized-versions"
+      ],
+      "sourceQuote": "Primary doc: 'The three methods are equivalent from Google's perspective and you can choose the method that's the most convenient for your site.' Claim [16]. Unanimous 3-0.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-041",
+      "text": "hreflang requires bidirectional confirmation: each language version must reference itself and every alternate, and if two pages do not both point to each other the tags are ignored. Codes must use ISO 639-1 for language and ISO 3166-1 Alpha-2 for region (e.g., en-GB, de-CH), with ISO 15924 script variants like zh-Hant supported; region-only codes and invalid codes such as EU/UK/UN have no effect.",
+      "topic": "Migrations, i18n & Diagnostics",
+      "confidence": "high",
+      "sourceId": "source-75",
+      "sourceKey": "developers-google36",
+      "sourceUrl": "https://developers.google.com/search/docs/specialty/international/localized-versions",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/specialty/international/localized-versions"
+      ],
+      "sourceQuote": "Primary doc: 'If two pages don't both point to each other, the tags will be ignored'; 'Each language version must list itself as well as all other language versions'; language uses 'ISO 639-1 format,' region 'ISO 3166-1 Alpha 2 format,' plus explicit zh-Hant/zh-Hans script examples; 'You can't specify the country code by itself'; 'using EU, UN, or UK in hreflang annotations doesn't have an effect.' Merges claims [17] and [18]. Unanimous 3-0.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-042",
+      "text": "Avoid IP-based analysis to adapt or geotarget content because most Google crawling originates from the US and Google does not vary crawler location, so IP-adapted content risks Google seeing only one (typically default/US) variant; use explicit signals instead (hreflang, ccTLDs, explicit user region/language links).",
+      "topic": "Migrations, i18n & Diagnostics",
+      "confidence": "high",
+      "sourceId": "source-76",
+      "sourceKey": "developers-google37",
+      "sourceUrl": "https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites"
+      ],
+      "sourceQuote": "Primary doc: 'Don't use IP analysis to adapt your content. IP location analysis is difficult and generally not reliable,' and 'most, but not all, Google crawls originate from the US, and we don't attempt to vary the location to detect site variations.' Recommends hreflang, ccTLDs/subdomains/subdirectories, and explicit links. Merges claims [19] and [20]. Unanimous 3-0.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-043",
+      "text": "For locale-specific URL structure, ccTLDs give clear geotargeting and subdomains/subdirectories are easy to set up, while URL parameters (e.g., site.com?loc=de) are Not Recommended because URL-based segmentation is difficult and users may not recognize the geotargeting.",
+      "topic": "Migrations, i18n & Diagnostics",
+      "confidence": "high",
+      "sourceId": "source-76",
+      "sourceKey": "developers-google37",
+      "sourceUrl": "https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites"
+      ],
+      "sourceQuote": "Primary doc's URL-structure comparison rates ccTLDs 'Clear geotargeting,' subdomains/subdirectories 'Easy setup'/'Easy to set up,' and URL parameters 'Not recommended.' Claim [21]. Unanimous 3-0.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-044",
+      "text": "Google Search Console's International Targeting report and its country-targeting setting have been deprecated and removed (the setting was judged to have little value for the ecosystem), but Google continues to support and use hreflang tags on pages.",
+      "topic": "Migrations, i18n & Diagnostics",
+      "confidence": "high",
+      "sourceId": "source-77",
+      "sourceKey": "support-google2",
+      "sourceUrl": "https://support.google.com/webmasters/answer/12474899",
+      "allSourceUrls": [
+        "https://support.google.com/webmasters/answer/12474899"
+      ],
+      "sourceQuote": "Primary doc titled 'The International Targeting report is deprecated' states country targeting 'was determined to have little value for the ecosystem, and is no longer supported' and 'Google will continue to support and use hreflang tags on your pages.' Corroborated by Google Search Central's official X statement and Search Engine Land/Roundtable (removed ~Sept 2022). Diagnostic implication: no dedicated Search Console hreflang-error surface remains. Merges claims [22], [23], [24]. Unanimous 3-0.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-045",
+      "text": "Google generates title links from many on-page and off-page sources beyond the <title> element — headings, main visual title, og:title meta tags, prominent styled text, other page text, anchor text, inbound link text, and WebSite structured data — so the <title> tag is one input among several, and good titles should be unique per page, clear, concise, and accurately descriptive.",
+      "topic": "On-page & Content",
+      "confidence": "high",
+      "sourceId": "source-85",
+      "sourceKey": "developers-google43",
+      "sourceUrl": "https://developers.google.com/search/docs/appearance/title-link",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/appearance/title-link",
+        "https://developers.google.com/search/docs/fundamentals/seo-starter-guide"
+      ],
+      "sourceQuote": "Merges claims [0] and [8], both 3-0. The title-link doc lists the exact sources verbatim; the SEO starter guide adds the 'unique to the page, clear and concise, and accurately describes the contents' recommendation. Two primary Google docs, unanimous.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-046",
+      "text": "Google rewrites or replaces title links under specific detectable conditions: half-empty <title> elements, obsolete dates that don't match visible content, titles inaccurate to page content, multiple equally-prominent headings with unclear hierarchy, language/script mismatch between title and content, and repeated boilerplate across similar pages.",
+      "topic": "On-page & Content",
+      "confidence": "high",
+      "sourceId": "source-85",
+      "sourceKey": "developers-google43",
+      "sourceUrl": "https://developers.google.com/search/docs/appearance/title-link",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/appearance/title-link"
+      ],
+      "sourceQuote": "Claim [1], 3-0. All six conditions documented verbatim/near-verbatim in the primary title-link doc. Google frames them as example scenarios rather than an exhaustive list, but each is directly stated.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-047",
+      "text": "Google explicitly advises against keyword stuffing in <title> elements — repeating the same words or phrases multiple times serves no purpose and can make results look spammy.",
+      "topic": "On-page & Content",
+      "confidence": "high",
+      "sourceId": "source-85",
+      "sourceKey": "developers-google43",
+      "sourceUrl": "https://developers.google.com/search/docs/appearance/title-link",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/appearance/title-link"
+      ],
+      "sourceQuote": "Claim [2], 3-0. Verbatim: 'Avoid keyword stuffing... there's no reason to have the same words or phrases appear multiple times.' Long-standing, uncontradicted.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-048",
+      "text": "Search result snippets are primarily generated from the page content itself; Google uses the meta description tag only sometimes — when it gives users a more accurate description than content on the page. The meta description is a suggestion, not a guarantee, and Google treats page content as the preferred snippet source with the meta description as a fallback (the inverse of the common assumption).",
+      "topic": "On-page & Content",
+      "confidence": "high",
+      "sourceId": "source-86",
+      "sourceKey": "developers-google44",
+      "sourceUrl": "https://developers.google.com/search/docs/appearance/snippet",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/appearance/snippet",
+        "https://developers.google.com/search/docs/crawling-indexing/special-tags",
+        "https://developers.google.com/search/docs/fundamentals/seo-starter-guide",
+        "https://developers.google.com/search/blog/2017/06/better-snippets-for-your-users"
+      ],
+      "sourceQuote": "Merges claims [3], [9], [11], [14]. Snippet doc: 'Snippets are primarily created from the page content itself. However, Google sometimes uses the meta description...' The 2017 blog frames meta description as 'the logical fallback' when page content lacks text. Claim [14] was 2-1 (the fallback-inversion framing); the core 'primarily page content' fact is 3-0 across multiple primary sources.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-049",
+      "text": "Each page should have a unique meta description; identical or similar descriptions across a site are unhelpful when individual pages appear in results, and descriptions consisting of long keyword strings are less likely to be displayed as the snippet — favoring natural, page-specific language over keyword stuffing.",
+      "topic": "On-page & Content",
+      "confidence": "high",
+      "sourceId": "source-86",
+      "sourceKey": "developers-google44",
+      "sourceUrl": "https://developers.google.com/search/docs/appearance/snippet",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/appearance/snippet"
+      ],
+      "sourceQuote": "Merges claims [4] and [5], both 3-0. Verbatim on the snippet doc: 'Identical or similar descriptions on every page of a site aren't helpful...' and 'meta descriptions comprised of long strings of keywords... are less likely to be displayed as a snippet.'",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-050",
+      "text": "Google explicitly ignores/rewrites around meta descriptions that are empty, duplicated across many pages, off-topic, low quality, or spammy — giving concrete conditions under which Google replaces a site's supplied description.",
+      "topic": "On-page & Content",
+      "confidence": "high",
+      "sourceId": "source-89",
+      "sourceKey": "developers-google47",
+      "sourceUrl": "https://developers.google.com/search/blog/2017/06/better-snippets-for-your-users",
+      "allSourceUrls": [
+        "https://developers.google.com/search/blog/2017/06/better-snippets-for-your-users",
+        "https://developers.google.com/search/docs/appearance/snippet"
+      ],
+      "sourceQuote": "Claim [15], 3-0. 2017 blog: '...off-topic, low quality, or outright spammy... we prefer to ignore such meta descriptions.' Still reflected in current snippet docs. Also supported historically by claim [13] (3-0): snippets historically came from page content, meta description, and DMOZ — so the meta description was never the sole/guaranteed source.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-051",
+      "text": "The meta keywords tag is not used by Google Search and has no effect on indexing or ranking whatsoever.",
+      "topic": "On-page & Content",
+      "confidence": "high",
+      "sourceId": "source-88",
+      "sourceKey": "developers-google46",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/special-tags",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/special-tags"
+      ],
+      "sourceQuote": "Claim [10], 3-0. Verbatim from primary special-tags doc; unchanged Google policy for 16+ years.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-052",
+      "text": "Heading element order does not affect Google rankings — semantic heading order helps accessibility (screen readers) but 'from Google Search perspective, it doesn't matter if you're using them out of order.'",
+      "topic": "On-page & Content",
+      "confidence": "high",
+      "sourceId": "source-87",
+      "sourceKey": "developers-google45",
+      "sourceUrl": "https://developers.google.com/search/docs/fundamentals/seo-starter-guide",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/fundamentals/seo-starter-guide"
+      ],
+      "sourceQuote": "Claim [7], 3-0. Verbatim from SEO starter guide; reaffirmed by Gary Illyes (July 2024 SEO Office Hours).",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-053",
+      "text": "E-E-A-T is NOT itself a Google ranking factor — Google explicitly states 'Is E-A-T a Google ranking factor? No, it's not.' It is a rater/quality framework, not a scored signal, directly contradicting the common SEO belief that there is an 'E-E-A-T score.'",
+      "topic": "On-page & Content",
+      "confidence": "high",
+      "sourceId": "source-87",
+      "sourceKey": "developers-google45",
+      "sourceUrl": "https://developers.google.com/search/docs/fundamentals/seo-starter-guide",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/fundamentals/seo-starter-guide",
+        "https://developers.google.com/search/blog/2022/12/google-raters-guidelines-e-e-a-t"
+      ],
+      "sourceQuote": "Claim [6], 3-0. Listed under 'Things we believe you shouldn't focus on.' Reinforced by claim [21] (3-0): rater guidelines are used to evaluate ranking systems and 'don't directly influence ranking,' though creators can use them to self-assess.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-054",
+      "text": "Within E-E-A-T, Trust is the single most important component — 'Of these aspects, trust is most important' — with the other three contributing to trust. Rater guidelines define E-E-A-T as Experience, Expertise, Authoritativeness, and Trust (accurate, honest, safe, reliable) and instruct raters to consider all four when judging page quality.",
+      "topic": "On-page & Content",
+      "confidence": "high",
+      "sourceId": "source-90",
+      "sourceKey": "developers-google48",
+      "sourceUrl": "https://developers.google.com/search/docs/fundamentals/creating-helpful-content",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/fundamentals/creating-helpful-content",
+        "https://services.google.com/fh/files/misc/hsw-sqrg.pdf"
+      ],
+      "sourceQuote": "Merges claims [16] and [18], both 3-0. 'Of these aspects, trust is most important' (creating-helpful-content) corroborated by the Sept 11, 2025 Search Quality Rater Guidelines PDF: 'Trust is the most important member of the E-E-A-T family.'",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-055",
+      "text": "The 'Experience' component was added to E-A-T in December 2022 (creating E-E-A-T), evaluating whether content demonstrates first-hand or life experience with the topic — e.g., actual use of a product or having visited a place.",
+      "topic": "On-page & Content",
+      "confidence": "high",
+      "sourceId": "source-92",
+      "sourceKey": "developers-google49",
+      "sourceUrl": "https://developers.google.com/search/blog/2022/12/google-raters-guidelines-e-e-a-t",
+      "allSourceUrls": [
+        "https://developers.google.com/search/blog/2022/12/google-raters-guidelines-e-e-a-t"
+      ],
+      "sourceQuote": "Claim [20], 3-0. Verbatim from the Dec 15, 2022 Search Central blog announcing 'E-A-T is gaining an E: experience.'",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-056",
+      "text": "Google's rater guidelines judge Main Content (MC) quality primarily by the effort, originality, and talent/skill required to create it — the standard used to distinguish high-effort content from low-effort or mass-produced material. The Lowest rating explicitly applies to content that is copied, paraphrased, or auto/AI-generated with little to no effort, originality, or added value (AI content is not per se penalized, but low-effort mass production is).",
+      "topic": "On-page & Content",
+      "confidence": "high",
+      "sourceId": "source-91",
+      "sourceKey": "services-google",
+      "sourceUrl": "https://services.google.com/fh/files/misc/hsw-sqrg.pdf",
+      "allSourceUrls": [
+        "https://services.google.com/fh/files/misc/hsw-sqrg.pdf"
+      ],
+      "sourceQuote": "Claim [19], 3-0. Verbatim from the Sept 11, 2025 SQRG: 'MC is high quality if it takes a significant amount of effort, originality, and talent or skill to create.' Lowest-quality criteria explicitly name AI-generated content produced with little effort.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-057",
+      "text": "Google defines people-first content as content 'created primarily for people, and not to manipulate search engine rankings,' with creator self-assessment (a set of guiding questions) at the core of the guidance.",
+      "topic": "On-page & Content",
+      "confidence": "high",
+      "sourceId": "source-90",
+      "sourceKey": "developers-google48",
+      "sourceUrl": "https://developers.google.com/search/docs/fundamentals/creating-helpful-content",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/fundamentals/creating-helpful-content"
+      ],
+      "sourceQuote": "Claim [17], 3-0. Verbatim definition; the live doc directs creators to self-assess via listed questions. This is the post-March-2024 guidance after the helpful content system folded into core ranking.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-058",
+      "text": "The helpful content system is no longer a standalone system — in March 2024 it evolved and became part of Google's core ranking systems, so 'helpfulness' is now assessed via core signals rather than a separate classifier.",
+      "topic": "On-page & Content",
+      "confidence": "high",
+      "sourceId": "source-97",
+      "sourceKey": "developers-google51",
+      "sourceUrl": "https://developers.google.com/search/docs/appearance/ranking-systems-guide",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/appearance/ranking-systems-guide",
+        "https://developers.google.com/search/blog/2024/03/core-update-spam-policies"
+      ],
+      "sourceQuote": "Claim [22], 3-0. Verbatim: 'In March 2024, it evolved and became part of our core ranking systems.' Corroborated by Google's March 2024 core update blog post.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-059",
+      "text": "Google's AI-generated content policy became formal Search Central documentation on May 21, 2025, when Google published new docs on 'AI features and your site' and 'guidance on using generative AI content on your website.'",
+      "topic": "On-page & Content",
+      "confidence": "high",
+      "sourceId": "source-07",
+      "sourceKey": "developers-google7",
+      "sourceUrl": "https://developers.google.com/search/updates",
+      "allSourceUrls": [
+        "https://developers.google.com/search/updates"
+      ],
+      "sourceQuote": "Claim [12], 3-0. Verbatim changelog entry for May 21, 2025. Note: the underlying guidance predates this (Feb 2023 blog), but the formal doc pages originated with this update.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-060",
+      "text": "The three current stable Core Web Vitals are Largest Contentful Paint (LCP, loading), Interaction to Next Paint (INP, interactivity), and Cumulative Layout Shift (CLS, visual stability).",
+      "topic": "Core Web Vitals",
+      "confidence": "high",
+      "sourceId": "source-106",
+      "sourceKey": "web6",
+      "sourceUrl": "https://web.dev/articles/vitals",
+      "allSourceUrls": [
+        "https://web.dev/articles/vitals"
+      ],
+      "sourceQuote": "The three current stable Core Web Vitals are: Largest Contentful Paint (LCP) – Loading performance; Interaction to Next Paint (INP) – Interactivity; Cumulative Layout Shift (CLS) – Visual stability",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-061",
+      "text": "The 'good' thresholds are LCP ≤2.5s, INP ≤200ms, and CLS ≤0.1; 'poor' is LCP >4s, INP >500ms, and CLS >0.25.",
+      "topic": "Core Web Vitals",
+      "confidence": "high",
+      "sourceId": "source-106",
+      "sourceKey": "web6",
+      "sourceUrl": "https://web.dev/articles/vitals",
+      "allSourceUrls": [
+        "https://web.dev/articles/vitals"
+      ],
+      "sourceQuote": "LCP | ≤2.5s | 2.5s–4s | >4s ... INP | ≤200ms | 200ms–500ms | >500ms ... CLS | ≤0.1 | 0.1–0.25 | >0.25",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-062",
+      "text": "Core Web Vitals are assessed at the 75th percentile of page loads, segmented across mobile and desktop devices.",
+      "topic": "Core Web Vitals",
+      "confidence": "high",
+      "sourceId": "source-106",
+      "sourceKey": "web6",
+      "sourceUrl": "https://web.dev/articles/vitals",
+      "allSourceUrls": [
+        "https://web.dev/articles/vitals"
+      ],
+      "sourceQuote": "To ensure you're hitting the recommended target for these metrics for most of your users, a good threshold to measure is the 75th percentile of page loads, segmented across mobile and desktop devices.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-063",
+      "text": "INP became a stable Core Web Vital in 2024, having been developed to address interactivity more comprehensively than First Input Delay (FID), which it replaced.",
+      "topic": "Core Web Vitals",
+      "confidence": "high",
+      "sourceId": "source-106",
+      "sourceKey": "web6",
+      "sourceUrl": "https://web.dev/articles/vitals",
+      "allSourceUrls": [
+        "https://web.dev/articles/vitals"
+      ],
+      "sourceQuote": "initially developed as an experimental metric to address the runtime performance issues present on the web more comprehensively than First Input Delay (FID) ... became a stable Core Web Vital metric in 2024",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-064",
+      "text": "Largest Contentful Paint (LCP) has a 'good' threshold of ≤2.5 seconds (2500 ms) and a 'poor' threshold of >4 seconds (4000 ms), with the range between classified as 'needs improvement'.",
+      "topic": "Core Web Vitals",
+      "confidence": "high",
+      "sourceId": "source-37",
+      "sourceKey": "web4",
+      "sourceUrl": "https://web.dev/articles/defining-core-web-vitals-thresholds",
+      "allSourceUrls": [
+        "https://web.dev/articles/defining-core-web-vitals-thresholds"
+      ],
+      "sourceQuote": "Good: ≤2500 ms; Poor: >4000 ms; 75th percentile",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-065",
+      "text": "Interaction to Next Paint (INP) has a 'good' threshold of ≤200 ms and a 'poor' threshold of >500 ms.",
+      "topic": "Core Web Vitals",
+      "confidence": "high",
+      "sourceId": "source-37",
+      "sourceKey": "web4",
+      "sourceUrl": "https://web.dev/articles/defining-core-web-vitals-thresholds",
+      "allSourceUrls": [
+        "https://web.dev/articles/defining-core-web-vitals-thresholds"
+      ],
+      "sourceQuote": "Interaction to Next Paint (INP): Good: ≤200 ms, Poor: >500 ms, 75th percentile",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-066",
+      "text": "Cumulative Layout Shift (CLS) has a 'good' threshold of ≤0.1 and a 'poor' threshold of >0.25.",
+      "topic": "Core Web Vitals",
+      "confidence": "high",
+      "sourceId": "source-37",
+      "sourceKey": "web4",
+      "sourceUrl": "https://web.dev/articles/defining-core-web-vitals-thresholds",
+      "allSourceUrls": [
+        "https://web.dev/articles/defining-core-web-vitals-thresholds"
+      ],
+      "sourceQuote": "Cumulative Layout Shift (CLS): Good: ≤0.1, Poor: >0.25, 75th percentile",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-067",
+      "text": "Core Web Vitals are assessed at the 75th percentile of page views: a site is classified as 'good' for a metric when at least 75% of page views meet the 'good' threshold.",
+      "topic": "Core Web Vitals",
+      "confidence": "high",
+      "sourceId": "source-37",
+      "sourceKey": "web4",
+      "sourceUrl": "https://web.dev/articles/defining-core-web-vitals-thresholds",
+      "allSourceUrls": [
+        "https://web.dev/articles/defining-core-web-vitals-thresholds"
+      ],
+      "sourceQuote": "If at least 75 percent of page views to a site meet the 'good' threshold, the site is classified as having 'good' performance for that metric.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-068",
+      "text": "A good LCP score is 2.5 seconds or less, with values above 4.0 seconds considered poor and values between 2.5s and 4.0s needing improvement.",
+      "topic": "Core Web Vitals",
+      "confidence": "high",
+      "sourceId": "source-107",
+      "sourceKey": "web7",
+      "sourceUrl": "https://web.dev/articles/lcp",
+      "allSourceUrls": [
+        "https://web.dev/articles/lcp"
+      ],
+      "sourceQuote": "sites should strive to have Largest Contentful Paint of 2.5 seconds or less",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-069",
+      "text": "LCP should be measured at the 75th percentile of page loads, segmented across mobile and desktop devices.",
+      "topic": "Core Web Vitals",
+      "confidence": "high",
+      "sourceId": "source-107",
+      "sourceKey": "web7",
+      "sourceUrl": "https://web.dev/articles/lcp",
+      "allSourceUrls": [
+        "https://web.dev/articles/lcp"
+      ],
+      "sourceQuote": "a good threshold to measure is the 75th percentile of page loads, segmented across mobile and desktop devices.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-070",
+      "text": "LCP is a stable Core Web Vital metric measuring perceived load speed and forms part of Google's page experience ranking signal.",
+      "topic": "Core Web Vitals",
+      "confidence": "high",
+      "sourceId": "source-107",
+      "sourceKey": "web7",
+      "sourceUrl": "https://web.dev/articles/lcp",
+      "allSourceUrls": [
+        "https://web.dev/articles/lcp"
+      ],
+      "sourceQuote": "LCP is identified as an \"important, stable Core Web Vital metric\" that measures \"perceived load speed.\"",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-071",
+      "text": "The three Core Web Vitals metrics are Largest Contentful Paint (LCP), Cumulative Layout Shift (CLS), and Interaction to Next Paint (INP).",
+      "topic": "Core Web Vitals",
+      "confidence": "high",
+      "sourceId": "source-108",
+      "sourceKey": "web8",
+      "sourceUrl": "https://web.dev/explore/learn-core-web-vitals",
+      "allSourceUrls": [
+        "https://web.dev/explore/learn-core-web-vitals"
+      ],
+      "sourceQuote": "Largest Contentful Paint (LCP) ... Cumulative Layout Shift (CLS) ... Interaction to Next Paint (INP)",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-072",
+      "text": "Field data (real-user monitoring) measures performance for each actual user visiting a page, whereas lab data measures a page loaded in a controlled environment with predefined network and device conditions.",
+      "topic": "Core Web Vitals",
+      "confidence": "high",
+      "sourceId": "source-111",
+      "sourceKey": "web9",
+      "sourceUrl": "https://web.dev/articles/lab-and-field-data-differences",
+      "allSourceUrls": [
+        "https://web.dev/articles/lab-and-field-data-differences"
+      ],
+      "sourceQuote": "Field data is determined by monitoring all users who visit a page and measuring a given set of performance metrics for each one of those users' individual experiences.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-073",
+      "text": "Field data is a distribution of values rather than a single number, which is the reason Core Web Vitals are reported at a percentile.",
+      "topic": "Core Web Vitals",
+      "confidence": "high",
+      "sourceId": "source-111",
+      "sourceKey": "web9",
+      "sourceUrl": "https://web.dev/articles/lab-and-field-data-differences",
+      "allSourceUrls": [
+        "https://web.dev/articles/lab-and-field-data-differences"
+      ],
+      "sourceQuote": "The most important thing to understand about field data is that it is not just one number, it's a distribution of numbers.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-074",
+      "text": "The Chrome User Experience Report (CrUX) aggregates real Chrome user performance metrics over a 28-day period.",
+      "topic": "Core Web Vitals",
+      "confidence": "high",
+      "sourceId": "source-111",
+      "sourceKey": "web9",
+      "sourceUrl": "https://web.dev/articles/lab-and-field-data-differences",
+      "allSourceUrls": [
+        "https://web.dev/articles/lab-and-field-data-differences"
+      ],
+      "sourceQuote": "CrUX reports show a distribution of performance metrics from real Chrome users over a 28-day period.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-075",
+      "text": "Google defines a good Largest Contentful Paint (LCP) as occurring within the first 2.5 seconds of the page starting to load.",
+      "topic": "Core Web Vitals",
+      "confidence": "high",
+      "sourceId": "source-34",
+      "sourceKey": "developers-google17",
+      "sourceUrl": "https://developers.google.com/search/docs/appearance/core-web-vitals",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/appearance/core-web-vitals"
+      ],
+      "sourceQuote": "Measures loading performance. To provide a good user experience, strive to have LCP occur within the first 2.5 seconds of the page starting to load.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-076",
+      "text": "Google defines a good Interaction to Next Paint (INP) as less than 200 milliseconds.",
+      "topic": "Core Web Vitals",
+      "confidence": "high",
+      "sourceId": "source-34",
+      "sourceKey": "developers-google17",
+      "sourceUrl": "https://developers.google.com/search/docs/appearance/core-web-vitals",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/appearance/core-web-vitals"
+      ],
+      "sourceQuote": "Measures responsiveness. To provide a good user experience, strive to have an INP of less than 200 milliseconds.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-077",
+      "text": "Google defines a good Cumulative Layout Shift (CLS) score as less than 0.1.",
+      "topic": "Core Web Vitals",
+      "confidence": "high",
+      "sourceId": "source-34",
+      "sourceKey": "developers-google17",
+      "sourceUrl": "https://developers.google.com/search/docs/appearance/core-web-vitals",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/appearance/core-web-vitals"
+      ],
+      "sourceQuote": "Measures visual stability. To provide a good user experience, strive to have a CLS score of less than 0.1.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-078",
+      "text": "Google's ranking systems use Core Web Vitals, and Google recommends site owners achieve good Core Web Vitals for Search success and user experience.",
+      "topic": "Core Web Vitals",
+      "confidence": "high",
+      "sourceId": "source-112",
+      "sourceKey": "developers-google53",
+      "sourceUrl": "https://developers.google.com/search/docs/appearance/page-experience",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/appearance/page-experience"
+      ],
+      "sourceQuote": "Core Web Vitals are used by our ranking systems. We recommend site owners achieve good Core Web Vitals for success with Search and to ensure a great user experience generally.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-079",
+      "text": "Core Web Vitals are one of multiple page-experience signals, not a single standalone ranking factor, and good scores do not guarantee top ranking.",
+      "topic": "Core Web Vitals",
+      "confidence": "high",
+      "sourceId": "source-112",
+      "sourceKey": "developers-google53",
+      "sourceUrl": "https://developers.google.com/search/docs/appearance/page-experience",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/appearance/page-experience"
+      ],
+      "sourceQuote": "Keep in mind that getting good results in reports like Search Console's Core Web Vitals report or third-party tools doesn't guarantee that your pages will rank at the top of Google Search results; there's more to great page experience than Core Web Vitals scores alone.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-080",
+      "text": "INP (Interaction to Next Paint) officially became a Core Web Vital in March 2024, replacing First Input Delay (FID).",
+      "topic": "Core Web Vitals",
+      "confidence": "high",
+      "sourceId": "source-114",
+      "sourceKey": "web10",
+      "sourceUrl": "https://web.dev/blog/inp-cwv-launch",
+      "allSourceUrls": [
+        "https://web.dev/blog/inp-cwv-launch"
+      ],
+      "sourceQuote": "This marks a significant step forward in the way we measure interaction responsiveness, addressing many of the shortcomings of First Input Delay (FID).",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-081",
+      "text": "INP's 'good' threshold is a response to user input under 200 milliseconds, assessed at the 75th percentile of real-user experiences.",
+      "topic": "Core Web Vitals",
+      "confidence": "high",
+      "sourceId": "source-114",
+      "sourceKey": "web10",
+      "sourceUrl": "https://web.dev/blog/inp-cwv-launch",
+      "allSourceUrls": [
+        "https://web.dev/blog/inp-cwv-launch"
+      ],
+      "sourceQuote": "At least 75% of INP experiences should respond to user input under 200 milliseconds to be considered good.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-082",
+      "text": "INP (Interaction to Next Paint) officially became a Core Web Vital and replaced First Input Delay (FID) on March 12, 2024.",
+      "topic": "Core Web Vitals",
+      "confidence": "low",
+      "sourceId": "source-35",
+      "sourceKey": "web3",
+      "sourceUrl": "https://web.dev/blog/inp-cwv-march-12",
+      "allSourceUrls": [
+        "https://web.dev/blog/inp-cwv-march-12"
+      ],
+      "sourceQuote": "INP will officially become a Core Web Vital and replace FID on March 12.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-083",
+      "text": "Being crawled does not guarantee indexing; each crawled page is separately evaluated for index suitability.",
+      "topic": "Indexing Diagnosis",
+      "confidence": "high",
+      "sourceId": "source-16",
+      "sourceKey": "developers-google9",
+      "sourceUrl": "https://developers.google.com/crawling/docs/crawl-budget",
+      "allSourceUrls": [
+        "https://developers.google.com/crawling/docs/crawl-budget"
+      ],
+      "sourceQuote": "Not every page that is crawled will necessarily be indexed. After crawling, each page must be evaluated, consolidated, and assessed to determine its suitability for the index.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-084",
+      "text": "A soft 404 error occurs when a URL returns a page telling the user it does not exist while also returning a 200 (success) HTTP status code, and such pages are excluded from search results.",
+      "topic": "Indexing Diagnosis",
+      "confidence": "high",
+      "sourceId": "source-120",
+      "sourceKey": "developers-google54",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/troubleshoot-crawling-errors",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/troubleshoot-crawling-errors"
+      ],
+      "sourceQuote": "A soft 404 occurs \"when a URL that returns a page telling the user that the page does not exist and also a 200 (success) status code.\"",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-085",
+      "text": "The Crawl Stats report is Google's primary diagnostic tool for showing Googlebot's crawling history and revealing when Google encountered availability issues on a site.",
+      "topic": "Indexing Diagnosis",
+      "confidence": "high",
+      "sourceId": "source-120",
+      "sourceKey": "developers-google54",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/troubleshoot-crawling-errors",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/troubleshoot-crawling-errors"
+      ],
+      "sourceQuote": "Crawl Stats Report: The primary diagnostic tool shows Googlebot's crawling history. \"The report shows when Google encountered availability issues on your site.\"",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-086",
+      "text": "Google's 'Crawled - currently not indexed' status means the page was crawled but not indexed, and Google advises against resubmitting the URL for crawling.",
+      "topic": "Indexing Diagnosis",
+      "confidence": "high",
+      "sourceId": "source-121",
+      "sourceKey": "support-google4",
+      "sourceUrl": "https://support.google.com/webmasters/answer/7440203?hl=en",
+      "allSourceUrls": [
+        "https://support.google.com/webmasters/answer/7440203?hl=en"
+      ],
+      "sourceQuote": "The page was crawled by Google but not indexed. It may or may not be indexed in the future; no need to resubmit this URL for crawling.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-087",
+      "text": "'Discovered - currently not indexed' means Google found the URL but has not crawled it yet, typically because crawling it was expected to overload the site, so the crawl was rescheduled.",
+      "topic": "Indexing Diagnosis",
+      "confidence": "high",
+      "sourceId": "source-121",
+      "sourceKey": "support-google4",
+      "sourceUrl": "https://support.google.com/webmasters/answer/7440203?hl=en",
+      "allSourceUrls": [
+        "https://support.google.com/webmasters/answer/7440203?hl=en"
+      ],
+      "sourceQuote": "The page was found by Google, but not crawled yet. Typically, Google wanted to crawl the URL but this was expected to overload the site; therefore Google rescheduled the crawl.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-088",
+      "text": "'Soft 404' means the page returns a user-friendly 'not found' message to users but responds with a non-404 (e.g., 200) HTTP status code rather than a proper 404.",
+      "topic": "Indexing Diagnosis",
+      "confidence": "high",
+      "sourceId": "source-121",
+      "sourceKey": "support-google4",
+      "sourceUrl": "https://support.google.com/webmasters/answer/7440203?hl=en",
+      "allSourceUrls": [
+        "https://support.google.com/webmasters/answer/7440203?hl=en"
+      ],
+      "sourceQuote": "The page request returns what we think is a soft 404 response. This means that it returns a user-friendly 'not found' message but not a 404 HTTP response code.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-089",
+      "text": "'Duplicate, Google chose different canonical than user' means the page declares itself canonical but Google indexed a different URL it considers a better canonical instead.",
+      "topic": "Indexing Diagnosis",
+      "confidence": "high",
+      "sourceId": "source-121",
+      "sourceKey": "support-google4",
+      "sourceUrl": "https://support.google.com/webmasters/answer/7440203?hl=en",
+      "allSourceUrls": [
+        "https://support.google.com/webmasters/answer/7440203?hl=en"
+      ],
+      "sourceQuote": "This page is marked as canonical for a set of pages, but Google thinks another URL makes a better canonical. Google has indexed the page that we consider canonical rather than this one.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-090",
+      "text": "Even when a site owner explicitly designates a canonical page, Google may select a different canonical URL, for reasons such as content quality, which produces the GSC status 'Duplicate, Google chose different canonical than user'.",
+      "topic": "Indexing Diagnosis",
+      "confidence": "high",
+      "sourceId": "source-125",
+      "sourceKey": "developers-google55",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/canonicalization-troubleshooting",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/canonicalization-troubleshooting"
+      ],
+      "sourceQuote": "Even if you explicitly designate a canonical page, Google might choose a different canonical for various reasons, such as the quality of the content.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-091",
+      "text": "To diagnose which URL Google treats as canonical for a given page, Google recommends using the URL Inspection tool in Search Console.",
+      "topic": "Indexing Diagnosis",
+      "confidence": "high",
+      "sourceId": "source-125",
+      "sourceKey": "developers-google55",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/canonicalization-troubleshooting",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/canonicalization-troubleshooting"
+      ],
+      "sourceQuote": "The page recommends using the URL Inspection tool to determine which page Google considers canonical.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-092",
+      "text": "The noindex directive can be implemented either as an HTML <meta> tag (e.g. <meta name=\"robots\" content=\"noindex\">) or as an HTTP response header (X-Robots-Tag: noindex), the latter being useful for non-HTML resources like PDFs.",
+      "topic": "Indexing Diagnosis",
+      "confidence": "high",
+      "sourceId": "source-02",
+      "sourceKey": "developers-google2",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/block-indexing",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/block-indexing"
+      ],
+      "sourceQuote": "`noindex` is a rule set with either a `<meta>` tag or HTTP response header and is used to prevent indexing content by search engines that support the `noindex` rule, such as Google.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-093",
+      "text": "For a noindex rule to work, the page must NOT be blocked by robots.txt, because a crawler blocked from the page never sees the noindex directive.",
+      "topic": "Indexing Diagnosis",
+      "confidence": "high",
+      "sourceId": "source-02",
+      "sourceKey": "developers-google2",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/block-indexing",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/block-indexing"
+      ],
+      "sourceQuote": "For the `noindex` rule to be effective, the page or resource **must not** be blocked by a robots.txt file, and it has to be otherwise accessible to the crawler.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-094",
+      "text": "A page in the \"Blocked by robots.txt\" status is prevented from being crawled and probably won't appear in Google Search results; if it does appear, the result won't include a description.",
+      "topic": "Indexing Diagnosis",
+      "confidence": "high",
+      "sourceId": "source-129",
+      "sourceKey": "support-google5",
+      "sourceUrl": "https://support.google.com/webmasters/answer/13144973?hl=en",
+      "allSourceUrls": [
+        "https://support.google.com/webmasters/answer/13144973?hl=en"
+      ],
+      "sourceQuote": "probably won't appear in Google Search results ... won't include a description",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-095",
+      "text": "Verified site owners diagnose robots.txt blocking by using the URL Inspection tool in Search Console and checking the Page indexing section status for the URL.",
+      "topic": "Indexing Diagnosis",
+      "confidence": "high",
+      "sourceId": "source-129",
+      "sourceKey": "support-google5",
+      "sourceUrl": "https://support.google.com/webmasters/answer/13144973?hl=en",
+      "allSourceUrls": [
+        "https://support.google.com/webmasters/answer/13144973?hl=en"
+      ],
+      "sourceQuote": "Access the URL Inspection tool in Search Console / Inspect the URL from your Google search result / Check the \"Page indexing\" section status",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-096",
+      "text": "To fix the block, use a robots.txt validator to identify which rule is blocking the page, then remove or modify that blocking rule per robots.txt syntax (or consult the hosting provider's documentation for platforms like Wix, Joomla, or Drupal).",
+      "topic": "Indexing Diagnosis",
+      "confidence": "high",
+      "sourceId": "source-129",
+      "sourceKey": "support-google5",
+      "sourceUrl": "https://support.google.com/webmasters/answer/13144973?hl=en",
+      "allSourceUrls": [
+        "https://support.google.com/webmasters/answer/13144973?hl=en"
+      ],
+      "sourceQuote": "use a robots.txt validator to identify which rule is blocking your page ... Remove or modify the blocking rule according to robots.txt syntax guidelines",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-097",
+      "text": "A robots.txt file controls crawler access to URLs but is not a mechanism to keep a page out of Google's index; noindex or password protection is required to prevent indexing.",
+      "topic": "Indexing Diagnosis",
+      "confidence": "high",
+      "sourceId": "source-03",
+      "sourceKey": "developers-google3",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/robots/intro",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/robots/intro"
+      ],
+      "sourceQuote": "it is not a mechanism for keeping a web page out of Google. To keep a web page out of Google, block indexing with `noindex` or password-protect the page.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-098",
+      "text": "A URL disallowed in robots.txt can still be indexed by Google if it is linked from other sites, even though Google won't crawl the blocked content.",
+      "topic": "Indexing Diagnosis",
+      "confidence": "high",
+      "sourceId": "source-03",
+      "sourceKey": "developers-google3",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/robots/intro",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/robots/intro"
+      ],
+      "sourceQuote": "A page that's disallowed in robots.txt can still be indexed if linked to from other sites. While Google won't crawl or index the content blocked by a robots.txt file, we might still find and index a disallowed URL if it is linked from other places on the web.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-099",
+      "text": "The URL Inspection tool provides information about Google's indexed version of a specific page and lets you test whether a URL might be indexable.",
+      "topic": "Indexing Diagnosis",
+      "confidence": "high",
+      "sourceId": "source-130",
+      "sourceKey": "support-google6",
+      "sourceUrl": "https://support.google.com/webmasters/answer/9012289?hl=en",
+      "allSourceUrls": [
+        "https://support.google.com/webmasters/answer/9012289?hl=en"
+      ],
+      "sourceQuote": "The URL Inspection tool provides information about Google's indexed version of a specific page, and also allows you to test whether a URL might be indexable.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-100",
+      "text": "The live test feature checks the current page for indexing issues and structured data and is useful for confirming a fix, but a positive result does not guarantee appearance in Search results.",
+      "topic": "Indexing Diagnosis",
+      "confidence": "high",
+      "sourceId": "source-130",
+      "sourceKey": "support-google6",
+      "sourceUrl": "https://support.google.com/webmasters/answer/9012289?hl=en",
+      "allSourceUrls": [
+        "https://support.google.com/webmasters/answer/9012289?hl=en"
+      ],
+      "sourceQuote": "Run a live test of a URL in your property to check for indexing issues, structured data, and more.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-101",
+      "text": "After fixing a page problem, the URL Inspection Tool lets you re-verify the fix by clicking 'Test Live URL', which runs a real-time test whose results are less comprehensive than the indexed Google information but useful for confirming fixes.",
+      "topic": "Indexing Diagnosis",
+      "confidence": "high",
+      "sourceId": "source-131",
+      "sourceKey": "support-google7",
+      "sourceUrl": "https://support.google.com/webmasters/answer/12482179?hl=en",
+      "allSourceUrls": [
+        "https://support.google.com/webmasters/answer/12482179?hl=en"
+      ],
+      "sourceQuote": "The results are not as comprehensive as the Google index information, but the live test is useful when fixing a problem on a page.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-102",
+      "text": "Once indexing issues are resolved, the technical SEO can use the 'Request indexing' button to tell Google the page has changed and prompt another indexing attempt.",
+      "topic": "Indexing Diagnosis",
+      "confidence": "high",
+      "sourceId": "source-131",
+      "sourceKey": "support-google7",
+      "sourceUrl": "https://support.google.com/webmasters/answer/12482179?hl=en",
+      "allSourceUrls": [
+        "https://support.google.com/webmasters/answer/12482179?hl=en"
+      ],
+      "sourceQuote": "click **Request indexing** to tell Google that the page has changed and is ready for another index attempt.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-103",
+      "text": "The URL Inspection Tool's 'View crawled page' / 'View tested page' function exposes the fetched HTML, HTTP requests and responses, and a screenshot of how Googlebot renders the page.",
+      "topic": "Indexing Diagnosis",
+      "confidence": "high",
+      "sourceId": "source-131",
+      "sourceKey": "support-google7",
+      "sourceUrl": "https://support.google.com/webmasters/answer/12482179?hl=en",
+      "allSourceUrls": [
+        "https://support.google.com/webmasters/answer/12482179?hl=en"
+      ],
+      "sourceQuote": "click **View crawled page** or **View tested page**",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-104",
+      "text": "To request a recrawl of a small number of individual URLs, use the URL Inspection tool's request indexing feature; you must be an owner or full user of the Search Console property to do so.",
+      "topic": "Indexing Diagnosis",
+      "confidence": "high",
+      "sourceId": "source-132",
+      "sourceKey": "developers-google56",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl"
+      ],
+      "sourceQuote": "To request a crawl of individual URLs, use the URL Inspection tool... You must be an owner or full user of the Search Console property to be able to request indexing.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-105",
+      "text": "Google recommends JSON-LD as the preferred structured-data format when a site's setup allows it, calling it the easiest solution to implement and maintain at scale.",
+      "topic": "Structured Data",
+      "confidence": "high",
+      "sourceId": "source-56",
+      "sourceKey": "developers-google28",
+      "sourceUrl": "https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data"
+      ],
+      "sourceQuote": "Primary source states verbatim: 'In general, Google recommends using JSON-LD for structured data if your site's setup allows it, as it's the easiest solution.' JSON-LD is also explicitly labeled '(Recommended)' in the supported-formats section, over microdata and RDFa.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-106",
+      "text": "Google's structured-data quality policies require marking up only content visible to users (no invisible or misleading markup, no empty pages created just to hold structured data), and require all of a type's required properties to be present for rich-result eligibility.",
+      "topic": "Structured Data",
+      "confidence": "high",
+      "sourceId": "source-56",
+      "sourceKey": "developers-google28",
+      "sourceUrl": "https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data"
+      ],
+      "sourceQuote": "Two verbatim primary-source statements: 'Don't create blank or empty pages just to hold structured data, and don't add structured data about information that is not visible to the user, even if the information is accurate,' and 'You must include all the required properties for an object to be eligible for appearance in Google Search with enhanced display.' Merges claims [1] and [2].",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-107",
+      "text": "Adding schema.org Product markup makes a page eligible for product snippet rich results; the required properties are name plus at least one of review, aggregateRating, or offers.",
+      "topic": "Structured Data",
+      "confidence": "high",
+      "sourceId": "source-138",
+      "sourceKey": "developers-google58",
+      "sourceUrl": "https://developers.google.com/search/docs/appearance/structured-data/product-snippet",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/appearance/structured-data/product-snippet"
+      ],
+      "sourceQuote": "Primary doc: 'When you add Product markup to your page, it can be eligible for display as a product snippet.' Required properties list name, and a dedicated block states 'Product snippets require either review or aggregateRating or offers.' JSON-LD is the first/primary example format shown. Merges claims [3] and [4].",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-108",
+      "text": "Merchant listing (shopping) structured data must use the Product type with a nested Offer whose price is greater than zero and whose priceCurrency is a three-letter ISO 4217 code; validate with the Rich Results Test before deployment and use the URL Inspection Tool to verify Google's access and request recrawl.",
+      "topic": "Structured Data",
+      "confidence": "high",
+      "sourceId": "source-139",
+      "sourceKey": "developers-google59",
+      "sourceUrl": "https://developers.google.com/search/docs/appearance/structured-data/merchant-listing",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/appearance/structured-data/merchant-listing"
+      ],
+      "sourceQuote": "Primary doc requires an Offer for merchant listings (unlike product snippets which accept Offer or AggregateOffer), states 'merchant listing experiences require a price greater than zero,' defines priceCurrency as 'three-letter ISO 4217 format,' recommends validating with the Rich Results Test before deployment, and directs owners to use the URL Inspection tool then request recrawl. JSON-LD is recommended and used in examples. Merges claims [5], [6], [7].",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-109",
+      "text": "A BreadcrumbList must contain at least two ListItem objects, each requiring an integer position and a name; the item property (page URL/@id) is required for every ListItem except the last, where Google falls back to the containing page URL.",
+      "topic": "Structured Data",
+      "confidence": "high",
+      "sourceId": "source-140",
+      "sourceKey": "developers-google60",
+      "sourceUrl": "https://developers.google.com/search/docs/appearance/structured-data/breadcrumb",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/appearance/structured-data/breadcrumb"
+      ],
+      "sourceQuote": "Primary doc: 'define a BreadcrumbList that contains at least two ListItems,' each with position (integer, starting at 1) and name. Also: 'If the breadcrumb is the last item in the breadcrumb trail, item is not required... Google uses the URL of the containing page.' Merges claims [8] and [9].",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-110",
+      "text": "Organization structured data has no required properties; Google advises adding whichever properties are relevant and using the most specific schema.org Organization subtype (e.g. OnlineStore for ecommerce, a LocalBusiness subtype for local businesses).",
+      "topic": "Structured Data",
+      "confidence": "high",
+      "sourceId": "source-141",
+      "sourceKey": "developers-google61",
+      "sourceUrl": "https://developers.google.com/search/docs/appearance/structured-data/organization",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/appearance/structured-data/organization"
+      ],
+      "sourceQuote": "Primary doc: 'There are no required properties; instead, we recommend adding as many properties that are relevant to your organization,' and 'We recommend using the most specific schema.org subtype of Organization that matches your organization,' citing OnlineStore and LocalBusiness subtypes as examples. Merges claims [10] and [11].",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-111",
+      "text": "Schema.org Recipe defines recipe-specific properties including recipeIngredient (ingredient list), recipeInstructions (preparation steps), cookTime, recipeYield, recipeCategory, recipeCuisine, and nutrition.",
+      "topic": "Structured Data",
+      "confidence": "high",
+      "sourceId": "source-142",
+      "sourceKey": "schema",
+      "sourceUrl": "https://schema.org/Recipe",
+      "allSourceUrls": [
+        "https://schema.org/Recipe"
+      ],
+      "sourceQuote": "All seven properties verified directly on schema.org/Recipe with matching expected types and descriptions (e.g. cookTime is an ISO 8601 Duration, nutrition is NutritionInformation). These are stable, long-standing properties.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-112",
+      "text": "The FAQ rich result was deprecated in stages: from ~September 2023 it was restricted to well-known authoritative government and health sites, then fully removed — no longer shown in Google Search starting May 7, 2026 (notice added May 8, 2026), with documentation, validation reports, and Rich Results Test support removed June 15, 2026.",
+      "topic": "Structured Data",
+      "confidence": "high",
+      "sourceId": "source-07",
+      "sourceKey": "developers-google7",
+      "sourceUrl": "https://developers.google.com/search/updates",
+      "allSourceUrls": [
+        "https://developers.google.com/search/updates",
+        "https://developers.google.com/search/docs/appearance/structured-data/faqpage",
+        "https://developers.google.com/search/blog/2023/08/howto-faq-changes"
+      ],
+      "sourceQuote": "FAQPage changelog states the feature became 'only shown for well-known, authoritative government and health websites' (2023), then 'no longer shown in Google Search results, as announced in the changelog entry in May 2026.' The updates changelog confirms the May 8, 2026 deprecation notice ('no longer appear in Google Search starting May 7, 2026') and the June 15, 2026 documentation removal. FAQPage remains a valid schema.org type Google still parses; only the visible rich-result feature was removed. Merges claims [13], [16], [17].",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-113",
+      "text": "How-To structured data documentation was removed September 14, 2023 because the rich result is no longer shown in search results on desktop or mobile.",
+      "topic": "Structured Data",
+      "confidence": "high",
+      "sourceId": "source-07",
+      "sourceKey": "developers-google7",
+      "sourceUrl": "https://developers.google.com/search/updates",
+      "allSourceUrls": [
+        "https://developers.google.com/search/updates",
+        "https://developers.google.com/search/blog/2023/08/howto-faq-changes"
+      ],
+      "sourceQuote": "Search Central changelog entry dated September 14, 2023: 'Removed the How-to structured data documentation, as this rich result is no longer shown in search results, on both desktop and mobile devices,' following the August 8, 2023 blog announcement.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-114",
+      "text": "Google added a deprecation notice to the practice problem structured data documentation on November 5, 2025, phasing out support in Search (no longer shown, with removal from Search Console reporting, Rich Results Test, and Search appearance filters starting January 2026).",
+      "topic": "Structured Data",
+      "confidence": "high",
+      "sourceId": "source-07",
+      "sourceKey": "developers-google7",
+      "sourceUrl": "https://developers.google.com/search/updates",
+      "allSourceUrls": [
+        "https://developers.google.com/search/updates"
+      ],
+      "sourceQuote": "Search Central updates page confirms a November 5, 2025 entry adding a deprecation notice to the practice problem documentation, stating it is no longer shown and that support is removed from tooling starting January 2026. Corroborated by Search Engine Journal, Search Engine Land, and Search Engine Roundtable.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-115",
+      "text": "The Rich Results Test is Google's official tool to check which rich results a page's structured data can generate, supporting two input methods (live URL or pasted code snippet, which can be edited and re-tested iteratively) and previewing how rich results look in Search.",
+      "topic": "Structured Data",
+      "confidence": "high",
+      "sourceId": "source-146",
+      "sourceKey": "developers-google63",
+      "sourceUrl": "https://developers.google.com/search/docs/appearance/structured-data",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/appearance/structured-data",
+        "https://search.google.com/test/rich-results",
+        "https://support.google.com/webmasters/answer/7445569?hl=en"
+      ],
+      "sourceQuote": "Primary docs describe it as 'The official Google tool for testing your structured data to see which Google rich results can be generated,' define rich results as experiences 'that go beyond the standard blue link' (carousels, images, non-textual elements), and confirm URL testing plus arbitrary code-snippet testing with 'rerun the test by clicking Run test as often as you like.' Merges claims [20], [22], [23], [24].",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-116",
+      "text": "The Schema Markup Validator validates all schema.org-based structured data embedded in web pages without applying Google feature-specific warnings, distinguishing it from the Rich Results Test.",
+      "topic": "Structured Data",
+      "confidence": "high",
+      "sourceId": "source-146",
+      "sourceKey": "developers-google63",
+      "sourceUrl": "https://developers.google.com/search/docs/appearance/structured-data",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/appearance/structured-data"
+      ],
+      "sourceQuote": "Primary doc describes it verbatim: 'Validate all Schema.org-based structured data that's embedded in web pages, without Google feature specific warnings,' contrasted with the feature-specific Rich Results Test.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-117",
+      "text": "Google Search Console's Rich Results reports show a sample of the structured data found on a site and its validity, letting owners see how many valid/invalid items Google found, understand the critical and non-critical issues causing invalidity, and verify that fixes are working.",
+      "topic": "Structured Data",
+      "confidence": "high",
+      "sourceId": "source-145",
+      "sourceKey": "support-google8",
+      "sourceUrl": "https://support.google.com/webmasters/answer/7552505?hl=en",
+      "allSourceUrls": [
+        "https://support.google.com/webmasters/answer/7552505?hl=en"
+      ],
+      "sourceQuote": "Search Console Help states the reports 'show structured data (and its validity) found on your site' as 'a sample of detected items to help assess the quality,' and enumerate identifying valid/invalid item counts, understanding 'critical and non-critical issues causing your structured data items to be invalid,' and checking 'if your fixes... are working as expected.' Merges claims [18] and [19].",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-118",
+      "text": "A single sitemap file is limited to 50MB uncompressed or 50,000 URLs in any supported format; larger sites must split into multiple sitemaps and can optionally use a sitemap index file, which itself may reference up to 50,000 individual sitemaps.",
+      "topic": "Sitemaps & Logs",
+      "confidence": "high",
+      "sourceId": "source-156",
+      "sourceKey": "developers-google70",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap",
+        "https://developers.google.com/search/docs/crawling-indexing/sitemaps/large-sitemaps"
+      ],
+      "sourceQuote": "Google's build-sitemap doc states verbatim: 'All formats limit a single sitemap to 50MB (uncompressed) or 50,000 URLs... If you have a larger file or more URLs, you must break your sitemap into multiple sitemaps. You can optionally create a sitemap index file.' The large-sitemaps doc adds: 'A sitemap index file may have up to 50,000 loc tags' and 'If you have a sitemap that exceeds the size limits, you'll need to split up your large sitemap into multiple sitemaps.' These are stable, uncontested protocol limits (sitemaps.org matches).",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-119",
+      "text": "Google only uses the lastmod value if it is consistently and verifiably accurate (e.g., verifiable by comparing to the page's actual last modification); inaccurate or inconsistent lastmod values are disregarded.",
+      "topic": "Sitemaps & Logs",
+      "confidence": "high",
+      "sourceId": "source-156",
+      "sourceKey": "developers-google70",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap"
+      ],
+      "sourceQuote": "Google states verbatim: 'Google uses the lastmod value if it's consistently and verifiably (for example by comparing to the last modification of the page) accurate.' The conditional phrasing implies Google disregards values it cannot verify — the widely-cited basis for the 'accurate or ignored' guidance.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-120",
+      "text": "Sitemaps should include only the canonical URLs you want shown in Google's search results, because Google generally shows canonical URLs in its results.",
+      "topic": "Sitemaps & Logs",
+      "confidence": "high",
+      "sourceId": "source-156",
+      "sourceKey": "developers-google70",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap"
+      ],
+      "sourceQuote": "Google's build-sitemap doc: 'Include the URLs in your sitemap that you want to see in Google's search results. Google generally shows the canonical URLs in its search results.' This is the primary-source basis for the best practice of listing only canonical, indexable URLs.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-121",
+      "text": "Sitemaps can be submitted three ways: via the Search Console Sitemaps report, via the Search Console API, or by adding a Sitemap directive in robots.txt. The robots.txt sitemap URL must be a fully-qualified (absolute) URL because Google does not assume or check http/https/www/non-www alternates.",
+      "topic": "Sitemaps & Logs",
+      "confidence": "high",
+      "sourceId": "source-156",
+      "sourceKey": "developers-google70",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap",
+        "https://developers.google.com/search/docs/crawling-indexing/robots/create-robots-txt"
+      ],
+      "sourceQuote": "build-sitemap lists all three methods verbatim ('Submit a sitemap in Search Console using the Sitemaps report... Use the Search Console API to programmatically submit... Insert the following line anywhere in your robots.txt file... Sitemap: https://example.com/my_sitemap.xml'). The robots.txt doc states: 'The sitemap URL must be a fully-qualified URL; Google doesn't assume or check http/https/www.non-www alternates.' The robots.txt Sitemap field is an open standard (sitemaps.org) supported by Google and Bing.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-122",
+      "text": "Sitemap extensions for image, video, and news are supported. Image sitemaps can be standalone or embedded in an existing sitemap, with up to 1,000 image:image tags per URL entry. Video sitemaps require per-video tags (thumbnail_loc, title, description [max 2048 chars], and either content_loc or player_loc — content_loc recommended). News sitemaps are capped at 1,000 news:news tags per sitemap (lower than the general 50,000 limit).",
+      "topic": "Sitemaps & Logs",
+      "confidence": "high",
+      "sourceId": "source-152",
+      "sourceKey": "developers-google66",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/image-sitemaps",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/sitemaps/image-sitemaps",
+        "https://developers.google.com/search/docs/crawling-indexing/sitemaps/video-sitemaps",
+        "https://developers.google.com/search/docs/crawling-indexing/sitemaps/news-sitemap"
+      ],
+      "sourceQuote": "Image doc: 'You can create a separate image sitemap or add image sitemap tags to your existing sitemap... Each url tag can contain up to 1,000 image:image tags.' Video doc requires thumbnail_loc/title/description (max 2048 chars) plus content_loc OR player_loc, and states 'We recommend that you provide the video:content_loc tag, if possible.' News doc: 'a news sitemap can contain up to 1,000 news:news tags... If there are more than 1,000... split your sitemap into several smaller sitemaps.'",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-123",
+      "text": "Multiple sitemap extensions (image, news, video, hreflang) can be combined in a single sitemap by adding each extension's tags one after another to the same URL entry; the order of extension tags after the loc tag does not matter.",
+      "topic": "Sitemaps & Logs",
+      "confidence": "high",
+      "sourceId": "source-155",
+      "sourceKey": "developers-google69",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/combine-sitemap-extensions",
+      "allSourceUrls": [
+        "https://developers.google.com/search/docs/crawling-indexing/sitemaps/combine-sitemap-extensions"
+      ],
+      "sourceQuote": "Google's combine-sitemap-extensions doc: 'To combine extensions, add the tags from whatever sitemap extensions you're using, one after the other, to the appropriate url tag' and 'The order of the extension in the sitemap is irrelevant after the loc tag.' A worked example combines news, video, and hreflang in one URL entry.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-124",
+      "text": "Crawl budget is determined by two elements: the crawl capacity limit (maximum simultaneous parallel connections plus the delay between fetches, which fluctuates with site responsiveness and server errors) and crawl demand (driven by perceived inventory, popularity, and staleness). Absent guidance from the site owner, Google tries to crawl all or most URLs it knows about, which is how low-value URLs consume budget.",
+      "topic": "Sitemaps & Logs",
+      "confidence": "high",
+      "sourceId": "source-16",
+      "sourceKey": "developers-google9",
+      "sourceUrl": "https://developers.google.com/crawling/docs/crawl-budget",
+      "allSourceUrls": [
+        "https://developers.google.com/crawling/docs/crawl-budget"
+      ],
+      "sourceQuote": "Google's crawl-budget doc defines crawl capacity limit as 'the maximum number of simultaneous parallel connections that Google can use to crawl a site, as well as the time delay between fetches,' adjusting with site health. Crawl demand factors are perceived inventory, popularity, and staleness: 'Without guidance from you, Google tries to crawl all or most of the URLs that it knows about on your site.'",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-125",
+      "text": "Low-value URL categories — duplicate/differently-sorted pages, infinite-scroll duplicates, and soft 404 errors — waste crawl budget and should be consolidated or eliminated. Server log analysis reveals this waste, plus crawl frequency, crawl errors, and unexpected crawling.",
+      "topic": "Sitemaps & Logs",
+      "confidence": "high",
+      "sourceId": "source-16",
+      "sourceKey": "developers-google9",
+      "sourceUrl": "https://developers.google.com/crawling/docs/crawl-budget",
+      "allSourceUrls": [
+        "https://developers.google.com/crawling/docs/crawl-budget"
+      ],
+      "sourceQuote": "Google's crawl-budget doc lists 'infinite scrolling pages that duplicate information on linked pages, or differently sorted versions of the same page' as things to block, and 'Eliminate soft 404 errors. soft 404 pages will continue to be crawled, and waste your budget.' Consequence: 'If Google spends too much time crawling URLs that it shouldn't, Google's crawlers might decide that it's not worth the time to look at the rest of your site.'",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-126",
+      "text": "To verify a Googlebot request manually, run a reverse DNS lookup on the accessing IP (via the host command), confirm the resulting domain ends in googlebot.com, google.com, or googleusercontent.com, then run a forward DNS lookup on that domain and confirm it resolves back to the original accessing IP (bidirectional verification).",
+      "topic": "Sitemaps & Logs",
+      "confidence": "high",
+      "sourceId": "source-79",
+      "sourceKey": "developers-google39",
+      "sourceUrl": "https://developers.google.com/crawling/docs/crawlers-fetchers/verify-google-requests",
+      "allSourceUrls": [
+        "https://developers.google.com/crawling/docs/crawlers-fetchers/verify-google-requests",
+        "https://developers.google.com/search/docs/crawling-indexing/verifying-googlebot",
+        "https://support.google.com/webmasters/answer/80553"
+      ],
+      "sourceQuote": "All three primary Google pages state the identical procedure: reverse DNS lookup on the accessing IP, verify the domain is 'either googlebot.com, google.com, or googleusercontent.com,' then a forward DNS lookup confirming it resolves back to the original IP. Example given: host 66.249.66.1 -> crawl-66-249-66-1.googlebot.com -> resolves back to 66.249.66.1.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-127",
+      "text": "For automated/large-scale verification, Google publishes JSON files of crawler IP ranges in CIDR notation, segmented by crawler type — common-crawlers.json (Googlebot), special-crawlers.json (e.g. AdsBot), and user-triggered-fetchers files — that operators can match crawler IPs against.",
+      "topic": "Sitemaps & Logs",
+      "confidence": "high",
+      "sourceId": "source-79",
+      "sourceKey": "developers-google39",
+      "sourceUrl": "https://developers.google.com/crawling/docs/crawlers-fetchers/verify-google-requests",
+      "allSourceUrls": [
+        "https://developers.google.com/crawling/docs/crawlers-fetchers/verify-google-requests",
+        "https://developers.google.com/search/docs/crawling-indexing/verifying-googlebot",
+        "https://support.google.com/webmasters/answer/80553"
+      ],
+      "sourceQuote": "Google publishes common-crawlers.json ('Standard crawlers like Googlebot'), special-crawlers.json ('Specialized crawlers such as AdsBot'), and user-triggered-fetchers.json. Docs state the recommended method for large-scale lookups is to 'match the crawler's IP address to the lists of Google crawlers' and fetchers' IP ranges' and 'The IP addresses in the JSON files are represented in CIDR format' (e.g. 66.249.64.0/19). Files are at developers.google.com/static/crawling/ipranges/. Corroborated by Search Engine Journal, Search Engine Land, MERJ.",
+      "verification": "deep-research 3-vote (survived)"
+    },
+    {
+      "id": "claim-128",
+      "text": "Search Console's Crawl Stats report complements log analysis by showing aggregated Googlebot crawl data: total crawl requests (successful or not), total download size, and average response time as totals and over-time charts, grouped by response code, crawled file type, crawl purpose (Discovery vs Refresh), and Googlebot type. It also provides example URL lists and a host-status view for availability issues (robots.txt fetch, DNS, server connectivity).",
+      "topic": "Sitemaps & Logs",
+      "confidence": "high",
+      "sourceId": "source-133",
+      "sourceKey": "developers-google57",
+      "sourceUrl": "https://developers.google.com/search/blog/2020/11/search-console-crawl-stats-report",
+      "allSourceUrls": [
+        "https://developers.google.com/search/blog/2020/11/search-console-crawl-stats-report",
+        "https://support.google.com/webmasters/answer/9679690"
+      ],
+      "sourceQuote": "The Search Central blog and Crawl Stats Help doc describe the report showing 'Total number of requests grouped by response code, crawled file type, crawl purpose, and Googlebot type' plus over-time charts for total requests, total download size, and average response time. Total crawl requests is defined as 'the total number of crawl requests issued for URLs on your site, whether successful or not.' The report also surfaces file-type/size breakdowns, example URL lists, and a host status view for availability issues — aggregated data that complements the raw, per-request detail of server logs.",
+      "verification": "deep-research 3-vote (survived)"
+    }
+  ],
+  "dropped": [
+    {
+      "text": "Google frames canonicalization primarily as a way to declare duplicate pages so Google avoids excessive crawling of duplicates, tying canonical handling to crawl efficiency.",
+      "topic": "Crawling & Indexing",
+      "sourceUrl": "https://developers.google.com/search/docs/crawling-indexing",
+      "vote": "0-3",
+      "verification": "deep-research 3-vote (refuted)"
+    },
+    {
+      "text": "Google successfully renders essentially all HTML pages it crawls, including JavaScript-heavy and React-based applications; in a study of 100,000+ Googlebot fetches, 100% of HTML pages resulted in full-page renders.",
+      "topic": "Rendering & Performance",
+      "sourceUrl": "https://vercel.com/blog/how-google-handles-javascript-throughout-the-indexing-process",
+      "vote": "0-3",
+      "verification": "deep-research 3-vote (refuted)"
+    },
+    {
+      "text": "As of its 2026-06-15 update, Google Search's Search Gallery documents roughly 25 supported structured data / rich result types, including Article, Breadcrumb, Carousel, Course list, Dataset, Discussion forum, Education Q&A, Employer aggregate rating, Event, Image metadata, Job posting, Local business, Math solver, Movie, Organization, Product, Profile page, Q&A, Recipe, Review snippet, Software app, Speakable, Subscription and paywalled content, Vacation rental, and Video.",
+      "topic": "Architecture & Structured Data",
+      "sourceUrl": "https://developers.google.com/search/docs/appearance/structured-data/search-gallery",
+      "vote": "1-2",
+      "verification": "deep-research 3-vote (refuted)"
+    },
+    {
+      "text": "On May 15, 2025, Google added a new guide on optimizing for generative AI features on Search, with the notable content-quality recommendation that sites provide 'non-commodity' (unique, differentiated) content.",
+      "topic": "On-page & Content",
+      "sourceUrl": "https://developers.google.com/search/updates",
+      "vote": "0-3",
+      "verification": "deep-research 3-vote (refuted)"
+    },
+    {
+      "text": "Google's 'who, how, why' framework requires that use of automation including AI-generation be disclosed to visitors, and AI content is not banned but is treated as spam when its primary purpose is manipulating rankings.",
+      "topic": "On-page & Content",
+      "sourceUrl": "https://developers.google.com/search/docs/fundamentals/creating-helpful-content",
+      "vote": "0-3",
+      "verification": "deep-research 3-vote (refuted)"
+    },
+    {
+      "text": "The tool reports one of three top-level index statuses: 'URL is on Google', 'URL is on Google, but has issues', or 'URL is not on Google'.",
+      "topic": "Indexing Diagnosis",
+      "sourceUrl": "https://support.google.com/webmasters/answer/9012289?hl=en",
+      "vote": "0-3",
+      "verification": "deep-research 3-vote (refuted)"
+    }
+  ]
+}

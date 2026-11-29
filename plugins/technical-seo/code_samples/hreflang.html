@@ -1,0 +1,21 @@
+<!--
+  ─────────────────────────────────────────────────────────────────────────────
+  Sample: hreflang annotations for international targeting
+  Guide section: #s3 (Migrations, internationalization & diagnostics)
+  Thesis: declare localized versions with bidirectional, self-referencing hreflang
+          using language (and optional region) codes; give each locale a distinct URL.
+  Sources (verified 2026-07, 3-vote adversarial):
+    [developers-google36] https://developers.google.com/search/docs/specialty/international/localized-versions
+    [developers-google37] https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites
+  Rules confirmed: three equivalent methods (HTML link tags / HTTP headers / sitemap);
+    bidirectional + self-referencing annotations; ISO 639-1 language + optional
+    ISO 3166-1 Alpha-2 region codes; prefer distinct URLs per locale, don't IP-sniff.
+  Verification: markup-illustrative; not tested. FRESHNESS: re-check if >12 months old.
+  ─────────────────────────────────────────────────────────────────────────────
+-->
+<!-- Place in <head> of EACH localized page. Every version must list ALL versions
+     (including itself), and each referenced page must link back (bidirectional). -->
+<link rel="alternate" hreflang="en"    href="https://www.example.com/en/page">
+<link rel="alternate" hreflang="en-gb" href="https://www.example.com/en-gb/page">
+<link rel="alternate" hreflang="de"    href="https://www.example.com/de/page">
+<link rel="alternate" hreflang="x-default" href="https://www.example.com/page">

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ─────────────────────────────────────────────────────────────────────────────
+  Sample: XML sitemap with an image extension
+  Guide section: #s7 (Sitemaps, logs & crawl diagnostics)
+  Thesis: list ONLY canonical, indexable URLs; keep one file ≤ 50MB / 50,000 URLs
+          (split + sitemap index beyond that); make <lastmod> truthful or Google
+          ignores it. Submit via Search Console or a robots.txt `Sitemap:` line
+          (absolute URL). Extensions (image/video/news) combine in one file.
+  Sources (verified 2026-07, 3-vote adversarial):
+    [developers-google70] https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap
+    [developers-google66] https://developers.google.com/search/docs/crawling-indexing/sitemaps/image-sitemaps
+    [developers-google69] https://developers.google.com/search/docs/crawling-indexing/sitemaps/combine-sitemap-extensions
+  Verification: well-formed XML with the sitemaps.org + image namespaces; checked
+    by scripts/validate-samples.mjs. NOT submitted to Search Console.
+  FRESHNESS: re-check the sources above before relying on this if >12 months old.
+  ─────────────────────────────────────────────────────────────────────────────
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://www.example.com/products/blue-widget</loc>
+    <lastmod>2026-06-30</lastmod>
+    <image:image>
+      <image:loc>https://www.example.com/img/blue-widget.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.example.com/products/red-widget</loc>
+    <lastmod>2026-07-02</lastmod>
+  </url>
+</urlset>

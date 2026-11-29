@@ -1,0 +1,682 @@
+[
+  {
+    "key": "developers-google",
+    "id": "source-00",
+    "file": "raw_outputs/sources/source-00.md",
+    "url": "https://developers.google.com/search/docs/crawling-indexing/large-site-managing-crawl-budget",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "Primary documentation — Google Search Central",
+    "claims": 5
+  },
+  {
+    "key": "developers-google1",
+    "id": "source-01",
+    "file": "raw_outputs/sources/source-01.md",
+    "url": "https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "Primary documentation — Google Search Central",
+    "claims": 5
+  },
+  {
+    "key": "developers-google2",
+    "id": "source-02",
+    "file": "raw_outputs/sources/source-02.md",
+    "url": "https://developers.google.com/search/docs/crawling-indexing/block-indexing",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "Primary documentation — Google Search Central",
+    "claims": 5
+  },
+  {
+    "key": "developers-google3",
+    "id": "source-03",
+    "file": "raw_outputs/sources/source-03.md",
+    "url": "https://developers.google.com/search/docs/crawling-indexing/robots/intro",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "Primary documentation — Google Search Central",
+    "claims": 5
+  },
+  {
+    "key": "developers-google4",
+    "id": "source-04",
+    "file": "raw_outputs/sources/source-04.md",
+    "url": "https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "Primary documentation — Google Search Central",
+    "claims": 5
+  },
+  {
+    "key": "developers-google5",
+    "id": "source-05",
+    "file": "raw_outputs/sources/source-05.md",
+    "url": "https://developers.google.com/search/docs/crawling-indexing",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "Primary documentation — Google Search Central",
+    "claims": 5
+  },
+  {
+    "key": "developers-google7",
+    "id": "source-07",
+    "file": "raw_outputs/sources/source-07.md",
+    "url": "https://developers.google.com/search/updates",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "Google engineer statements and recent changes",
+    "claims": 5
+  },
+  {
+    "key": "developers-google8",
+    "id": "source-08",
+    "file": "raw_outputs/sources/source-08.md",
+    "url": "https://developers.google.com/search/blog/2024/12/crawling-december-resources",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "Google engineer statements and recent changes",
+    "claims": 5
+  },
+  {
+    "key": "developers-google9",
+    "id": "source-16",
+    "file": "raw_outputs/sources/source-16.md",
+    "url": "https://developers.google.com/crawling/docs/crawl-budget",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "Practitioner implementation — crawl budget and index coverage at scale",
+    "claims": 5
+  },
+  {
+    "key": "developers-google13",
+    "id": "source-25",
+    "file": "raw_outputs/sources/source-25.md",
+    "url": "https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "primary-docs-js-crawling",
+    "claims": 5
+  },
+  {
+    "key": "developers-google14",
+    "id": "source-26",
+    "file": "raw_outputs/sources/source-26.md",
+    "url": "https://developers.google.com/search/docs/crawling-indexing/javascript/dynamic-rendering",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "primary-docs-js-crawling",
+    "claims": 4
+  },
+  {
+    "key": "web",
+    "id": "source-27",
+    "file": "raw_outputs/sources/source-27.md",
+    "url": "https://web.dev/articles/rendering-on-the-web",
+    "title": "web.dev",
+    "quality": "primary",
+    "angle": "primary-docs-js-crawling",
+    "claims": 5
+  },
+  {
+    "key": "vercel",
+    "id": "source-28",
+    "file": "raw_outputs/sources/source-28.md",
+    "url": "https://vercel.com/blog/how-google-handles-javascript-throughout-the-indexing-process",
+    "title": "vercel.com",
+    "quality": "primary",
+    "angle": "primary-docs-js-crawling",
+    "claims": 5
+  },
+  {
+    "key": "developers-google15",
+    "id": "source-29",
+    "file": "raw_outputs/sources/source-29.md",
+    "url": "https://developers.google.com/search/docs/fundamentals/how-search-works",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "primary-docs-js-crawling",
+    "claims": 5
+  },
+  {
+    "key": "developers-google16",
+    "id": "source-30",
+    "file": "raw_outputs/sources/source-30.md",
+    "url": "https://developers.google.com/search/docs/crawling-indexing/javascript/fix-search-javascript",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "primary-docs-js-crawling",
+    "claims": 5
+  },
+  {
+    "key": "web1",
+    "id": "source-31",
+    "file": "raw_outputs/sources/source-31.md",
+    "url": "https://web.dev/rendering-on-the-web/",
+    "title": "web.dev",
+    "quality": "primary",
+    "angle": "rendering-architecture-guidance",
+    "claims": 5
+  },
+  {
+    "key": "developer-chrome",
+    "id": "source-32",
+    "file": "raw_outputs/sources/source-32.md",
+    "url": "https://developer.chrome.com/docs/aurora/inp-in-frameworks",
+    "title": "developer.chrome.com",
+    "quality": "primary",
+    "angle": "rendering-architecture-guidance",
+    "claims": 5
+  },
+  {
+    "key": "developers-google17",
+    "id": "source-34",
+    "file": "raw_outputs/sources/source-34.md",
+    "url": "https://developers.google.com/search/docs/appearance/core-web-vitals",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "core-web-vitals-ranking",
+    "claims": 4
+  },
+  {
+    "key": "web3",
+    "id": "source-35",
+    "file": "raw_outputs/sources/source-35.md",
+    "url": "https://web.dev/blog/inp-cwv-march-12",
+    "title": "web.dev",
+    "quality": "primary",
+    "angle": "core-web-vitals-ranking",
+    "claims": 4
+  },
+  {
+    "key": "web4",
+    "id": "source-37",
+    "file": "raw_outputs/sources/source-37.md",
+    "url": "https://web.dev/articles/defining-core-web-vitals-thresholds",
+    "title": "web.dev",
+    "quality": "primary",
+    "angle": "core-web-vitals-ranking",
+    "claims": 5
+  },
+  {
+    "key": "developers-google19",
+    "id": "source-46",
+    "file": "raw_outputs/sources/source-46.md",
+    "url": "https://developers.google.com/search/docs/crawling-indexing/url-structure",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "primary-docs-architecture",
+    "claims": 5
+  },
+  {
+    "key": "developers-google20",
+    "id": "source-47",
+    "file": "raw_outputs/sources/source-47.md",
+    "url": "https://developers.google.com/search/docs/crawling-indexing/links-crawlable",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "primary-docs-architecture",
+    "claims": 5
+  },
+  {
+    "key": "developers-google21",
+    "id": "source-48",
+    "file": "raw_outputs/sources/source-48.md",
+    "url": "https://developers.google.com/search/docs/crawling-indexing/crawling-managing-faceted-navigation",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "primary-docs-architecture",
+    "claims": 5
+  },
+  {
+    "key": "developers-google22",
+    "id": "source-49",
+    "file": "raw_outputs/sources/source-49.md",
+    "url": "https://developers.google.com/search/docs/specialty/ecommerce/pagination-and-incremental-page-loading",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "primary-docs-architecture",
+    "claims": 5
+  },
+  {
+    "key": "developers-google23",
+    "id": "source-50",
+    "file": "raw_outputs/sources/source-50.md",
+    "url": "https://developers.google.com/search/docs/specialty/ecommerce/help-google-understand-your-ecommerce-site-structure",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "primary-docs-architecture",
+    "claims": 5
+  },
+  {
+    "key": "developers-google26",
+    "id": "source-54",
+    "file": "raw_outputs/sources/source-54.md",
+    "url": "https://developers.google.com/search/docs/appearance/structured-data/search-gallery",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "structured-data-implementation",
+    "claims": 4
+  },
+  {
+    "key": "developers-google28",
+    "id": "source-56",
+    "file": "raw_outputs/sources/source-56.md",
+    "url": "https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "structured-data-implementation",
+    "claims": 5
+  },
+  {
+    "key": "developers-google32",
+    "id": "source-65",
+    "file": "raw_outputs/sources/source-65.md",
+    "url": "https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "primary/migration-planning",
+    "claims": 5
+  },
+  {
+    "key": "support-google1",
+    "id": "source-66",
+    "file": "raw_outputs/sources/source-66.md",
+    "url": "https://support.google.com/webmasters/answer/9370220?hl=en",
+    "title": "support.google.com",
+    "quality": "primary",
+    "angle": "primary/migration-planning",
+    "claims": 5
+  },
+  {
+    "key": "developers-google33",
+    "id": "source-67",
+    "file": "raw_outputs/sources/source-67.md",
+    "url": "https://developers.google.com/search/docs/crawling-indexing/site-move-no-url-changes",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "primary/migration-planning",
+    "claims": 5
+  },
+  {
+    "key": "developers-google34",
+    "id": "source-70",
+    "file": "raw_outputs/sources/source-70.md",
+    "url": "https://developers.google.com/search/docs/crawling-indexing/301-redirects",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "primary/redirect-strategy",
+    "claims": 4
+  },
+  {
+    "key": "developers-google36",
+    "id": "source-75",
+    "file": "raw_outputs/sources/source-75.md",
+    "url": "https://developers.google.com/search/docs/specialty/international/localized-versions",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "primary/internationalization",
+    "claims": 5
+  },
+  {
+    "key": "developers-google37",
+    "id": "source-76",
+    "file": "raw_outputs/sources/source-76.md",
+    "url": "https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "primary/internationalization",
+    "claims": 5
+  },
+  {
+    "key": "support-google2",
+    "id": "source-77",
+    "file": "raw_outputs/sources/source-77.md",
+    "url": "https://support.google.com/webmasters/answer/12474899",
+    "title": "support.google.com",
+    "quality": "primary",
+    "angle": "primary/internationalization",
+    "claims": 3
+  },
+  {
+    "key": "developers-google39",
+    "id": "source-79",
+    "file": "raw_outputs/sources/source-79.md",
+    "url": "https://developers.google.com/crawling/docs/crawlers-fetchers/verify-google-requests",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "practitioner/log-analysis",
+    "claims": 4
+  },
+  {
+    "key": "developers-google43",
+    "id": "source-85",
+    "file": "raw_outputs/sources/source-85.md",
+    "url": "https://developers.google.com/search/docs/appearance/title-link",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "primary-docs-onpage",
+    "claims": 5
+  },
+  {
+    "key": "developers-google44",
+    "id": "source-86",
+    "file": "raw_outputs/sources/source-86.md",
+    "url": "https://developers.google.com/search/docs/appearance/snippet",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "primary-docs-onpage",
+    "claims": 5
+  },
+  {
+    "key": "developers-google45",
+    "id": "source-87",
+    "file": "raw_outputs/sources/source-87.md",
+    "url": "https://developers.google.com/search/docs/fundamentals/seo-starter-guide",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "primary-docs-onpage",
+    "claims": 5
+  },
+  {
+    "key": "developers-google46",
+    "id": "source-88",
+    "file": "raw_outputs/sources/source-88.md",
+    "url": "https://developers.google.com/search/docs/crawling-indexing/special-tags",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "primary-docs-onpage",
+    "claims": 5
+  },
+  {
+    "key": "developers-google47",
+    "id": "source-89",
+    "file": "raw_outputs/sources/source-89.md",
+    "url": "https://developers.google.com/search/blog/2017/06/better-snippets-for-your-users",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "primary-docs-onpage",
+    "claims": 5
+  },
+  {
+    "key": "developers-google48",
+    "id": "source-90",
+    "file": "raw_outputs/sources/source-90.md",
+    "url": "https://developers.google.com/search/docs/fundamentals/creating-helpful-content",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "eeat-rater-guidelines",
+    "claims": 5
+  },
+  {
+    "key": "services-google",
+    "id": "source-91",
+    "file": "raw_outputs/sources/source-91.md",
+    "url": "https://services.google.com/fh/files/misc/hsw-sqrg.pdf",
+    "title": "services.google.com",
+    "quality": "primary",
+    "angle": "eeat-rater-guidelines",
+    "claims": 5
+  },
+  {
+    "key": "developers-google49",
+    "id": "source-92",
+    "file": "raw_outputs/sources/source-92.md",
+    "url": "https://developers.google.com/search/blog/2022/12/google-raters-guidelines-e-e-a-t",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "eeat-rater-guidelines",
+    "claims": 5
+  },
+  {
+    "key": "developers-google51",
+    "id": "source-97",
+    "file": "raw_outputs/sources/source-97.md",
+    "url": "https://developers.google.com/search/docs/appearance/ranking-systems-guide",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "helpful-content-core-absorption",
+    "claims": 5
+  },
+  {
+    "key": "web6",
+    "id": "source-106",
+    "file": "raw_outputs/sources/source-106.md",
+    "url": "https://web.dev/articles/vitals",
+    "title": "web.dev",
+    "quality": "primary",
+    "angle": "Core Web Vitals",
+    "claims": 5
+  },
+  {
+    "key": "web7",
+    "id": "source-107",
+    "file": "raw_outputs/sources/source-107.md",
+    "url": "https://web.dev/articles/lcp",
+    "title": "web.dev",
+    "quality": "primary",
+    "angle": "Core Web Vitals",
+    "claims": 4
+  },
+  {
+    "key": "web8",
+    "id": "source-108",
+    "file": "raw_outputs/sources/source-108.md",
+    "url": "https://web.dev/explore/learn-core-web-vitals",
+    "title": "web.dev",
+    "quality": "primary",
+    "angle": "Core Web Vitals",
+    "claims": 3
+  },
+  {
+    "key": "web9",
+    "id": "source-111",
+    "file": "raw_outputs/sources/source-111.md",
+    "url": "https://web.dev/articles/lab-and-field-data-differences",
+    "title": "web.dev",
+    "quality": "primary",
+    "angle": "Core Web Vitals",
+    "claims": 5
+  },
+  {
+    "key": "developers-google53",
+    "id": "source-112",
+    "file": "raw_outputs/sources/source-112.md",
+    "url": "https://developers.google.com/search/docs/appearance/page-experience",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "Core Web Vitals",
+    "claims": 4
+  },
+  {
+    "key": "web10",
+    "id": "source-114",
+    "file": "raw_outputs/sources/source-114.md",
+    "url": "https://web.dev/blog/inp-cwv-launch",
+    "title": "web.dev",
+    "quality": "primary",
+    "angle": "Core Web Vitals",
+    "claims": 3
+  },
+  {
+    "key": "developers-google54",
+    "id": "source-120",
+    "file": "raw_outputs/sources/source-120.md",
+    "url": "https://developers.google.com/search/docs/crawling-indexing/troubleshoot-crawling-errors",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "Indexing Diagnosis",
+    "claims": 5
+  },
+  {
+    "key": "support-google4",
+    "id": "source-121",
+    "file": "raw_outputs/sources/source-121.md",
+    "url": "https://support.google.com/webmasters/answer/7440203?hl=en",
+    "title": "support.google.com",
+    "quality": "primary",
+    "angle": "Indexing Diagnosis",
+    "claims": 5
+  },
+  {
+    "key": "developers-google55",
+    "id": "source-125",
+    "file": "raw_outputs/sources/source-125.md",
+    "url": "https://developers.google.com/search/docs/crawling-indexing/canonicalization-troubleshooting",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "Indexing Diagnosis",
+    "claims": 5
+  },
+  {
+    "key": "support-google5",
+    "id": "source-129",
+    "file": "raw_outputs/sources/source-129.md",
+    "url": "https://support.google.com/webmasters/answer/13144973?hl=en",
+    "title": "support.google.com",
+    "quality": "primary",
+    "angle": "Indexing Diagnosis",
+    "claims": 4
+  },
+  {
+    "key": "support-google6",
+    "id": "source-130",
+    "file": "raw_outputs/sources/source-130.md",
+    "url": "https://support.google.com/webmasters/answer/9012289?hl=en",
+    "title": "support.google.com",
+    "quality": "primary",
+    "angle": "Indexing Diagnosis",
+    "claims": 5
+  },
+  {
+    "key": "support-google7",
+    "id": "source-131",
+    "file": "raw_outputs/sources/source-131.md",
+    "url": "https://support.google.com/webmasters/answer/12482179?hl=en",
+    "title": "support.google.com",
+    "quality": "primary",
+    "angle": "Indexing Diagnosis",
+    "claims": 5
+  },
+  {
+    "key": "developers-google56",
+    "id": "source-132",
+    "file": "raw_outputs/sources/source-132.md",
+    "url": "https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "Indexing Diagnosis",
+    "claims": 5
+  },
+  {
+    "key": "developers-google57",
+    "id": "source-133",
+    "file": "raw_outputs/sources/source-133.md",
+    "url": "https://developers.google.com/search/blog/2020/11/search-console-crawl-stats-report",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "Indexing Diagnosis",
+    "claims": 3
+  },
+  {
+    "key": "developers-google58",
+    "id": "source-138",
+    "file": "raw_outputs/sources/source-138.md",
+    "url": "https://developers.google.com/search/docs/appearance/structured-data/product-snippet",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "practitioner/implementation",
+    "claims": 5
+  },
+  {
+    "key": "developers-google59",
+    "id": "source-139",
+    "file": "raw_outputs/sources/source-139.md",
+    "url": "https://developers.google.com/search/docs/appearance/structured-data/merchant-listing",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "practitioner/implementation",
+    "claims": 5
+  },
+  {
+    "key": "developers-google60",
+    "id": "source-140",
+    "file": "raw_outputs/sources/source-140.md",
+    "url": "https://developers.google.com/search/docs/appearance/structured-data/breadcrumb",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "practitioner/implementation",
+    "claims": 5
+  },
+  {
+    "key": "developers-google61",
+    "id": "source-141",
+    "file": "raw_outputs/sources/source-141.md",
+    "url": "https://developers.google.com/search/docs/appearance/structured-data/organization",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "practitioner/implementation",
+    "claims": 5
+  },
+  {
+    "key": "schema",
+    "id": "source-142",
+    "file": "raw_outputs/sources/source-142.md",
+    "url": "https://schema.org/Recipe",
+    "title": "schema.org",
+    "quality": "primary",
+    "angle": "practitioner/implementation",
+    "claims": 4
+  },
+  {
+    "key": "support-google8",
+    "id": "source-145",
+    "file": "raw_outputs/sources/source-145.md",
+    "url": "https://support.google.com/webmasters/answer/7552505?hl=en",
+    "title": "support.google.com",
+    "quality": "primary",
+    "angle": "testing/monitoring",
+    "claims": 4
+  },
+  {
+    "key": "developers-google63",
+    "id": "source-146",
+    "file": "raw_outputs/sources/source-146.md",
+    "url": "https://developers.google.com/search/docs/appearance/structured-data",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "testing/monitoring",
+    "claims": 3
+  },
+  {
+    "key": "developers-google66",
+    "id": "source-152",
+    "file": "raw_outputs/sources/source-152.md",
+    "url": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/image-sitemaps",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "sitemap extensions",
+    "claims": 5
+  },
+  {
+    "key": "developers-google69",
+    "id": "source-155",
+    "file": "raw_outputs/sources/source-155.md",
+    "url": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/combine-sitemap-extensions",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "sitemap extensions",
+    "claims": 3
+  },
+  {
+    "key": "developers-google70",
+    "id": "source-156",
+    "file": "raw_outputs/sources/source-156.md",
+    "url": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "sitemap extensions",
+    "claims": 5
+  }
+]

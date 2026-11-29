@@ -1,0 +1,42 @@
+<!--
+  ─────────────────────────────────────────────────────────────────────────────
+  Sample: canonical + noindex directives (the most-misused pair in tech SEO)
+  Guide section: #s0 (Crawling & indexing)
+  Thesis: `noindex` only works if the page is CRAWLABLE (not robots.txt-blocked),
+          because Googlebot must fetch the page to see the tag. rel=canonical is a
+          strong HINT (not a directive) and must not conflict with other signals.
+  Sources (verified 2026-07):
+    [developers-google2] https://developers.google.com/search/docs/crawling-indexing/block-indexing
+    [developers-google1] https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls
+    [developers-google4] https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag
+  Verification: markup-illustrative; not validated against a live Search render.
+  FRESHNESS: re-check the sources above before relying on this if >12 months old.
+  ─────────────────────────────────────────────────────────────────────────────
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+
+  <!-- DE-INDEX a page: keep it crawlable (never robots.txt-disallow it) so Googlebot
+       can fetch and see this tag, which drops the page entirely from Search. -->
+  <meta name="robots" content="noindex, follow">
+
+  <!-- CANONICAL: a strong hint that this is the preferred URL. Must be a single,
+       fully-qualified, self-consistent URL — never a fragment, never conflicting
+       with a different canonical delivered via header/sitemap. Do NOT put a
+       canonical on a page you are also noindexing to control canonicalization. -->
+  <link rel="canonical" href="https://www.example.com/products/blue-widget">
+
+  <title>Blue Widget — Example</title>
+</head>
+<body>
+  <!--
+    For NON-HTML files (PDF, images, video) you cannot embed this meta tag; send an
+    HTTP header instead:
+        X-Robots-Tag: noindex
+    Anti-pattern: `noindex` in robots.txt-disallowed URLs — the directive is never
+    seen, and the page can still be indexed from inbound links.
+  -->
+</body>
+</html>
