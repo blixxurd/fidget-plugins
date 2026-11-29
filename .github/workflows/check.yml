@@ -1,0 +1,35 @@
+name: check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install Claude Code, for claude plugin validate
+        run: npm install -g @anthropic-ai/claude-code
+      # The same rule as the commit gate: the folders the change touched, or all of them
+      # when it touches anything outside plugins/ or there is nothing to compare against.
+      - name: make check on what changed
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            which=all
+          else
+            which=$(git diff --name-only "$BASE" HEAD | sh scripts/plugins-touched.sh)
+          fi
+          echo "checking: ${which:-nothing}"
+          case $which in
+            all) make check ;;
+            '') ;;
+            *) make check P="$which" ;;
+          esac
