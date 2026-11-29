@@ -1,0 +1,29 @@
+{
+  "votes": [
+    { "id": "c01", "refuted": false, "reason": "SC 1.3.1 text found verbatim on the WCAG 2.2 Recommendation and the claim restates it without widening it." },
+    { "id": "c02", "refuted": false, "reason": "First rule of ARIA found verbatim on the Using ARIA page and the claim paraphrases it faithfully." },
+    { "id": "c03", "refuted": false, "reason": "Page header reads 'W3C Discontinued Draft 24 February 2026' and the status note about historical purposes and the APG pointer is verbatim." },
+    { "id": "c04", "refuted": false, "reason": "NOT RECOMMENDED sentence found verbatim in ARIA in HTML (W3C Recommendation, 11 August 2026), which also gives role=main on main as a redundant example." },
+    { "id": "c05", "refuted": false, "reason": "Quote found verbatim in ARIA in HTML directly after its example of role=list on a ul element, matching the claim's scope." },
+    { "id": "c06", "refuted": false, "reason": "F42 quote found verbatim, and the same page says such links cannot be tabbed to or focused and that a and area are intended to mark up links." },
+    { "id": "c07", "refuted": false, "reason": "Rule found verbatim in the current HTML Standard sections page, followed by an h1-then-h3 example it labels non-conforming." },
+    { "id": "c08", "refuted": false, "reason": "WAI headings tutorial quote found verbatim and the claim keeps its 'should be avoided where possible' strength." },
+    { "id": "c09", "refuted": true, "reason": "The quote is on MDN, but whether nested h1 is conforming is an HTML Standard point and the claim cites a secondary source while the primary spec exists (rule 3)." },
+    { "id": "c10", "refuted": false, "reason": "Understanding 2.4.6 quote found verbatim and supports both halves of the claim." },
+    { "id": "c11", "refuted": false, "reason": "HTML Standard text found verbatim, and the following sentence 'Each main element must be a hierarchically correct main element' supports the ancestor restriction." },
+    { "id": "c12", "refuted": false, "reason": "ARIA in HTML header mapping (banner unless inside article/aside/main/nav/section or equivalent roles, otherwise generic) found verbatim." },
+    { "id": "c13", "refuted": false, "reason": "ARIA in HTML section mapping (region if named, otherwise generic) found verbatim." },
+    { "id": "c14", "refuted": false, "reason": "WAI labeling-regions tutorial quote found verbatim and the claim keeps its advisory wording." },
+    { "id": "c15", "refuted": false, "reason": "Understanding 2.4.1 lists G1 under skip links and ARIA11/H69 under grouping techniques, as the claim states." },
+    { "id": "c16", "refuted": false, "reason": "SC 2.4.2 text found verbatim on the WCAG 2.2 Recommendation." },
+    { "id": "c17", "refuted": false, "reason": "SPA sentence found verbatim in Understanding 2.4.2 and the claim keeps 'should'." },
+    { "id": "c18", "refuted": false, "reason": "SC 3.1.1 text found verbatim; the lang-attribute parenthetical is a true gloss (technique H57) that doesn't change the requirement." },
+    { "id": "c19", "refuted": false, "reason": "SC 3.1.2 text and its exceptions found verbatim; 'part of the surrounding language' fairly restates 'vernacular of the immediately surrounding text'." },
+    { "id": "c20", "refuted": false, "reason": "Example under the definition of programmatically determined link context found verbatim; dropping 'in English' doesn't change the HTML structures it lists." },
+    { "id": "c21", "refuted": false, "reason": "Understanding 1.3.2 quote found verbatim and supports the claim." },
+    { "id": "c22", "refuted": false, "reason": "WAI tables tutorial intro quote found verbatim and the claim matches it." },
+    { "id": "c23", "refuted": true, "reason": "Quote applies scope col/row 'for tables with unclear header directions', which the claim drops, and the claim adds an 'only when' limit on id/headers that the tutorial doesn't state." },
+    { "id": "c24", "refuted": false, "reason": "HTML Standard quote found verbatim, and the next sentences list CSS grid, flexbox and others as alternatives to layout tables." },
+    { "id": "c25", "refuted": false, "reason": "F43 note found verbatim and supports the claim as worded." }
+  ]
+}

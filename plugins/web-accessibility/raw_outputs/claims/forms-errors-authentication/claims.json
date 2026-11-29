@@ -1,0 +1,325 @@
+{
+  "question": "What do WCAG 2.2 AA and the standards behind it require of form labels and instructions, input purpose and autocomplete, error identification, suggestion and prevention, redundant entry, accessible authentication, consistent help, required fields and grouping?",
+  "summary": "The W3C Understanding documents establish that every input, optional or required, needs a label or instructions that all users can see, and that user-data inputs must expose their purpose programmatically (in HTML, through autocomplete tokens defined in the WHATWG standard), not rely on browser guessing. Detected errors must be identified and described in text (3.3.1), with known fixes suggested (3.3.3), and pages that create legal, financial or data-deletion consequences must be reversible, checked, or confirmed (3.3.4). Within one process, the site itself, not browser autofill, must re-supply information already entered (3.3.7). Login and second-factor steps must not force remembering, solving or transcribing: blocking paste or password managers fails 3.3.8, while object-recognition CAPTCHAs are tolerated at AA only. Help mechanisms repeated across pages must stay in the same relative order (3.2.6), and the WAI tutorials add practical patterns for required fields, fieldset/legend grouping and error summaries.",
+  "caveats": [
+    "MDN is cited as a secondary source (it documents browser behavior but is not the standard). Its account of browser and password-manager behavior could change.",
+    "The WAI forms tutorials are informative guidance from W3C, not normative WCAG requirements; claims drawn from them are recommendations, not conformance requirements.",
+    "The WAI tutorial's notes on aria-labelledby support and placeholder rendering say 'at the time of writing'; current assistive-technology support was not independently verified.",
+    "No primary source checked here covers how specific screen readers announce required, invalid or legend text today; the tutorial notes only that legend announcement varies by configuration.",
+    "The tutorial example pairs required with aria-required=\"true\" for older browsers; whether that redundancy is still needed in current browser/AT combinations was not verified against a primary support source.",
+    "Not covered by a separate claim (kept to the 25-claim cap): label for/id association, the 3.3.7 exception for re-typing a newly created password, MDN's note that browsers may ignore autocomplete=\"off\" on login fields, specific autocomplete tokens such as new-password, one-time-code and webauthn (documented in WHATWG and MDN), and 1.3.1 guidance on marking required fields with more than color."
+  ],
+  "sources": [
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html",
+      "title": "Understanding Success Criterion 3.3.2: Labels or Instructions",
+      "quality": "primary",
+      "angle": "Forms, errors & authentication"
+    },
+    {
+      "url": "https://www.w3.org/WAI/tutorials/forms/instructions/",
+      "title": "Form Instructions (W3C WAI Forms Tutorial)",
+      "quality": "primary",
+      "angle": "Forms, errors & authentication"
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/identify-input-purpose.html",
+      "title": "Understanding Success Criterion 1.3.5: Identify Input Purpose",
+      "quality": "primary",
+      "angle": "Forms, errors & authentication"
+    },
+    {
+      "url": "https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#autofill",
+      "title": "HTML Standard: Form control infrastructure, Autofill (WHATWG)",
+      "quality": "primary",
+      "angle": "Forms, errors & authentication"
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html",
+      "title": "Understanding Success Criterion 3.3.1: Error Identification",
+      "quality": "primary",
+      "angle": "Forms, errors & authentication"
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/error-suggestion.html",
+      "title": "Understanding Success Criterion 3.3.3: Error Suggestion",
+      "quality": "primary",
+      "angle": "Forms, errors & authentication"
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/error-prevention-legal-financial-data.html",
+      "title": "Understanding Success Criterion 3.3.4: Error Prevention (Legal, Financial, Data)",
+      "quality": "primary",
+      "angle": "Forms, errors & authentication"
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/redundant-entry.html",
+      "title": "Understanding Success Criterion 3.3.7: Redundant Entry",
+      "quality": "primary",
+      "angle": "Forms, errors & authentication"
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum.html",
+      "title": "Understanding Success Criterion 3.3.8: Accessible Authentication (Minimum)",
+      "quality": "primary",
+      "angle": "Forms, errors & authentication"
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/consistent-help.html",
+      "title": "Understanding Success Criterion 3.2.6: Consistent Help",
+      "quality": "primary",
+      "angle": "Forms, errors & authentication"
+    },
+    {
+      "url": "https://www.w3.org/WAI/tutorials/forms/grouping/",
+      "title": "Grouping Controls (W3C WAI Forms Tutorial)",
+      "quality": "primary",
+      "angle": "Forms, errors & authentication"
+    },
+    {
+      "url": "https://www.w3.org/WAI/tutorials/forms/validation/",
+      "title": "Validating Input (W3C WAI Forms Tutorial)",
+      "quality": "primary",
+      "angle": "Forms, errors & authentication"
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-invalid",
+      "title": "ARIA: aria-invalid attribute (MDN Web Docs)",
+      "quality": "secondary",
+      "angle": "Forms, errors & authentication"
+    },
+    {
+      "url": "https://www.w3.org/WAI/tutorials/forms/notifications/",
+      "title": "User Notification (W3C WAI Forms Tutorial)",
+      "quality": "primary",
+      "angle": "Forms, errors & authentication"
+    }
+  ],
+  "claims": [
+    {
+      "id": "c01",
+      "claim": "3.3.2 Labels or Instructions (Level A) applies to every form field, optional or required: the word \"requires\" in its normative text means \"accepts\", \"expects\" or \"allows\".",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html"
+      ],
+      "evidence": "The use of \"requires\" in this criterion's normative wording does not mean that the criterion only applies to required form fields. It is used here as a synonym for \"accepts\", \"expects\", or \"allows\". The criterion applies to all form fields, whether they're required or optional."
+    },
+    {
+      "id": "c02",
+      "claim": "A control named only through aria-label can pass 4.1.2 Name, Role, Value yet fail 3.3.2 Labels or Instructions, because the label is presented only to assistive-technology users rather than to all users.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html"
+      ],
+      "evidence": "It is possible for controls and inputs to have an appropriate accessible name or description (for example, using aria-label=\"...\") and therefore pass Success Criterion 4.1.2 Name, Role, Value, but to still fail this success criterion (because the labels or instructions are not presented to all users, but only to those using assistive technologies)."
+    },
+    {
+      "id": "c03",
+      "claim": "Placeholder text is not a replacement for a label: the W3C WAI forms tutorial notes that screen readers do not treat placeholder text as labels, and that placeholder instructions disappear once the user starts typing.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/tutorials/forms/instructions/"
+      ],
+      "evidence": "While placeholder text provides valuable guidance for many users, placeholder text is not a replacement for labels. Assistive technologies, such as screen readers, do not treat placeholder text as labels."
+    },
+    {
+      "id": "c04",
+      "claim": "Under 1.3.5 Identify Input Purpose, what counts is whether an input exposes its purpose programmatically (for example with a valid autocomplete token); a browser that autofills by guessing from heuristics does not satisfy the criterion.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/identify-input-purpose.html"
+      ],
+      "evidence": "Whether or not user agents actually autofill inputs is not relevant when evaluating this criterion. What matters is whether or not the inputs programmatically expose their purpose. Conversely, user agents may use heuristics, rather than programmatically determined purposes, to autofill inputs – this is not sufficient to meet the requirements of this criterion."
+    },
+    {
+      "id": "c05",
+      "claim": "1.3.5 Identify Input Purpose applies only to inputs that collect information about the user; a field for someone else's data does not need to expose its purpose even if that purpose appears in the WCAG Input Purposes list.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/identify-input-purpose.html"
+      ],
+      "evidence": "This success criterion is specifically scoped to inputs collecting information about the user. The list of Input Purposes includes a few values that may not strictly be interpreted as directly relating to a user – most prominently, transaction-amount. An input field for information that is not about the user does not need to programmatically expose its purpose, even if that purpose is included in the Input Purposes list."
+    },
+    {
+      "id": "c06",
+      "claim": "Authors who switch off browser autofill must still expose each user-data input's purpose to meet 1.3.5; the Understanding document points to turning autocomplete off at the form level while still giving each input an explicit purpose.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/identify-input-purpose.html"
+      ],
+      "evidence": "In some instances, authors may want to prevent user agents from autofilling form fields. However, in order to meet the requirements of this criterion, input purposes still need to be programmatically determinable. For HTML, there are methods to turn off autocomplete/autofill behavior in browsers at form level, while still allowing for an explicit purpose to be specified for inputs"
+    },
+    {
+      "id": "c07",
+      "claim": "In the WHATWG HTML Standard (as of November 2026), autocomplete=\"off\" signals that a control's data is particularly sensitive, will never be reused (such as a one-time key), or that the page supplies its own autocomplete mechanism.",
+      "confidence": "high",
+      "sources": [
+        "https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#autofill"
+      ],
+      "evidence": "The \"off\" keyword indicates either that the control's input data is particularly sensitive (for example the activation code for a nuclear weapon); or that it is a value that will never be reused (for example a one-time-key for a bank login) and the user will therefore have to explicitly enter the data each time, instead of being able to rely on the UA to prefill the value for them; or that the document provides its own autocomplete mechanism and does not want the user agent to provide autocompletion values."
+    },
+    {
+      "id": "c08",
+      "claim": "Under 3.3.1 Error Identification, an automatically detected input error must be described in text; re-displaying a failed form with no hint that submission failed is not sufficient, though color or icons may be added alongside the text.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html"
+      ],
+      "evidence": "In the case of an unsuccessful form submission, it is not sufficient to only re-display the form without providing any hint that the submission failed. The error must be indicated in text."
+    },
+    {
+      "id": "c09",
+      "claim": "Native HTML client-side validation meets 3.3.1 Error Identification, but the Understanding document lists drawbacks, including that only the first error is exposed per submission and that default messages may be too generic to meet 3.3.3 Error Suggestion.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html"
+      ],
+      "evidence": "If several errors are present, only the first error message is exposed; once the user has provided an input that conforms to the type of field, and resubmits the form, the next error (if present) will be exposed. This means that repeated resubmissions and corrections may be required."
+    },
+    {
+      "id": "c10",
+      "claim": "An error message such as \"Email is not valid\" satisfies 3.3.1 Error Identification but not 3.3.3 Error Suggestion; a message that also says how to fix the input can satisfy both.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html"
+      ],
+      "evidence": "For instance, \"Email is not valid\" would pass 3.3.1, but \"Please provide a valid email address in the format name@domain.com\" also conveys how it can be fixed and passes both."
+    },
+    {
+      "id": "c11",
+      "claim": "3.3.3 Error Suggestion (Level AA) requires known correction suggestions to be given to the user, except where doing so would jeopardize the security or purpose of the content.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/error-suggestion.html"
+      ],
+      "evidence": "If an input error is automatically detected and suggestions for correction are known, then the suggestions are provided to the user, unless it would jeopardize the security or purpose of the content."
+    },
+    {
+      "id": "c12",
+      "claim": "3.3.4 Error Prevention (Legal, Financial, Data) applies to pages that create legal commitments or financial transactions, modify or delete user-controllable stored data, or submit test responses, and is met by any one of: reversible submissions, checking input with a chance to correct, or a review-confirm-correct step before finalizing.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/error-prevention-legal-financial-data.html"
+      ],
+      "evidence": "For web pages that cause legal commitments or financial transactions for the user to occur, that modify or delete user-controllable data in data storage systems, or that submit user test responses, at least one of the following is true:"
+    },
+    {
+      "id": "c13",
+      "claim": "3.3.4 does not require a confirmation on every save or on ordinary editing; for user-controllable data, its aim is to prevent mass loss of data such as deleting a file or record.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/error-prevention-legal-financial-data.html"
+      ],
+      "evidence": "When referring to modification or deletion of 'user controllable' data, the intent is to prevent mass loss of data such as deleting a file or record. It is not the intent to require a confirmation for each save command or the simple creation or editing of documents, records or other data."
+    },
+    {
+      "id": "c14",
+      "claim": "Browser autocomplete does not satisfy 3.3.7 Redundant Entry (Level A); the website itself must supply previously entered information or avoid asking for it again.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/redundant-entry.html"
+      ],
+      "evidence": "The autocomplete feature of browsers is not considered sufficient because it is the content (the website) that needs to provide the stored information for a redundant entry, or avoid asking for the same information again."
+    },
+    {
+      "id": "c15",
+      "claim": "3.3.7 Redundant Entry does not require storing information between sessions, but a single process can span domains, so a checkout that hands off to a third-party payment provider is in scope.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/redundant-entry.html"
+      ],
+      "evidence": "This success criterion does not add a requirement to store information between sessions. A process is defined on the basis of an activity and is not applicable when a user returns after closing a session or navigating away. However, a process can run across different domains, so if a check-out process includes a 3rd party payment provider, that would be in scope."
+    },
+    {
+      "id": "c16",
+      "claim": "Under 3.3.8 Accessible Authentication (Minimum), blocking paste into authentication fields, or asking for selected characters of a password (for example the 1st, 3rd and 5th), fails the criterion unless another method is available.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum.html"
+      ],
+      "evidence": "Blocking people from pasting into authentication fields (see the example in login forms), or using a different format between the copied text and the input field (for example, \"Enter the 1st, 3rd, and 5th character of your password\"), would force the user to transcribe information and therefore fail this criterion, unless another method is available."
+    },
+    {
+      "id": "c17",
+      "claim": "For 3.3.8, a two-factor step that requires manually transcribing a verification code is not compliant; users must at least be able to paste the code, and user agents must be able to fill the field automatically.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum.html"
+      ],
+      "evidence": "A service that requires manual transcription of a verification code is not compliant. As with usernames and passwords, it must be possible for a user to at least paste the code (such as from a standalone third-party password manager, text message application, or software-based security key), and to allow user agents to fill in the fields automatically."
+    },
+    {
+      "id": "c18",
+      "claim": "A username and password login can meet 3.3.8 if the browser and third-party password managers can fill the fields; the Understanding document says a form that meets 1.3.5 Input Purpose and has proper accessible names should be reliably recognized and autofilled.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum.html"
+      ],
+      "evidence": "Websites can use username (or email) and password inputs as an authentication method if the author enables the user agent (browser) and any third-party password managers to fill in the fields. Generally, if the login form meets Success Criterion 1.3.5 Input Purpose, and the form controls have an appropriate accessible name in accordance with Success Criterion 4.1.2 Name, Role, Value, user agents and password managers should be able to reliably recognize the fields and automatically fill them in."
+    },
+    {
+      "id": "c19",
+      "claim": "CAPTCHAs that ask users to recognize objects or pick content they supplied themselves are excepted at Level AA (3.3.8) but not at Level AAA (3.3.9 Accessible Authentication (Enhanced)); math or logic puzzles are not excepted at either level.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum.html"
+      ],
+      "evidence": "While recognizing objects, or a picture the user has previously provided, are cognitive function tests, these are excepted in this criterion at AA level. However, these cases are not excepted in Success Criterion 3.3.9 Accessible Authentication (Enhanced) at AAA level."
+    },
+    {
+      "id": "c20",
+      "claim": "Every step of a multi-step authentication process, including multi-factor steps and account recovery, must comply with 3.3.8; there must be a path through authentication that does not rely on a cognitive function test.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum.html"
+      ],
+      "evidence": "If there is more than one step in the authentication process, such as with multi-factor authentication, all steps need to comply with this success criterion to pass. There needs to be a path through authentication that does not rely on cognitive function tests."
+    },
+    {
+      "id": "c21",
+      "claim": "3.2.6 Consistent Help (Level A) does not require a site to provide help; it only requires that a help mechanism repeated across a set of pages appears in the same relative order, so leaving help off some pages is not a violation.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/consistent-help.html"
+      ],
+      "evidence": "While it is recommended to consistently implement a help mechanism across a set of web pages, this criterion specifically pertains to pages that do include such a mechanism. Therefore, the absence of a help mechanism on certain pages within a set does not constitute a violation."
+    },
+    {
+      "id": "c22",
+      "claim": "The W3C WAI forms tutorial says radio button groups should always be grouped with <fieldset>, with <legend> acting as the group's heading.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/tutorials/forms/grouping/"
+      ],
+      "evidence": "In the example below, there are three radio buttons that allow the user to choose an output format. Radio button groups should always be grouped using <fieldset>."
+    },
+    {
+      "id": "c23",
+      "claim": "The W3C WAI forms tutorial recommends marking required fields both in the visible label text (such as \"(required)\") and with the HTML required attribute, which browsers use to block submission and announce missing input.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/tutorials/forms/validation/"
+      ],
+      "evidence": "Forms frequently include required input that needs to be clearly identified using labels. Also, the required attribute can be added to form controls, to programmatically indicate that they are required."
+    },
+    {
+      "id": "c24",
+      "claim": "MDN advises against setting aria-invalid=\"true\" on empty required fields until the user has tried to submit the form, and recommends setting it from validation along with a message that suggests a fix.",
+      "confidence": "medium",
+      "sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-invalid"
+      ],
+      "evidence": "Do not set aria-invalid=\"true\" on empty required elements until after the user attempts to submit the form. They may still be working on filling it out."
+    },
+    {
+      "id": "c25",
+      "claim": "For errors inserted without a page reload, the W3C WAI forms tutorial recommends a summary list at the top of the form in a container with role=\"alert\", with each error linking to its field.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/tutorials/forms/notifications/"
+      ],
+      "evidence": "The list of errors should be inserted into a prominent container on the top to inform the user in such a case. In addition to the advice above, this container should have the role attribute set to alert to make assistive technology users aware of this change."
+    }
+  ]
+}

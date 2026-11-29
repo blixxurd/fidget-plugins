@@ -1,0 +1,29 @@
+{
+  "votes": [
+    { "id": "c01", "refuted": false, "reason": "Quote found verbatim in WCAG 2.2 SC 1.4.3 (Level AA); the incidental and logotype exceptions it leaves out are covered by c02." },
+    { "id": "c02", "refuted": false, "reason": "Incidental and Logotypes exceptions found verbatim in WCAG 2.2 SC 1.4.3 and match the claim item for item." },
+    { "id": "c03", "refuted": false, "reason": "Contrast ratio definition and Note 1 (1 to 21) found verbatim in WCAG 2.2." },
+    { "id": "c04", "refuted": false, "reason": "Relative luminance formula with the 0.04045 threshold and RsRGB = R8bit/255 found verbatim in WCAG 2.2." },
+    { "id": "c05", "refuted": false, "reason": "Threshold and no-rounding passage, including the 4.499:1 example, found verbatim in Understanding 1.4.3." },
+    { "id": "c06", "refuted": false, "reason": "1pt = 1.333px with 14pt and 18pt equal to about 18.5px and 24px found verbatim in Understanding 1.4.3, and WCAG 2.2 defines large-scale text as 18pt or 14pt bold." },
+    { "id": "c07", "refuted": false, "reason": "Found verbatim in WCAG 2.2 Note 4 of the contrast ratio definition, which calls both cases a failure." },
+    { "id": "c08", "refuted": false, "reason": "SC 1.4.11 text found verbatim in WCAG 2.2 and the claim keeps both exceptions for UI components." },
+    { "id": "c09", "refuted": false, "reason": "Boundary passage found verbatim in Understanding 1.4.11, and the same page says such a control still needs a sufficiently contrasting focus indicator." },
+    { "id": "c10", "refuted": false, "reason": "Passage on state colors that are not adjacent, with the visited-link and hover examples, found verbatim in Understanding 1.4.11." },
+    { "id": "c11", "refuted": false, "reason": "SC 1.4.1 (Level A) text found verbatim in WCAG 2.2 and matches the claim." },
+    { "id": "c12", "refuted": false, "reason": "G183 Description says this verbatim and the claim keeps its condition that color is the only visual indicator." },
+    { "id": "c13", "refuted": false, "reason": "Understanding 1.4.1 says verbatim that a 3:1 hue-plus-lightness difference counts as an additional distinction, and that identifying a particular color, as with the green/red outline example, still needs another indicator." },
+    { "id": "c14", "refuted": false, "reason": "SC 1.4.4 (Level AA) text found verbatim in WCAG 2.2, including its exceptions for captions and images of text." },
+    { "id": "c15", "refuted": false, "reason": "SC 1.4.10 (Level AA) widths, the 256px height and Note 1 (1280px at 400%) found verbatim in WCAG 2.2; c16 covers the two-dimensional exception." },
+    { "id": "c16", "refuted": false, "reason": "Section-only exception found verbatim in Understanding 1.4.10, and the page names headings, paragraphs and pagination; WCAG 2.2 Note 2 lists maps, diagrams, video, games, presentations and data tables." },
+    { "id": "c17", "refuted": false, "reason": "The four text-spacing multipliers in SC 1.4.12 (Level AA) found verbatim in WCAG 2.2; the omitted markup-language scope condition always holds for HTML/CSS." },
+    { "id": "c18", "refuted": true, "reason": "Claim says hover/focus content must be dismissible but drops the SC's own exception for content that communicates an input error or does not obscure or replace other content, which makes the requirement broader than WCAG 2.2." },
+    { "id": "c19", "refuted": false, "reason": "SC 2.2.2 (Level A) text found verbatim in WCAG 2.2, and the claim keeps all three conditions and the essential exception." },
+    { "id": "c20", "refuted": false, "reason": "SC 2.3.1 (Level A) text and its non-interference note found verbatim in WCAG 2.2." },
+    { "id": "c21", "refuted": false, "reason": "SC 2.3.3 found verbatim in WCAG 2.2 and marked Level AAA." },
+    { "id": "c22", "refuted": false, "reason": "MQ5 is a W3C Working Draft dated 19 February 2026, it gives prefers-reduced-motion the values no-preference | reduce, and the definition of reduce is verbatim." },
+    { "id": "c23", "refuted": false, "reason": "MDN page shows 'Baseline Widely available' and says verbatim that the feature has been available across browsers since January 2020." },
+    { "id": "c24", "refuted": false, "reason": "The WCAG 3.0 W3C Working Draft dated 10 September 2026 says the text contrast requirement meets '@@[contrast measure to be determined]' and has the verbatim editor's note that the algorithm is yet to be determined." },
+    { "id": "c25", "refuted": false, "reason": "Quote found in the 30 January 2023 comment on w3c/silver PR #663, which merged that day and removed the visual contrast guideline and its APCA method files, as Roselli's post confirms." }
+  ]
+}

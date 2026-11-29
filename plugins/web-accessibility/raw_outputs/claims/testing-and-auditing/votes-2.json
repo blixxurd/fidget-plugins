@@ -1,0 +1,129 @@
+{
+  "votes": [
+    {
+      "id": "c01",
+      "refuted": false,
+      "reason": "Quote found verbatim on W3C Evaluating Web Accessibility Overview; claim matches it."
+    },
+    {
+      "id": "c02",
+      "refuted": false,
+      "reason": "Quote found verbatim in the Feb 2017 GDS blog post (143 barriers, 42 missed, 29%, 10 tools)."
+    },
+    {
+      "id": "c03",
+      "refuted": false,
+      "reason": "Quote found on the GDS audit results page, which says 'fully detected on a pass or fail basis' and 'Last updated: 13 April 2018'."
+    },
+    {
+      "id": "c04",
+      "refuted": false,
+      "reason": "Quote found verbatim in the axe-core README; claim correctly labels it the vendor's figure."
+    },
+    {
+      "id": "c05",
+      "refuted": false,
+      "reason": "Quote found on Deque's coverage report; page states the study counted issues from first-time audits, supporting the by-volume framing."
+    },
+    {
+      "id": "c06",
+      "refuted": false,
+      "reason": "Quote found verbatim on Deque's coverage report (16 of 50 WCAG 2.1 AA criteria, 20-30% claims)."
+    },
+    {
+      "id": "c07",
+      "refuted": false,
+      "reason": "Quote found verbatim in the axe-core README; claim restates it accurately."
+    },
+    {
+      "id": "c08",
+      "refuted": false,
+      "reason": "Quote found under 'WCAG 2.2 Level A & AA Rules' in rule-descriptions.md (only target-size listed, links to axe 4.14); npm confirms 4.14.1 is latest as of Nov 2026."
+    },
+    {
+      "id": "c09",
+      "refuted": false,
+      "reason": "Quote found verbatim on the Chrome Lighthouse accessibility scoring page."
+    },
+    {
+      "id": "c10",
+      "refuted": false,
+      "reason": "Quote found verbatim on the Lighthouse scoring page; the button example matches."
+    },
+    {
+      "id": "c11",
+      "refuted": false,
+      "reason": "Quote found in Lighthouse default-config.js; the conclusion that a score does not establish conformance follows from 'does not guarantee'."
+    },
+    {
+      "id": "c12",
+      "refuted": false,
+      "reason": "Page header reads 'W3C Group Note 23 July 2026' and lists the 2014 Working Group Note as previous version at the same /TR/WCAG-EM/ latest-version URL."
+    },
+    {
+      "id": "c13",
+      "refuted": false,
+      "reason": "Five-step quote found verbatim in WCAG-EM 2.0."
+    },
+    {
+      "id": "c14",
+      "refuted": false,
+      "reason": "Quote found in WCAG-EM 2.0, which adds 'in the majority of situations, using this methodology alone does not result in being able to make WCAG 2 conformance claims', matching the hedged claim."
+    },
+    {
+      "id": "c15",
+      "refuted": false,
+      "reason": "Quote found verbatim in WCAG-EM 2.0 Step 5.4."
+    },
+    {
+      "id": "c16",
+      "refuted": false,
+      "reason": "Quote found verbatim on W3C About ACT Rules page; claim restates both directions accurately."
+    },
+    {
+      "id": "c17",
+      "refuted": false,
+      "reason": "ACT overview states 1.1 published February 2026 and 1.0 October 2019; the TR page reads 'W3C Recommendation, 5 February 2026'."
+    },
+    {
+      "id": "c18",
+      "refuted": false,
+      "reason": "G202 test procedure text found verbatim."
+    },
+    {
+      "id": "c19",
+      "refuted": false,
+      "reason": "Quote found; survey page confirms July-August 2026, 1780 valid responses, uncontrolled sample, and the question was about desktop/laptop screen readers."
+    },
+    {
+      "id": "c20",
+      "refuted": false,
+      "reason": "Quote found verbatim in WebAIM Screen Reader Survey #11."
+    },
+    {
+      "id": "c21",
+      "refuted": false,
+      "reason": "Quote found; the table lists exactly the stated combinations and the page shows 'Last updated: 24 May 2022'."
+    },
+    {
+      "id": "c22",
+      "refuted": false,
+      "reason": "curl was blocked by Cloudflare, but WebFetch confirmed both sentences appear verbatim on the ITI VPAT page."
+    },
+    {
+      "id": "c23",
+      "refuted": false,
+      "reason": "Via WebFetch, ITI page states it 'does not review, approve or certify', 'There is no official VPAT or ACR certification', and third-party review is generally optional unless a customer or agency requires it."
+    },
+    {
+      "id": "c24",
+      "refuted": false,
+      "reason": "Via WebFetch, ITI page states 'The latest version, VPAT 2.5Rev, was released in April 2025' and names no newer version."
+    },
+    {
+      "id": "c25",
+      "refuted": false,
+      "reason": "Quote found in the docx word/document.xml, which also says 'When reporting on a level ... all criteria for that level must be answered'."
+    }
+  ]
+}

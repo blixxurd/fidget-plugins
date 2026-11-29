@@ -1,0 +1,29 @@
+{
+  "votes": [
+    { "id": "c01", "refuted": false, "reason": "Using ARIA page header reads 'W3C Discontinued Draft 24 February 2026' and the status section contains the quoted text verbatim, including the pointer to the APG." },
+    { "id": "c02", "refuted": false, "reason": "First rule quoted verbatim from Using ARIA; the claim paraphrases it without dropping a condition." },
+    { "id": "c03", "refuted": false, "reason": "Both sentences appear verbatim in APG Read Me First under 'Principle 1: A role is a promise' and support the claim as worded." },
+    { "id": "c04", "refuted": false, "reason": "Fourth rule of ARIA use quoted verbatim from Using ARIA, including the 'focusing on nothing' rationale." },
+    { "id": "c05", "refuted": false, "reason": "ARIA in HTML contains the NOT RECOMMENDED sentence verbatim; the role=button-on-button example is a faithful illustration of matching implicit semantics." },
+    { "id": "c06", "refuted": false, "reason": "ARIA in HTML states verbatim that authors MUST NOT specify aria-label or aria-labelledby on elements whose implicit roles cannot be named." },
+    { "id": "c07", "refuted": false, "reason": "WAI-ARIA 1.2 contains the SHOULD use aria-labelledby / SHOULD NOT use aria-label sentence verbatim." },
+    { "id": "c08", "refuted": false, "reason": "accname 1.2 note under the Tooltip step says tooltip attributes are used only if nothing else, including subtree content, has provided results." },
+    { "id": "c09", "refuted": false, "reason": "APG Names and Descriptions page contains both sentences verbatim, matching the 'strongly recommended to avoid ... except in rare circumstances' wording." },
+    { "id": "c10", "refuted": false, "reason": "Understanding 4.1.2 says verbatim the SC is 'primarily for web authors who develop or script their own' components and standard HTML controls already meet it; 'mainly' matches 'primarily'." },
+    { "id": "c11", "refuted": false, "reason": "APG Disclosure pattern WAI-ARIA section contains the quoted text verbatim, including aria-controls as optional." },
+    { "id": "c12", "refuted": false, "reason": "Disclosure Navigation example quote is verbatim, and the Menubar Navigation example's Caution says the menubar pattern is unnecessary for typical site navigation and the Disclosure Pattern is more suited, supporting a 'should not' recommendation." },
+    { "id": "c13", "refuted": false, "reason": "APG Menu Button pattern contains the aria-haspopup, aria-expanded and role menu requirements verbatim." },
+    { "id": "c14", "refuted": false, "reason": "APG Tabs pattern contains the aria-controls and aria-selected statements verbatim." },
+    { "id": "c15", "refuted": false, "reason": "WAI-ARIA 1.2 dialog role says verbatim 'Authors MUST provide an accessible name for a dialog' via aria-label or aria-labelledby." },
+    { "id": "c16", "refuted": false, "reason": "APG Dialog (Modal) pattern says focus returns to the invoker unless it no longer exists or the work flow design makes another element more logical, matching both exceptions in the claim." },
+    { "id": "c17", "refuted": false, "reason": "H102 lists all five browser-handled features (focus in, focus return, focus limited to dialog and browser chrome, outside content inert, Escape closes) as advantages over the ARIA counterpart." },
+    { "id": "c18", "refuted": false, "reason": "Understanding 4.1.3 is headed 'Status Messages (Level AA)' and contains the SC text verbatim; the claim restates it faithfully." },
+    { "id": "c19", "refuted": false, "reason": "WAI-ARIA 1.2 status role says verbatim it has implicit aria-live polite and implicit aria-atomic true." },
+    { "id": "c20", "refuted": false, "reason": "ARIA22 test procedure says verbatim to check the container has role=status before the status message occurs, and then that the message is inside the container." },
+    { "id": "c21", "refuted": false, "reason": "WAI-ARIA 1.2 aria-live text is verbatim; the author SHOULD NOT matches, and the polite timing is a fair description of the AT expectation." },
+    { "id": "c22", "refuted": false, "reason": "ARIA27 page carries the April 2026 experimental note verbatim and is marked Sufficient for 4.1.3, it is listed under Situation C in Understanding 4.1.3, and the commit adding techniques/aria/ARIA27.html is dated 2026-05-11." },
+    { "id": "c23", "refuted": false, "reason": "SvelteKit accessibility docs contain the live-region sentence verbatim and go on to say every page should have a unique, descriptive title." },
+    { "id": "c24", "refuted": false, "reason": "Nuxt v4 accessibility page's Focus Management section contains the quoted text verbatim." },
+    { "id": "c25", "refuted": false, "reason": "Gatsby blog post dated July 11th, 2019 describes testing with users with disabilities via Fable Tech Labs and contains the heading-focus sentence verbatim." }
+  ]
+}

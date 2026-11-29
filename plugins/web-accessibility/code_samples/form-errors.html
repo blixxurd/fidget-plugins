@@ -1,0 +1,218 @@
+<!--
+  ─────────────────────────────────────────────────────────────────────────────
+  Sample: a form with visible labels, input purpose, grouped radios, accessible
+          errors, no redundant entry, and a sign-in that allows paste
+  Guide section: #s4 (Forms, errors & authentication)
+  Thesis: every field has a visible <label> (3.3.2), user-data fields expose
+          their purpose with autocomplete (1.3.5), required fields say so in
+          the label and with required, radios sit in <fieldset>/<legend>.
+          Errors are described in text and say how to fix the input (3.3.1,
+          3.3.3), with a summary in a role="alert" container linking to each
+          field. aria-invalid is set only after a submit attempt. A checkbox,
+          checked by default, reuses the delivery address for billing instead
+          of asking for it again (3.3.7); the billing fields an unchecked box
+          would reveal are left out of this sample. The sign-in never blocks
+          paste or password managers (3.3.8).
+  Sources (verified 2026-11):
+    [w345]               https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html
+    [w346]               https://www.w3.org/WAI/tutorials/forms/instructions/
+    [w347]               https://www.w3.org/WAI/WCAG22/Understanding/identify-input-purpose.html
+    [html-spec-whatwg5]  https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#autofill
+    [w348]               https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html
+    [w349]               https://www.w3.org/WAI/WCAG22/Understanding/error-suggestion.html
+    [w350]               https://www.w3.org/WAI/WCAG22/Understanding/error-prevention-legal-financial-data.html
+    [w351]               https://www.w3.org/WAI/WCAG22/Understanding/redundant-entry.html
+    [w352]               https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum.html
+    [w353]               https://www.w3.org/WAI/WCAG22/Understanding/consistent-help.html
+    [w354]               https://www.w3.org/WAI/tutorials/forms/grouping/
+    [w355]               https://www.w3.org/WAI/tutorials/forms/validation/
+    [w356]               https://www.w3.org/WAI/tutorials/forms/notifications/
+    [developer-mozilla4] https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-invalid
+    [w335]               https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/
+  Verification: static markup checks only. scripts/validate-samples.mjs checks
+    that every input, select and textarea has a <label for> that resolves,
+    that every required field's label says "required", that radios sit in a
+    <fieldset> with a <legend>, that user-data fields carry autocomplete, that
+    the error summary has role="alert", that aria-invalid is not hard-coded in
+    the markup, and that no script touches paste. Not run in a browser; not
+    tested with a password manager or screen reader. The autocomplete token
+    values come from the HTML Standard's autofill table (fetched source text in
+    raw_outputs/sources/source-71.md); the token values themselves are not
+    verified claims in this repo. Lines marked (impl.) are implementation choices.
+  FRESHNESS: verified November 2026; re-check the sources above if this is more
+    than ~12 months old.
+  ─────────────────────────────────────────────────────────────────────────────
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Delivery details – Checkout – Example Store</title>
+</head>
+<body>
+  <main>
+    <h1>Delivery details</h1>
+
+    <!-- Error summary container, in the page from the start. Filled on a failed
+         submit; role="alert"; each error links to its field [w356]. -->
+    <div id="error-summary" role="alert" tabindex="-1" hidden>
+      <h2 id="error-summary-title">There is a problem</h2>
+      <ul id="error-list"></ul>
+    </div>
+
+    <!-- novalidate: native validation meets 3.3.1 but exposes only the first error
+         per submission, and its default messages may be too generic for 3.3.3
+         [w348]. This form writes its own messages; required stays on each field. -->
+    <form id="delivery-form" action="/checkout/review" method="post" novalidate>
+
+      <!-- Visible label for every field, optional or required [w345]; never a
+           placeholder in place of a label [w346]. "(required)" in the label text
+           plus the required attribute [w355]. autocomplete exposes the purpose of
+           fields about the user (1.3.5) [w347] [html-spec-whatwg5]. -->
+      <div class="field">
+        <label for="full-name">Full name (required)</label>
+        <input id="full-name" name="full-name" type="text" autocomplete="name" required aria-describedby="full-name-error">
+        <p id="full-name-error" class="field-error" hidden></p>
+      </div>
+
+      <div class="field">
+        <label for="email">Email address (required)</label>
+        <p id="email-hint">We send the receipt here.</p>
+        <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-hint email-error">
+        <p id="email-error" class="field-error" hidden></p>
+      </div>
+
+      <div class="field">
+        <label for="street">Street address (required)</label>
+        <input id="street" name="street" type="text" autocomplete="street-address" required aria-describedby="street-error">
+        <p id="street-error" class="field-error" hidden></p>
+      </div>
+
+      <div class="field">
+        <label for="postcode">Postcode (required)</label>
+        <input id="postcode" name="postcode" type="text" autocomplete="postal-code" required aria-describedby="postcode-error">
+        <p id="postcode-error" class="field-error" hidden></p>
+      </div>
+
+      <!-- Radio group: always <fieldset> with <legend> as its heading [w354].
+           Its error message sits under the legend and is tied to the group with
+           aria-describedby, as each field's message is tied to its field (impl.). -->
+      <fieldset aria-describedby="speed-error">
+        <legend>Delivery speed (required)</legend>
+        <p id="speed-error" class="field-error" hidden></p>
+        <input type="radio" id="speed-standard" name="speed" value="standard" required>
+        <label for="speed-standard">Standard, 3 to 5 days, free</label>
+        <input type="radio" id="speed-express" name="speed" value="express">
+        <label for="speed-express">Express, next day, €6</label>
+      </fieldset>
+
+      <!-- 3.3.7 Redundant Entry: the site itself supplies what the user already
+           entered, or doesn't ask for it again; browser autocomplete does not
+           count [w351]. Here the checked box reuses the delivery address for
+           billing. A real form reveals billing fields when it is unchecked; this
+           sample leaves them out (impl.). -->
+      <div class="field">
+        <input type="checkbox" id="billing-same" name="billing-same" checked>
+        <label for="billing-same">Billing address is the same as delivery address</label>
+      </div>
+
+      <!-- Gift-recipient phone: about someone else, so 1.3.5 does not require an
+           input purpose here [w347]. -->
+      <div class="field">
+        <label for="recipient-phone">Gift recipient's phone (optional)</label>
+        <input id="recipient-phone" name="recipient-phone" type="tel">
+      </div>
+
+      <!-- 3.3.4: the next step is a review page where the order can be checked and
+           corrected before payment is taken (review-confirm-correct) [w350]. -->
+      <button type="submit">Continue to review</button>
+    </form>
+
+    <h2>Returning customer?</h2>
+    <!-- 3.3.8 Accessible Authentication: never block paste, never ask for selected
+         password characters, let browsers and password managers fill the fields
+         [w352]. No paste handlers anywhere in this file. -->
+    <form id="sign-in-form" action="/sign-in" method="post">
+      <div class="field">
+        <label for="username">Email or username</label>
+        <input id="username" name="username" type="text" autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="current-password">Password</label>
+        <input id="current-password" name="current-password" type="password" autocomplete="current-password">
+      </div>
+      <div class="field">
+        <!-- A one-time code must be pasteable and fillable by the user agent;
+             manual transcription only is not compliant [w352]. -->
+        <label for="one-time-code">Code from your authenticator app</label>
+        <input id="one-time-code" name="one-time-code" type="text" autocomplete="one-time-code">
+      </div>
+      <button type="submit">Sign in</button>
+    </form>
+
+    <!-- 3.2.6 Consistent Help: if help repeats across pages it stays in the same
+         relative order; having it is not required [w353]. -->
+    <p><a href="/help/checkout">Help with checkout</a></p>
+  </main>
+
+  <script>
+    const form = document.getElementById("delivery-form");
+    const summary = document.getElementById("error-summary");
+    const list = document.getElementById("error-list");
+
+    // Messages say what is wrong AND how to fix it: that meets 3.3.1 and 3.3.3
+    // [w348] [w349]. "Email is not valid" alone would meet only 3.3.1.
+    const rules = [
+      { id: "full-name", test: (v) => v.trim() !== "", message: "Enter your full name as it should appear on the parcel." },
+      { id: "email", test: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), message: "Enter an email address with an @ sign followed by a domain name." },
+      { id: "street", test: (v) => v.trim() !== "", message: "Enter the street address for delivery." },
+      { id: "postcode", test: (v) => v.trim() !== "", message: "Enter the postcode for the delivery address." },
+    ];
+
+    form.addEventListener("submit", (event) => {
+      list.replaceChildren();
+      const errors = [];
+
+      for (const rule of rules) {
+        const input = document.getElementById(rule.id);
+        const errorText = document.getElementById(`${rule.id}-error`);
+        const ok = rule.test(input.value);
+        // aria-invalid is set only now, after the user tried to submit, and comes
+        // with a message that suggests a fix (medium confidence) [developer-mozilla4].
+        input.setAttribute("aria-invalid", String(!ok));
+        errorText.hidden = ok;
+        errorText.textContent = ok ? "" : rule.message;
+        if (!ok) errors.push({ id: rule.id, message: rule.message });
+      }
+
+      // The radio group gets the same treatment: a text message under its legend
+      // as well as in the summary.
+      const speedError = document.getElementById("speed-error");
+      const speedMessage = "Choose a delivery speed: Standard or Express.";
+      const speedOk = form.querySelector('input[name="speed"]:checked') !== null;
+      speedError.hidden = speedOk;
+      speedError.textContent = speedOk ? "" : speedMessage;
+      if (!speedOk) errors.push({ id: "speed-standard", message: speedMessage });
+
+      if (errors.length === 0) {
+        summary.hidden = true;
+        return; // let the form submit
+      }
+
+      event.preventDefault();
+      for (const error of errors) {
+        const item = document.createElement("li");
+        const link = document.createElement("a");
+        link.href = `#${error.id}`; // each error links to its field [w356]
+        link.textContent = error.message;
+        item.append(link);
+        list.append(item);
+      }
+      summary.hidden = false;
+      // tabindex="-1" on the summary lets script focus it [w335] (impl. choice to focus it).
+      summary.focus();
+    });
+  </script>
+</body>
+</html>

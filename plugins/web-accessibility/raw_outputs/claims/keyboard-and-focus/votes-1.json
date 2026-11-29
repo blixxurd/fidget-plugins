@@ -1,0 +1,29 @@
+{
+  "votes": [
+    { "id": "c01", "refuted": false, "reason": "SC 2.1.1 text found verbatim on the Understanding page, and its In Brief says 'except freehand movements', which supports the freehand drawing example." },
+    { "id": "c02", "refuted": false, "reason": "SC 2.1.2 text found verbatim and the claim paraphrases it faithfully." },
+    { "id": "c03", "refuted": false, "reason": "Quote about restricting focus in a modal dialog or popover found verbatim, including the condition that the user knows how to untrap focus." },
+    { "id": "c04", "refuted": false, "reason": "SC 2.1.4 text with its three options (turn off, remap, active only on focus) found verbatim and matched by the claim." },
+    { "id": "c05", "refuted": false, "reason": "Sentence about sequences of character keys (G then A) found verbatim on the Understanding page." },
+    { "id": "c06", "refuted": false, "reason": "Quote found verbatim in the Understanding 2.4.3 Intent, and 'source order is the primary lever' follows directly from it." },
+    { "id": "c07", "refuted": false, "reason": "APG keyboard-interface page has the 1 <= X <= 32767 range, 'strongly advised NOT to use these values' and the ordering sentence verbatim." },
+    { "id": "c08", "refuted": false, "reason": "APG quote found verbatim; the APG dialog pattern (tabindex=-1 on the dialog title) and the MDN tabindex page (focusing a form submission error message) back the examples." },
+    { "id": "c09", "refuted": false, "reason": "Note found verbatim in the current HTML Standard interaction section." },
+    { "id": "c10", "refuted": false, "reason": "Roving tabindex sentence found verbatim on the APG keyboard-interface page." },
+    { "id": "c11", "refuted": false, "reason": "SC 2.4.7 text ('a mode of operation where the keyboard focus indicator is visible') and the 'must not be time limited' sentence both found verbatim." },
+    { "id": "c12", "refuted": false, "reason": "C45 states 'This technique relates to 2.4.7 Focus Visible (Sufficient)', and the heuristics quote is found verbatim and paraphrased accurately." },
+    { "id": "c13", "refuted": false, "reason": "SC 2.4.11 text found verbatim; the Intent says the focused item must be 'always partially visible', which supports the claim that a partly obscured component can pass." },
+    { "id": "c14", "refuted": false, "reason": "Cookie banner sentence and the two ways of passing (modal banner, scroll padding) found verbatim." },
+    { "id": "c15", "refuted": false, "reason": "SC 2.4.13 size and contrast requirements found verbatim; the claim omits the two author-not-modified exceptions but does not deny them." },
+    { "id": "c16", "refuted": false, "reason": "G1 passage found verbatim, saying visible-at-all-times is preferable but 2.4.1 does not require visibility without focus." },
+    { "id": "c17", "refuted": false, "reason": "HTML Standard 'blocked by a modal dialog' text found verbatim; showModal puts the dialog in the top layer, so nodes outside it become inert." },
+    { "id": "c18", "refuted": false, "reason": "H102 lists returning focus to the invoking element as browser-handled for the dialog element, and the APG modal pattern says focus returns to the invoker on close." },
+    { "id": "c19", "refuted": false, "reason": "HTML Standard autofocus guidance found verbatim, in the context of the dialog focusing steps possibly not being a substitute for an author's choice." },
+    { "id": "c20", "refuted": true, "reason": "The spec says inert content 'will not be perceivable by all users' (it stays visible but is hidden from assistive technology), so the claim's 'cannot be perceived or used by anyone', and the causal 'because' it attaches to the disabled advice, overreach the quote." },
+    { "id": "c21", "refuted": false, "reason": "SC 2.5.3 text found verbatim and matched by the claim." },
+    { "id": "c22", "refuted": false, "reason": "Passage about aria-label and aria-labelledby taking precedence, and the advice to avoid aria-label or use it carefully, found verbatim." },
+    { "id": "c23", "refuted": false, "reason": "Passage on generic activation events, the click event firing on release, and its device independence found verbatim." },
+    { "id": "c24", "refuted": false, "reason": "Sentence saying keyboard equivalence does not automatically meet 2.5.7 unless it also offers controls that can be clicked or tapped found verbatim." },
+    { "id": "c25", "refuted": false, "reason": "The 24 by 24 CSS pixel requirement, the five exceptions and the spacing exception's wording found verbatim on the Understanding page." }
+  ]
+}

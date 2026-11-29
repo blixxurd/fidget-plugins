@@ -1,0 +1,29 @@
+{
+  "votes": [
+    { "id": "c01", "refuted": false, "reason": "SC 2.1.1 text found verbatim on the Understanding page; the claim restates it including the path-dependent exception." },
+    { "id": "c02", "refuted": false, "reason": "SC 2.1.2 text found verbatim on the Understanding page and the claim keeps the advisory condition." },
+    { "id": "c03", "refuted": false, "reason": "Modal dialog/popover passage found verbatim in Understanding 2.1.2 and the claim keeps the 'user knows how to untrap' condition." },
+    { "id": "c04", "refuted": false, "reason": "SC 2.1.4 text with its three options found verbatim; claim matches." },
+    { "id": "c05", "refuted": false, "reason": "Sequence-of-keys sentence (G then A) found verbatim in Understanding 2.1.4." },
+    { "id": "c06", "refuted": false, "reason": "Quote found verbatim in Understanding 2.4.3; the 'source order is the lever' conclusion follows directly from it when no script or tabindex is used." },
+    { "id": "c07", "refuted": false, "reason": "APG keyboard-interface page has the quote verbatim under 'tabindex=X where 1 <= X <= 32767', matching the range and the ordering effect." },
+    { "id": "c08", "refuted": true, "reason": "The APG quote supports only the tabindex=-1 behavior; 'the pattern for... a dialog heading or an error message' is not in it, and MDN only says -1 'may be useful' with examples of an off-screen modal window and an error message, not a dialog heading." },
+    { "id": "c09", "refuted": false, "reason": "Note found verbatim in the HTML Standard interaction section; claim matches." },
+    { "id": "c10", "refuted": false, "reason": "Roving tabindex sentence found verbatim on the APG keyboard-interface page." },
+    { "id": "c11", "refuted": false, "reason": "Mode-of-operation and 'must not be time limited' text found verbatim in Understanding 2.4.7." },
+    { "id": "c12", "refuted": false, "reason": "C45 page says it relates to 2.4.7 Focus Visible (Sufficient) and contains the heuristics passage verbatim, including the <input> exception." },
+    { "id": "c13", "refuted": false, "reason": "SC 2.4.11 text found verbatim, and the Intent explicitly says the AA criterion allows the focused component to be partially obscured." },
+    { "id": "c14", "refuted": false, "reason": "Cookie banner passage with the modal and scroll-padding remedies found verbatim in Understanding 2.4.11." },
+    { "id": "c15", "refuted": false, "reason": "SC 2.4.13 (AAA) text found verbatim with the 2 CSS pixel perimeter and 3:1 change-of-contrast requirements." },
+    { "id": "c16", "refuted": false, "reason": "G1 contains the passage verbatim saying 2.4.1 does not require skip links visible without focus while all-time visibility is preferable." },
+    { "id": "c17", "refuted": false, "reason": "HTML Standard 'blocked by a modal dialog' text found verbatim: every connected node except the dialog and its flat tree descendants becomes inert." },
+    { "id": "c18", "refuted": true, "reason": "The H102 quote simplifies the primary source: the HTML Standard restores focus to the dialog's 'previously focused element' (whatever had focus when showModal() ran, not necessarily the invoker) and only if focus is inside the dialog, and the APG allows a different target for workflow reasons, so 'the same' drops that condition." },
+    { "id": "c19", "refuted": false, "reason": "HTML Standard autofocus guidance for dialogs found verbatim, framed as better than relying on the dialog focusing steps." },
+    { "id": "c20", "refuted": true, "reason": "The HTML Standard says inert content 'will not be perceivable by all users', not that nobody can perceive it (inert content still renders visually), so the claim's 'cannot be perceived or used by anyone' overstates it, and 'usually' upgrades the source's 'probably'." },
+    { "id": "c21", "refuted": false, "reason": "SC 2.5.3 text found verbatim on the Understanding page." },
+    { "id": "c22", "refuted": false, "reason": "aria-label/aria-labelledby precedence passage found verbatim in Understanding 2.5.3 and the claim keeps 'avoided or used carefully'." },
+    { "id": "c23", "refuted": false, "reason": "Passage on generic click/activation events as an up-event and device-independent found verbatim in Understanding 2.5.2." },
+    { "id": "c24", "refuted": false, "reason": "Keyboard-equivalence sentence found verbatim in Understanding 2.5.7; 'single pointer' matches the SC's scope." },
+    { "id": "c25", "refuted": false, "reason": "24 by 24 CSS pixel requirement and the spacing exception with the 24 px circle found verbatim in Understanding 2.5.8." }
+  ]
+}

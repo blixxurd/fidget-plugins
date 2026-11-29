@@ -1,0 +1,29 @@
+{
+  "votes": [
+    { "id": "c01", "refuted": false, "reason": "Quote found verbatim on the Understanding 1.1.1 page, and the WCAG 2.2 Recommendation confirms 1.1.1 is Level A." },
+    { "id": "c02", "refuted": false, "reason": "Quote found verbatim in the 1.1.1 decoration exception; the claim restates it without widening it." },
+    { "id": "c03", "refuted": false, "reason": "Quote found verbatim on the WAI decorative images tutorial, including the warning that omitting alt makes some screen readers announce the file name." },
+    { "id": "c04", "refuted": false, "reason": "The F30 entry naming 1.1.1 and 1.2.1 and filenames or placeholder text appears verbatim on the Understanding 1.1.1 page." },
+    { "id": "c05", "refuted": false, "reason": "Decision-tree question and its Yes answer found verbatim; the claim keeps the condition that the control would be unclear without the image." },
+    { "id": "c06", "refuted": false, "reason": "Quote found verbatim on the WAI functional images tutorial, with the print-this-page and search examples." },
+    { "id": "c07", "refuted": false, "reason": "Quote found verbatim on the WAI informative images tutorial and supports the claim as worded." },
+    { "id": "c08", "refuted": false, "reason": "Quote found verbatim, and the same page lists graphs, charts, diagrams and maps as the complex images that need a two-part alternative." },
+    { "id": "c09", "refuted": false, "reason": "Quote found verbatim; 'must contain the same text' matches the source, and 'good design practice' supports 'recommends'." },
+    { "id": "c10", "refuted": false, "reason": "The 1.4.5 text in the WCAG 2.2 Recommendation matches verbatim, is Level AA, and lists exactly the Customizable and Essential exceptions." },
+    { "id": "c11", "refuted": false, "reason": "The note under 1.4.5 in the WCAG 2.2 Recommendation reads verbatim that logotypes are considered essential." },
+    { "id": "c12", "refuted": false, "reason": "Quote found verbatim on MDN's img page; the claim keeps the 'some screen readers' hedge." },
+    { "id": "c13", "refuted": false, "reason": "Quote found verbatim on MDN's img role page, followed by an example of svg with role=\"img\" and aria-label." },
+    { "id": "c14", "refuted": false, "reason": "Quote found verbatim on MDN's aria-label page, which also says to use aria-label when no visible text can be referenced with aria-labelledby." },
+    { "id": "c15", "refuted": false, "reason": "The 1.2.2 text in the WCAG 2.2 Recommendation matches verbatim, at Level A, with the media-alternative-for-text exception kept." },
+    { "id": "c16", "refuted": false, "reason": "The WCAG 2.2 glossary definition of captions matches verbatim, and the claim keeps 'needed to understand the content'." },
+    { "id": "c17", "refuted": false, "reason": "Quote found verbatim on the Understanding 1.2.4 page and restated faithfully." },
+    { "id": "c18", "refuted": false, "reason": "Quote found verbatim on the WAI captions page, which also says automatic captions 'can be used as a starting point'." },
+    { "id": "c19", "refuted": false, "reason": "Quote found verbatim in H95, whose test procedure checks for a track of kind captions; the claim keeps the condition about important non-dialogue audio." },
+    { "id": "c20", "refuted": false, "reason": "Quote found verbatim on MDN's track page; this matches the HTML spec's missing-value default of subtitles." },
+    { "id": "c21", "refuted": false, "reason": "Quote found verbatim on the Understanding 1.2.5 page and supports the Level A choice versus the Level AA requirement." },
+    { "id": "c22", "refuted": false, "reason": "The 1.2.1 audio-only text, with its [transcript] gloss, appears verbatim on the WAI transcripts page, and the Recommendation confirms Level A." },
+    { "id": "c23", "refuted": false, "reason": "The 1.4.2 text in the WCAG 2.2 Recommendation matches verbatim and is Level A." },
+    { "id": "c24", "refuted": false, "reason": "The F93 description matches verbatim, covering autoplay without muted and no way to pause or stop." },
+    { "id": "c25", "refuted": false, "reason": "Quote found verbatim on the WAI media players page and supports the claim as worded, including 'usually'." }
+  ]
+}

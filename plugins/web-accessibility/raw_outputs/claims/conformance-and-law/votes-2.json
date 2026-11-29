@@ -1,0 +1,29 @@
+{
+  "votes": [
+    { "id": "c01", "refuted": false, "reason": "Quote found verbatim in WCAG 2.2 section 0.5 (layers of guidance); four principles, 13 untestable guidelines that frame the success criteria, as claimed." },
+    { "id": "c02", "refuted": false, "reason": "Quote found verbatim in WCAG 2.2; testable success criteria per guideline and levels A (lowest), AA, AAA (highest) match." },
+    { "id": "c03", "refuted": false, "reason": "Quote found verbatim in WCAG 2.2 conformance requirement 1; AA = all A and AA criteria or a Level AA conforming alternate version, met in full." },
+    { "id": "c04", "refuted": false, "reason": "Quote found verbatim in WCAG 2.2 conformance requirement 2 (full pages); claim restates it exactly." },
+    { "id": "c05", "refuted": false, "reason": "Quote found verbatim in WCAG 2.2 complete processes requirement; claim matches, the checkout example is illustrative only." },
+    { "id": "c06", "refuted": false, "reason": "Quote found verbatim in WCAG 2.2 conformance requirement 4; claim restates both sentences faithfully." },
+    { "id": "c07", "refuted": false, "reason": "Quote found verbatim in WCAG 2.2 5.3.1, and the list that follows on the page is date, title/version/URI, level, page description and technologies relied upon, as claimed." },
+    { "id": "c08", "refuted": false, "reason": "Quote found verbatim on the WCAG 2 Overview page; 5 October 2023 publication and 12 December 2024 update match." },
+    { "id": "c09", "refuted": false, "reason": "List of nine new criteria with levels found verbatim in WCAG 2.2; counts of two A, four AA and three AAA check out against it." },
+    { "id": "c10", "refuted": false, "reason": "Quote found verbatim on What's New in WCAG 2.2; 4.1.1 obsolete and removed, others essentially the same." },
+    { "id": "c11", "refuted": false, "reason": "Quote found verbatim on the WCAG 3 Introduction page (updated 16 November 2026), supporting every part of the claim." },
+    { "id": "c12", "refuted": false, "reason": "Quote found verbatim in the WCAG 3 Introduction's Development Timeline section (page updated 16 November 2026)." },
+    { "id": "c13", "refuted": false, "reason": "Article 2(2) of the Official Journal text found verbatim, and its list includes (d) consumer banking services and (f) e-commerce services." },
+    { "id": "c14", "refuted": false, "reason": "Article 4(5) found verbatim; microenterprises providing services are exempt from the paragraph 3 service accessibility requirements and related obligations." },
+    { "id": "c15", "refuted": false, "reason": "Article 2(4)(a) and (b) found verbatim; pre-recorded time-based media and office file formats published before 28 June 2025 are excluded." },
+    { "id": "c16", "refuted": false, "reason": "Article 15(1) found verbatim; presumption of conformity for OJ-published harmonised standards to the extent they cover the requirements." },
+    { "id": "c17", "refuted": false, "reason": "EN 301 549 V4.1.1 PDF is headed (2026-09), lists 'Date of adoption of this EN: 24 August 2026', and the clauses 9, 10, 11 WCAG 2.2 alignment sentence is verbatim." },
+    { "id": "c18", "refuted": false, "reason": "Foreword sentence found verbatim in the V4.1.1 PDF; a web search found no OJ implementing decision citing V4.1.1, only a vendor projection, consistent with the claim's hedge." },
+    { "id": "c19", "refuted": false, "reason": "Quote found verbatim on the ADA.gov fact sheet, which as of its current version still says WCAG 2.1 AA after the 2026 IFR." },
+    { "id": "c20", "refuted": false, "reason": "Federal Register IFR summary found verbatim with 'This IFR is effective April 20, 2026'; the ADA.gov fact sheet shows the same April 26, 2027 and 2028 dates." },
+    { "id": "c21", "refuted": false, "reason": "Sentence found verbatim in a footnote of the 2024 final rule, which explicitly ties it to DOJ declining to adopt WCAG 2.2." },
+    { "id": "c22", "refuted": false, "reason": "Section E205.4 text found verbatim on the Access Board ICT page; the standard still incorporates WCAG 2.0." },
+    { "id": "c23", "refuted": false, "reason": "The 'Overlays' paragraph of the 2024 final rule found verbatim; the claim paraphrases it without adding to it." },
+    { "id": "c24", "refuted": false, "reason": "ftc.gov returns 404 to curl, but WebFetch reproduced the complaint sentence verbatim, plus 'the order would require accessiBe to pay the FTC $1 million' under the proposed order; 'overlay' is the claim's description and not FTC wording, but accessWidget is an AI plug-in as the release says." },
+    { "id": "c25", "refuted": false, "reason": "ftc.gov blocks curl, but WebFetch reproduced the April 22, 2025 sentence in two parts, which match the evidence verbatim and support the claim." }
+  ]
+}

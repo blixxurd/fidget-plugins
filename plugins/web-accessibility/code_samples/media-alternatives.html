@@ -1,0 +1,106 @@
+<!--
+  ─────────────────────────────────────────────────────────────────────────────
+  Sample: video with captions and an audio-described version, a podcast with a
+          transcript, and background video that never plays sound by itself
+  Guide section: #s6 (Images, media & text alternatives)
+  Thesis: prerecorded video needs captions at Level A (1.2.2) and audio
+          description at AA (1.2.5); captions carry sound effects, music and
+          speakers, so use <track kind="captions"> (kind defaults to subtitles).
+          Audio-only content needs a transcript (1.2.1). Sound that would play
+          on its own for more than 3 seconds needs a pause, stop or volume
+          control (1.4.2); autoplay without muted and without a pause is
+          failure F93. Moving content that starts by itself and runs over five
+          seconds needs a pause too (2.2.2).
+  Sources (verified 2026-11):
+    [w3]                 https://www.w3.org/TR/WCAG22/
+    [w378]               https://www.w3.org/WAI/media/av/captions/
+    [w379]               https://www.w3.org/WAI/WCAG22/Techniques/html/H95
+    [developer-mozilla9] https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/track
+    [w380]               https://www.w3.org/WAI/WCAG22/Understanding/audio-description-prerecorded.html
+    [w381]               https://www.w3.org/WAI/media/av/transcripts/
+    [w382]               https://www.w3.org/WAI/WCAG22/Techniques/failures/F93
+    [w383]               https://www.w3.org/WAI/media/av/player/
+    [w365]               https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html
+  Verification: static markup checks only. scripts/validate-samples.mjs checks
+    that every <track> states its kind, that each <video> with spoken content
+    has a kind="captions" track, that any autoplaying media is muted and has a
+    pause control, and that audio-only content links a transcript. Media files
+    and caption files are not included; nothing is played.
+    Lines marked (impl.) are implementation choices, not sourced claims.
+  FRESHNESS: verified November 2026; re-check the sources above if this is more
+    than ~12 months old.
+  ─────────────────────────────────────────────────────────────────────────────
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Product tour – Example Store</title>
+</head>
+<body>
+  <main>
+    <h1>Product tour</h1>
+
+    <!-- W3C WAI: usually better to use an existing media player built for
+         accessibility than to code your own (medium confidence) [w383]. The
+         native controls here keep the sample self-contained (impl.). -->
+    <video controls preload="metadata" width="640" height="360">
+      <source src="product-tour.mp4" type="video/mp4">
+      <!-- kind="captions", stated explicitly: an omitted kind means "subtitles"
+           [developer-mozilla9], and subtitles carry only dialogue [w379]. -->
+      <track kind="captions" src="product-tour.en.vtt" srclang="en" label="English captions" default>
+    </video>
+    <!--
+      Captions convey non-dialogue audio and who is speaking [w3]. Excerpt of
+      product-tour.en.vtt (illustrative):
+
+        00:00:01.000 --> 00:00:03.500
+        [UPBEAT MUSIC]
+
+        00:00:04.000 --> 00:00:07.000
+        PRESENTER: Every mug ships in recycled packaging.
+
+        00:00:07.500 --> 00:00:08.500
+        [BOX TAPE RIPS]
+
+      Automatic captions are a starting point only, until checked for full
+      accuracy [w378].
+    -->
+
+    <!-- AA (1.2.5) requires audio description for prerecorded video; a text
+         alternative alone is enough only at Level A (1.2.3) [w380]. -->
+    <ul>
+      <li><a href="/tour/described">Watch the tour with audio description</a></li>
+      <li><a href="/tour/transcript">Read the tour transcript</a></li>
+    </ul>
+
+    <h2>Podcast: how our mugs are made</h2>
+    <!-- Audio-only (1.2.1): a transcript with equivalent information [w381].
+         No autoplay. -->
+    <audio controls preload="none" src="podcast-episode-12.mp3"></audio>
+    <p><a href="/podcast/12/transcript">Read the episode 12 transcript</a></p>
+
+    <h2>In the workshop</h2>
+    <!-- Background video: autoplay only with muted, so no sound starts on its own
+         (F93) [w382]. It moves for more than five seconds alongside other content,
+         so it needs a pause control (2.2.2) [w365]. -->
+    <video id="workshop-loop" autoplay muted loop playsinline width="640" height="360" aria-describedby="workshop-loop-desc">
+      <source src="workshop-loop.mp4" type="video/mp4">
+    </video>
+    <p id="workshop-loop-desc">Silent footage of mugs being glazed and fired.</p>
+    <button type="button" id="workshop-loop-toggle">Pause background video</button>
+  </main>
+
+  <script>
+    const loop = document.getElementById("workshop-loop");
+    const toggle = document.getElementById("workshop-loop-toggle");
+    toggle.addEventListener("click", () => {
+      const pausing = !loop.paused;
+      if (pausing) loop.pause(); else loop.play();
+      // The label says what the button will do next (impl.).
+      toggle.textContent = pausing ? "Play background video" : "Pause background video";
+    });
+  </script>
+</body>
+</html>

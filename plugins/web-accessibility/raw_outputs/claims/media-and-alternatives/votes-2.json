@@ -1,0 +1,29 @@
+{
+  "votes": [
+    { "id": "c01", "refuted": false, "reason": "SC 1.1.1 text found verbatim on the Understanding page; claim matches it including the exceptions clause and Level A." },
+    { "id": "c02", "refuted": false, "reason": "The decoration/formatting/invisible exception of SC 1.1.1 is quoted verbatim and the claim restates it faithfully." },
+    { "id": "c03", "refuted": false, "reason": "Quote found verbatim on the WAI decorative images page; it supports both alt=\"\" and the file-name announcement when alt is omitted." },
+    { "id": "c04", "refuted": false, "reason": "F30 entry naming SC 1.1.1 and 1.2.1 and filenames/placeholder text is listed verbatim on the Understanding 1.1.1 page." },
+    { "id": "c05", "refuted": false, "reason": "Decision-tree step found verbatim and the claim keeps its condition that the control would be unclear without the image." },
+    { "id": "c06", "refuted": false, "reason": "Quote with the print/search examples found verbatim on the WAI functional images page and supports the claim as worded." },
+    { "id": "c07", "refuted": false, "reason": "Quote found verbatim on the WAI informative images page; claim keeps the 'typically' qualifier." },
+    { "id": "c08", "refuted": false, "reason": "Two-part text alternative passage found verbatim, preceded on the page by the graphs, charts, diagrams and maps examples the claim names." },
+    { "id": "c09", "refuted": false, "reason": "Quote found verbatim on the WAI images-of-text page; 'must contain the same text' and the CSS-text recommendation are both supported." },
+    { "id": "c10", "refuted": false, "reason": "SC 1.4.5 (Level AA) text with Customizable and Essential exceptions confirmed verbatim in the WCAG 2.2 Recommendation." },
+    { "id": "c11", "refuted": false, "reason": "The Logotypes note appears verbatim under SC 1.4.5 in WCAG 2.2, supporting that logo text is treated as essential." },
+    { "id": "c12", "refuted": false, "reason": "Quote found verbatim on MDN's img page and the claim keeps its 'some screen readers' and 'may' hedges." },
+    { "id": "c13", "refuted": false, "reason": "MDN img role page has the SVG passage verbatim and its example uses aria-label on the role=\"img\" svg." },
+    { "id": "c14", "refuted": false, "reason": "MDN aria-label page gives the icon-only SVG button as the common missing-name example and says to use aria-label when no visible text can be referenced with aria-labelledby." },
+    { "id": "c15", "refuted": false, "reason": "SC 1.2.2 text, including the media-alternative exception, found verbatim in WCAG 2.2 where it is Level A." },
+    { "id": "c16", "refuted": false, "reason": "WCAG 2.2 glossary definition of captions found verbatim and the claim lists the same non-dialogue items." },
+    { "id": "c17", "refuted": false, "reason": "Intent note found verbatim on Understanding 1.2.4 and the claim keeps the 'regardless of the needs of users' qualifier." },
+    { "id": "c18", "refuted": false, "reason": "WAI captions page states the quoted sentence verbatim and separately says automatic captions 'can be used as a starting point', which supports the claim." },
+    { "id": "c19", "refuted": false, "reason": "H95 passage found verbatim and supports that a subtitles track is insufficient when non-dialogue audio matters." },
+    { "id": "c20", "refuted": false, "reason": "MDN track page states verbatim that the default kind when omitted is subtitles." },
+    { "id": "c21", "refuted": false, "reason": "Understanding 1.2.5 passage found verbatim and the claim restates the Level A choice versus Level AA audio-description requirement accurately." },
+    { "id": "c22", "refuted": true, "reason": "The WAI transcripts page elides part of SC 1.2.1, and the WCAG 2.2 Recommendation shows the SC applies 'except when the audio or video is a media alternative for text and is clearly labeled as such', a condition the claim drops while citing a secondary excerpt instead of the primary SC." },
+    { "id": "c23", "refuted": false, "reason": "SC 1.4.2 Audio Control (Level A) text found verbatim in WCAG 2.2 and the claim matches it." },
+    { "id": "c24", "refuted": false, "reason": "F93 description found verbatim and the claim keeps all three conditions (autoplay, no muted, no pause/stop control)." },
+    { "id": "c25", "refuted": false, "reason": "Quote found verbatim on the WAI media players page and the claim keeps the 'usually' hedge." }
+  ]
+}

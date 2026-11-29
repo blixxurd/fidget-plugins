@@ -1,0 +1,145 @@
+/*
+  ─────────────────────────────────────────────────────────────────────────────
+  Sample: contrast-checked color tokens, links that don't rely on color, text
+          that survives spacing overrides, and reduced-motion CSS
+  Guide section: #s5 (Color, contrast, text resizing, reflow & motion)
+  Thesis: set text and background colors together and prove each pair meets
+          1.4.3 (4.5:1, or 3:1 for large text) with the WCAG 2.2 formula.
+          Underline inline links so color is not the only cue (1.4.1). Don't
+          fix the height of text containers, so 200% text (1.4.4) and the 1.4.12
+          spacing overrides cause no loss. Remove or replace motion when the
+          user asks for reduced motion.
+  Sources (verified 2026-11):
+    [w3]                 https://www.w3.org/TR/WCAG22/
+    [w357]               https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html
+    [w359]               https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html
+    [w360]               https://www.w3.org/WAI/WCAG22/Techniques/general/G183
+    [w361]               https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html
+    [w363]               https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html
+    [w365]               https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html
+    [w369]               https://www.w3.org/TR/mediaqueries-5/
+    [w368]               https://www.w3.org/WAI/WCAG22/Techniques/css/C39
+    [developer-mozilla5] https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion
+  Verification: structural, plus computed contrast. scripts/validate-samples.mjs
+    checks brace balance, that every rule setting color also sets a background,
+    that a prefers-reduced-motion: reduce block exists, and computes every
+    "pair:" annotation below with contrast-ratio.mjs, failing if any pair falls
+    under its stated threshold. Not rendered in a browser.
+    Lines marked (impl.) are implementation choices, not sourced claims.
+  FRESHNESS: verified November 2026. Media Queries Level 5 is a Working Draft
+    as of then; re-check it, and everything if this is more than ~12 months old.
+  ─────────────────────────────────────────────────────────────────────────────
+*/
+
+/* ── Color tokens and the pairs they must satisfy ───────────────────────────
+   1.4.3 (AA): 4.5:1 for text, 3:1 for large-scale text; never rounded [w3] [w357].
+   Each "pair:" line is checked in CI with code_samples/contrast-ratio.mjs.
+   pair: --text on --surface >= 4.5
+   pair: --text-muted on --surface >= 4.5
+   pair: --link on --surface >= 4.5
+   pair: --on-accent on --accent >= 4.5
+   pair: --error on --surface >= 4.5
+*/
+:root {
+  --text: #1a1a1a;
+  --text-muted: #595959;
+  --surface: #ffffff;
+  --link: #0b57d0;
+  --accent: #1a1a1a;
+  --on-accent: #ffffff;
+  --error: #b3261e;
+}
+
+/* Text color and background color are always set together: setting one
+   without the other is a failure, because the user's default is unknown [w3]. */
+body {
+  color: var(--text);
+  background-color: var(--surface);
+  font-size: 1rem;              /* relative units (impl.) */
+  line-height: 1.5;
+}
+
+.muted {
+  color: var(--text-muted);
+  background-color: var(--surface);
+}
+
+/* 1.4.1 Use of Color (A): inline links keep an underline, so color is not the
+   only visual cue [w359]. Without an underline, G183 would require 3:1 between
+   the link color and the surrounding text color [w360].
+   The link color is set together with the background it was checked against
+   (the --link on --surface pair above) [w3]. That paints --surface behind
+   every link, so a link inside a darker container, such as a banner, shows a
+   --surface box; give links there their own color and background, checked as
+   a pair (impl.). */
+a {
+  color: var(--link);
+  background-color: var(--surface);
+  text-decoration: underline;
+}
+
+.button-primary {
+  color: var(--on-accent);
+  background-color: var(--accent);
+}
+
+/* An error message gets text ("Error: " before it), not just a red color or
+   border: a cue that relies on identifying a particular color still needs
+   another visual indicator [w359]. */
+.field-error {
+  color: var(--error);
+  background-color: var(--surface);
+}
+.field-error::before {
+  content: "Error: ";
+  font-weight: 700;
+}
+
+/* ── Resize and spacing ─────────────────────────────────────────────────────
+   1.4.4: text resizable to 200% without loss [w3] [w361]. 1.4.12: no loss when
+   users set line height 1.5x, paragraph spacing 2x, letter spacing 0.12x and
+   word spacing 0.16x the font size [w3] [w363]. Text containers here have no
+   fixed height and no overflow: hidden, so text can grow (impl.).
+
+   Manual test override for 1.4.12 (paste into dev tools; nothing should clip,
+   overlap or disappear):
+     * { line-height: 1.5 !important; letter-spacing: 0.12em !important;
+         word-spacing: 0.16em !important; }
+     p { margin-bottom: 2em !important; }
+*/
+.card {
+  min-height: 8rem;             /* a minimum, never a fixed height (impl.) */
+  padding: 1rem;
+}
+
+/* ── Motion ─────────────────────────────────────────────────────────────────
+   prefers-reduced-motion: "reduce" means the user asked for an interface that
+   removes or replaces motion-based animation [w369] (technique C39 [w368]).
+   MDN: Baseline widely available since January 2020 [developer-mozilla5].
+   Auto-starting motion that lasts more than five seconds alongside other
+   content also needs a pause, stop or hide control (2.2.2, A) [w365]; CSS
+   alone can't provide that, so the carousel needs a pause button. */
+.toast {
+  animation: toast-slide-in 250ms ease-out;
+}
+
+.carousel-track {
+  transition: transform 400ms ease-in-out;
+}
+
+@keyframes toast-slide-in {
+  from { transform: translateY(1rem); opacity: 0; }
+  to   { transform: none; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;            /* appear without sliding (impl.) */
+  }
+  .carousel-track {
+    transition: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}

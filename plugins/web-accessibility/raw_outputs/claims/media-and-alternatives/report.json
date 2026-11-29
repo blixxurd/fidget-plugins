@@ -1,0 +1,406 @@
+{
+  "question": "How should web pages give images, SVG, icon-only controls, audio and video equivalent text and media alternatives (alt text, captions, audio description, transcripts) and control autoplaying audio to meet WCAG 2.2 AA?",
+  "summary": "WCAG 2.2 requires a text alternative serving the equivalent purpose for all non-text content (1.1.1, A), with decorative content implemented so assistive technology ignores it; the W3C WAI images tutorial and alt decision tree resolve this into empty alt for decorative images, action-naming alt for functional images, meaning-focused alt for informative images, a short plus long description for complex images, and verbatim text for unavoidable images of text, while 1.4.5 (AA) requires real text instead of images of text except for customizable or essential cases such as logotypes. MDN documents the markup for SVG (role=\"img\" plus a label) and icon-only buttons (aria-label when no visible text exists), and warns that title is not a substitute for alt. For media, prerecorded captions are Level A (1.2.2), live captions Level AA (1.2.4), and audio description of prerecorded video Level AA (1.2.5), with prerecorded audio-only content needing a transcript (1.2.1, A); captions must carry non-speech audio and speaker identification, so subtitle-only tracks and unreviewed automatic captions fall short. Autoplaying audio longer than 3 seconds needs a pause/stop or independent volume control (1.4.2, A), and W3C WAI recommends using an existing accessible media player rather than building one.",
+  "caveats": [
+    "No W3C or WAI tutorial page dedicated to inline SVG accessibility was found; the SVG and icon-only-button claims rest on MDN Web Docs, which is primary documentation for the web platform but not the WCAG authority. The SVG title/desc elements and their screen-reader support were not covered because no primary source with verifiable support data was read.",
+    "Screen-reader and browser support varies and changes; MDN's img page notes a VoiceOver bug requiring role=\"img\" on <img> elements with SVG sources, but no AT vendor documentation was checked, so that is left out of the claims.",
+    "Specific accessible media players (AblePlayer, OzPlayer, video.js) are named only on the W3C WAI Media Players page, which itself points to a comparison table last updated July 2016; no current, verifiable player comparison was found, so no player is recommended by name.",
+    "Caption quality metrics (accuracy rates, characters per line, reading speed) come from style guides such as the DCMP Captioning Key and BBC Subtitle Guidelines, which are not primary for WCAG and were not used.",
+    "The WAI captions page frames prerecorded captions as Level A and live captions as Level AA; the related 'Does my media need captions' decision content on that page did not extract cleanly as static text, so it was not quoted.",
+    "Extended audio description (1.2.7) and sign language (1.2.6) are Level AAA and out of the AA scope; they were not claimed."
+  ],
+  "findings": [
+    {
+      "claim": "WCAG 2.2 SC 1.1.1 Non-text Content (Level A) requires every piece of non-text content presented to the user to have a text alternative that serves the equivalent purpose, subject to listed exceptions.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html"
+      ],
+      "evidence": "All non-text content that is presented to the user has a text alternative that serves the equivalent purpose, except for the situations listed below.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "Under SC 1.1.1, non-text content that is pure decoration, used only for visual formatting, or not presented to users must be implemented so assistive technology can ignore it, rather than given a text description.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html"
+      ],
+      "evidence": "If non-text content is pure decoration, is used only for visual formatting, or is not presented to users, then it is implemented in a way that it can be ignored by assistive technology.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "Decorative <img> elements should get an empty alt attribute (alt=\"\"); omitting the alt attribute entirely is not an acceptable substitute because some screen readers then announce the image file name.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/tutorials/images/decorative/"
+      ],
+      "evidence": "In these cases, a null (empty) alt text should be provided (alt=\"\") so that they can be ignored by assistive technologies, such as screen readers. Text values for these types of images would add audible clutter to screen reader output or could distract users if the topic is different from that in adjacent text. Leaving out the alt attribute is also not an option because when it is not provided, some screen readers will announce the file name of the image instead.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "Using filenames or placeholder text as an image's text alternative is a documented WCAG failure (F30) of SC 1.1.1 and 1.2.1.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html"
+      ],
+      "evidence": "F30: Failure of Success Criterion 1.1.1 and 1.2.1 due to using text alternatives that are not alternatives (e.g., filenames or placeholder text)",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "The W3C alt decision tree says that when an image is used in a link or button and the control's purpose would be unclear without it, the alt attribute should communicate the link destination or the action taken.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/tutorials/images/decision-tree/"
+      ],
+      "evidence": "Is the image used in a link or a button, and would it be hard or impossible to understand what the link or the button does, if the image wasn’t there? Yes: Use the alt attribute to communicate the destination of the link or action taken.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "For functional images (images in buttons, links and other interactive elements), the text alternative should name the action, not describe the picture: for example \"print this page\" rather than \"printer\", \"search\" rather than \"magnifying lens\".",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/tutorials/images/functional/"
+      ],
+      "evidence": "The text alternative for the image should convey the action that will be initiated (the purpose of the image), rather than a description of the image. For instance, as shown in examples below, the text alternative should be “print this page” rather than “(image of a) printer”, “search” rather than “magnifying lens” or “Example.com homepage” rather than “Example.com logo”.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "For informative images, the text alternative should convey the meaning the image carries in context, which is typically not a literal description of the image.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/tutorials/images/informative/"
+      ],
+      "evidence": "Informative images convey a simple concept or information that can be expressed in a short phrase or sentence. The text alternative should convey the meaning or content that is displayed visually, which typically isn’t a literal description of the image.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "Complex images such as graphs, charts, diagrams and maps need a two-part text alternative: a short description that identifies the image (and, where appropriate, where the long description is) plus a long description of the essential information.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/tutorials/images/complex/"
+      ],
+      "evidence": "In these cases, a two-part text alternative is required. The first part is the short description to identify the image and, where appropriate, indicate the location of the long description. The second part is the long description – a textual representation of the essential information conveyed by the image.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "When an image of text must be used, its text alternative must contain the same text shown in the image; W3C recommends real text styled with CSS over images of text wherever possible.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/tutorials/images/textual/"
+      ],
+      "evidence": "With the current CSS capabilities in most web browsers, it is good design practice to use actual text that is styled with CSS rather than image-based text presentation. Genuine text is much more flexible than images: It can be resized without losing clarity, and background and text colors can be modified to suit the reading preferences of users. Images are more likely to distort and pixelate when resized. In those rare situations where images of text must be used, the text alternative must contain the same text presented in the image.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "WCAG 2.2 SC 1.4.5 Images of Text (Level AA) requires using real text instead of images of text when the technology can achieve the visual presentation, with exceptions only for images of text that are user-customizable or where the particular presentation is essential.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/TR/WCAG22/"
+      ],
+      "evidence": "If the technologies being used can achieve the visual presentation, text is used to convey information rather than images of text except for the following: Customizable The image of text can be visually customized to the user's requirements; Essential A particular presentation of text is essential to the information being conveyed.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "Under SC 1.4.5, logotypes (text that is part of a logo or brand name) are considered essential, so logos are exempt from the images-of-text requirement.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/TR/WCAG22/"
+      ],
+      "evidence": "Logotypes (text that is part of a logo or brand name) are considered essential.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "The title attribute is not an acceptable substitute for an image's alt attribute, and duplicating the alt value in title can make some screen readers announce the text twice.",
+      "confidence": "high",
+      "sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/img"
+      ],
+      "evidence": "The title attribute is not an acceptable substitute for the alt attribute. Additionally, avoid duplicating the alt attribute's value in a title attribute declared on the same image. Doing so may cause some screen readers to announce the same text twice, creating a confusing experience.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "For an informative inline <svg>, MDN recommends role=\"img\" on the outer <svg> element plus a label (for example aria-label), so screen readers treat it as one image described by the label instead of reading its child nodes.",
+      "confidence": "high",
+      "sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/img_role"
+      ],
+      "evidence": "If you are using embedded SVG images in your page, it is a good idea to set role=\"img\" on the outer <svg> element and give it a label. This will cause screen readers to just consider it as a single entity and describe it using the label, rather than trying to read out all the child nodes:",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "An icon-only button (for example a <button> containing only an SVG icon) has no usable accessible name by default; aria-label can supply one when no visible text exists to reference with aria-labelledby.",
+      "confidence": "high",
+      "sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-label"
+      ],
+      "evidence": "Sometimes, the default accessible name of an element is missing or the accessible name does not accurately describe the contents of the element and there is no content visible in the DOM that can be associated with the object to give it meaning. A common example of such an element is a button containing an SVG icon without any text.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "WCAG 2.2 SC 1.2.2 Captions (Prerecorded) is Level A and requires captions for all prerecorded audio in synchronized media, except when the media is a media alternative for text that is clearly labeled as such.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/TR/WCAG22/"
+      ],
+      "evidence": "Captions are provided for all prerecorded audio content in synchronized media, except when the media is a media alternative for text and is clearly labeled as such.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "In WCAG, captions differ from dialogue-only subtitles: they must also convey the non-dialogue audio needed to understand the content, including sound effects, music, laughter, and speaker identification and location.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/TR/WCAG22/"
+      ],
+      "evidence": "Captions are similar to dialogue-only subtitles except captions convey not only the content of spoken dialogue, but also equivalents for non-dialogue audio information needed to understand the program content, including sound effects, music, laughter, speaker identification and location.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "SC 1.2.4 Captions (Live) was intended for broadcast of synchronized media; it does not require that two-way multimedia calls between individuals in web apps be captioned regardless of user needs.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/captions-live.html"
+      ],
+      "evidence": "This success criterion was intended to apply to broadcast of synchronized media and is not intended to require that two-way multimedia calls between two or more individuals through web apps must be captioned regardless of the needs of users.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "W3C WAI states that automatically generated captions do not meet user needs or accessibility requirements unless they are confirmed to be fully accurate; they can be used only as a starting point.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/media/av/captions/"
+      ],
+      "evidence": "Automatically-generated captions do not meet user needs or accessibility requirements, unless they are confirmed to be fully accurate. Usually they need significant editing.",
+      "vote": "1 of 3 refuted",
+      "verification": "3-vote adversarial check: 1 of 3 refuted (survived)"
+    },
+    {
+      "claim": "In HTML, a <track> with kind=\"subtitles\" carries only dialogue; if other audio information is important to understanding the video, a subtitles track does not satisfy the captions requirement, so captions should use kind=\"captions\".",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Techniques/html/H95"
+      ],
+      "evidence": "captions text tracks provide a text version of dialogue and other sounds important to understanding the video. Subtitles contain only the dialogue. If other audio information is important to understanding the video, a subtitle track will not be sufficient to meet the success criterion.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "If the kind attribute is omitted from a <track> element, it defaults to subtitles, not captions.",
+      "confidence": "high",
+      "sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/track"
+      ],
+      "evidence": "How the text track is meant to be used. If omitted the default kind is subtitles. If the attribute contains an invalid value, it will use metadata.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "At Level A (SC 1.2.3) authors may provide either audio description or a full text alternative for prerecorded video, but conforming at Level AA (SC 1.2.5) requires audio description.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/audio-description-prerecorded.html"
+      ],
+      "evidence": "At Level A in Success Criterion 1.2.3, authors do have the choice of providing either an audio description or a full text alternative. If they wish to conform at Level AA, under Success Criterion 1.2.5 authors must provide an audio description - a requirement already met if they chose that alternative for 1.2.3, otherwise an additional requirement.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "Under WCAG 2.2 SC 1.2.1 (Level A), prerecorded audio-only content needs an alternative for time-based media, i.e. a transcript, that presents equivalent information.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/media/av/transcripts/"
+      ],
+      "evidence": "Prerecorded Audio-only: An alternative for time-based media [transcript] is provided that presents equivalent information for prerecorded audio-only content.",
+      "vote": "1 of 3 refuted",
+      "verification": "3-vote adversarial check: 1 of 3 refuted (survived)"
+    },
+    {
+      "claim": "WCAG 2.2 SC 1.4.2 Audio Control (Level A): if audio on a page plays automatically for more than 3 seconds, there must be a mechanism to pause or stop it, or to control its volume independently of the system volume.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/TR/WCAG22/"
+      ],
+      "evidence": "If any audio on a web page plays automatically for more than 3 seconds, either a mechanism is available to pause or stop the audio, or a mechanism is available to control audio volume independently from the overall system volume level.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "An HTML <audio> or <video> element with an audio track that has autoplay, lacks muted, and offers no way to pause or stop it is a documented failure of SC 1.4.2 (F93).",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Techniques/failures/F93"
+      ],
+      "evidence": "This failure occurs when an audio or video element with an audio track contains the autoplay attribute and does not contain the muted attribute, and no controls or commands have been provided to pause or stop the media resource.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "W3C WAI advises that it is usually best to use an existing media player built for accessibility rather than coding your own, because some players are not accessible.",
+      "confidence": "medium",
+      "sources": [
+        "https://www.w3.org/WAI/media/av/player/"
+      ],
+      "evidence": "Some media players are not accessible to people with disabilities. There are players developed specifically for accessibility. Usually it’s best to use one of these existing players, rather than code your own.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    }
+  ],
+  "refuted": [],
+  "sources": [
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html",
+      "title": "Understanding Success Criterion 1.1.1: Non-text Content",
+      "quality": "primary",
+      "angle": "Images, media & text alternatives",
+      "claimCount": 3
+    },
+    {
+      "url": "https://www.w3.org/WAI/tutorials/images/decorative/",
+      "title": "Decorative Images (W3C WAI Images Tutorial)",
+      "quality": "primary",
+      "angle": "Images, media & text alternatives",
+      "claimCount": 1
+    },
+    {
+      "url": "https://www.w3.org/WAI/tutorials/images/decision-tree/",
+      "title": "An alt Decision Tree (W3C WAI Images Tutorial)",
+      "quality": "primary",
+      "angle": "Images, media & text alternatives",
+      "claimCount": 1
+    },
+    {
+      "url": "https://www.w3.org/WAI/tutorials/images/functional/",
+      "title": "Functional Images (W3C WAI Images Tutorial)",
+      "quality": "primary",
+      "angle": "Images, media & text alternatives",
+      "claimCount": 1
+    },
+    {
+      "url": "https://www.w3.org/WAI/tutorials/images/informative/",
+      "title": "Informative Images (W3C WAI Images Tutorial)",
+      "quality": "primary",
+      "angle": "Images, media & text alternatives",
+      "claimCount": 1
+    },
+    {
+      "url": "https://www.w3.org/WAI/tutorials/images/complex/",
+      "title": "Complex Images (W3C WAI Images Tutorial)",
+      "quality": "primary",
+      "angle": "Images, media & text alternatives",
+      "claimCount": 1
+    },
+    {
+      "url": "https://www.w3.org/WAI/tutorials/images/textual/",
+      "title": "Images of Text (W3C WAI Images Tutorial)",
+      "quality": "primary",
+      "angle": "Images, media & text alternatives",
+      "claimCount": 1
+    },
+    {
+      "url": "https://www.w3.org/TR/WCAG22/",
+      "title": "Web Content Accessibility Guidelines (WCAG) 2.2 (W3C Recommendation)",
+      "quality": "primary",
+      "angle": "Images, media & text alternatives",
+      "claimCount": 5
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/img",
+      "title": "<img>: The Image Embed element (MDN Web Docs)",
+      "quality": "primary",
+      "angle": "Images, media & text alternatives",
+      "claimCount": 1
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/img_role",
+      "title": "ARIA: img role (MDN Web Docs)",
+      "quality": "primary",
+      "angle": "Images, media & text alternatives",
+      "claimCount": 1
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-label",
+      "title": "ARIA: aria-label attribute (MDN Web Docs)",
+      "quality": "primary",
+      "angle": "Images, media & text alternatives",
+      "claimCount": 1
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/captions-live.html",
+      "title": "Understanding Success Criterion 1.2.4: Captions (Live)",
+      "quality": "primary",
+      "angle": "Images, media & text alternatives",
+      "claimCount": 1
+    },
+    {
+      "url": "https://www.w3.org/WAI/media/av/captions/",
+      "title": "Captions/Subtitles (W3C WAI, Making Audio and Video Media Accessible)",
+      "quality": "primary",
+      "angle": "Images, media & text alternatives",
+      "claimCount": 1
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Techniques/html/H95",
+      "title": "H95: Using the track element to provide captions (WCAG 2.2 Techniques)",
+      "quality": "primary",
+      "angle": "Images, media & text alternatives",
+      "claimCount": 1
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/track",
+      "title": "<track>: The Embed Text Track element (MDN Web Docs)",
+      "quality": "primary",
+      "angle": "Images, media & text alternatives",
+      "claimCount": 1
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/audio-description-prerecorded.html",
+      "title": "Understanding Success Criterion 1.2.5: Audio Description (Prerecorded)",
+      "quality": "primary",
+      "angle": "Images, media & text alternatives",
+      "claimCount": 1
+    },
+    {
+      "url": "https://www.w3.org/WAI/media/av/transcripts/",
+      "title": "Transcripts (W3C WAI, Making Audio and Video Media Accessible)",
+      "quality": "primary",
+      "angle": "Images, media & text alternatives",
+      "claimCount": 1
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Techniques/failures/F93",
+      "title": "F93: Failure of Success Criterion 1.4.2 for absence of a way to pause or stop an HTML5 media element that autoplays",
+      "quality": "primary",
+      "angle": "Images, media & text alternatives",
+      "claimCount": 1
+    },
+    {
+      "url": "https://www.w3.org/WAI/media/av/player/",
+      "title": "Media Players (W3C WAI, Making Audio and Video Media Accessible)",
+      "quality": "primary",
+      "angle": "Images, media & text alternatives",
+      "claimCount": 1
+    }
+  ],
+  "stats": {
+    "claims": 25,
+    "survived": 25,
+    "refuted": 0,
+    "skeptics": 3
+  }
+}

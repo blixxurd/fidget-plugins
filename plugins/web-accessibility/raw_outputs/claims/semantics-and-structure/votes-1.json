@@ -1,0 +1,29 @@
+{
+  "votes": [
+    { "id": "c01", "refuted": false, "reason": "SC 1.3.1 text found verbatim in WCAG 2.2 TR; claim restates it faithfully." },
+    { "id": "c02", "refuted": false, "reason": "First rule of ARIA found verbatim in Using ARIA; claim paraphrases it without overreach." },
+    { "id": "c03", "refuted": false, "reason": "Page header reads 'W3C Discontinued Draft 24 February 2026' and the status note with the APG pointer is verbatim." },
+    { "id": "c04", "refuted": false, "reason": "NOT RECOMMENDED sentence found verbatim in ARIA in HTML, and its Example 5 shows role=main on main as the redundant case." },
+    { "id": "c05", "refuted": false, "reason": "The role=list on ul note is verbatim in ARIA in HTML and supports the exception as worded." },
+    { "id": "c06", "refuted": false, "reason": "F42 quote found verbatim; the page also says such links cannot be tabbed to and that a and area are intended to mark up links." },
+    { "id": "c07", "refuted": false, "reason": "Heading-level rule found verbatim in HTML Standard 4.3.11, with an h1 followed by h3 example labelled non-conforming." },
+    { "id": "c08", "refuted": false, "reason": "WAI headings tutorial passage found verbatim; claim keeps 'should be avoided where possible' and the closing-subsection exception." },
+    { "id": "c09", "refuted": true, "reason": "Quote is on MDN, but HTML conformance is the HTML Standard's call and the Standard's heading-level rule permits h1 after h1, so the non-conformance point rests on a secondary source with no primary quote to confirm it." },
+    { "id": "c10", "refuted": false, "reason": "Understanding 2.4.6 passage found verbatim and supports each part of the claim." },
+    { "id": "c11", "refuted": false, "reason": "HTML Standard main-element text found verbatim, and 'Each main element must be a hierarchically correct main element' makes the ancestor limit a requirement." },
+    { "id": "c12", "refuted": false, "reason": "ARIA in HTML header mapping found verbatim with the same five ancestors and roles." },
+    { "id": "c13", "refuted": false, "reason": "ARIA in HTML section mapping (region only with an accessible name, else generic) found verbatim." },
+    { "id": "c14", "refuted": false, "reason": "WAI labelling-regions passage found verbatim; the claim matches its advice." },
+    { "id": "c15", "refuted": false, "reason": "Understanding 2.4.1 lists G1 under skip links and ARIA11 and H69 under grouping, all as sufficient techniques." },
+    { "id": "c16", "refuted": false, "reason": "SC 2.4.2 text found verbatim in WCAG 2.2 TR." },
+    { "id": "c17", "refuted": false, "reason": "SPA passage found verbatim in Understanding 2.4.2 and keeps its 'should'." },
+    { "id": "c18", "refuted": false, "reason": "SC 3.1.1 text found verbatim; the lang-attribute aside is the standard HTML technique (H57) and doesn't change the requirement." },
+    { "id": "c19", "refuted": false, "reason": "SC 3.1.2 text found verbatim; the four exceptions are paraphrased faithfully." },
+    { "id": "c20", "refuted": true, "reason": "The WCAG glossary example says what is programmatically determinable 'from a link in English', and the claim drops that language qualifier, widening the scope." },
+    { "id": "c21", "refuted": false, "reason": "Understanding 1.3.2 passage found verbatim and supports both parts of the claim." },
+    { "id": "c22", "refuted": false, "reason": "WAI tables tutorial passage found verbatim; claim keeps 'must' and 'may be needed' as written." },
+    { "id": "c23", "refuted": true, "reason": "The tutorial says to use id and headers for tables too complex for strict horizontal or vertical association, but never says 'only' then; the claim adds that restriction." },
+    { "id": "c24", "refuted": false, "reason": "HTML Standard tables text found verbatim, and the next sentences name CSS grid, flexbox, multi-column, positioning and the CSS table model as alternatives." },
+    { "id": "c25", "refuted": false, "reason": "F43 note on layout tables found verbatim and supports the claim as worded." }
+  ]
+}

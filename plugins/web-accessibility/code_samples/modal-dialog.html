@@ -1,0 +1,103 @@
+<!--
+  ─────────────────────────────────────────────────────────────────────────────
+  Sample: accessible modal dialog with the native <dialog> element
+  Guide section: #s2 (ARIA, accessible names & dynamic content),
+                 #s3 (Keyboard, focus & pointer targets)
+  Thesis: use the native element first. With <dialog> opened by showModal(), the
+          browser moves focus in, keeps it inside, makes the rest of the page
+          inert, closes on Escape and returns focus to the opener on close — all
+          things a custom role="dialog" has to script. You still supply: an
+          accessible name, autofocus on the control the user needs first, and a
+          visible way out.
+  Sources (verified 2026-11):
+    [w35]               https://www.w3.org/TR/using-aria/
+    [w317]              https://www.w3.org/TR/wai-aria-1.2/
+    [w326]              https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/
+    [w327]              https://www.w3.org/WAI/WCAG22/Techniques/html/H102
+    [w328]              https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html
+    [w329]              https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA22
+    [html-spec-whatwg3] https://html.spec.whatwg.org/multipage/interaction.html
+    [html-spec-whatwg4] https://html.spec.whatwg.org/multipage/interactive-elements.html
+    [developer-mozilla2] https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog
+    [w332]              https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap.html
+    [w342]              https://www.w3.org/WAI/WCAG22/Understanding/pointer-cancellation.html
+  Verification: static markup checks only. scripts/validate-samples.mjs checks
+    that the <dialog> has an accessible name that resolves, that a descendant
+    carries autofocus, that the script opens it with showModal(), that every
+    button has a name, and that no role="dialog" div re-creates the element.
+    The browser behaviors described are as stated by the sources (HTML Standard
+    as of November 2026); they were not exercised in a browser here.
+    Lines marked (impl.) are implementation choices, not sourced claims.
+  FRESHNESS: verified November 2026. The HTML Standard is a living standard;
+    re-check the dialog focusing steps before relying on them, and re-check
+    everything if this is more than ~12 months old.
+  ─────────────────────────────────────────────────────────────────────────────
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Order 1042 – Example Store</title>
+</head>
+<body>
+  <main>
+    <h1>Order 1042</h1>
+    <p>Placed 2 November 2026. Total €48.00.</p>
+
+    <!-- A real <button>: native semantics and keyboard behavior [w35]. Activation
+         uses the click event, which fires on release (an up-event) [w342]. -->
+    <button type="button" id="delete-order-button">Delete order 1042</button>
+
+    <!-- Native <dialog> (H102) [w327]. A dialog MUST have an accessible name;
+         aria-labelledby takes it from the visible heading [w317]. -->
+    <dialog id="delete-dialog" aria-labelledby="delete-dialog-title" aria-describedby="delete-dialog-desc">
+      <h2 id="delete-dialog-title">Delete order 1042?</h2>
+      <p id="delete-dialog-desc">This removes the order and its invoice. You can't undo it.</p>
+
+      <!-- autofocus goes on the descendant the user is expected to interact with
+           immediately [html-spec-whatwg4]. Choosing Cancel for a destructive
+           action is this sample's choice (impl.). -->
+      <button type="button" id="cancel-delete" autofocus>Cancel</button>
+      <button type="button" id="confirm-delete">Delete order</button>
+      <!-- Focus is constrained inside the modal; that is not a keyboard trap
+           because the user can leave with Cancel or Escape [w332]. -->
+    </dialog>
+
+    <!-- 4.1.3 Status Messages (AA): a status message must be programmatically
+         determinable through role or properties, so assistive technology can
+         present it without moving focus to it [w328]; here that is role="status".
+         The container is in the page before any message goes in (medium
+         confidence) [w329]. -->
+    <p role="status" id="order-status"></p>
+  </main>
+
+  <script>
+    const dialog = document.getElementById("delete-dialog");
+    const openButton = document.getElementById("delete-order-button");
+    const status = document.getElementById("order-status");
+
+    openButton.addEventListener("click", () => {
+      // showModal(): the browser makes every node outside the dialog inert
+      // [html-spec-whatwg3] and moves focus in [w327].
+      dialog.showModal();
+    });
+
+    document.getElementById("cancel-delete").addEventListener("click", () => {
+      // On close the browser returns focus to the invoking element if it is
+      // still on the page [w327]; the APG expects the same of custom dialogs [w326].
+      dialog.close("cancel");
+    });
+
+    document.getElementById("confirm-delete").addEventListener("click", () => {
+      dialog.close("delete");
+      // The opener still exists here, so focus goes back to it. If your app removes
+      // the opener, move focus to the next logical place yourself [w326].
+      status.textContent = "Order 1042 deleted.";
+    });
+
+    // Escape closes a native modal dialog without extra code [w327]
+    // ([developer-mozilla2] documents the element's behavior).
+  </script>
+</body>
+</html>

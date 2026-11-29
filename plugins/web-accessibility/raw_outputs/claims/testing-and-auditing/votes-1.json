@@ -1,0 +1,29 @@
+{
+  "votes": [
+    { "id": "c01", "refuted": false, "reason": "Quote found verbatim on the W3C Evaluating Web Accessibility Overview page and supports the claim as worded." },
+    { "id": "c02", "refuted": false, "reason": "Quote found verbatim in the 24 Feb 2017 GDS blog post (10 tools, 29%, 42 of 143 missed by all)." },
+    { "id": "c03", "refuted": false, "reason": "Quote found on the GDS audit results page, which scores full detection on a pass/fail basis (best 40%, worst 13%) and shows 'Last updated: 13 April 2018'." },
+    { "id": "c04", "refuted": false, "reason": "Current axe-core README (develop) says 'you can find on average 57% of WCAG issues automatically'; it is Deque's own figure." },
+    { "id": "c05", "refuted": false, "reason": "Quote found verbatim on the Deque coverage page, which also states the study counted only first-time audits and contrasts issue volume with success-criteria coverage." },
+    { "id": "c06", "refuted": false, "reason": "Quote '16 out of the 50 Success Criteria under WCAG 2.1 Level AA ... supports the 20 to 30%' found verbatim on the Deque page." },
+    { "id": "c07", "refuted": false, "reason": "README sentence about 'incomplete' results needing manual review found verbatim." },
+    { "id": "c08", "refuted": false, "reason": "rule-descriptions.md (4.14 links; npm latest 4.14.1, Nov 2026) says the WCAG 2.2 A/AA rules are disabled by default, and lib/rules/target-size.json has enabled:false, the only wcag22aa-tagged rule." },
+    { "id": "c09", "refuted": false, "reason": "Quote found verbatim on the Chrome for Developers Lighthouse accessibility scoring page." },
+    { "id": "c10", "refuted": false, "reason": "Quote found verbatim on the scoring page; the buttons example matches the claim." },
+    { "id": "c11", "refuted": true, "reason": "The category text (found verbatim in default-config.js) says automatic detection 'does not guarantee' accessibility, but the claim goes further to 'not evidence of WCAG conformance', which the quote does not say." },
+    { "id": "c12", "refuted": false, "reason": "The /TR/WCAG-EM/ page shows 'W3C Group Note 23 July 2026' and lists the 2014 NOTE-WCAG-EM-20140710 as its previous version, so the 2.0 Note replaces 1.0 at the latest-version URL." },
+    { "id": "c13", "refuted": false, "reason": "The five-step evaluation procedure was found verbatim in WCAG-EM 2.0." },
+    { "id": "c14", "refuted": false, "reason": "The quote was found verbatim, and WCAG-EM 2.0 adds that 'in the majority of situations, using this methodology alone does not result in being able to make WCAG 2 conformance claims'." },
+    { "id": "c15", "refuted": false, "reason": "The aggregated-scores quote was found verbatim in WCAG-EM 2.0 step 5." },
+    { "id": "c16", "refuted": false, "reason": "Quote found verbatim on the W3C About ACT Rules page and supports both halves of the claim." },
+    { "id": "c17", "refuted": false, "reason": "The ACT Overview says 1.1 was published in February 2026 and 1.0 in October 2019, and the TR page shows 'W3C Recommendation, 5 February 2026'." },
+    { "id": "c18", "refuted": false, "reason": "The G202 test procedure was found verbatim." },
+    { "id": "c19", "refuted": false, "reason": "The WebAIM survey #11 page confirms July-August 2026, 1780 valid responses, an uncontrolled sample, and the desktop/laptop 'commonly use' figures (JAWS 69.2%, NVDA 59.3%, Narrator 36.1% common, 0.4% primary)." },
+    { "id": "c20", "refuted": false, "reason": "Quote found verbatim; the table shows JAWS with Chrome at 31.2% against 17.3% for the next combination." },
+    { "id": "c21", "refuted": false, "reason": "The quote was found, the table on the GOV.UK page lists exactly those combinations, and the page shows 'Last updated: 24 May 2022'." },
+    { "id": "c22", "refuted": false, "reason": "Both sentences were confirmed on the ITI VPAT page via WebFetch (curl blocked by Cloudflare)." },
+    { "id": "c23", "refuted": false, "reason": "The ITI page states that ITI 'does not review, approve or certify completed VPATs or ACRs', that 'There is no official VPAT or ACR certification', and that third-party review is generally optional unless a customer or agency requires it." },
+    { "id": "c24", "refuted": false, "reason": "The ITI page says 'The latest version, VPAT 2.5Rev, was released in April 2025.'" },
+    { "id": "c25", "refuted": false, "reason": "The unzipped VPAT 2.5 Rev WCAG docx contains the 'Not Evaluated ... only be used in WCAG Level AAA criteria' text verbatim and requires a Conformance Level response for each criterion." }
+  ]
+}

@@ -1,0 +1,424 @@
+{
+  "question": "When should a web page or app use ARIA, how are accessible names computed, how should the common widget patterns (disclosure, dialog, tabs, menu button vs navigation menus) be built, and how should status messages, live regions and single-page-app route changes be announced so the result meets WCAG 2.2 AA (4.1.2, 4.1.3)?",
+  "summary": "The W3C sources agree that native HTML comes first: an ARIA role only changes what assistive technology is told, never how the browser behaves, so every custom role brings a keyboard and focus obligation, and redundant or conflicting ARIA is discouraged or forbidden by ARIA in HTML. Accessible names follow the accname order (aria-labelledby, then aria-label, then native labels, then content, with title as a last resort), and aria-label silently replaces the visible content of buttons, links and similar roles. The ARIA Authoring Practices Guide defines the roles, states and keys for disclosure, tabs, menu button and modal dialog, and steers ordinary site navigation to the disclosure pattern rather than the menu role. Status messages (4.1.3, Level AA) need a role or property such as role=status or role=alert on a container that exists before the message arrives, with assertive announcements kept for urgent cases; ariaNotify was added as a technique in May 2026 but is still experimental. For single-page apps there is no W3C rule; framework documentation and user research (secondary) show the common approach: announce the new page title in a live region and move focus deliberately, because client-side navigation is otherwise silent.",
+  "caveats": [
+    "No W3C or WCAG normative text covers route-change announcements or focus placement in single-page apps; the SPA claims rest on framework vendors' own documentation (primary only for what those frameworks do) and on one 2019 user-testing study published on a framework vendor's blog (secondary).",
+    "Using ARIA, the source of the four 'rules of ARIA use', became a Discontinued Draft on 24 February 2026; its rules remain published 'for historical purposes', so cite them as still-useful guidance rather than a maintained W3C note.",
+    "Accessible Name and Description Computation 1.2 is still a W3C Working Draft (04 November 2026); the latest Recommendation is accname 1.1, so step details can still change.",
+    "APG patterns illustrate conforming ARIA 1.2 use but the APG states its examples do not work around browser and assistive technology support gaps and do not indicate mobile or touch compatibility; per-combination support data (for example the ARIA-AT project) was not researched here.",
+    "Researched and quoted in the search log but left out to stay within the 25-claim limit: role=button keyboard keys (Enter/Return and Space), the accname definition of 'hidden' (off-screen and opacity:0 text still names things), the APG 'avoid browser fallback' naming rule, failure F59, Tab not moving between menu items, dialogs and expand/collapse changes being outside 4.1.3, tabs keyboard interaction, the aria-modal 'only when truly modal' rule, aria-hidden's 'with caution' rule and label-in-name (2.5.3)."
+  ],
+  "findings": [
+    {
+      "claim": "RECENT CHANGE: As of November 2026, W3C's 'Using ARIA' (the home of the four rules of ARIA use) is a Discontinued Draft, dated 24 February 2026; the rules are kept for historical reference and the ARIA Working Group points developers to the ARIA Authoring Practices Guide for further guidance.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/TR/using-aria/"
+      ],
+      "evidence": "Using ARIA is a Discontinued Draft. the four rules of ARIA are kept for historical purposes and for easier reference, but there are no plans to continue work on this document. For further guidance on how to include accessibility semantics into web design patterns and widgets using ARIA, see the ARIA Authoring Practices Guide (APG).",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "The first rule of ARIA use: if a native HTML element or attribute already has the semantics and behavior you need, use it instead of re-purposing another element and adding an ARIA role, state or property.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/TR/using-aria/"
+      ],
+      "evidence": "If you can use a native HTML element [HTML] or attribute with the semantics and behavior you require already built in, instead of re-purposing an element and adding an ARIA role, state or property to make it accessible, then do so.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "An ARIA role adds no keyboard behavior or styling: role=\"button\" on a div is a promise that the author has also written the JavaScript for the keyboard interactions a button is expected to have.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/ARIA/apg/practices/read-me-first/",
+        "https://www.w3.org/TR/using-aria/"
+      ],
+      "evidence": "Is a promise that the author of that <div> has also incorporated JavaScript that provides the keyboard interactions expected for a button. Unlike HTML input elements, ARIA roles do not cause browsers to provide keyboard behaviors or styling.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "Do not put role=\"presentation\" or aria-hidden=\"true\" on a focusable element, because some users will then focus on 'nothing'.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/TR/using-aria/"
+      ],
+      "evidence": "Do not use role=\"presentation\" or aria-hidden=\"true\" on a focusable element . Using either of these on a focusable element will result in some users focusing on 'nothing'.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "ARIA in HTML marks as NOT RECOMMENDED setting a role or aria-* attribute to a value that only repeats the element's implicit ARIA semantics (for example role=\"button\" on a button element), calling it unnecessary and a possible source of unintended consequences.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/TR/html-aria/"
+      ],
+      "evidence": "It is NOT RECOMMENDED for authors to set the ARIA role and aria-* attributes to values that match the implicit ARIA semantics defined in either table. Doing so is unnecessary and can potentially lead to unintended consequences.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "Authors must not use aria-label or aria-labelledby on HTML elements whose implicit ARIA role cannot be named (naming prohibited).",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/TR/html-aria/",
+        "https://www.w3.org/TR/wai-aria-1.2/"
+      ],
+      "evidence": "Authors MUST NOT specify aria-label or aria-labelledby on elements with implicit WAI-ARIA roles which cannot be named.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "WAI-ARIA 1.2 says that when label text is available in the DOM (typically visible text), authors SHOULD use aria-labelledby and SHOULD NOT use aria-label.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/TR/wai-aria-1.2/"
+      ],
+      "evidence": "If the label text is available in the DOM (i.e. typically visible text content), authors SHOULD use aria-labelledby and SHOULD NOT use aria-label.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "In the accessible name computation, a tooltip attribute such as HTML title is used only when nothing else, including the element's subtree content, has produced a name.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/TR/accname-1.2/"
+      ],
+      "evidence": "Tooltip attributes are used only if nothing else, including subtree content, has provided results.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "Putting aria-label on an element whose role takes its name from its content (such as a button or link) hides that content from assistive technology users; the APG strongly recommends against this except in rare cases.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/ARIA/apg/practices/names-and-descriptions/"
+      ],
+      "evidence": "If aria-label is applied to an element with one of the roles that supports naming from child content, content contained in the element and its descendants is hidden from assistive technology users. It is strongly recommended to avoid using aria-label to override content of one of these elements except in rare circumstances where hiding content from assistive technology users is beneficial.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "WCAG 4.1.2 Name, Role, Value is aimed mainly at authors who build or script their own components; standard HTML controls already meet it when used according to specification.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html"
+      ],
+      "evidence": "This success criterion is primarily for web authors who develop or script their own user interface components. For example, standard HTML controls already meet this success criterion when used according to specification.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "In the APG disclosure (show/hide) pattern, the control is a button whose aria-expanded is true when the content is visible and false when it is hidden; aria-controls pointing to the content is optional.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/"
+      ],
+      "evidence": "The element that shows and hides the content has role button. When the content is visible, the element with role button has aria-expanded set to true. When the content area is hidden, it is set to false. Optionally, the element with role button has a value specified for aria-controls that refers to the element that contains all the content that is shown or hidden.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "In the APG menu button pattern, the button has aria-haspopup set to menu (or true), aria-expanded is true while the menu is displayed and false while it is hidden, and the element holding the menu items has role menu.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/"
+      ],
+      "evidence": "The element with role button has aria-haspopup set to either menu or true. When the menu is displayed, the element with role button has aria-expanded set to true. When the menu is hidden, aria-expanded is set to false. The element that contains the menu items displayed by activating the button has role menu.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "In the APG tabs pattern, each tab's aria-controls refers to its tab panel, the active tab has aria-selected set to true and every other tab has it set to false.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/ARIA/apg/patterns/tabs/"
+      ],
+      "evidence": "Each element with role tab has the property aria-controls referring to its associated tabpanel element. The active tab element has the state aria-selected set to true and all other tab elements have it set to false.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "Authors must give an element with role dialog an accessible name, using aria-label or aria-labelledby.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/TR/wai-aria-1.2/",
+        "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/"
+      ],
+      "evidence": "Authors MUST provide an accessible name for a dialog, which can be done with the aria-label or aria-labelledby attribute.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "When a modal dialog closes, focus should return to the element that opened it, unless that element no longer exists or the workflow makes another target more logical.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/"
+      ],
+      "evidence": "When a dialog closes, focus returns to the element that invoked the dialog unless either: The invoking element no longer exists. Then, focus is set on another element that provides logical work flow.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "With the native HTML dialog element, the browser itself handles moving focus into a modal dialog, returning focus to the invoking element when it closes, keeping focus inside the dialog (and browser chrome), making outside content inert and closing on Escape, which a custom ARIA dialog has to script.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Techniques/html/H102"
+      ],
+      "evidence": "As well as meeting the first rule of ARIA, the HTML dialog element offers several advantages to its ARIA counterpart, with the browser handling these features: keyboard focus is moved to the newly-opened modal dialog; keyboard focus returns to the invoking element (assuming the element is still on the page) when the modal dialog is closed;",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "WCAG 2.2 SC 4.1.3 Status Messages (Level AA) requires that status messages in markup be programmatically determinable through role or properties so assistive technology can present them without moving focus to them.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html"
+      ],
+      "evidence": "In content implemented using markup languages, status messages can be programmatically determined through role or properties such that they can be presented to the user by assistive technologies without receiving focus.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "In WAI-ARIA 1.2, role=\"status\" carries an implicit aria-live value of polite and an implicit aria-atomic value of true.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/TR/wai-aria-1.2/",
+        "https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA22"
+      ],
+      "evidence": "Elements with the role status have an implicit aria-live value of polite and an implicit aria-atomic value of true.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "The live-region container (for example the element with role=\"status\") must already be in the page before the status message is inserted into it; ARIA22's test checks that the role is present before the message occurs.",
+      "confidence": "medium",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA22"
+      ],
+      "evidence": "Check that the container destined to hold the status message has a role attribute with a value of status before the status message occurs.",
+      "vote": "1 of 3 refuted",
+      "verification": "3-vote adversarial check: 1 of 3 refuted (survived)"
+    },
+    {
+      "claim": "Authors SHOULD NOT use aria-live=\"assertive\" unless the interruption is imperative; polite regions are announced at the next graceful opportunity.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/TR/wai-aria-1.2/"
+      ],
+      "evidence": "When live regions are marked as polite, assistive technologies SHOULD announce updates at the next graceful opportunity, such as at the end of speaking the current sentence or when the user pauses typing. When live regions are marked as assertive, assistive technologies SHOULD notify the user immediately. Because an interruption may disorient users or cause them to not complete their current task, authors SHOULD NOT use the assertive value unless the interruption is imperative.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "RECENT CHANGE: As of November 2026, WCAG 2.2 lists technique ARIA27 (document.ariaNotify, added 11 May 2026) as sufficient for 4.1.3, but the technique says ariaNotify is still experimental (as of April 2026) and should be used only as a progressive enhancement alongside a live region.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA27",
+        "https://github.com/w3c/wcag/commit/7d72cb56ab1b98f2947b051ccc716a6b01815dee"
+      ],
+      "evidence": "As of April 2026, ariaNotify is still an experimental feature in web browsers and assistive technologies. Until it is more broadly supported, only use ariaNotify as a progressive enhancement in combination with other more reliable techniques such as ARIA25: Using an ARIA live region to convey the status of a progress bar.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "As of November 2026, SvelteKit announces each client-side navigation by injecting a live region that reads out the new page name, taken from the <title> element, so each page needs a unique, descriptive title.",
+      "confidence": "high",
+      "sources": [
+        "https://svelte.dev/docs/kit/accessibility"
+      ],
+      "evidence": "Since navigation between pages in SvelteKit happens without reloading the page (known as client-side routing), SvelteKit injects a live region onto the page that will read out the new page name after each navigation. This determines the page name to announce by inspecting the <title> element.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "As of November 2026, neither Nuxt nor Vue Router moves focus after a client-side navigation, so focus stays where it was (usually the link just activated) unless the app moves it.",
+      "confidence": "high",
+      "sources": [
+        "https://nuxt.com/docs/4.x/guide/best-practices/accessibility"
+      ],
+      "evidence": "After a client-side navigation, focus stays where it was, which is usually the link the user just activated. Vue Router does not move it and neither does Nuxt, so a keyboard user can end up tabbing through the whole header again to reach the content that just changed.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "In 2019 user testing of client-side routing techniques with people with disabilities (published on a framework vendor's blog), moving focus to a heading on route change was found to be the best experience.",
+      "confidence": "medium",
+      "sources": [
+        "https://www.gatsbyjs.com/blog/2019-07-11-user-testing-accessible-client-routing"
+      ],
+      "evidence": "Focusing on a heading was found to be the best experience, as it would save time and make it clear what happened.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    }
+  ],
+  "refuted": [
+    {
+      "claim": "Typical site navigation with dropdown lists of links should not use the ARIA menu role; the APG builds it with the disclosure pattern instead, because site navigation does not provide the complex functionality assistive technologies expect from a widget with the menu role.",
+      "source": "https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation/",
+      "vote": "2 of 3 refuted",
+      "reasons": [
+        "skeptic 2: Quote only says 'this implementation' does not use the menu role and the APG calls disclosure 'more suited' while publishing a menubar navigation example as a working alternative, so the blanket 'should not use the ARIA menu role' overstates the source.",
+        "skeptic 3: Quote says only that 'this implementation' omits the menu role, and the APG calls disclosure 'more suited' while publishing a menubar navigation example, so the general 'should not use the menu role' overstates it and misattributes the reason to site navigation in general."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://www.w3.org/TR/using-aria/",
+      "title": "Using ARIA (W3C Discontinued Draft, 24 February 2026)",
+      "quality": "primary",
+      "angle": "ARIA, accessible names & dynamic content",
+      "claimCount": 4
+    },
+    {
+      "url": "https://www.w3.org/WAI/ARIA/apg/practices/read-me-first/",
+      "title": "Read Me First | APG | WAI | W3C",
+      "quality": "primary",
+      "angle": "ARIA, accessible names & dynamic content",
+      "claimCount": 1
+    },
+    {
+      "url": "https://www.w3.org/TR/html-aria/",
+      "title": "ARIA in HTML (W3C Recommendation)",
+      "quality": "primary",
+      "angle": "ARIA, accessible names & dynamic content",
+      "claimCount": 2
+    },
+    {
+      "url": "https://www.w3.org/TR/wai-aria-1.2/",
+      "title": "Accessible Rich Internet Applications (WAI-ARIA) 1.2 (W3C Recommendation 06 June 2023)",
+      "quality": "primary",
+      "angle": "ARIA, accessible names & dynamic content",
+      "claimCount": 5
+    },
+    {
+      "url": "https://www.w3.org/TR/accname-1.2/",
+      "title": "Accessible Name and Description Computation 1.2 (W3C Working Draft)",
+      "quality": "primary",
+      "angle": "ARIA, accessible names & dynamic content",
+      "claimCount": 1
+    },
+    {
+      "url": "https://www.w3.org/WAI/ARIA/apg/practices/names-and-descriptions/",
+      "title": "Providing Accessible Names and Descriptions | APG | WAI | W3C",
+      "quality": "primary",
+      "angle": "ARIA, accessible names & dynamic content",
+      "claimCount": 1
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html",
+      "title": "Understanding Success Criterion 4.1.2: Name, Role, Value",
+      "quality": "primary",
+      "angle": "ARIA, accessible names & dynamic content",
+      "claimCount": 1
+    },
+    {
+      "url": "https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/",
+      "title": "Disclosure (Show/Hide) Pattern | APG | WAI | W3C",
+      "quality": "primary",
+      "angle": "ARIA, accessible names & dynamic content",
+      "claimCount": 1
+    },
+    {
+      "url": "https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation/",
+      "title": "Example Disclosure Navigation Menu | APG | WAI | W3C",
+      "quality": "primary",
+      "angle": "ARIA, accessible names & dynamic content",
+      "claimCount": 0
+    },
+    {
+      "url": "https://www.w3.org/WAI/ARIA/apg/patterns/menubar/examples/menubar-navigation/",
+      "title": "Navigation Menubar Example | APG | WAI | W3C",
+      "quality": "primary",
+      "angle": "ARIA, accessible names & dynamic content",
+      "claimCount": 0
+    },
+    {
+      "url": "https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/",
+      "title": "Menu Button Pattern | APG | WAI | W3C",
+      "quality": "primary",
+      "angle": "ARIA, accessible names & dynamic content",
+      "claimCount": 1
+    },
+    {
+      "url": "https://www.w3.org/WAI/ARIA/apg/patterns/tabs/",
+      "title": "Tabs Pattern | APG | WAI | W3C",
+      "quality": "primary",
+      "angle": "ARIA, accessible names & dynamic content",
+      "claimCount": 1
+    },
+    {
+      "url": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
+      "title": "Dialog (Modal) Pattern | APG | WAI | W3C",
+      "quality": "primary",
+      "angle": "ARIA, accessible names & dynamic content",
+      "claimCount": 2
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Techniques/html/H102",
+      "title": "Technique H102: Creating modal dialogs with the HTML dialog element",
+      "quality": "primary",
+      "angle": "ARIA, accessible names & dynamic content",
+      "claimCount": 1
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html",
+      "title": "Understanding Success Criterion 4.1.3: Status Messages",
+      "quality": "primary",
+      "angle": "ARIA, accessible names & dynamic content",
+      "claimCount": 1
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA22",
+      "title": "Technique ARIA22: Using role=status to present status messages",
+      "quality": "primary",
+      "angle": "ARIA, accessible names & dynamic content",
+      "claimCount": 2
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA27",
+      "title": "Technique ARIA27: Using ariaNotify to convey the status of a progress bar",
+      "quality": "primary",
+      "angle": "ARIA, accessible names & dynamic content",
+      "claimCount": 1
+    },
+    {
+      "url": "https://github.com/w3c/wcag/commit/7d72cb56ab1b98f2947b051ccc716a6b01815dee",
+      "title": "w3c/wcag commit: Update 4.1.3 Status Messages interpretation to cover ariaNotify (#5079), 11 May 2026",
+      "quality": "primary",
+      "angle": "ARIA, accessible names & dynamic content",
+      "claimCount": 1
+    },
+    {
+      "url": "https://svelte.dev/docs/kit/accessibility",
+      "title": "Accessibility • SvelteKit Docs",
+      "quality": "primary",
+      "angle": "ARIA, accessible names & dynamic content",
+      "claimCount": 1
+    },
+    {
+      "url": "https://nuxt.com/docs/4.x/guide/best-practices/accessibility",
+      "title": "Accessibility · Best Practices · Nuxt v4",
+      "quality": "primary",
+      "angle": "ARIA, accessible names & dynamic content",
+      "claimCount": 1
+    },
+    {
+      "url": "https://www.gatsbyjs.com/blog/2019-07-11-user-testing-accessible-client-routing",
+      "title": "What we learned from user testing of accessible client-side routing techniques with Fable Tech Labs (Gatsby blog, 11 July 2019)",
+      "quality": "secondary",
+      "angle": "ARIA, accessible names & dynamic content",
+      "claimCount": 1
+    }
+  ],
+  "stats": {
+    "claims": 25,
+    "survived": 24,
+    "refuted": 1,
+    "skeptics": 3
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "votes": [
+    { "id": "c01", "refuted": false, "reason": "Quote found verbatim on the 3.3.2 Understanding page; 'requires' as synonym for accepts/expects/allows and scope to all fields are stated as claimed." },
+    { "id": "c02", "refuted": false, "reason": "Quote found verbatim on the 3.3.2 Understanding page; the aria-label pass-4.1.2-fail-3.3.2 point is stated as claimed." },
+    { "id": "c03", "refuted": false, "reason": "Quote found verbatim in the WAI instructions tutorial, and the same section says placeholder text disappears when users start entering text." },
+    { "id": "c04", "refuted": false, "reason": "Quote found verbatim on the 1.3.5 Understanding page; programmatic exposure matters and heuristic autofill is not sufficient, as claimed." },
+    { "id": "c05", "refuted": false, "reason": "Quote found verbatim on the 1.3.5 Understanding page; scope to information about the user, even for listed purposes, matches the claim." },
+    { "id": "c06", "refuted": false, "reason": "Quote found verbatim on the 1.3.5 Understanding page; purposes must stay determinable and form-level autocomplete off with explicit input purposes is described." },
+    { "id": "c07", "refuted": false, "reason": "Quote found verbatim in the current WHATWG autofill section fetched today; the three meanings of 'off' match the claim." },
+    { "id": "c08", "refuted": false, "reason": "Quote found verbatim on the 3.3.1 page, and the page says color, images or other visual indicators are acceptable in addition to text." },
+    { "id": "c09", "refuted": false, "reason": "Quote found verbatim; the 3.3.1 page says native validation 'meets the requirements' and lists drawbacks including first-error-only and generic messages that may not conform to 3.3.3." },
+    { "id": "c10", "refuted": false, "reason": "Quote found verbatim on the 3.3.1 Understanding page with the same example and conclusion." },
+    { "id": "c11", "refuted": false, "reason": "Normative 3.3.3 text found verbatim and the page labels it Level AA; claim matches including the security/purpose exception." },
+    { "id": "c12", "refuted": false, "reason": "Normative 3.3.4 text found verbatim, followed by the Reversible, Checked and Confirmed options exactly as summarized." },
+    { "id": "c13", "refuted": false, "reason": "Quote found verbatim on the 3.3.4 Understanding page; no confirmation per save, intent is preventing mass loss, as claimed." },
+    { "id": "c14", "refuted": false, "reason": "Quote found verbatim on the 3.3.7 Understanding page; browser autocomplete is not sufficient and 3.3.7 is Level A." },
+    { "id": "c15", "refuted": false, "reason": "Quote found verbatim on the 3.3.7 page; no cross-session storage requirement and third-party payment step in scope, as claimed." },
+    { "id": "c16", "refuted": false, "reason": "Quote found verbatim on the 3.3.8 page; paste blocking and selected-character entry fail unless another method is available." },
+    { "id": "c17", "refuted": false, "reason": "Quote found verbatim on the 3.3.8 page; manual transcription non-compliant, paste and user-agent fill required, as claimed." },
+    { "id": "c18", "refuted": false, "reason": "Quote found verbatim on the 3.3.8 page; claim keeps the 'should be able to reliably recognize' hedge." },
+    { "id": "c19", "refuted": false, "reason": "Quote found verbatim; the 3.3.8 page also says mathematical CAPTCHAs and visual logic puzzles 'are not excepted', and 3.3.9 has no object/personal-content exception." },
+    { "id": "c20", "refuted": true, "reason": "Quote covers multi-step/multi-factor steps only; the claim adds 'account recovery', which neither the quote nor the 3.3.8 page mentions (no 'recovery', 'reset' or 'forgot' anywhere on it)." },
+    { "id": "c21", "refuted": false, "reason": "Quote found verbatim on the 3.2.6 page; help need not be on every page and the requirement concerns same relative order where it is repeated." },
+    { "id": "c22", "refuted": false, "reason": "Quote found verbatim in the WAI grouping tutorial, which also says the legend element acts as a heading to identify the group." },
+    { "id": "c23", "refuted": false, "reason": "Quote found verbatim; the validation tutorial shows 'Name (required):' with the required attribute and says browsers block submission and communicate missing input." },
+    { "id": "c24", "refuted": true, "reason": "Quote is on MDN, but a primary source exists for this point: WAI-ARIA 1.2 normatively says authors SHOULD NOT set aria-invalid on required widgets before a submit attempt and SHOULD provide known corrections, so secondary MDN is the wrong authority." },
+    { "id": "c25", "refuted": false, "reason": "Quote found verbatim in the notifications tutorial for AJAX-inserted errors; role=alert and in-page links to each control are both in the same section." }
+  ]
+}

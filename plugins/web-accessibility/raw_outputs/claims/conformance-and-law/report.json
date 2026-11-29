@@ -1,0 +1,393 @@
+{
+  "question": "How is WCAG 2.2 structured, what does AA conformance require, what changed from 2.1 and toward WCAG 3, and which laws and standards (EAA/EN 301 549, ADA Title II, Section 508) point to which WCAG version and from when, including what regulators say about overlays?",
+  "summary": "WCAG 2.2 has four principles, 13 untestable guidelines and testable success criteria at Levels A, AA and AAA. AA conformance means meeting every A and AA criterion across full pages and complete processes, relying only on accessibility-supported technology uses. WCAG 2.2 (October 2023, updated December 2024) adds nine criteria, six of them at A or AA, and removes 4.1.1 Parsing. As of November 2026 WCAG 3 is still an incomplete Working Draft that W3C says will not replace WCAG 2 for years. The laws point to different versions. The US ADA Title II rule uses WCAG 2.1 AA, still requires 4.1.1, and has compliance dates pushed by an April 2026 interim final rule to April 26, 2027 and April 26, 2028. Section 508 still uses WCAG 2.0 AA. The EU Accessibility Act has applied since 28 June 2025 and works through harmonised standards: EN 301 549 V4.1.1 (September 2026) aligns with WCAG 2.2 but confers a presumption of conformity only once it is cited in the Official Journal. On overlays, the FTC finalized an order in 2025 barring accessiBe from claiming without evidence that its automated tool makes sites WCAG-compliant.",
+  "caveats": [
+    "No official W3C/WAI position on accessibility overlays was found. The only W3C-hosted material is a Community Group draft (A11yEdge 'Overlay Capabilities Inventory') and individual mailing-list posts, which are not W3C positions, so no overlay claim cites W3C.",
+    "No EU regulator statement on overlays was found. The overlay claims cover only the US (the FTC accessiBe order and DOJ's 2024 response to comments).",
+    "Whether EN 301 549 V4.1.1 has been cited in the Official Journal under Directive 2019/882 could not be confirmed from an EU primary source as of 2026-11-27. A secondary source (a vendor blog) expected the citation around 30 November 2026. Until it is cited, which EN 301 549 version gives a presumption of conformity under the EAA is unsettled. V3.2.1 (2021) is the version tied to WCAG 2.1 and the Web Accessibility Directive.",
+    "EUR-Lex (eur-lex.europa.eu) returns a bot challenge (HTTP 202, empty body) to curl and WebFetch. The directive text was read from the identical Official Journal copy on the EU Publications Office cellar, which is listed first in each EAA claim, with the EUR-Lex ELI URL second.",
+    "ftc.gov blocks curl (HTTP 404 to scripted clients). The two FTC quotes (c24, c25) were obtained through WebFetch reproducing the sentences verbatim and could not be byte-checked locally. Apostrophes may be curly on the live page.",
+    "The ADA Title II compliance dates come from an April 2026 interim final rule whose comment period closed June 22, 2026. A Federal Register search on 2026-11-27 found no later DOJ document, but the dates could change again. Re-check ada.gov before relying on them.",
+    "Member-state transposition of the EAA (national laws, enforcement dates, the Article 31(3) derogation to 28 June 2027 for Article 4(8)) and the Article 32 transitional periods (to 28 June 2030) were not turned into claims, to stay within the claim budget. Both are in the directive text cited here.",
+    "The European Accessibility Act itself does not reference WCAG (a search of the directive text finds no mention); its link to WCAG runs through harmonised standards such as EN 301 549, which W3C notes most organizations use alongside WCAG for the EAA. EN 301 549 V3.2.1 (2021-03) treated WCAG 2.1 AA as equivalent to its web clauses; that version was checked but not claimed separately.",
+    "Section 508 dates (Access Board final rule 18 January 2017, in effect 18 January 2018) are on section508.gov but were not made a separate claim. ADA Title II exceptions (archived content, preexisting documents, third-party posts, individualized secured documents, preexisting social media) and the 'minimal impact' provision are documented on the ADA.gov fact sheet but were not claimed individually."
+  ],
+  "findings": [
+    {
+      "claim": "WCAG 2.2 sits four principles (perceivable, operable, understandable, robust) at the top and 13 guidelines under them; the guidelines are not testable and serve as the framework for the success criteria.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/TR/WCAG22/"
+      ],
+      "evidence": "Principles - At the top are four principles that provide the foundation for web accessibility: perceivable, operable, understandable, and robust. See also Understanding the Four Principles of Accessibility. Guidelines - Under the principles are guidelines. The 13 guidelines provide the basic goals that authors should work toward in order to make content more accessible to users with different disabilities. The guidelines are not testable, but provide the framework and overall objectives to help authors understand the success criteria and better implement the techniques.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "Each WCAG 2.2 guideline has testable success criteria, and WCAG 2.2 defines three conformance levels: A (lowest), AA, and AAA (highest).",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/TR/WCAG22/"
+      ],
+      "evidence": "Success Criteria - For each guideline, testable success criteria are provided to allow WCAG 2.2 to be used where requirements and conformance testing are necessary such as in design specification, purchasing, regulation, and contractual agreements. In order to meet the needs of different groups and different situations, three levels of conformance are defined: A (lowest), AA, and AAA (highest).",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "WCAG 2.2 Level AA conformance means a web page satisfies every Level A and every Level AA success criterion (or a Level AA conforming alternate version is provided); the level must be met in full.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/TR/WCAG22/"
+      ],
+      "evidence": "One of the following levels of conformance is met in full. For Level A conformance (the minimum level of conformance), the web page satisfies all the Level A success criteria, or a conforming alternate version is provided. For Level AA conformance, the web page satisfies all the Level A and Level AA success criteria, or a Level AA conforming alternate version is provided.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "WCAG 2.2 conformance applies to full web pages only: it cannot be achieved if any part of a page is excluded.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/TR/WCAG22/"
+      ],
+      "evidence": "Conformance (and conformance level) is for full web page(s) only, and cannot be achieved if part of a web page is excluded.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "Under WCAG 2.2's 'complete processes' requirement, when a page is one step in a multi-page process (such as a checkout), every page in that process must conform at the claimed level for any page in it to conform.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/TR/WCAG22/"
+      ],
+      "evidence": "When a web page is one of a series of web pages presenting a process (i.e., a sequence of steps that need to be completed in order to accomplish an activity), all web pages in the process conform at the specified level or better. (Conformance is not possible at a particular level if any page in the process does not conform at that level or better.)",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "WCAG 2.2 conformance may rely only on accessibility-supported ways of using technologies; anything provided in a way that is not accessibility supported must also be available in a way that is.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/TR/WCAG22/"
+      ],
+      "evidence": "Only accessibility-supported ways of using technologies are relied upon to satisfy the success criteria. Any information or functionality that is provided in a way that is not accessibility supported is also available in a way that is accessibility supported.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "A WCAG 2.2 conformance claim is optional, but a claim that is made must include specific information (the date, the guidelines title, version and URI, the level, a description of the pages covered, and the technologies relied upon).",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/TR/WCAG22/"
+      ],
+      "evidence": "Conformance claims are not required. Authors can conform to WCAG 2.2 without making a claim. However, if a conformance claim is made, then the conformance claim must include the following information:",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "WCAG 2.2 was first published as a W3C Recommendation on 5 October 2023, and an updated edition was published on 12 December 2024.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/standards-guidelines/wcag/",
+        "https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/"
+      ],
+      "evidence": "WCAG 2.2 was published on 5 October 2023, and an update was published on 12 December 2024.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "WCAG 2.2 adds nine success criteria to WCAG 2.1: two at Level A (3.2.6 Consistent Help, 3.3.7 Redundant Entry), four at Level AA (2.4.11 Focus Not Obscured (Minimum), 2.5.7 Dragging Movements, 2.5.8 Target Size (Minimum), 3.3.8 Accessible Authentication (Minimum)) and three at Level AAA (2.4.12, 2.4.13, 3.3.9).",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/TR/WCAG22/",
+        "https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/"
+      ],
+      "evidence": "The following success criteria are new in WCAG 2.2: 2.4.11 Focus Not Obscured (Minimum) (AA) 2.4.12 Focus Not Obscured (Enhanced) (AAA) 2.4.13 Focus Appearance (AAA) 2.5.7 Dragging Movements (AA) 2.5.8 Target Size (Minimum) (AA) 3.2.6 Consistent Help (A) 3.3.7 Redundant Entry (A) 3.3.8 Accessible Authentication (Minimum) (AA) 3.3.9 Accessible Authentication (Enhanced) (AAA)",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "WCAG 2.2 removes success criterion 4.1.1 Parsing as obsolete; otherwise the WCAG 2.0 and 2.1 success criteria carry over essentially unchanged.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/",
+        "https://www.w3.org/TR/WCAG22/"
+      ],
+      "evidence": "The 2.0 and 2.1 success criteria are essentially the same in 2.2, with one exception: 4.1.1 Parsing is obsolete and removed from WCAG 2.2.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "As of November 2026, WCAG 3 is an incomplete draft that W3C says will change and is meant to become a W3C Standard in a few years; W3C's advice is that the best way to prepare for it is to meet WCAG 2.2 now.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/standards-guidelines/wcag/wcag3-intro/",
+        "https://www.w3.org/TR/wcag-3.0/"
+      ],
+      "evidence": "W3C Accessibility Guidelines (WCAG) 3 is currently an incomplete draft that will change. WCAG 3 is intended to develop into a W3C Standard in a few years. The current standard, Web Content Accessibility Guidelines (WCAG) 2, is introduced in the WCAG 2 Overview. The best way to prepare for WCAG 3 in the future, is to meet WCAG 2.2 success criteria now.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "As of November 2026, W3C states that WCAG 3 will not supersede WCAG 2, and that WCAG 2 will not be deprecated until several years after WCAG 3 is finalized.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/WAI/standards-guidelines/wcag/wcag3-intro/"
+      ],
+      "evidence": "WCAG 3 will not supersede WCAG 2 and WCAG 2 will not be deprecated for several years after WCAG 3 is finalized.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "The European Accessibility Act (Directive (EU) 2019/882) applies to its listed services provided to consumers after 28 June 2025; the list includes consumer banking services and e-commerce services.",
+      "confidence": "high",
+      "sources": [
+        "https://publications.europa.eu/resource/cellar/6eb3ceb5-8905-11e9-9369-01aa75ed71a1.0006.03/DOC_1",
+        "https://eur-lex.europa.eu/eli/dir/2019/882/oj/eng"
+      ],
+      "evidence": "Without prejudice to Article 32, this Directive applies to the following services provided to consumers after 28 June 2025:",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "The European Accessibility Act exempts microenterprises that provide services from its accessibility requirements and the obligations that go with them.",
+      "confidence": "high",
+      "sources": [
+        "https://publications.europa.eu/resource/cellar/6eb3ceb5-8905-11e9-9369-01aa75ed71a1.0006.03/DOC_1",
+        "https://eur-lex.europa.eu/eli/dir/2019/882/oj/eng"
+      ],
+      "evidence": "Microenterprises providing services shall be exempt from complying with the accessibility requirements referred to in paragraph 3 of this Article and any obligations relating to the compliance with those requirements.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "The European Accessibility Act does not apply to some website and mobile-app content, including pre-recorded time-based media and office file formats published before 28 June 2025.",
+      "confidence": "high",
+      "sources": [
+        "https://publications.europa.eu/resource/cellar/6eb3ceb5-8905-11e9-9369-01aa75ed71a1.0006.03/DOC_1",
+        "https://eur-lex.europa.eu/eli/dir/2019/882/oj/eng"
+      ],
+      "evidence": "This Directive does not apply to the following content of websites and mobile applications: (a) pre-recorded time-based media published before 28 June 2025; (b) office file formats published before 28 June 2025;",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "Under the European Accessibility Act, products and services that conform to harmonised standards whose references are published in the Official Journal of the EU are presumed to meet the Act's accessibility requirements, to the extent those standards cover them.",
+      "confidence": "high",
+      "sources": [
+        "https://publications.europa.eu/resource/cellar/6eb3ceb5-8905-11e9-9369-01aa75ed71a1.0006.03/DOC_1",
+        "https://eur-lex.europa.eu/eli/dir/2019/882/oj/eng"
+      ],
+      "evidence": "Products and services which are in conformity with harmonised standards or parts thereof the references of which have been published in the Official Journal of the European Union, shall be presumed to be in conformity with the accessibility requirements of this Directive in so far as those standards or parts thereof cover those requirements.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "RECENT CHANGE: EN 301 549 V4.1.1 (dated 2026-09, adopted 24 August 2026) updated its web, non-web document and non-web software clauses (9, 10 and 11) to align with WCAG 2.2 (as of November 2026).",
+      "confidence": "high",
+      "sources": [
+        "https://www.etsi.org/deliver/etsi_en/301500_301599/301549/04.01.01_60/en_301549v040101p.pdf",
+        "https://www.w3.org/WAI/standards-guidelines/wcag/"
+      ],
+      "evidence": "the requirements of clauses 9, 10 and 11 have all been updated to align with the WCAG 2.2 recommendation [4];",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "RECENT CHANGE: EN 301 549 V4.1.1 gives a presumption of conformity with the European Accessibility Act only after it is cited in the Official Journal of the EU under that Directive. As of November 2026, this research could not confirm that the citation has been published.",
+      "confidence": "medium",
+      "sources": [
+        "https://www.etsi.org/deliver/etsi_en/301500_301599/301549/04.01.01_60/en_301549v040101p.pdf"
+      ],
+      "evidence": "Once the present document is cited in the Official Journal of the European Union under that Directive, compliance with the normative clauses of the present document given in the tables in clause A.2 confers, within the limits of the scope of the present document, a presumption of conformity with the corresponding essential requirements of that Directive and associated EFTA regulations.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "The US Department of Justice's 2024 ADA Title II rule makes WCAG 2.1 Level AA, not WCAG 2.2, the technical standard for the web content and mobile apps of state and local governments (as of November 2026).",
+      "confidence": "high",
+      "sources": [
+        "https://www.ada.gov/resources/2024-03-08-web-rule/",
+        "https://www.federalregister.gov/documents/2024/04/24/2024-07758/nondiscrimination-on-the-basis-of-disability-accessibility-of-web-information-and-services-of-state"
+      ],
+      "evidence": "Requirement: The Web Content Accessibility Guidelines (WCAG) Version 2.1, Level AA is the technical standard for state and local governments’ web content and mobile apps.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "RECENT CHANGE: A DOJ interim final rule effective April 20, 2026 moved the ADA Title II web rule's compliance dates. Public entities with a total population of 50,000 or more now have until April 26, 2027 (previously April 24, 2026). Entities under 50,000 and special district governments now have until April 26, 2028 (previously April 26, 2027). As of November 2026.",
+      "confidence": "high",
+      "sources": [
+        "https://www.federalregister.gov/documents/2026/04/20/2026-07663/extension-of-compliance-dates-for-nondiscrimination-on-the-basis-of-disability-accessibility-of-web",
+        "https://www.ada.gov/resources/2024-03-08-web-rule/"
+      ],
+      "evidence": "The compliance date for State and local government entities with a total population of 50,000 or more is extended from April 24, 2026, to April 26, 2027. The compliance date for public entities with a total population of less than 50,000, or any special district government, is extended from April 26, 2027, to April 26, 2028.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "Although WCAG 2.2 removed 4.1.1 Parsing, the ADA Title II rule adopts WCAG 2.1, so conformance to Success Criterion 4.1.1 is still required under that rule.",
+      "confidence": "high",
+      "sources": [
+        "https://www.federalregister.gov/documents/2024/04/24/2024-07758/nondiscrimination-on-the-basis-of-disability-accessibility-of-web-information-and-services-of-state"
+      ],
+      "evidence": "Therefore, conformance to Success Criterion 4.1.1 is still required by subpart H of this part.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "The Revised Section 508 Standards require federal agencies' electronic content to conform to WCAG 2.0 Level A and AA success criteria and conformance requirements, not WCAG 2.1 or 2.2 (as of November 2026).",
+      "confidence": "high",
+      "sources": [
+        "https://www.access-board.gov/ict/",
+        "https://www.section508.gov/manage/laws-and-policies/"
+      ],
+      "evidence": "Electronic content shall conform to Level A and Level AA Success Criteria and Conformance Requirements in WCAG 2.0 (incorporated by reference, see 702.10.1).",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "Commenters on the 2024 ADA Title II rule raised concerns about accessibility overlays and automated checkers. DOJ answered that the rule sets a technical standard that content must meet and does not address the internal policies or procedures entities use to meet it.",
+      "confidence": "medium",
+      "sources": [
+        "https://www.federalregister.gov/documents/2024/04/24/2024-07758/nondiscrimination-on-the-basis-of-disability-accessibility-of-web-information-and-services-of-state"
+      ],
+      "evidence": "Several comments expressed concerns about public entities using accessibility overlays and automated checkers.[263] Subpart H of this part sets forth a technical standard for public entities' web content and mobile apps. Subpart H does not address the internal policies or procedures that public entities might implement to conform to the technical standard under subpart H.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "In January 2025 the FTC alleged that accessiBe's AI overlay plug-in, accessWidget, did not make all user websites WCAG-compliant despite the company's claims, and that those claims were false, misleading or unsubstantiated. The proposed order required a $1 million payment.",
+      "confidence": "high",
+      "sources": [
+        "https://www.ftc.gov/news-events/news/press-releases/2025/01/ftc-order-requires-online-marketer-pay-1-million-deceptive-claims-its-ai-product-could-make-websites"
+      ],
+      "evidence": "According to the complaint, despite the company's claims, accessWidget did not make all user websites WCAG-compliant and these claims were therefore false, misleading, or unsubstantiated, in violation of the FTC Act.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "The FTC's final order of April 2025 bars accessiBe from claiming that its automated products can make any website WCAG-compliant, or keep it compliant over time, unless it has evidence to support the claim.",
+      "confidence": "high",
+      "sources": [
+        "https://www.ftc.gov/news-events/news/press-releases/2025/04/ftc-approves-final-order-requiring-accessibe-pay-1-million"
+      ],
+      "evidence": "The final order bars accessiBe from representing that its automated products can make any website WCAG-compliant or can ensure continued compliance with WCAG over time, unless it has the evidence to support such claims.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    }
+  ],
+  "refuted": [],
+  "sources": [
+    {
+      "url": "https://www.w3.org/TR/WCAG22/",
+      "title": "Web Content Accessibility Guidelines (WCAG) 2.2 (W3C Recommendation, 12 December 2024 edition)",
+      "quality": "primary",
+      "angle": "Conformance & the legal landscape",
+      "claimCount": 9
+    },
+    {
+      "url": "https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/",
+      "title": "What's New in WCAG 2.2 (W3C WAI)",
+      "quality": "primary",
+      "angle": "Conformance & the legal landscape",
+      "claimCount": 3
+    },
+    {
+      "url": "https://www.w3.org/WAI/standards-guidelines/wcag/",
+      "title": "WCAG 2 Overview (W3C WAI)",
+      "quality": "primary",
+      "angle": "Conformance & the legal landscape",
+      "claimCount": 2
+    },
+    {
+      "url": "https://www.w3.org/WAI/standards-guidelines/wcag/wcag3-intro/",
+      "title": "WCAG 3 Introduction (W3C WAI)",
+      "quality": "primary",
+      "angle": "Conformance & the legal landscape",
+      "claimCount": 2
+    },
+    {
+      "url": "https://www.w3.org/TR/wcag-3.0/",
+      "title": "W3C Accessibility Guidelines (WCAG) 3.0, W3C Working Draft 10 September 2026",
+      "quality": "primary",
+      "angle": "Conformance & the legal landscape",
+      "claimCount": 1
+    },
+    {
+      "url": "https://publications.europa.eu/resource/cellar/6eb3ceb5-8905-11e9-9369-01aa75ed71a1.0006.03/DOC_1",
+      "title": "Directive (EU) 2019/882 on the accessibility requirements for products and services (Official Journal L 151, 7.6.2019), Publications Office copy",
+      "quality": "primary",
+      "angle": "Conformance & the legal landscape",
+      "claimCount": 4
+    },
+    {
+      "url": "https://eur-lex.europa.eu/eli/dir/2019/882/oj/eng",
+      "title": "Directive (EU) 2019/882 (EUR-Lex ELI page)",
+      "quality": "primary",
+      "angle": "Conformance & the legal landscape",
+      "claimCount": 4
+    },
+    {
+      "url": "https://www.etsi.org/deliver/etsi_en/301500_301599/301549/04.01.01_60/en_301549v040101p.pdf",
+      "title": "ETSI/CEN/CENELEC EN 301 549 V4.1.1 (2026-09) Accessibility requirements for ICT products and services",
+      "quality": "primary",
+      "angle": "Conformance & the legal landscape",
+      "claimCount": 2
+    },
+    {
+      "url": "https://www.ada.gov/resources/2024-03-08-web-rule/",
+      "title": "Fact Sheet: New Rule on the Accessibility of Web Content and Mobile Apps Provided by State and Local Governments (ADA.gov)",
+      "quality": "primary",
+      "angle": "Conformance & the legal landscape",
+      "claimCount": 2
+    },
+    {
+      "url": "https://www.federalregister.gov/documents/2024/04/24/2024-07758/nondiscrimination-on-the-basis-of-disability-accessibility-of-web-information-and-services-of-state",
+      "title": "Nondiscrimination on the Basis of Disability; Accessibility of Web Information and Services of State and Local Government Entities (Final rule, 89 FR 31320, April 24, 2024)",
+      "quality": "primary",
+      "angle": "Conformance & the legal landscape",
+      "claimCount": 3
+    },
+    {
+      "url": "https://www.federalregister.gov/documents/2026/04/20/2026-07663/extension-of-compliance-dates-for-nondiscrimination-on-the-basis-of-disability-accessibility-of-web",
+      "title": "Extension of Compliance Dates for Nondiscrimination on the Basis of Disability; Accessibility of Web Information and Services of State and Local Government Entities (Interim final rule, April 20, 2026)",
+      "quality": "primary",
+      "angle": "Conformance & the legal landscape",
+      "claimCount": 1
+    },
+    {
+      "url": "https://www.access-board.gov/ict/",
+      "title": "Information and Communication Technology (ICT) Revised 508 Standards and 255 Guidelines (U.S. Access Board)",
+      "quality": "primary",
+      "angle": "Conformance & the legal landscape",
+      "claimCount": 1
+    },
+    {
+      "url": "https://www.section508.gov/manage/laws-and-policies/",
+      "title": "IT Accessibility Laws and Policies (Section508.gov)",
+      "quality": "primary",
+      "angle": "Conformance & the legal landscape",
+      "claimCount": 1
+    },
+    {
+      "url": "https://www.ftc.gov/news-events/news/press-releases/2025/01/ftc-order-requires-online-marketer-pay-1-million-deceptive-claims-its-ai-product-could-make-websites",
+      "title": "FTC Order Requires Online Marketer to Pay $1 Million for Deceptive Claims that its AI Product Could Make Websites Compliant with Accessibility Guidelines (FTC, January 2025)",
+      "quality": "primary",
+      "angle": "Conformance & the legal landscape",
+      "claimCount": 1
+    },
+    {
+      "url": "https://www.ftc.gov/news-events/news/press-releases/2025/04/ftc-approves-final-order-requiring-accessibe-pay-1-million",
+      "title": "FTC Approves Final Order Requiring accessiBe to pay $1 Million (FTC, April 22, 2025)",
+      "quality": "primary",
+      "angle": "Conformance & the legal landscape",
+      "claimCount": 1
+    }
+  ],
+  "stats": {
+    "claims": 25,
+    "survived": 25,
+    "refuted": 0,
+    "skeptics": 3
+  }
+}

@@ -1,0 +1,94 @@
+<!--
+  ─────────────────────────────────────────────────────────────────────────────
+  Sample: a WCAG 2.2 AA conformance claim, plus "which WCAG does my law name?"
+  Guide section: #s0 (Conformance & the legal landscape)
+  Thesis: AA means every Level A and AA success criterion, met in full, on whole
+          pages and whole processes, using only accessibility-supported
+          technology. A claim is optional, but a claim you make must carry six
+          specific pieces of information. The law you answer to may name an
+          older WCAG version than the one you build to.
+  Sources (verified 2026-11):
+    [w3]                  https://www.w3.org/TR/WCAG22/
+    [w31]                 https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/
+    [w33]                 https://www.w3.org/WAI/standards-guidelines/wcag/wcag3-intro/
+    [ada]                 https://www.ada.gov/resources/2024-03-08-web-rule/
+    [federalregister]     https://www.federalregister.gov/documents/2024/04/24/2024-07758/nondiscrimination-on-the-basis-of-disability-accessibility-of-web-information-and-services-of-state
+    [federalregister1]    https://www.federalregister.gov/documents/2026/04/20/2026-07663/extension-of-compliance-dates-for-nondiscrimination-on-the-basis-of-disability-accessibility-of-web
+    [access-board]        https://www.access-board.gov/ict/
+    [publications-europa] https://publications.europa.eu/resource/cellar/6eb3ceb5-8905-11e9-9369-01aa75ed71a1.0006.03/DOC_1
+    [etsi]                https://www.etsi.org/deliver/etsi_en/301500_301599/301549/04.01.01_60/en_301549v040101p.pdf
+  Verification: structural only. scripts/validate-samples.mjs checks that the
+    claim names all six required components and that every source key here
+    exists in index.json with the same URL. Nothing is executed. Not legal
+    advice: only the cited pages were read.
+  FRESHNESS: verified November 2026. The legal table holds RECENT CHANGE and
+    "as of" facts (ADA Title II dates, the EN 301 549 Official Journal
+    citation): re-check those sources now, and re-check everything if this is
+    more than ~12 months old.
+  ─────────────────────────────────────────────────────────────────────────────
+-->
+
+# 1. Before you claim anything: the four conformance requirements
+
+  [ ] Level AA in full: every Level A and every Level AA success criterion is met
+      (or a Level AA conforming alternate version is provided).            [w3]
+  [ ] Full pages: no part of any page in scope is excluded.                 [w3]
+  [ ] Complete processes: every page of a multi-page process (the whole
+      checkout, sign-up or booking flow) conforms, or none of them does.   [w3]
+  [ ] Accessibility supported: anything delivered in a way that is not
+      accessibility supported is also available in a way that is.          [w3]
+
+# 2. The claim (optional, but if you publish one it must contain all six)  [w3]
+
+  Date of the claim:          2026-11-27
+  Guidelines title:           Web Content Accessibility Guidelines
+  Guidelines version:         2.2
+  Guidelines URI:             https://www.w3.org/TR/WCAG22/
+  Conformance level:          Level AA
+  Pages covered:              All pages under https://shop.example.com/ including
+                              every step of /checkout/ (cart, delivery, payment,
+                              review, confirmation) and the third-party payment
+                              hand-off that sits inside that process.
+  Technologies relied upon:   HTML, CSS, JavaScript, WAI-ARIA
+
+  (The page list and technology list above describe a sample site. Write
+   your own: the claim is only as true as the pages it names.)
+
+# 3. Which WCAG version does the rule name? (as of November 2026)
+
+  Regime                       Names                      Dates / status
+  ───────────────────────────  ─────────────────────────  ──────────────────────────────────
+  ADA Title II (US DOJ 2024)   WCAG 2.1 Level AA, so      RECENT CHANGE: interim final rule
+  state & local government     4.1.1 Parsing is still     effective April 20, 2026.
+  web content and mobile apps  required, although 2.2     Population 50,000 or more:
+  [ada] [federalregister]      removed it.                April 26, 2027 (was April 24, 2026).
+                               [federalregister]          Under 50,000 and special districts:
+                                                          April 26, 2028 (was April 26, 2027).
+                                                          [federalregister1]
+
+  Section 508 (Revised         WCAG 2.0 Level A and AA    As of November 2026.
+  Standards), federal agency   (not 2.1, not 2.2)
+  electronic content           [access-board]
+
+  European Accessibility Act   Presumption of conformity  Applies to listed consumer services
+  (Directive (EU) 2019/882)    via harmonised standards   (incl. consumer banking, e-commerce)
+                               published in the Official  after 28 June 2025. Microenterprises
+                               Journal.                   providing services are exempt.
+                               [publications-europa]      [publications-europa]
+
+  EN 301 549 V4.1.1            Clauses 9, 10, 11 aligned  RECENT CHANGE: adopted 24 August
+                               with WCAG 2.2. [etsi]      2026. Presumption of conformity with
+                                                          the EAA only once cited in the
+                                                          Official Journal; publication could
+                                                          not be confirmed as of November 2026
+                                                          (medium confidence). [etsi]
+
+# 4. Building to 2.2 when the rule names 2.1 or 2.0
+
+  - WCAG 2.2 adds nine criteria (six at A or AA) and removes 4.1.1 Parsing;
+    otherwise the 2.0 and 2.1 criteria carry over essentially unchanged.  [w3] [w31]
+  - So building to WCAG 2.2 AA carries the 2.1 AA criteria with it, apart from
+    4.1.1. Where the ADA Title II rule applies, 4.1.1 is still required: keep
+    testing it. [federalregister]
+  - Do not wait for WCAG 3: W3C says meeting WCAG 2.2 now is the best way to
+    prepare, and that WCAG 3 will not supersede WCAG 2.                    [w33]
