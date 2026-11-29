@@ -1,7 +1,7 @@
 {
   "name": "web-accessibility",
   "description": "A cited, fact-checked reference on building web pages and apps that meet WCAG 2.2 AA and work with assistive technology — conformance and law, semantic HTML, ARIA, keyboard and focus, forms, contrast and motion, media alternatives, and testing. A skill routes Claude to the one relevant, sourced section on demand instead of loading the whole guide into context.",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "author": { "name": "Fidget Softworks, LLC" },
   "homepage": "https://github.com/blixxurd/fidget-plugins/tree/main/plugins/web-accessibility",
   "repository": "https://github.com/blixxurd/fidget-plugins",
