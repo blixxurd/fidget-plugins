@@ -5,18 +5,20 @@
 set -u
 cd "$(dirname "$0")/.." || exit 2
 
-# The plugin's own folder: what Claude Code loads and what ships. The rest of the repo
-# is for working on it.
-PLUGIN=plugin
+# This folder is the plugin: what Claude Code loads and what ships. The paths below are
+# from its root.
 
 # Size limits, in words. A line of prose has no fixed length, so a limit in lines
 # could be met by joining lines.
 SKILL_WORDS=1000
 STANDARDS_WORDS=600
-STANDARDS_FILE=$PLUGIN/skills/standards/SKILL.md
+STANDARDS_FILE=skills/standards/SKILL.md
 
 # The one file that may name the service defaults, and the words that give them away.
-SERVICE_HOME=$PLUGIN/skills/plan/service-defaults.md
+SERVICE_HOME=skills/plan/service-defaults.md
+
+# The hooks every project is given, which git runs only if they are executable.
+HOOKS='skills/scaffold/templates/pre-commit skills/scaffold/templates/commit-msg'
 SERVICE_WORDS='docker|container|health.?check|controller|twelve.factor|12.factor|json logs'
 
 TAB=$(printf '\t')
@@ -29,7 +31,7 @@ frontmatter_name() {
 }
 
 # 1. Size, and a name that matches the folder or file it is addressed by.
-for file in "$PLUGIN"/skills/*/SKILL.md "$PLUGIN"/agents/*.md; do
+for file in skills/*/SKILL.md agents/*.md; do
   [ -f "$file" ] || continue
   limit=$SKILL_WORDS
   [ "$file" = "$STANDARDS_FILE" ] && limit=$STANDARDS_WORDS
@@ -38,7 +40,7 @@ for file in "$PLUGIN"/skills/*/SKILL.md "$PLUGIN"/agents/*.md; do
     echo "$file: $words words, over the limit of $limit. Cut something or move it to a file beside the skill; do not compress the wording."
   fi
   case $file in
-    "$PLUGIN"/skills/*) expected=$(basename "$(dirname "$file")") ;;
+    skills/*) expected=$(basename "$(dirname "$file")") ;;
     *) expected=$(basename "$file" .md) ;;
   esac
   name=$(frontmatter_name "$file")
@@ -48,7 +50,7 @@ for file in "$PLUGIN"/skills/*/SKILL.md "$PLUGIN"/agents/*.md; do
 done >> "$found"
 
 # 2. Skills must stay loadable by other skills and by agents.
-grep -H -n -E '^disable-model-invocation:[ ]*true' "$PLUGIN"/skills/*/SKILL.md 2>/dev/null |
+grep -H -n -E '^disable-model-invocation:[ ]*true' skills/*/SKILL.md 2>/dev/null |
   sed -E 's/^([^:]+:[0-9]+):.*/\1: disable-model-invocation stops the next skill and the reviewer from loading this one/' >> "$found"
 
 # 3. Links between Markdown files resolve. Code spans and fenced blocks are skipped. In a git
@@ -86,9 +88,9 @@ done < "$refs" >> "$found"
 
 # 4. Paths under the plugin's own folder resolve, and the variables that stand for it
 #    appear only where Claude Code fills them in: SKILL.md and agent files.
-for file in "$PLUGIN"/skills/*/SKILL.md "$PLUGIN"/agents/*.md; do
+for file in skills/*/SKILL.md agents/*.md; do
   [ -f "$file" ] || continue
-  awk -v file="$file" -v plugin_root="$PLUGIN" '
+  awk -v file="$file" -v plugin_root=. '
     BEGIN {
       pattern = "[$][{]CLAUDE_(PLUGIN_ROOT|SKILL_DIR)[}]/[A-Za-z0-9_./-]*"
       skill_dir = file
@@ -109,7 +111,7 @@ done > "$refs"
 while IFS=$TAB read -r file line base path; do
   [ -e "$base/$path" ] || echo "$file:$line: points at '$path' in the plugin, which does not exist"
 done < "$refs" >> "$found"
-grep -r -n -F '${CLAUDE_' "$PLUGIN/skills" 2>/dev/null | grep -v "^$PLUGIN/skills/[^/]*/SKILL\.md:" |
+grep -r -n -F '${CLAUDE_' skills 2>/dev/null | grep -v '^skills/[^/]*/SKILL\.md:' |
   sed -E 's/^([^:]+:[0-9]+):.*/\1: a ${CLAUDE_...} variable is only filled in inside SKILL.md and agent files; here it would stay as written/' >> "$found"
 
 # 5. Shell scripts parse, and the hooks are executable (git skips a hook that is not).
@@ -117,12 +119,12 @@ find . -path ./.git -prune -o -type f -print | sed 's|^\./||' | sort | while rea
   head -n 1 "$file" | grep -q '^#!/bin/sh' || continue
   error=$(sh -n "$file" 2>&1) || echo "$file: does not parse as shell: $error"
 done >> "$found"
-for file in .githooks/*; do
+for file in $HOOKS; do
   [ -x "$file" ] || echo "$file: not executable, so git would skip it"
 done >> "$found"
 
 # 6. The service defaults are named in one file only.
-for dir in "$PLUGIN/skills" "$PLUGIN/agents"; do
+for dir in skills agents; do
   [ -d "$dir" ] || continue
   grep -r -n -i -E "$SERVICE_WORDS" "$dir" | grep -v "^$SERVICE_HOME:" |
     sed -E "s|^([^:]+:[0-9]+):.*|\1: names a service default; those live only in $SERVICE_HOME|"

@@ -5,7 +5,7 @@
 #   sh trials/run.sh [-b <brief>] [-p] [-r <session id>] <run> <prompt file>
 #
 #   -b <brief>       start a new run: make its folder and put the brief in it as brief.md
-#   -p               load the plugin from this repo (a baseline goes without)
+#   -p               load the plugin from this folder (a baseline goes without)
 #   -r <session id>  continue that session instead of starting a new one
 #
 # The run's folder is $TRIALS_HOME/<run>. What each call returns is kept beside it, in
@@ -80,7 +80,7 @@ else
   session=$(uuidgen | tr 'A-Z' 'a-z')
   set -- --session-id "$session"
 fi
-[ "$plugin" = no ] || set -- "$@" --plugin-dir "$root/plugin"
+[ "$plugin" = no ] || set -- "$@" --plugin-dir "$root"
 
 call=$(($(find "$out" -name '*.prompt' | wc -l) + 1))
 cp "$prompt_file" "$out/$call.prompt"

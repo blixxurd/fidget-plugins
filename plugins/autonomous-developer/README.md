@@ -15,11 +15,13 @@ It commits as it goes, and never pushes, publishes or deploys.
 In Claude Code:
 
 ```
-/plugin marketplace add blixxurd/dev-suite
-/plugin install dev@dev-suite
+/plugin marketplace add https://fidget.io/marketplace.json
+/plugin install autonomous-developer@fidget
 ```
 
-Or from a shell, `claude plugin marketplace add blixxurd/dev-suite` and then `claude plugin install dev@dev-suite`.
+Or from a shell, `claude plugin marketplace add https://fidget.io/marketplace.json` and then `claude plugin install autonomous-developer@fidget`.
+
+fidget lists it as `autonomous-developer`, but the plugin is named `dev`, so its commands keep the short `dev:` prefix: `/dev:plan`, `/dev:ship`.
 
 You also need git and make. Each project needs whatever runtime its plan picks. The plan checks what your machine has, and installing anything more is a stop and ask. Tested with Claude Code 2.1.325.
 
@@ -90,7 +92,7 @@ You normally type only `/dev:plan`; each skill starts the next.
 9. Leave the gate alone.
 10. Write down the calls.
 
-Each comes with its reason in [the standards skill](plugin/skills/standards/SKILL.md).
+Each comes with its reason in [the standards skill](skills/standards/SKILL.md).
 
 ## What to expect
 
@@ -102,15 +104,14 @@ These are from testing on two small briefs, a web service and a command-line too
 
 ## Working on it
 
-Needs Claude Code (`claude` on the path), git, make, jq and a POSIX shell.
+The plugin is developed in this folder of [blixxurd/fidget-plugins](https://github.com/blixxurd/fidget-plugins). It needs Claude Code (`claude` on the path), git, make, jq and a POSIX shell. From this folder:
 
 ```sh
-make setup   # once per clone: switches on the commit gate
-make check   # what the gate runs before every commit
+make check   # this folder's checks, which the repo's commit gate runs before every commit
 make help    # every command
 ```
 
-`CLAUDE.md` is for agents working on this repo. To try a change to the plugin without installing it, run `claude --plugin-dir ./plugin`.
+The commit gate belongs to the repo: `make setup` at its root, once per clone, switches it on. `AGENTS.md` is for agents working on the plugin. To try a change to the plugin without installing it, run `claude --plugin-dir .` from this folder.
 
 ### Trials
 
@@ -133,11 +134,12 @@ A finished run is scored against [the checklist](trials/checklist.md) by an agen
 
 | Path | What |
 |---|---|
-| `plugin/` | The plugin: its skills, the reviewer agent, and the templates every project starts from. Only this ships |
-| `.claude-plugin/marketplace.json` | Lets Claude Code install the plugin from this repo |
+| `.claude-plugin/plugin.json` | The plugin's manifest |
+| `skills/`, `agents/` | The skills, the reviewer agent, and the templates every project starts from |
 | `scripts/` | The checks behind `make check` |
-| `.githooks/` | This repo's commit gate: the same hooks the plugin gives every project |
 | `trials/` | The test briefs, the trial runner, the checklist and the scoring brief |
+
+This folder is the plugin, so all of it ships when the plugin is installed, but a session loads only the skills and the agent.
 
 ## License
 
