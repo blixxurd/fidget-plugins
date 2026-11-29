@@ -7,10 +7,15 @@ description: >-
   PerplexityBot, CCBot and others), blocking AI training, Google AI Overviews and AI Mode
   eligibility and opt-outs, how ChatGPT, Claude, Perplexity, Copilot and Gemini cite sources,
   llms.txt and AI-preference standards, JavaScript rendering by AI crawlers, GEO/AEO claims, AI
-  referral tracking and verifying AI bots in server logs. Use when writing a robots.txt for AI bots,
-  deciding whether to block AI crawlers, advising on AI search visibility, GEO, AEO or llms.txt,
-  tracking ChatGPT or AI-assistant traffic in Google Analytics or Search Console, or checking
-  whether a bot in the logs is real, and whenever the answer should cite vendor docs, not memory.
+  referral tracking and verifying AI bots in server logs.
+when_to_use: >-
+  Use for any question about how AI crawlers, AI search or AI assistants use websites, including a
+  short factual one that seems easy to answer from memory: what a bot or user-agent token is
+  called and does, which robots.txt rule, token or meta tag controls which use, or what a vendor
+  documents. Also use when writing a robots.txt for AI bots, deciding whether to block AI crawlers,
+  or advising on AI search visibility, GEO, AEO, llms.txt, AI referral tracking or verifying bots
+  in logs. Answer from this reference and cite vendor docs, not memory, even when no one asks for
+  sources: bot names, tokens and policies change monthly.
 ---
 
 # AI Search Visibility — cited reference
