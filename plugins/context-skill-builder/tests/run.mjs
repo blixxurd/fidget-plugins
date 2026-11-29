@@ -1,0 +1,182 @@
+#!/usr/bin/env node
+// The plugin's own checks, run by `make check`: offline, Node's standard library only, all
+// work in a temp folder. Each failure names its case; a pass prints one line.
+//
+// What it proves:
+//   - every JSON file in the plugin parses
+//   - the template's index.json matches assets/index.schema.json
+//   - the template is born-green: a fresh copy passes its own validator, and drift fails it
+//   - the vote tally keeps a claim only if fewer than 2 of 3 skeptics refuted it
+//   - the mapper turns a report into the raw_outputs/ ledger and sources crosswalk
+//   - the Stop hook stays silent outside a marked repo, warns on drift, and never blocks
+
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const PLUGIN = join(dirname(fileURLToPath(import.meta.url)), "..");
+const ASSETS = join(PLUGIN, "assets");
+const TEMPLATE = join(ASSETS, "template");
+const HOOK = join(PLUGIN, "hooks", "validate-context-skill.mjs");
+const tmp = mkdtempSync(join(tmpdir(), "csb-check-"));
+process.on("exit", () => rmSync(tmp, { recursive: true, force: true }));
+
+let cases = 0;
+const failures = [];
+const check = (name, ok, detail = "") => {
+  cases++;
+  if (!ok) failures.push(detail ? `${name}\n      ${detail}` : name);
+};
+const readJson = (p) => JSON.parse(readFileSync(p, "utf8"));
+const writeJson = (p, v) => writeFileSync(p, JSON.stringify(v, null, 2) + "\n");
+const node = (args, opts = {}) => spawnSync("node", args, { encoding: "utf8", ...opts });
+let n = 0;
+const fresh = (name) => join(tmp, `${n++}-${name}`);
+// A copy of the template, the way pipeline step 1 makes one.
+const scaffold = (dir) => (cpSync(TEMPLATE, dir, { recursive: true }), dir);
+
+// ---- every JSON file parses ------------------------------------------------------------
+const jsonFiles = (dir) =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.name === "node_modules" ? [] : e.isDirectory() ? jsonFiles(join(dir, e.name)) : e.name.endsWith(".json") ? [join(dir, e.name)] : []
+  );
+for (const f of jsonFiles(PLUGIN)) {
+  let problem = "";
+  try { readJson(f); } catch (e) { problem = e.message; }
+  check(`${f.slice(PLUGIN.length + 1)} parses as JSON`, !problem, problem);
+}
+
+// ---- the template's index.json matches the schema --------------------------------------
+// Only the keywords index.schema.json uses. Any other keyword throws, so a schema change this
+// check doesn't understand fails it instead of passing unchecked.
+const ANNOTATIONS = new Set(["$schema", "$id", "title", "description"]);
+const KEYWORDS = new Set(["type", "required", "properties", "additionalProperties", "items", "pattern", "minItems", "maxItems", "format"]);
+function schemaErrors(schema, value, at = "$", out = []) {
+  for (const k of Object.keys(schema)) {
+    if (!ANNOTATIONS.has(k) && !KEYWORDS.has(k)) throw new Error(`schema keyword "${k}" at ${at} is not supported by this check`);
+  }
+  const t = schema.type;
+  const isObject = value !== null && typeof value === "object" && !Array.isArray(value);
+  const typeOk = !t || (t === "object" ? isObject : t === "array" ? Array.isArray(value) : t === "integer" ? Number.isInteger(value) : typeof value === t);
+  if (!typeOk) return out.push(`${at}: expected ${t}`), out;
+  for (const r of schema.required ?? []) if (!(r in value)) out.push(`${at}: missing "${r}"`);
+  if (isObject && (schema.properties || schema.additionalProperties !== undefined)) {
+    for (const [k, v] of Object.entries(value)) {
+      const sub = schema.properties?.[k] ?? schema.additionalProperties;
+      if (sub === false) out.push(`${at}: "${k}" is not allowed`);
+      else if (sub && typeof sub === "object") schemaErrors(sub, v, `${at}.${k}`, out);
+    }
+  }
+  if (Array.isArray(value)) {
+    if (schema.items) value.forEach((v, i) => schemaErrors(schema.items, v, `${at}[${i}]`, out));
+    if (schema.minItems !== undefined && value.length < schema.minItems) out.push(`${at}: fewer than ${schema.minItems} items`);
+    if (schema.maxItems !== undefined && value.length > schema.maxItems) out.push(`${at}: more than ${schema.maxItems} items`);
+  }
+  if (typeof value === "string" && schema.pattern && !new RegExp(schema.pattern, "u").test(value)) out.push(`${at}: "${value}" does not match ${schema.pattern}`);
+  if (typeof value === "string" && schema.format === "uri" && !URL.canParse(value)) out.push(`${at}: "${value}" is not a URI`);
+  return out;
+}
+const schema = readJson(join(ASSETS, "index.schema.json"));
+const templateIndex = readJson(join(TEMPLATE, "index.json"));
+const errorsOf = (m) => { try { return schemaErrors(schema, m); } catch (e) { return [e.message]; } };
+const errs = errorsOf(templateIndex);
+check("the template's index.json matches index.schema.json", errs.length === 0, errs.join("; "));
+const broken = {
+  "a section id that is not sN": (m) => (m.sections[0].id = "x0"),
+  "a manifest with no sources": (m) => delete m.sources,
+  "a section with one line number": (m) => (m.sections[0].lines = [20]),
+  "a source URL that is not a URI": (m) => m.sources.push({ id: "source-00", file: "f", url: "not a uri" }),
+};
+for (const [name, breakIt] of Object.entries(broken)) {
+  const m = structuredClone(templateIndex);
+  breakIt(m);
+  check(`the schema check refuses ${name}`, errorsOf(m).length > 0);
+}
+
+// ---- the template is born-green, and its validator catches drift -----------------------
+const validate = (dir, ...args) => node([join(dir, "scripts", "validate-index.mjs"), ...args], { cwd: dir });
+const green = scaffold(fresh("template"));
+let r = validate(green);
+check("a fresh copy of the template passes its own validator", r.status === 0, (r.stdout + r.stderr).trim());
+const drift = (dir) => {
+  const p = join(dir, "index.json");
+  writeFileSync(p, readFileSync(p, "utf8").replace(/"lines": \[\d+, \d+\]/, '"lines": [1, 2]'));
+};
+const drifted = scaffold(fresh("drifted"));
+drift(drifted);
+check("the validator fails a manifest whose line range drifted", validate(drifted).status === 1);
+validate(drifted, "--fix");
+check("--fix restores a drifted line range", validate(drifted).status === 0);
+
+// ---- the vote tally: a claim survives only if fewer than 2 of 3 refute it --------------
+const theme = scaffold(fresh("theme"));
+const claimsDir = join(theme, "raw_outputs", "claims", "demo");
+mkdirSync(claimsDir, { recursive: true });
+const A = "https://a.example/doc", B = "https://b.example/doc";
+writeJson(join(claimsDir, "claims.json"), {
+  question: "q", summary: "s", caveats: ["c"],
+  sources: [{ url: A, title: "A", quality: "primary" }, { url: B, title: "B", quality: "primary" }],
+  claims: [
+    { id: "c01", claim: "one refutes", confidence: "high", sources: [A], evidence: "qa" },
+    { id: "c02", claim: "two refute", confidence: "high", sources: [B], evidence: "qb" },
+    { id: "c03", claim: "one refutes, one never votes", confidence: "high", sources: [A], evidence: "qc" },
+  ],
+});
+const votes = [
+  [["c01", false], ["c02", true], ["c03", true]],
+  [["c01", true], ["c02", true], ["c03", false]],
+  [["c01", false], ["c02", false]],
+];
+votes.forEach((vs, i) =>
+  writeJson(join(claimsDir, `votes-${i + 1}.json`), { votes: vs.map(([id, refuted]) => ({ id, refuted, reason: "r" })) })
+);
+const report = join(claimsDir, "report.json");
+r = node([join(ASSETS, "assemble-report.mjs"), join(claimsDir, "claims.json"), ...[1, 2, 3].map((i) => join(claimsDir, `votes-${i}.json`)), "-o", report]);
+check("assemble-report.mjs runs", r.status === 0, r.stderr.trim());
+const tally = existsSync(report) ? readJson(report) : { findings: [], refuted: [] };
+check("a claim one of three skeptics refuted survives", tally.findings.map((f) => f.claim).join() === "one refutes");
+check("a claim two of three refuted is dropped", tally.refuted.some((x) => x.claim === "two refute"));
+check("a missing vote counts as a refutation", tally.refuted.some((x) => x.claim === "one refutes, one never votes"));
+check("the tally records the vote", tally.findings[0]?.vote === "1 of 3 refuted");
+
+// ---- the mapper writes the ledger and the sources crosswalk ----------------------------
+r = node([join(ASSETS, "research-to-raw-outputs.mjs"), report, theme, "--theme", "Demo"]);
+check("research-to-raw-outputs.mjs runs", r.status === 0, r.stderr.trim());
+const ledger = readJson(join(theme, "raw_outputs", "claims", "verified-claims.json"));
+check("the ledger holds the survivor and the two dropped claims", ledger.survivors.length === 1 && ledger.dropped.length === 2);
+const crosswalk = readJson(join(theme, "raw_outputs", "sources", "sources.json"));
+check("each source gets one id and a stub file", crosswalk.map((s) => s.id).join() === "source-00,source-01" &&
+  crosswalk.every((s) => existsSync(join(theme, s.file))));
+check("a survivor joins to its source", ledger.survivors[0]?.sourceId === crosswalk.find((s) => s.url === A)?.id);
+
+// ---- the Stop hook ---------------------------------------------------------------------
+const hook = (cwd, input = JSON.stringify({ cwd })) => {
+  const out = node([HOOK], { input });
+  let message = "";
+  try { message = out.stdout ? JSON.parse(out.stdout).systemMessage ?? "" : ""; } catch { message = `unparsed: ${out.stdout}`; }
+  return { status: out.status, stdout: out.stdout, message };
+};
+const marked = (dir) => (writeFileSync(join(dir, ".context-skill"), ""), dir);
+const unmarked = scaffold(fresh("unmarked"));
+rmSync(join(unmarked, ".context-skill"));
+drift(unmarked);
+r = hook(unmarked);
+check("the hook is silent in a folder with no marker", r.status === 0 && r.stdout === "");
+r = hook(marked(scaffold(fresh("standalone"))));
+check("the hook is silent in a marked repo whose manifest is consistent", r.status === 0 && r.stdout === "", r.stdout);
+const driftedRepo = marked(scaffold(fresh("standalone-drift")));
+drift(driftedRepo);
+r = hook(driftedRepo);
+check("the hook warns in a marked repo whose manifest drifted, without blocking",
+  r.status === 0 && /drifted/.test(r.message) && /section "s0".lines/.test(r.message), r.stdout);
+r = hook(driftedRepo, "not json");
+check("the hook exits 0 silently on input it can't read", r.status === 0 && r.stdout === "");
+
+if (failures.length) {
+  for (const f of failures) console.error(`FAIL: ${f}`);
+  console.error(`${failures.length} of ${cases} checks failed`);
+  process.exit(1);
+}
+console.log(`context-skill-builder: all ${cases} checks pass`);

@@ -38,7 +38,7 @@ Then replace these placeholder tokens across the copied files (name is kebab-cas
 | `__SKILL_TITLE__`  | human title                              | `React Performance`           |
 | `__DOMAIN__`       | one-line description of the subject      | `optimizing React render cost`|
 | `__AUTHOR__`       | author name                              | `Fidget Softworks LLC`        |
-| `__OWNER__`/`__REPO__` | GitHub owner/repo for the skill's fetch fallback | `aaron` / `react-perf` |
+| `__OWNER__`/`__REPO__` | GitHub owner/repo for the skill's fetch fallback | `your-handle` / `react-perf` |
 
 Rename `skills/__SKILL_NAME__/` to the real name. (The guide stays `docs/GUIDE.md` unless
 you also update `index.json`'s `guide` field and the section anchors.) Keep the

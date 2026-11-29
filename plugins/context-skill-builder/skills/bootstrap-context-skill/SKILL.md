@@ -5,7 +5,7 @@ description: >-
   three independent skeptics, and turning the survivors into a cited, LLM-navigable reference
   repo that ships as a Claude Code plugin. Use when the user says they want to "build a
   context skill", "research X and package it as a skill", "turn this research into a
-  skill/guide", or asks for the agent-harness-best-practices format (manifest + anchored
+  skill/guide", or asks for the agent-harness format (manifest + anchored
   guide + samples + provenance chain + validator).
 ---
 
@@ -15,7 +15,7 @@ A **context skill** is a knowledge repository structured so an LLM agent navigat
 cheaply, answers from it confidently, and can trust what it finds — packaged as a Claude
 Code plugin whose skill routes Claude to the **one** relevant, cited section on demand
 (never dumping the whole guide into context). The reference implementation is
-`agent-harness-best-practices`. This skill replicates that pattern for any domain.
+the `agent-harness` plugin. This skill replicates that pattern for any domain.
 
 **The goal to design for** (the whole pattern serves this one sentence): drive the common
 question to **one manifest lookup + one bounded, self-contained, already-cited read.**

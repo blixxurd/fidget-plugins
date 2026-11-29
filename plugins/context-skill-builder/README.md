@@ -6,7 +6,7 @@ Claude Code plugin and routes Claude to the one relevant, sourced section on dem
 loading the whole guide into context).
 
 It encodes the replicable pattern behind
-[`agent-harness`](https://github.com/blixxurd/context-agent-harnesses): a pre-joined
+[`agent-harness`](https://github.com/blixxurd/fidget-plugins/tree/main/plugins/agent-harness): a pre-joined
 manifest, stable anchors, self-contained cited sections, a provenance chain, and a CI
 validator.
 
@@ -45,9 +45,16 @@ trust. No other research skill is needed.
   - `index.schema.json` — JSON Schema for the navigation manifest.
   - `template/` — a **born-green** copyable skeleton (passes the validator out of the box).
 
-## Usage
+## Install
 
-Install as a plugin, then:
+In Claude Code:
+
+```
+/plugin marketplace add https://fidget.io/marketplace.json
+/plugin install context-skill-builder@fidget
+```
+
+## Usage
 
 ```
 /new-context-skill <skill-name> [target-dir] [themes...]
@@ -59,4 +66,4 @@ per theme, so expect it to take a while and use a fair amount of tokens.
 
 ## License
 
-MIT.
+MIT ([LICENSE](LICENSE)).
