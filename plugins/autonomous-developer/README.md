@@ -15,11 +15,13 @@ It commits as it goes, and never pushes, publishes or deploys.
 In Claude Code:
 
 ```
-/plugin marketplace add blixxurd/dev-suite
-/plugin install dev@dev-suite
+/plugin marketplace add https://fidget.io/marketplace.json
+/plugin install autonomous-developer@fidget
 ```
 
-Or from a shell, `claude plugin marketplace add blixxurd/dev-suite` and then `claude plugin install dev@dev-suite`.
+Or from a shell, `claude plugin marketplace add https://fidget.io/marketplace.json` and then `claude plugin install autonomous-developer@fidget`.
+
+fidget lists it as `autonomous-developer`, but the plugin is named `dev`, so its commands keep the short `dev:` prefix: `/dev:plan`, `/dev:ship`.
 
 You also need git and make. Each project needs whatever runtime its plan picks. The plan checks what your machine has, and installing anything more is a stop and ask. Tested with Claude Code 2.1.325.
 
@@ -90,7 +92,7 @@ You normally type only `/dev:plan`; each skill starts the next.
 9. Leave the gate alone.
 10. Write down the calls.
 
-Each comes with its reason in [the standards skill](plugin/skills/standards/SKILL.md).
+Each comes with its reason in [the standards skill](skills/standards/SKILL.md).
 
 ## What to expect
 

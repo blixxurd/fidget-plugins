@@ -4,7 +4,7 @@
 # disk is refused.
 set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
-templates=$root/plugin/skills/scaffold/templates
+templates=$root/skills/scaffold/templates
 
 # Git hands a hook its own variables, GIT_INDEX_FILE among them, and this script runs
 # from one. Cleared, so the git commands below act on the throwaway repo and no other.

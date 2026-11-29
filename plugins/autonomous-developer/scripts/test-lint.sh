@@ -1,5 +1,5 @@
 #!/bin/sh
-# Proves each check in lint.sh: a copy of this repo passes as it is, and is refused,
+# Proves each check in lint.sh: a copy of this folder passes as it is, and is refused,
 # for the stated reason, once a violation is planted in it.
 set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -34,7 +34,7 @@ refuses() {
   cases=$((cases + 1))
 }
 
-skills=plugin/skills
+skills=skills
 skill=$skills/standards/SKILL.md
 
 passes 'nothing changed' ':'

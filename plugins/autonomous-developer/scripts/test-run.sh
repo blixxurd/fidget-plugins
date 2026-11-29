@@ -98,7 +98,7 @@ pass
 pass
 if has --session-id; then fail 'a continued run was given a new session id'; fi
 pass
-[ "$(after --plugin-dir)" = "$root/plugin" ] || fail '-p did not load the plugin from this repo'
+[ "$(after --plugin-dir)" = "$root" ] || fail '-p did not load the plugin from this folder'
 pass
 [ -s "$out/2.json" ] && grep -q 'call 2  start' "$out/log.txt" || fail 'the second call was not numbered 2'
 pass
