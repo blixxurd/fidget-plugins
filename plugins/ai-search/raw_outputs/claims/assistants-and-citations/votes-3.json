@@ -1,0 +1,29 @@
+{
+  "votes": [
+    { "id": "c01", "refuted": false, "reason": "Quote found verbatim on developers.openai.com/api/docs/bots; claim matches it including the navigational-links exception." },
+    { "id": "c02", "refuted": false, "reason": "Quote found verbatim on the OpenAI bots page; the independence example is restated without widening." },
+    { "id": "c03", "refuted": false, "reason": "Quote found verbatim, and the surrounding text says ChatGPT-User is used for certain user actions, so every part of the claim is supported." },
+    { "id": "c04", "refuted": false, "reason": "Quote found verbatim in the OpenAI help article; 'allow OAI-Searchbot' and the IP-allowlisting and no-guarantee points match." },
+    { "id": "c05", "refuted": false, "reason": "Quote found verbatim in the OpenAI help article; 'sometimes partners' and 'typically rewrites' are reflected without strengthening." },
+    { "id": "c06", "refuted": false, "reason": "Quote found verbatim in the 2026-10-04 Wayback copy, and the live FAQ URL 302-redirects to the article titled 'ChatGPT Atlas retirement', as claimed." },
+    { "id": "c07", "refuted": false, "reason": "The 'must show inline citations as prominent, clickable links' quote was found verbatim in the OpenAI web search tool docs." },
+    { "id": "c08", "refuted": false, "reason": "Quote found verbatim, and the surrounding text says Claude-SearchBot navigates the web to improve search result quality, which supports the claim." },
+    { "id": "c09", "refuted": false, "reason": "Quote found verbatim on the Claude help center crawler page; 'may reduce' is kept." },
+    { "id": "c10", "refuted": false, "reason": "Quote found verbatim with the October 30, 2026 date on the Claude help center crawler page." },
+    { "id": "c11", "refuted": false, "reason": "The 'Every response includes citations' quote was found verbatim in the Claude web search help article." },
+    { "id": "c12", "refuted": false, "reason": "Quote found verbatim in the Claude help article; images are from web search results powered by Bing, each with a source link." },
+    { "id": "c13", "refuted": false, "reason": "The 'citations must be included to the original source' quote was found verbatim in the Claude API web search tool docs." },
+    { "id": "c14", "refuted": false, "reason": "Quote found verbatim in the Perplexity crawlers doc; the no-training statement and the robots.txt and IP recommendation match." },
+    { "id": "c15", "refuted": false, "reason": "Quote found verbatim in the Perplexity-User section, which describes fetches made for user questions; 'generally' is kept." },
+    { "id": "c16", "refuted": false, "reason": "The numbered-citations quote was found verbatim in the Perplexity help center article." },
+    { "id": "c17", "refuted": false, "reason": "Quote found verbatim and the page is dated Jul 30, 2024, matching the claim." },
+    { "id": "c18", "refuted": false, "reason": "Quote found verbatim and the page is dated Aug 25, 2025, matching the claim." },
+    { "id": "c19", "refuted": false, "reason": "Quote found verbatim on the Microsoft Learn Copilot Chat privacy page, with a few-word query sent to Bing and no user or tenant identifiers." },
+    { "id": "c20", "refuted": false, "reason": "Quote found verbatim in the consumer Microsoft Copilot transparency note." },
+    { "id": "c21", "refuted": false, "reason": "Quote found verbatim in the February 2026 Bing Webmaster blog post that introduced the public preview, with Copilot, Bing AI summaries and partner integrations, and cited URLs." },
+    { "id": "c22", "refuted": false, "reason": "Quote found verbatim in the September 2023 Bing blog post; the claim keeps the Bing Chat scope and the 'may' wording." },
+    { "id": "c23", "refuted": false, "reason": "Quote found verbatim in the February 2026 Bing post, which goes on to say 'If you're not already using IndexNow, go to indexnow.org to get started', so 'recommends' is supported." },
+    { "id": "c24", "refuted": false, "reason": "Quote found verbatim on Google's Google-Extended page." },
+    { "id": "c25", "refuted": false, "reason": "The note for web publishers was found verbatim on the Google Cloud Grounding with Google Search page." }
+  ]
+}

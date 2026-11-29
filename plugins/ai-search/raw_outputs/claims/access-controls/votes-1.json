@@ -1,0 +1,29 @@
+{
+  "votes": [
+    { "id": "c01", "refuted": false, "reason": "RFC 9309 text found verbatim ('requested to honor', 'not a form of access authorization'), which supports the claim as worded." },
+    { "id": "c02", "refuted": false, "reason": "Quote found verbatim in RFC 9309 section 2.2.1, where matching groups are combined and '*' is used only when no group matches, so a named group replaces '*' as claimed." },
+    { "id": "c03", "refuted": false, "reason": "Quote found verbatim on the Google-Extended page (last updated 2026-11-24), which also limits grounding to products 'aside from Search' and points to the Search Console control." },
+    { "id": "c04", "refuted": false, "reason": "Quote found verbatim on the Google-Extended page (updated 2026-11-24) and supports the claim as worded." },
+    { "id": "c05", "refuted": false, "reason": "Note dated August 31, 2026 found verbatim, and the page lists AI Overviews, AI Mode and generative AI features in Google Discover as claimed." },
+    { "id": "c06", "refuted": false, "reason": "'Exclude' option text found verbatim, covering linking, grounding and no traffic or impressions as claimed." },
+    { "id": "c07", "refuted": false, "reason": "Quote found verbatim on the Search generative AI control help page and supports the claim." },
+    { "id": "c08", "refuted": false, "reason": "nosnippet definition on the robots meta tag page contains the quote verbatim, including AI Overviews, AI Mode and the direct-input exclusion." },
+    { "id": "c09", "refuted": false, "reason": "The quote appears verbatim under the max-snippet definition, including the separately-granted-permission exception for structured data and license agreements." },
+    { "id": "c10", "refuted": false, "reason": "Quote found verbatim on the AI features page (last updated 2025-12-10), which names Googlebot robots.txt as the control and lists nosnippet, data-nosnippet, max-snippet and noindex." },
+    { "id": "c11", "refuted": false, "reason": "'generally ignore robots.txt rules' found verbatim, and the page lists Google-Agent (agents acting on user request) and the Gemini Notebook fetcher (user-supplied source URLs)." },
+    { "id": "c12", "refuted": false, "reason": "'Google intends to support ... (with user-agent: __usage_ai-training) in early 2027' found verbatim on the Google-Extended page updated 2026-11-24." },
+    { "id": "c13", "refuted": false, "reason": "The OAI-SearchBot quote is verbatim on OpenAI's bots page, and the same page says disallowing GPTBot keeps content out of training." },
+    { "id": "c14", "refuted": false, "reason": "ChatGPT-User text found verbatim, including the trigger on user questions to ChatGPT or a Custom GPT, 'robots.txt rules may not apply' and the pointer to OAI-SearchBot." },
+    { "id": "c15", "refuted": false, "reason": "Perplexity-User section contains the sentence verbatim." },
+    { "id": "c16", "refuted": false, "reason": "Quote on ClaudeBot priority is verbatim, and the same article says Anthropic began recognizing the 'no AI training' signal on October 30, 2026." },
+    { "id": "c17", "refuted": false, "reason": "Quote found verbatim on Apple's Applebot page (published September 4, 2026), and the page also says disallowing Applebot-Extended opts content out of foundation-model training." },
+    { "id": "c18", "refuted": false, "reason": "Blog dated July 1, 2026 has the quote verbatim, and the bots changelog entry dated 2026-07-01 confirms the September 15, 2026 defaults." },
+    { "id": "c19", "refuted": false, "reason": "Doc (dateModified 2026-11-02) states the Allow default verbatim, and I checked the conflict against the July 2026 blog and changelog, which still announce the ad-page block." },
+    { "id": "c20", "refuted": false, "reason": "Disallow row in the policy actions table contains the quote verbatim (Training only, robots.txt voluntary, edge block with Bot Preference Sync, mixed-purpose excluded)." },
+    { "id": "c21", "refuted": false, "reason": "The quote is on the page; the only break is a glossary tooltip inside 'Merchant of Record'. The page also says pay per crawl is in closed beta, which matches the claim." },
+    { "id": "c22", "refuted": false, "reason": "Article 4(3) of the Official Journal text of Directive 2019/790 contains the quote verbatim." },
+    { "id": "c23", "refuted": false, "reason": "Article 53(1)(c) of the Official Journal text of Regulation 2024/1689 contains the quote verbatim." },
+    { "id": "c24", "refuted": false, "reason": "Measure 1.3(1)(a) of the Copyright chapter PDF has the quote verbatim and scopes it to TDM and GPAI training, and the Commission page calls the code voluntary and dates it July 10, 2025." },
+    { "id": "c25", "refuted": false, "reason": "TDMRep report has the quote verbatim and defines tdmrep.json in /.well-known, an HTTP header, and HTML/EPUB/PDF metadata, and it states it is not a W3C Standard." }
+  ]
+}

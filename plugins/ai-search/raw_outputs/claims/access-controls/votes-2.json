@@ -1,0 +1,29 @@
+{
+  "votes": [
+    { "id": "c01", "refuted": false, "reason": "Quote found verbatim in RFC 9309 section 1; 'not a form of access authorization' supports the request-not-enforcement framing." },
+    { "id": "c02", "refuted": false, "reason": "Quote found in RFC 9309 2.2.1, and Figure 3 plus the merge rule confirm the '*' group applies only when no group matches the product token." },
+    { "id": "c03", "refuted": false, "reason": "Quote found verbatim on the Google-Extended page (last updated 2026-11-24), which says it doesn't affect Search inclusion or ranking and points to the Search Console control for AI Overviews/AI Mode grounding." },
+    { "id": "c04", "refuted": false, "reason": "Quote found verbatim on the Google-Extended page; the claim restates it without widening it." },
+    { "id": "c05", "refuted": false, "reason": "Quote found verbatim on the Search Console help page, which lists AI Overviews, AI Mode and generative AI features in Google Discover." },
+    { "id": "c06", "refuted": false, "reason": "Quote for the Exclude option found verbatim on the Search Console help page, and it covers links, grounding and no traffic or impressions." },
+    { "id": "c07", "refuted": false, "reason": "Quote found verbatim on the Search Console help page; it says the control doesn't affect training and names Google-Extended and noindex." },
+    { "id": "c08", "refuted": false, "reason": "Quote found verbatim under nosnippet on the robots meta tag spec (updated 2026-03-24), naming AI Overviews and AI Mode and their direct-input use." },
+    { "id": "c09", "refuted": false, "reason": "Quote found verbatim under max-snippet, including the structured-data and license-agreement exception." },
+    { "id": "c10", "refuted": false, "reason": "Quote found verbatim on the AI features page (last updated 2025-12-10), which names Googlebot robots.txt as the control plus nosnippet, data-nosnippet, max-snippet and noindex, and the claim is correctly dated to that update." },
+    { "id": "c11", "refuted": false, "reason": "Quote found verbatim on the user-triggered fetchers page (updated 2026-11-23), whose list includes Google-Agent (agents acting on user request) and the Gemini Notebook fetcher (user-provided source URLs)." },
+    { "id": "c12", "refuted": false, "reason": "Quote found verbatim on the Google-Extended page, and the common crawlers page and the 30 October 2026 blog also present it as a plan for 2027." },
+    { "id": "c13", "refuted": false, "reason": "Quote found verbatim on the OpenAI bots page, which also says OAI-SearchBot and GPTBot settings are independent and GPTBot covers training." },
+    { "id": "c14", "refuted": false, "reason": "Quote found verbatim on the OpenAI bots page, which also says ChatGPT-User visits pages when users ask ChatGPT or a Custom GPT a question." },
+    { "id": "c15", "refuted": false, "reason": "Quote found verbatim on the Perplexity crawlers page, in the Perplexity-User section." },
+    { "id": "c16", "refuted": false, "reason": "Quote found verbatim on the Claude Help Center article, which says that as of 30 October 2026 Anthropic has begun recognizing the AIPREF-based signal and gives ClaudeBot-named rules priority." },
+    { "id": "c17", "refuted": false, "reason": "Quote found verbatim on Apple's Applebot page, which also says Applebot-Extended opts content out of training Apple's foundation models." },
+    { "id": "c18", "refuted": false, "reason": "Quote found verbatim in the Cloudflare blog dated July 1, 2026, and the 2026-07-01 bots changelog entry matches it; the claim is framed correctly as an announcement." },
+    { "id": "c19", "refuted": false, "reason": "Quote found verbatim in the 'Default policies for new domains' section of the doc last updated Nov 2, 2026, which does contradict the July 2026 announced ad-page default." },
+    { "id": "c20", "refuted": false, "reason": "Quote found verbatim in the Policy actions table, where Disallow is Training-only, works through robots.txt and blocks at the edge only with Bot Preference Sync, excluding mixed-purpose crawlers." },
+    { "id": "c21", "refuted": false, "reason": "Quote found on the pay per crawl page; a glossary tooltip interrupts it before 'Merchant of Record' but the text is otherwise the same, and the page says pay per crawl is in closed beta." },
+    { "id": "c22", "refuted": false, "reason": "Quote found verbatim as Article 4(3) in the Official Journal text of Directive 2019/790." },
+    { "id": "c23", "refuted": false, "reason": "Quote found verbatim as Article 53(1)(c) in the Official Journal text of Regulation 2024/1689." },
+    { "id": "c24", "refuted": false, "reason": "Quote found verbatim in Measure 1.3(1)(a) of the Copyright chapter PDF, and the Commission page confirms the code is a voluntary tool published July 10, 2025." },
+    { "id": "c25", "refuted": false, "reason": "Quote found verbatim in TDMRep 5.1; the report covers tdmrep.json in /.well-known, the HTTP header, and HTML, EPUB and PDF metadata, and says it is not a W3C Standard." }
+  ]
+}

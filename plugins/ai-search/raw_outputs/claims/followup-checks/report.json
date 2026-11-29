@@ -1,0 +1,144 @@
+{
+  "question": "Follow-up checks: Common Crawl's purpose, Meta-WebIndexer, and keyword stuffing in the GEO paper",
+  "summary": "As of November 2026 Common Crawl's own About page says its data, typically after filtering and processing by third parties, has been a primary training data source for many large language models, while its FAQ describes the organization's purpose as giving researchers, companies and individuals a free copy of the Internet for research and analysis, and lists non-AI example uses. Meta's crawler page (updated May 21, 2026) documents Meta-WebIndexer as the crawler that improves Meta AI search results, says allowing it in robots.txt helps Meta cite and link to a site in Meta AI responses, and gives its logged user-agent string as meta-webindexer/1.1; the page names only Meta-ExternalFetcher and FacebookExternalHit as crawlers that may bypass robots.txt, but gives no example robots.txt group for Meta-WebIndexer and no explicit statement that it obeys robots.txt. In the GEO paper's Perplexity.ai evaluation, Table 5 shows Keyword Stuffing below the unoptimized baseline on Position-Adjusted Word Count (21.9 vs 24.1) but above it on Subjective Impression (28.1 vs 24.7), and appendix Table 7 shows the same split across every sub-metric.",
+  "caveats": [
+    "Common Crawl: only its own pages were used. The CCBot page (commoncrawl.org/ccbot) and the FAQ (commoncrawl.org/faq) say nothing about AI or language-model training; the statements that its data trains large language models are on the About page (commoncrawl.org/about), in its Overview and 'Role in AI Development' sections. Common Crawl does not say that disallowing CCBot keeps a site out of any AI model's training data, and its own wording puts the training with third parties who filter and process the data, so no claim here treats a CCBot block as a training opt-out.",
+    "Common Crawl's About page also cites a 2024 Mozilla Foundation study that 'at least 64% of 47 large language models published between 2019 and 2023 were trained on filtered versions of Common Crawl data', and says its dataset 'has become one of the most widely used sources of training data for large language models'. These were left out of the claims as near-duplicates of c01; the 64% figure is Common Crawl reporting a third-party study, not its own measurement. Its Terms of Use (commoncrawl.org/terms-of-use, section 9) make users indemnify Common Crawl against third-party claims arising from use of the crawled content 'for the purpose of developing, training, or deploying AI Systems'; not turned into a claim because it concerns the data user's liability, not site owners.",
+    "Meta-WebIndexer's robots.txt token: Meta does not print a 'User-agent:' line for Meta-WebIndexer. Its robots.txt example names only meta-externalagent and meta-externalads, each written as the lowercase product name from the crawler's UA string, so by that pattern the line would be 'User-agent: meta-webindexer'. That is an inference from the page's pattern, not a statement Meta makes, so it is not a claim.",
+    "Whether Meta-WebIndexer obeys robots.txt: Meta says it uses robots.txt to take site preferences, tells site owners to 'add a disallow for the relevant crawler' to block its crawlers, and names only Meta-ExternalFetcher and FacebookExternalHit as crawlers that may bypass robots.txt. It never says in so many words that Meta-WebIndexer obeys robots.txt, hence medium confidence on c05. Third-party bot directories disagree on its compliance and were not used.",
+    "Meta-WebIndexer compared with Meta-ExternalAgent and Meta-ExternalFetcher: Meta gives each its own section and UA string and does not compare them directly. Meta-ExternalAgent's own description ('training foundation AI models or improving products by indexing content directly', already verified as claim-019) also mentions indexing, so Meta does not say Meta-WebIndexer is its only indexing crawler, or which crawler's robots.txt rule governs Meta AI citations beyond the sentence in c03. Meta-ExternalFetcher fetches at a user's request and may bypass robots.txt (claim-020).",
+    "Dating: the live Meta page reads 'Updated: May 21, 2026'. A Wayback Machine copy of the former URL (developers.facebook.com/docs/sharing/webmasters/web-crawlers/, captured October 9, 2025) already lists Meta-WebIndexer with the same purpose text, so it is not tagged RECENT CHANGE. The UA string's trailing URL has changed: that copy showed 'meta-webindexer/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler)'; the live page shows '(+/documentation/sharing/webmasters/web-crawlers)'. Log matching should key on the 'meta-webindexer' prefix. Earlier copies (July and September 2025) held no crawler list in the archived HTML, so when Meta-WebIndexer first appeared could not be pinned down.",
+    "GEO paper: the prose sentence 'it performs 10% worse than the baseline' (already verified as claim-141) names no metric. Arithmetic on Table 5, not a statement in the paper: 21.9 vs 24.1 on Position-Adjusted Word Count is about 9.1% lower; 28.1 vs 24.7 on Subjective Impression is about 13.8% higher. So the '10% worse' sentence fits Position-Adjusted Word Count only, but the paper does not say which metric it meant.",
+    "GEO paper: Table 7's caption says 'Performance improvement of GEO methods', but its No Optimization row and its Overall and Average columns hold the same absolute scores as Table 5 (24.1/24.7 and 21.9/28.1 for Keyword Stuffing), so the cells read as absolute scores, not percentage changes. The paper says Subjective Impression scores are G-Eval scores normalized to the mean and variance of Position-Adjusted Word Count, which is why every Subjective Impression column has the same 24.7 baseline. The Perplexity.ai runs used file uploads and a 200-sample subset (claim-142). Numbers are identical in the arXiv HTML and PDF of v3 (June 28, 2024, the latest version).",
+    "Matching note for skeptics: the arXiv HTML renders table numbers as MathML, so a plain text extraction that keeps the TeX annotations doubles every number (for example '21.921.9'). The GEO evidence strings match the page as a browser renders it, with table cells joined by single spaces; the PDF's raw pdftotext output also contains 'No Optimization 24.1 24.7 Keyword Stuffing 21.9 28.1', and its -layout output contains the full Table 7 rows."
+  ],
+  "findings": [
+    {
+      "claim": "As of November 2026, Common Crawl's own About page says its crawl data, typically after third parties have filtered and processed it, has been a primary source of training data for many large language models.",
+      "confidence": "high",
+      "sources": [
+        "https://commoncrawl.org/about"
+      ],
+      "evidence": "Common Crawl data, typically after filtering and processing by third parties, has been a primary training data source for many large language models.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "As of November 2026, Common Crawl's FAQ describes its purpose as giving researchers, companies and individuals a free copy of the Internet for research and analysis. The example uses it lists (language translation software, predicting trends, tracking disease) do not mention AI model training.",
+      "confidence": "high",
+      "sources": [
+        "https://commoncrawl.org/faq"
+      ],
+      "evidence": "Common Crawl is a 501(c)(3) non-profit organization dedicated to providing a copy of the Internet to Internet researchers, companies and individuals at no cost for the purpose of research and analysis. What can you do with Common Crawl data? The possibilities are endless. People have used the data to improve language translation software, predict trends, track disease propagation, and much more.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "As of November 2026, Meta documents Meta-WebIndexer as the crawler that improves Meta AI search results, and says that allowing Meta-WebIndexer in robots.txt helps Meta cite and link to a site's content in Meta AI's responses.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.facebook.com/documentation/sharing/webmasters/web-crawlers"
+      ],
+      "evidence": "The Meta-WebIndexer crawler navigates the web to improve Meta AI search result quality for users. In doing so, Meta analyzes online content to enhance the relevance and accuracy of Meta AI. Allowing Meta-WebIndexer in your robots.txt file helps us cite and link to your content in Meta AI’s responses.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "As of November 2026, Meta says Meta-WebIndexer's user-agent string in server logs will look like 'meta-webindexer/1.1 (+/documentation/sharing/webmasters/web-crawlers)' or 'meta-webindexer/1.1'.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.facebook.com/documentation/sharing/webmasters/web-crawlers"
+      ],
+      "evidence": "Allowing Meta-WebIndexer in your robots.txt file helps us cite and link to your content in Meta AI’s responses. The specific UA string that you will see in your log files will be similar to one of the following: meta-webindexer/1.1 (+/documentation/sharing/webmasters/web-crawlers) meta-webindexer/1.1",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "As of November 2026, Meta's crawler page tells site owners to block its crawlers by adding a robots.txt disallow for the relevant crawler, and names only Meta-ExternalFetcher (user-requested fetches) and FacebookExternalHit (security or integrity checks) as crawlers that may bypass robots.txt. Meta-WebIndexer is not named as an exception, and the page gives no example robots.txt group for it.",
+      "confidence": "medium",
+      "sources": [
+        "https://developers.facebook.com/documentation/sharing/webmasters/web-crawlers"
+      ],
+      "evidence": "By configuring the robots.txt file on your website, you can specify to the Meta web crawlers how you would prefer them to interact with your site. In order to block these crawlers, add a disallow for the relevant crawler to robots.txt. User-agent: meta-externalagent Allow: / # Allow everything Disallow: /private/ # Disallow a specific directory User-agent: meta-externalads Allow: / # Allow everything Disallow: /private/ # Disallow a specific directory The Meta-ExternalFetcher crawler may bypass robots.txt because it performs fetches that were requested by the user. Also, the FacebookExternalHit crawler might bypass robots.txt when performing security or integrity checks.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "In the GEO paper's Perplexity.ai evaluation, Table 5 ('Absolute impression metrics of GEO methods on GEO-bench with Perplexity.ai as GE') scores Keyword Stuffing at 21.9 on Position-Adjusted Word Count against 24.1 for No Optimization, below the unoptimized baseline.",
+      "confidence": "high",
+      "sources": [
+        "https://arxiv.org/html/2311.09735v3",
+        "https://arxiv.org/pdf/2311.09735v3"
+      ],
+      "evidence": "Method Position-Adjusted Word Count Subjective Impression No Optimization 24.1 24.7 Keyword Stuffing 21.9 28.1 Quotation Addition 29.1 32.1 Statistics Addition 26.2 33.9 Table 5. Absolute impression metrics of GEO methods on GEO-bench with Perplexity.ai as GE.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "In the GEO paper's Perplexity.ai evaluation, Table 5 ('Absolute impression metrics of GEO methods on GEO-bench with Perplexity.ai as GE') scores Keyword Stuffing at 28.1 on Subjective Impression against 24.7 for No Optimization, above the unoptimized baseline.",
+      "confidence": "high",
+      "sources": [
+        "https://arxiv.org/html/2311.09735v3",
+        "https://arxiv.org/pdf/2311.09735v3"
+      ],
+      "evidence": "Method Position-Adjusted Word Count Subjective Impression No Optimization 24.1 24.7 Keyword Stuffing 21.9 28.1 Quotation Addition 29.1 32.1 Statistics Addition 26.2 33.9 Table 5. Absolute impression metrics of GEO methods on GEO-bench with Perplexity.ai as GE.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "In the GEO paper's appendix Table 7 (Perplexity.ai as generative engine), Keyword Stuffing scores below No Optimization on all three Position-Adjusted Word Count columns (Word 21.9 vs 24.0, Position 21.4 vs 24.4, Overall 21.9 vs 24.1). It scores above No Optimization's 24.7 on all eight Subjective Impression columns (Rel. 26.3, Infl. 27.2, Unique 27.2, Div. 30.2, FollowUp 27.9, Pos. 28.2, Count 26.9, Average 28.1).",
+      "confidence": "high",
+      "sources": [
+        "https://arxiv.org/html/2311.09735v3",
+        "https://arxiv.org/pdf/2311.09735v3"
+      ],
+      "evidence": "Method Position-Adjusted Word Count Subjective Impression Word Position Overall Rel. Infl. Unique Div. FollowUp Pos. Count Average Performance without Generative Engine Optimization No Optimization 24.0 24.4 24.1 24.7 24.7 24.7 24.7 24.7 24.7 24.7 24.7 Non-Performing Generative Engine Optimization methods Keyword Stuffing 21.9 21.4 21.9 26.3 27.2 27.2 30.2 27.9 28.2 26.9 28.1 … Table 7. Performance improvement of GEO methods on GEO-bench with Perplexity.ai as generative engine.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    }
+  ],
+  "refuted": [],
+  "sources": [
+    {
+      "url": "https://commoncrawl.org/about",
+      "title": "Common Crawl - About",
+      "quality": "primary",
+      "angle": "The AI crawler landscape",
+      "claimCount": 1
+    },
+    {
+      "url": "https://commoncrawl.org/faq",
+      "title": "Common Crawl - Frequently Asked Questions",
+      "quality": "primary",
+      "angle": "The AI crawler landscape",
+      "claimCount": 1
+    },
+    {
+      "url": "https://developers.facebook.com/documentation/sharing/webmasters/web-crawlers",
+      "title": "Meta Web Crawlers (Meta for Developers)",
+      "quality": "primary",
+      "angle": "The AI crawler landscape",
+      "claimCount": 3
+    },
+    {
+      "url": "https://arxiv.org/html/2311.09735v3",
+      "title": "GEO: Generative Engine Optimization (arXiv 2311.09735v3, HTML)",
+      "quality": "primary",
+      "angle": "What AI systems read: rendering, structured data & content",
+      "claimCount": 3
+    },
+    {
+      "url": "https://arxiv.org/pdf/2311.09735v3",
+      "title": "GEO: Generative Engine Optimization (arXiv 2311.09735v3, PDF)",
+      "quality": "primary",
+      "angle": "What AI systems read: rendering, structured data & content",
+      "claimCount": 3
+    }
+  ],
+  "stats": {
+    "claims": 8,
+    "survived": 8,
+    "refuted": 0,
+    "skeptics": 3
+  }
+}

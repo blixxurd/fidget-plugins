@@ -1,0 +1,206 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Sample: robots.txt — per-purpose rules for AI crawlers
+# Guide sections: #s0 (AI crawler landscape), #s1 (controlling AI access),
+#                 #s3 (assistants: search vs training), #s4 (shared training signal)
+# Thesis: state one policy, per purpose. Search/index crawlers are how a site gets
+#         found and cited by AI assistants; training crawlers and training control
+#         tokens are separate, independent switches; user-triggered fetchers may not
+#         follow robots.txt at all. robots.txt is a request, not access control.
+# Policy shown: stay visible in AI search and assistants, opt out of model training;
+#         Common Crawl's CCBot is disallowed as a separate choice: it keeps pages
+#         out of future Common Crawl crawls, a dataset its maintainer says third
+#         parties have widely used to train LLMs, but Common Crawl doesn't present
+#         it as a training opt-out, so it isn't filed under Training. Meta-WebIndexer (Meta AI
+#         search) gets no group, because Meta documents no robots.txt token for it.
+#         Flip a group's rules to change that; keep each group self-contained.
+# Sources (verified November 2026):
+#   [rfc-editor]          https://www.rfc-editor.org/rfc/rfc9309.txt
+#   [platform-openai]     https://platform.openai.com/docs/bots
+#   [developers-openai]   https://developers.openai.com/api/docs/bots
+#   [support-claude]      https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler
+#   [developers-google]   https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers
+#   [developers-google1]  https://developers.google.com/crawling/docs/google-extended
+#   [developers-google3]  https://developers.google.com/crawling/docs/crawlers-fetchers/google-user-triggered-fetchers
+#   [developers-google5]  https://developers.google.com/search/docs/appearance/ai-features
+#   [developers-google6]  https://developers.google.com/search/blog/2026/10/ai-training-control
+#   [support-apple]       https://support.apple.com/en-us/119829
+#   [docs-perplexity]     https://docs.perplexity.ai/docs/resources/perplexity-crawlers
+#   [developers-facebook] https://developers.facebook.com/documentation/sharing/webmasters/web-crawlers
+#   [commoncrawl1]        https://commoncrawl.org/faq
+#   [commoncrawl2]        https://commoncrawl.org/about
+#   [developer-amazon]    https://developer.amazon.com/docs/amazonbot/amazonbot
+#   [blogs-bing]          https://blogs.bing.com/search/2026/10/your-content-your-choice-clearer-preferences-for-training-and-grounding/
+#   [ietf2]               https://www.ietf.org/archive/id/draft-kelley-aipref-training-preference-signal-01.html
+#   [openai]              https://openai.com/index/helping-websites-express-ai-training-preferences/
+#   [blog-cloudflare2]    https://blog.cloudflare.com/content-signals-policy/
+# Verification: structurally validated by scripts/validate-samples.mjs (known
+#   directives only; every User-agent token is one the guide documents; every
+#   named group repeats the "*" group's Disallow lines unless it disallows "/";
+#   no group names Meta-WebIndexer, whose token Meta doesn't document).
+#   Directive syntax is copied from the cited pages; what each token controls is
+#   a verified claim. Not fetched or tested against any live crawler.
+# FRESHNESS: verified November 2026. Crawler names, tokens and vendor policies
+#   change monthly: treat this file as stale after about 3 months, and re-check
+#   every token against its source before deploying it.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ── Everyone else ────────────────────────────────────────────────────────────
+# A crawler uses this group ONLY when no group below names its product token.
+# A group that names a crawler REPLACES these rules for it (it does not add to
+# them), so every named group below repeats the shared Disallow lines. [rfc-editor]
+# Googlebot, Applebot and Bingbot are deliberately not named, so they use this
+# group:
+#   - Googlebot rules govern Google Search, including Discover and all Search
+#     features [developers-google]. Google has no separate robots.txt token for
+#     AI Overviews / AI Mode; limit those with nosnippet, data-nosnippet,
+#     max-snippet or noindex (see ai-snippet-controls.html) or the Search Console
+#     control [developers-google5].
+#   - Applebot-crawled data powers Spotlight, Siri and Safari search and may also
+#     train Apple's models; the training opt-out is Applebot-Extended below
+#     [support-apple].
+#   - Microsoft's crawlers collect content for Bing, Copilot and Microsoft 365;
+#     its AI Training preference in robots.txt is honored from 1 Feb 2027 — see
+#     the shared training-signal group at the end [blogs-bing].
+#   Meta-WebIndexer (Meta AI search) also uses this group, because Meta documents
+#   no token to name it by; see its note under the AI search crawlers below.
+User-agent: *
+# Content-Signal: search=yes, ai-train=no
+#   ^ optional Cloudflare Content Signals line: uncomment to use it. It sits in
+#     this "*" group, as in Cloudflare's example; see the note at the end.
+#     [blog-cloudflare2]
+Disallow: /admin/
+Disallow: /cart/
+
+# ── Training: crawlers and control tokens (opted out) ───────────────────────
+
+# GPTBot — OpenAI's training crawler. Disallowing it indicates content should not
+# be used to train OpenAI's foundation models. Independent of OAI-SearchBot.
+# [platform-openai] [developers-openai]
+User-agent: GPTBot
+Disallow: /
+
+# ClaudeBot — Anthropic's training crawler; restricting it signals that future
+# materials should be excluded from training. A rule that names ClaudeBot takes
+# priority over the general no-AI-training signal. Anthropic: add this to the
+# robots.txt of EVERY subdomain you want opted out. [support-claude]
+User-agent: ClaudeBot
+Disallow: /
+
+# Google-Extended — a control TOKEN, not a crawler (no user agent of its own;
+# never appears in logs). Googlebot, GoogleOther and other training- and
+# grounding-related crawlers record its status, and Google applies it to
+# training and non-Search grounding. It does NOT affect
+# Search inclusion or ranking and is NOT the control for AI Overviews / AI Mode.
+# [developers-google1] [developers-google]
+User-agent: Google-Extended
+Disallow: /
+
+# Applebot-Extended — a control token, not a crawler: opts Applebot-crawled
+# content out of Apple foundation-model training; pages still appear in Apple
+# search results. [support-apple]
+User-agent: Applebot-Extended
+Disallow: /
+
+# Meta-ExternalAgent — Meta's crawler for uses such as training foundation AI
+# models OR indexing content directly to improve products, so this may cost more
+# than training. Meta's own robots.txt example names it (as meta-externalagent),
+# and it isn't among the crawlers Meta says may bypass robots.txt (medium
+# confidence). [developers-facebook]
+User-agent: Meta-ExternalAgent
+Disallow: /
+
+# Amazonbot — may be used to train Amazon AI models. [developer-amazon]
+User-agent: Amazonbot
+Disallow: /
+
+# ── Common Crawl (a free web-crawl dataset; disallowed as a separate choice) ─
+
+# CCBot — Common Crawl's crawler. It checks robots.txt first and stops crawling a
+# site that disallows it [commoncrawl1], so this keeps your pages out of FUTURE
+# Common Crawl crawls. Common Crawl states its purpose as a free copy of the
+# Internet for research and analysis [commoncrawl1]; it also says its data,
+# typically after third parties filter and process it, has been a primary
+# training data source for many large language models [commoncrawl2]. It does
+# not present a CCBot block as a training opt-out, and the training is done by
+# third parties, so this is NOT filed under Training. To let it crawl, replace
+# "Disallow: /" with the shared Disallow lines from the "*" group.
+User-agent: CCBot
+Disallow: /
+
+# ── AI search / index crawlers (allowed: this is how you get cited) ─────────
+
+# OAI-SearchBot — surfaces sites in ChatGPT search. Blocked sites aren't shown in
+# ChatGPT search answers (they can still appear as navigational links). Also let
+# OpenAI's published searchbot IPs through your host/CDN. [developers-openai]
+User-agent: OAI-SearchBot
+Disallow: /admin/
+Disallow: /cart/
+
+# Claude-SearchBot — indexes content to improve Claude's search results;
+# disallowing it may reduce your visibility there. Crawl-delay is a non-standard
+# extension that Anthropic says its bots support; don't count on it elsewhere.
+# [support-claude]
+User-agent: Claude-SearchBot
+Crawl-delay: 5
+Disallow: /admin/
+Disallow: /cart/
+
+# PerplexityBot — surfaces and links sites in Perplexity results; not used to
+# crawl content for AI foundation models. Perplexity recommends allowing it and
+# its published IP ranges. [docs-perplexity]
+User-agent: PerplexityBot
+Disallow: /admin/
+Disallow: /cart/
+
+# Amzn-SearchBot — Amazon search experiences such as Alexa; does not crawl for
+# generative AI training. [developer-amazon]
+User-agent: Amzn-SearchBot
+Disallow: /admin/
+Disallow: /cart/
+
+# Meta-WebIndexer — crawls to improve Meta AI search results; Meta says allowing
+# it in robots.txt helps Meta cite and link to your content in Meta AI's
+# responses. [developers-facebook] Deliberately NO group here: Meta prints no
+# User-agent line for it and documents no robots.txt token, so none is guessed.
+# A crawler that no group names falls back to the "*" group [rfc-editor], which
+# allows it here. Meta names only Meta-ExternalFetcher and FacebookExternalHit as
+# crawlers that may bypass robots.txt; Meta-WebIndexer isn't among them, but Meta
+# never says outright that it obeys robots.txt (medium confidence).
+# [developers-facebook]
+
+# ── User-triggered fetchers (a person asked; robots.txt may not apply) ──────
+# Left on the "*" group above. Naming one here only helps where the vendor
+# honors it:
+#   ChatGPT-User — "robots.txt rules may not apply"; not the ChatGPT search
+#     control (OAI-SearchBot is). [platform-openai]
+#   Claude-User — Anthropic says disabling it prevents user-initiated
+#     retrievals, which may reduce visibility for user-directed search. [support-claude]
+#   Perplexity-User — generally ignores robots.txt. [docs-perplexity]
+#   Meta-ExternalFetcher — may bypass robots.txt. [developers-facebook]
+#   Google-Agent and Google's other user-triggered fetchers — generally ignore
+#     robots.txt. [developers-google3]
+#   Amzn-User — user-triggered; does not crawl for generative AI training.
+#     [developer-amazon]
+# To actually stop the ones that ignore robots.txt, use an edge/WAF rule on
+# their verified IPs (see verify-ai-crawlers.mjs).
+
+# ── Shared AI-training signal (ANNOUNCED — not yet in effect everywhere) ─────
+# Policy token from an individual IETF draft (rev 01, Nov 2026). A "User-agent: *"
+# group does NOT express it; it needs a group of its own. [ietf2]
+#   Google: intends to support it in early 2027; will treat it as a
+#     Google-Extended disallow when Google-Extended isn't named. [developers-google6]
+#   Microsoft: honors it from 1 Feb 2027. [blogs-bing]
+#   OpenAI: aims to implement it "in the coming months". [openai]
+#   Anthropic: recognizes an aipref-based no-training signal since 30 Oct 2026;
+#     the ClaudeBot group above takes priority. [support-claude]
+# Rule body as in the draft's own example. Keep the vendor tokens above as well.
+User-agent: __usage_ai-training
+Disallow: /
+
+# ── Cloudflare Content Signals (industry spec; a preference, not a block) ───
+# Defines search, ai-input and ai-train; Cloudflare says they express preferences
+# and some companies might ignore them. No primary source documents a major AI
+# crawler honoring them. [blog-cloudflare2]
+# The commented "Content-Signal:" line is in the "User-agent: *" group at the
+# top, where Cloudflare's example puts it. Uncomment it THERE; don't add it down
+# here, after another group's User-agent line.

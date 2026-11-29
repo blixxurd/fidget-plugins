@@ -1,0 +1,29 @@
+{
+  "votes": [
+    { "id": "c01", "refuted": false, "reason": "Quote found verbatim in GA Help 9756891 channel definitions; claim names the same examples and the AI Overviews/AI Mode exclusion." },
+    { "id": "c02", "refuted": false, "reason": "Quote found verbatim in GA Help 9756891; Organic Search explicitly includes AI Overviews and AI Mode." },
+    { "id": "c03", "refuted": false, "reason": "Quote found verbatim in GA Help 9756891: medium exactly matches ai-assistant, set with campaign (ai-assistant) when referrer matches the AI Assistants list." },
+    { "id": "c04", "refuted": false, "reason": "GA What's new page shows the entry dated May 13, 2026 with ChatGPT, Gemini and Claude named; quote verbatim." },
+    { "id": "c05", "refuted": false, "reason": "Quote found verbatim in GA Help 9756891; since default groups can't be edited, a custom channel group is the stated way to define own rule-based categories." },
+    { "id": "c06", "refuted": false, "reason": "Quote verbatim in the 2026-10-04 Wayback copy (an Atlas FAQ), and the live URL now redirects to 'ChatGPT Atlas retirement'; claim is worded historically and matches." },
+    { "id": "c07", "refuted": false, "reason": "Quote found verbatim on Search Central 'AI features and your website'; claim matches the Web search type reporting." },
+    { "id": "c08", "refuted": false, "reason": "Quote found verbatim in Search Console Help 7042828 on AI Overview click and position rules." },
+    { "id": "c09", "refuted": false, "reason": "Quote found verbatim in Search Console Help 7042828 on AI Mode follow-up queries." },
+    { "id": "c10", "refuted": false, "reason": "Help page and blog both carry the Aug 31, 2026 worldwide rollout note; blog dated June 3, 2026 says it rolled out to a subset of websites first." },
+    { "id": "c11", "refuted": false, "reason": "Help page quote verbatim and documents only impressions; blog says Google is working on 'adding additional metrics over time'." },
+    { "id": "c12", "refuted": false, "reason": "Quote found verbatim under 'Not seeing the report?' in Search Console Help 16984139." },
+    { "id": "c13", "refuted": false, "reason": "Quote verbatim on Google's identify-search-traffic page, which lists https://www.google.com/ as the web Referer value." },
+    { "id": "c14", "refuted": false, "reason": "Quote verbatim on Google's verify-requests page; three domains and reverse-then-forward steps match." },
+    { "id": "c15", "refuted": false, "reason": "Quote verbatim on Google's user-triggered fetchers page, naming user-triggered-agents.json." },
+    { "id": "c16", "refuted": false, "reason": "Quote verbatim on Google's common crawlers page; no separate user agent string, token used only in robots.txt." },
+    { "id": "c17", "refuted": false, "reason": "OpenAI bots page (now at developers.openai.com) lists searchbot.json, adsbot.json, gptbot.json and chatgpt-user.json under openai.com." },
+    { "id": "c18", "refuted": false, "reason": "Quote verbatim on OpenAI bots page about ChatGPT-User being user-initiated, robots.txt may not apply, not used for Search." },
+    { "id": "c19", "refuted": false, "reason": "Perplexity crawlers page (redirected) lists both perplexitybot.json and perplexity-user.json under www.perplexity.ai." },
+    { "id": "c20", "refuted": false, "reason": "Quote verbatim on Claude Help 8896518, and 'this list' links to https://claude.com/crawling/bots.json." },
+    { "id": "c21", "refuted": false, "reason": "Claude Help 18234133 states the Claude-Agent token added to the browser UA, IPs at claude.com/.well-known/sail, and the spoofing warning verbatim." },
+    { "id": "c22", "refuted": false, "reason": "Quote verbatim in the Bing Webmaster blog post; reverse DNS to search.msn.com then forward DNS is still Bing's documented method." },
+    { "id": "c23", "refuted": false, "reason": "Bing blog post dated February 10, 2026 titled Public Preview; quote verbatim on citation counts across Copilot, Bing summaries and partners." },
+    { "id": "c24", "refuted": false, "reason": "Cloudflare post defines the ratio as crawler HTML requests over HTML requests with platform Referer and contains the native-app Referer caveat verbatim." },
+    { "id": "c25", "refuted": false, "reason": "Radar 2025 Year in Review says Anthropic highest at ~25,000:1 to ~100,000:1 after May and Perplexity lowest of major AI platforms with peaks below 200:1 from September." }
+  ]
+}

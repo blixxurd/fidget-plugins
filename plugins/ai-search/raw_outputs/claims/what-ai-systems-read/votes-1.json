@@ -1,0 +1,29 @@
+{
+  "votes": [
+    { "id": "c01", "refuted": false, "reason": "Quote found verbatim on the Vercel post dated 17 Dec 2024, which names nextjs.org and the Vercel network as its data and lists exactly these crawlers as not rendering JavaScript." },
+    { "id": "c02", "refuted": false, "reason": "Quote found verbatim on the Vercel post; it supports both the Gemini/Googlebot and the AppleBot rendering statements as worded." },
+    { "id": "c03", "refuted": false, "reason": "Quote found verbatim; the claim keeps its hedge ('may still be indexed') and adds nothing." },
+    { "id": "c04", "refuted": false, "reason": "Both the 'evergreen version of Chromium' sentence and the quoted pre-rendering sentence appear on the current JavaScript SEO basics page." },
+    { "id": "c05", "refuted": false, "reason": "Quote found verbatim on the AI optimization guide (last updated 2026-07-10), so it is still current in November 2026." },
+    { "id": "c06", "refuted": false, "reason": "Quote found verbatim on the Googlebot page, and the updates page has a February 3 (2026) entry that clarified Googlebot's file size limits." },
+    { "id": "c07", "refuted": false, "reason": "Quote found verbatim; the newer Search generative AI control is an opt-out (sites are included unless they exclude themselves), so it doesn't contradict 'no additional requirements'." },
+    { "id": "c08", "refuted": false, "reason": "Quote found verbatim on the AI features page; the claim keeps the indexed and snippet-eligible conditions and the 'no additional technical requirements' wording." },
+    { "id": "c09", "refuted": false, "reason": "Quote found verbatim on the attribution page (updated 2026-11-24), which links to the Search Console setting, and the updates page lists that page as newly added." },
+    { "id": "c10", "refuted": false, "reason": "Quote found verbatim; the claim covers both 'not required' and the recommendation to keep using structured data for rich results." },
+    { "id": "c11", "refuted": false, "reason": "The 'Don't mark up content that is not visible' quote and the 'must be a true representation of the page content' sentence both appear on the structured data guidelines page." },
+    { "id": "c12", "refuted": false, "reason": "Quote found verbatim under the heading 'Create valuable, non-commodity content', so the 'non-commodity' wording is the source's own." },
+    { "id": "c13", "refuted": false, "reason": "Quote found verbatim; the claim keeps the 'primarily to manipulate' condition." },
+    { "id": "c14", "refuted": false, "reason": "Quote found verbatim in the guide, and the updates page lists 'Adding a new guide on optimizing for generative AI features' on May 15 under May 2026." },
+    { "id": "c15", "refuted": false, "reason": "The quote and the nearby sentence ('machine readable files, AI text files, markup, or Markdown ... Google Search itself doesn't use them') support every part of the claim." },
+    { "id": "c16", "refuted": false, "reason": "Quote found verbatim; it states both that there is no chunking requirement and that there is no ideal page length." },
+    { "id": "c17", "refuted": false, "reason": "Quote found verbatim and supports the claim as worded." },
+    { "id": "c18", "refuted": false, "reason": "Quote found verbatim on llmstxt.org, which calls itself a proposal, so 'not an adopted standard' is a fair reading." },
+    { "id": "c19", "refuted": false, "reason": "Quote found verbatim on the Oct 8, 2025 Microsoft Advertising post, which also explains how schema helps AI understand content and names Copilot; Google's guide says structured data isn't needed for AI and has no tabs warning." },
+    { "id": "c20", "refuted": false, "reason": "Quote found verbatim in v3; the paper describes its own two-step engine using the top 5 Google results with gpt3.5-turbo, and tests Perplexity only separately." },
+    { "id": "c21", "refuted": false, "reason": "Quote found verbatim with the same figures, and the arXiv abstract says GEO 'can boost visibility by up to 40%'." },
+    { "id": "c22", "refuted": true, "reason": "The sentence is in the paper, but its Table 5 shows Keyword Stuffing on Perplexity was worse only on Position-Adjusted Word Count (21.9 vs 24.1) and about 14% better on Subjective Impression (28.1 vs 24.7), so the unqualified '10% worse' leaves out which metric it applies to." },
+    { "id": "c23", "refuted": false, "reason": "Quote found verbatim in Appendix C.1; file uploads with answers drawn only from those files back 'did not use live web retrieval'." },
+    { "id": "c24", "refuted": false, "reason": "Quote found verbatim in the Limitations section." },
+    { "id": "c25", "refuted": false, "reason": "Quote found verbatim, and Section 5.2 says Table 3 comes from 'optimizing all source contents simultaneously', which matches the claim's condition." }
+  ]
+}

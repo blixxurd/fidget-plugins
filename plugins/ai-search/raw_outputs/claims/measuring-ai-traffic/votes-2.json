@@ -1,0 +1,29 @@
+{
+  "votes": [
+    { "id": "c01", "refuted": false, "reason": "Quote found verbatim on the GA Default channel group page; it names those five assistants and excludes AI Overviews and AI Mode as claimed." },
+    { "id": "c02", "refuted": false, "reason": "Quote found verbatim; the Organic Search definition explicitly includes Google's AI Overviews and AI Mode." },
+    { "id": "c03", "refuted": false, "reason": "Quote found verbatim; medium exact-match rule and the ai-assistant medium/(ai-assistant) campaign assignment on referrer match are stated as claimed." },
+    { "id": "c04", "refuted": false, "reason": "Quote found verbatim under the May 13, 2026 entry of What's new in Google Analytics, naming ChatGPT, Gemini and Claude." },
+    { "id": "c05", "refuted": false, "reason": "Quote found verbatim; since default groups can't be edited, custom channel groups are the documented way to add rule-based classification, so the claim follows." },
+    { "id": "c06", "refuted": false, "reason": "Quote found verbatim in the 2026-10-04 Wayback copy titled 'Publishers and Developers - FAQ'; the live URL 302/301-redirects to 20001371-chatgpt-atlas-retirement, and neither that page nor the ChatGPT search help article mentions utm_." },
+    { "id": "c07", "refuted": false, "reason": "Quote found verbatim on Google's AI features page; AI Overviews and AI Mode are reported within the Web search type." },
+    { "id": "c08", "refuted": false, "reason": "Quote found verbatim on the Search Console impressions/position/clicks help page; click and single-shared-position rules match." },
+    { "id": "c09", "refuted": false, "reason": "Quote found verbatim; AI Mode follow-ups are treated as new queries with their data attributed to them." },
+    { "id": "c10", "refuted": false, "reason": "Help page carries the August 31, 2026 worldwide rollout note verbatim, and the blog post is dated Wednesday, June 3, 2026 and says it rolled out to a subset of websites first." },
+    { "id": "c11", "refuted": false, "reason": "Help page quote found verbatim and documents impressions only; the June 3, 2026 blog says Google may add 'additional metrics over time'." },
+    { "id": "c12", "refuted": false, "reason": "Quote found verbatim under 'Not seeing the report?'; both reasons (too few impressions, site excluded) are stated." },
+    { "id": "c13", "refuted": false, "reason": "Quote found verbatim; the page also lists https://www.google.com/ as the web Referer value and says the Referer doesn't include the search query." },
+    { "id": "c14", "refuted": false, "reason": "Quote found verbatim on Google's verify-requests page; the reverse/forward DNS steps and three domains match." },
+    { "id": "c15", "refuted": false, "reason": "Quote found verbatim on Google's user-triggered fetchers page, including the user-triggered-agents.json IP range file." },
+    { "id": "c16", "refuted": false, "reason": "Quote found verbatim on Google's common crawlers page; Google-Extended has no separate user agent string and is a robots.txt control token." },
+    { "id": "c17", "refuted": false, "reason": "OpenAI bots page lists searchbot.json, adsbot.json, gptbot.json and chatgpt-user.json under openai.com for the four named bots." },
+    { "id": "c18", "refuted": false, "reason": "Quote found verbatim on OpenAI's bots page; user-initiated, robots.txt may not apply, not used for Search inclusion." },
+    { "id": "c19", "refuted": false, "reason": "Perplexity's bots page lists both https://www.perplexity.ai/perplexitybot.json and https://www.perplexity.ai/perplexity-user.json." },
+    { "id": "c20", "refuted": false, "reason": "Quote found verbatim and the 'this list' link's href is https://claude.com/crawling/bots.json; IP-blocking caveat matches." },
+    { "id": "c21", "refuted": false, "reason": "Quote found verbatim; page says the browser's own User-Agent gets the Claude-Agent token added and IPs are at https://claude.com/.well-known/sail, with a spoofing warning." },
+    { "id": "c22", "refuted": false, "reason": "Quote found verbatim in Bing's 2012 verify-Bingbot post; the reverse-DNS to search.msn.com then forward-DNS steps match." },
+    { "id": "c23", "refuted": false, "reason": "Quote found verbatim in the Bing blog post dated February 10, 2026, titled as a public preview, covering Copilot, Bing AI summaries and select partners." },
+    { "id": "c24", "refuted": false, "reason": "Quote found verbatim; the post defines the ratio as text/html crawler requests divided by HTML requests with a platform Referer, and notes the native-app overstatement." },
+    { "id": "c25", "refuted": true, "reason": "Anthropic range is verbatim, but the source says Perplexity's 'peak ratio values generally remained ... below 200:1 from September onwards', and the claim drops the 'generally' hedge to say it stayed below 200:1." }
+  ]
+}

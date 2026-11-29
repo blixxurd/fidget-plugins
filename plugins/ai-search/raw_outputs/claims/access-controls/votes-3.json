@@ -1,0 +1,29 @@
+{
+  "votes": [
+    { "id": "c01", "refuted": false, "reason": "Quote found verbatim in RFC 9309 ('requested to honor' and 'not a form of access authorization'); supports the claim as worded." },
+    { "id": "c02", "refuted": false, "reason": "Quote found in RFC 9309 section 2.2.1, which also says crawlers obey the group matching their product token, so the '*' group applies only when no named group matches." },
+    { "id": "c03", "refuted": false, "reason": "Quote found verbatim on the Google-Extended page (updated 2026-11-24), which also limits its grounding scope to products aside from Search and points to the Search Console control." },
+    { "id": "c04", "refuted": false, "reason": "Quote found verbatim on the Google-Extended page; claim restates it without widening scope." },
+    { "id": "c05", "refuted": false, "reason": "Quote found verbatim on the Search Console help page, which lists AI Overviews, AI Mode and generative AI features in Google Discover." },
+    { "id": "c06", "refuted": false, "reason": "Quote found verbatim on the Search Console help page; claim matches the Exclude option including grounding and no traffic or impressions." },
+    { "id": "c07", "refuted": false, "reason": "Quote found verbatim on the Search Console help page; claim matches it." },
+    { "id": "c08", "refuted": false, "reason": "Quote found verbatim in the nosnippet entry of Google's robots meta tag spec; claim matches it." },
+    { "id": "c09", "refuted": false, "reason": "Quote found verbatim in the max-snippet entry of Google's robots meta tag spec, including the structured data and license agreement exceptions." },
+    { "id": "c10", "refuted": false, "reason": "Quote found verbatim on the AI features page (last updated 2025-12-10), naming Googlebot robots.txt and nosnippet/data-nosnippet/max-snippet/noindex as the controls; claim is dated to that update." },
+    { "id": "c11", "refuted": false, "reason": "Quote found verbatim on Google's user-triggered fetchers page, which lists Google-Agent and the Gemini Notebook fetcher as described." },
+    { "id": "c12", "refuted": false, "reason": "Quote found verbatim on the Google-Extended page and common crawlers page, and the 30 October 2026 blog describes a shared cross-provider robots.txt policy token based on IETF AIPREF." },
+    { "id": "c13", "refuted": false, "reason": "Quote found verbatim on OpenAI's crawler page, which also says GPTBot is the independent training setting." },
+    { "id": "c14", "refuted": false, "reason": "Quote found verbatim on OpenAI's crawler page, which says ChatGPT-User visits pages when users ask ChatGPT or a custom GPT a question." },
+    { "id": "c15", "refuted": false, "reason": "Quote found verbatim in the Perplexity-User section of Perplexity's crawler docs." },
+    { "id": "c16", "refuted": false, "reason": "Quote found verbatim on the Claude Help Center page, which also says Anthropic began recognizing the no-AI-training signal on 30 October 2026 (rolling out over time); the ClaudeBot-priority rule matches." },
+    { "id": "c17", "refuted": false, "reason": "Quote found verbatim on Apple's About Applebot page, which also says disallowing Applebot-Extended opts out of training Apple's foundation models." },
+    { "id": "c18", "refuted": false, "reason": "Quote found verbatim in the Cloudflare blog dated 2026-07-01 and repeated in the bots changelog; claim is worded as an announcement." },
+    { "id": "c19", "refuted": false, "reason": "Quote found verbatim on the Cloudflare access policies page (last updated Nov 2, 2026), which does conflict with the July 2026 announced default." },
+    { "id": "c20", "refuted": false, "reason": "Quote found verbatim in the Disallow action row of the Cloudflare access policies page; claim matches it." },
+    { "id": "c21", "refuted": false, "reason": "Quote found on the pay per crawl page (with an inline glossary tooltip splitting 'Merchant of Record'), which also marks the feature as closed beta." },
+    { "id": "c22", "refuted": false, "reason": "Quote found verbatim as Article 4(3) in the Official Journal text of Directive 2019/790." },
+    { "id": "c23", "refuted": false, "reason": "Quote found verbatim as point (c) of Article 53(1) of the AI Act in the Official Journal text." },
+    { "id": "c24", "refuted": false, "reason": "Quote found in Measure 1.3(1)(a) of the Code's Copyright chapter PDF; the Commission page calls it a voluntary tool published on July 10, 2025." },
+    { "id": "c25", "refuted": false, "reason": "Quote found verbatim in TDMRep, which also defines tdmrep.json in /.well-known, an HTTP header, and HTML/EPUB/PDF metadata, and says it is not a W3C Standard." }
+  ]
+}

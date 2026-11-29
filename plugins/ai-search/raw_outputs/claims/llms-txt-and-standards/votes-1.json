@@ -1,0 +1,29 @@
+{
+  "votes": [
+    { "id": "c01", "refuted": false, "reason": "Quote found verbatim on llmstxt.org/changes.html; supports the September 2024 original publication." },
+    { "id": "c02", "refuted": false, "reason": "Quote found verbatim under the 'v2 (August 2026)' heading of the changes page; the spec page confirms the two link relations and the Link header option." },
+    { "id": "c03", "refuted": false, "reason": "Spec lists the sections 'in the specific order' and calls the H1 'the only required section', with the detail and H2 file-list sections given as 'zero or more'." },
+    { "id": "c04", "refuted": false, "reason": "Quote found verbatim on llmstxt.org, including the subpath, coverage and most-specific-file rules." },
+    { "id": "c05", "refuted": false, "reason": "Quote found verbatim; it contrasts robots.txt access rules with on-demand agent use, which supports the claim as worded." },
+    { "id": "c06", "refuted": false, "reason": "Quote found verbatim on Google's AI features page, which names AI Overviews and AI Mode and shows 'Last updated 2025-12-10 UTC'." },
+    { "id": "c07", "refuted": false, "reason": "Page says Lighthouse flags a server error and marks a 404 as N/A because the file is optional, and shows 'Last updated 2026-05-05 UTC'." },
+    { "id": "c08", "refuted": false, "reason": "Quote found verbatim on llmstxt.org naming OpenAI, Anthropic and Gemini; the claim correctly attributes it to the proposal and limits its meaning." },
+    { "id": "c09", "refuted": false, "reason": "Charter lists technical enforcement and client/crawler authentication as out of scope, and its deliverables are vocabulary, attachment and reconciliation of preference expressions." },
+    { "id": "c10", "refuted": false, "reason": "draft-ietf-aipref-vocab-08 shows 'Published: 14 September 2026' and the quoted no-consensus note, and the WG documents page lists it as an I-D, not an RFC." },
+    { "id": "c11", "refuted": false, "reason": "Abstract of draft-ietf-aipref-attach-05 (published 19 August 2026) contains the quote naming the Robots Exclusion Protocol and HTTP header fields." },
+    { "id": "c12", "refuted": false, "reason": "draft-kelley-aipref-training-preference-signal-01 (published 16 November 2026) defines the __usage_ai-training token and says wildcard groups MUST NOT match it, and the Google, Microsoft and OpenAI posts all link to this draft." },
+    { "id": "c13", "refuted": false, "reason": "Quote found verbatim as a note on Google's common crawlers page, and the Oct 2026 blog says Google aims to support it in 2027." },
+    { "id": "c14", "refuted": false, "reason": "Quote found verbatim in the Google Search Central blog post dated Friday, October 30, 2026." },
+    { "id": "c15", "refuted": false, "reason": "Bing blog dated October 30, 2026 contains the quote, and its examples use the shared __usage_ai-training token for the robots.txt AI Training preference." },
+    { "id": "c16", "refuted": false, "reason": "Quote found on the Bing blog, which also says the new preferences replace NoArchive/NoCache for training and grounding and urges sites to switch before March 1, 2027." },
+    { "id": "c17", "refuted": false, "reason": "OpenAI post dated October 30, 2026 says OpenAI 'will honor a common signal' in robots.txt and contains the verbatim 'in the coming months' quote." },
+    { "id": "c18", "refuted": false, "reason": "Press release quote found verbatim with the December 10, 2025 date, and the spec says it was published by the RSL Technical Steering Committee as its own Recommendation, not by the IETF or W3C." },
+    { "id": "c19", "refuted": true, "reason": "The quote comes from a platform-licensing example, and spec section 4.2 lists five discovery mechanisms (robots.txt License:, HTTP Link, HTML <link> or <script>, RSS <rsl:content>, embedded file metadata), so the claim's three-item list is incomplete as worded." },
+    { "id": "c20", "refuted": false, "reason": "Cloudflare blog dated September 24, 2025 defines the three signals and gives the example 'Content-Signal: search=yes, ai-train=no' in robots.txt." },
+    { "id": "c21", "refuted": false, "reason": "Quote found verbatim, followed by 'it is best to combine your content signals with WAF rules and Bot Management'." },
+    { "id": "c22", "refuted": false, "reason": "Cloudflare doc (Last updated Nov 2, 2026) says it is testing content-use with use=immediate/reference/full and adds use=reference to managed robots.txt." },
+    { "id": "c23", "refuted": false, "reason": "Datatracker shows draft-romm-aipref-contentsignals-00 as an expired individual I-D (latest revision 2025-10-01) with the 'no formal standing' statement." },
+    { "id": "c24", "refuted": false, "reason": "Quote found verbatim on the TDMRep Final Community Group Report dated 10 May 2024." },
+    { "id": "c25", "refuted": false, "reason": "Quote found verbatim, and the report's table of contents has sections on HTTP header, HTML, EPUB 2/3 and PDF metadata as other ways to express TDM rights." }
+  ]
+}

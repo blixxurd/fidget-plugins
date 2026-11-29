@@ -1,0 +1,902 @@
+[
+  {
+    "key": "platform-openai",
+    "id": "source-00",
+    "file": "raw_outputs/sources/source-00.md",
+    "url": "https://platform.openai.com/docs/bots",
+    "title": "platform.openai.com",
+    "quality": "primary",
+    "angle": "The AI crawler landscape",
+    "claims": 5
+  },
+  {
+    "key": "support-claude",
+    "id": "source-01",
+    "file": "raw_outputs/sources/source-01.md",
+    "url": "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler",
+    "title": "support.claude.com",
+    "quality": "primary",
+    "angle": "The AI crawler landscape",
+    "claims": 11
+  },
+  {
+    "key": "developers-google",
+    "id": "source-02",
+    "file": "raw_outputs/sources/source-02.md",
+    "url": "https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "The AI crawler landscape",
+    "claims": 5
+  },
+  {
+    "key": "developers-google1",
+    "id": "source-03",
+    "file": "raw_outputs/sources/source-03.md",
+    "url": "https://developers.google.com/crawling/docs/google-extended",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "The AI crawler landscape",
+    "claims": 9
+  },
+  {
+    "key": "developers-google2",
+    "id": "source-04",
+    "file": "raw_outputs/sources/source-04.md",
+    "url": "https://developers.google.com/crawling/docs/crawlers-fetchers/verify-google-requests",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "The AI crawler landscape",
+    "claims": 2
+  },
+  {
+    "key": "developers-google3",
+    "id": "source-05",
+    "file": "raw_outputs/sources/source-05.md",
+    "url": "https://developers.google.com/crawling/docs/crawlers-fetchers/google-user-triggered-fetchers",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "The AI crawler landscape",
+    "claims": 2
+  },
+  {
+    "key": "support-apple",
+    "id": "source-06",
+    "file": "raw_outputs/sources/source-06.md",
+    "url": "https://support.apple.com/en-us/119829",
+    "title": "support.apple.com",
+    "quality": "primary",
+    "angle": "The AI crawler landscape",
+    "claims": 4
+  },
+  {
+    "key": "docs-perplexity",
+    "id": "source-07",
+    "file": "raw_outputs/sources/source-07.md",
+    "url": "https://docs.perplexity.ai/docs/resources/perplexity-crawlers",
+    "title": "docs.perplexity.ai",
+    "quality": "primary",
+    "angle": "The AI crawler landscape",
+    "claims": 5
+  },
+  {
+    "key": "blogs-bing",
+    "id": "source-08",
+    "file": "raw_outputs/sources/source-08.md",
+    "url": "https://blogs.bing.com/search/2026/10/your-content-your-choice-clearer-preferences-for-training-and-grounding/",
+    "title": "blogs.bing.com",
+    "quality": "primary",
+    "angle": "The AI crawler landscape",
+    "claims": 3
+  },
+  {
+    "key": "developers-facebook",
+    "id": "source-09",
+    "file": "raw_outputs/sources/source-09.md",
+    "url": "https://developers.facebook.com/documentation/sharing/webmasters/web-crawlers",
+    "title": "developers.facebook.com",
+    "quality": "primary",
+    "angle": "The AI crawler landscape",
+    "claims": 5
+  },
+  {
+    "key": "commoncrawl",
+    "id": "source-10",
+    "file": "raw_outputs/sources/source-10.md",
+    "url": "https://commoncrawl.org/ccbot",
+    "title": "commoncrawl.org",
+    "quality": "primary",
+    "angle": "The AI crawler landscape",
+    "claims": 1
+  },
+  {
+    "key": "commoncrawl1",
+    "id": "source-11",
+    "file": "raw_outputs/sources/source-11.md",
+    "url": "https://commoncrawl.org/faq",
+    "title": "commoncrawl.org",
+    "quality": "primary",
+    "angle": "The AI crawler landscape",
+    "claims": 2
+  },
+  {
+    "key": "developer-amazon",
+    "id": "source-12",
+    "file": "raw_outputs/sources/source-12.md",
+    "url": "https://developer.amazon.com/docs/amazonbot/amazonbot",
+    "title": "developer.amazon.com",
+    "quality": "primary",
+    "angle": "The AI crawler landscape",
+    "claims": 1
+  },
+  {
+    "key": "rfc-editor",
+    "id": "source-13",
+    "file": "raw_outputs/sources/source-13.md",
+    "url": "https://www.rfc-editor.org/rfc/rfc9309.txt",
+    "title": "rfc-editor.org",
+    "quality": "primary",
+    "angle": "Controlling AI access",
+    "claims": 2
+  },
+  {
+    "key": "support-google",
+    "id": "source-14",
+    "file": "raw_outputs/sources/source-14.md",
+    "url": "https://support.google.com/webmasters/answer/16908024",
+    "title": "support.google.com",
+    "quality": "primary",
+    "angle": "Controlling AI access",
+    "claims": 8
+  },
+  {
+    "key": "developers-google4",
+    "id": "source-15",
+    "file": "raw_outputs/sources/source-15.md",
+    "url": "https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "Controlling AI access",
+    "claims": 3
+  },
+  {
+    "key": "developers-google5",
+    "id": "source-16",
+    "file": "raw_outputs/sources/source-16.md",
+    "url": "https://developers.google.com/search/docs/appearance/ai-features",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "Controlling AI access",
+    "claims": 13
+  },
+  {
+    "key": "developers-google6",
+    "id": "source-17",
+    "file": "raw_outputs/sources/source-17.md",
+    "url": "https://developers.google.com/search/blog/2026/10/ai-training-control",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "Controlling AI access",
+    "claims": 3
+  },
+  {
+    "key": "developers-openai",
+    "id": "source-18",
+    "file": "raw_outputs/sources/source-18.md",
+    "url": "https://developers.openai.com/api/docs/bots",
+    "title": "developers.openai.com",
+    "quality": "primary",
+    "angle": "Controlling AI access",
+    "claims": 6
+  },
+  {
+    "key": "blog-cloudflare",
+    "id": "source-19",
+    "file": "raw_outputs/sources/source-19.md",
+    "url": "https://blog.cloudflare.com/content-independence-day-ai-options/",
+    "title": "blog.cloudflare.com",
+    "quality": "primary",
+    "angle": "Controlling AI access",
+    "claims": 1
+  },
+  {
+    "key": "developers-cloudflare",
+    "id": "source-20",
+    "file": "raw_outputs/sources/source-20.md",
+    "url": "https://developers.cloudflare.com/bots/changelog/",
+    "title": "developers.cloudflare.com",
+    "quality": "primary",
+    "angle": "Controlling AI access",
+    "claims": 1
+  },
+  {
+    "key": "developers-cloudflare1",
+    "id": "source-21",
+    "file": "raw_outputs/sources/source-21.md",
+    "url": "https://developers.cloudflare.com/bots/additional-configurations/block-ai-bots/",
+    "title": "developers.cloudflare.com",
+    "quality": "primary",
+    "angle": "Controlling AI access",
+    "claims": 2
+  },
+  {
+    "key": "developers-cloudflare2",
+    "id": "source-22",
+    "file": "raw_outputs/sources/source-22.md",
+    "url": "https://developers.cloudflare.com/ai-crawl-control/features/pay-per-crawl/what-is-pay-per-crawl/",
+    "title": "developers.cloudflare.com",
+    "quality": "primary",
+    "angle": "Controlling AI access",
+    "claims": 1
+  },
+  {
+    "key": "publications-europa",
+    "id": "source-23",
+    "file": "raw_outputs/sources/source-23.md",
+    "url": "https://publications.europa.eu/resource/cellar/214471fe-786e-11e9-9f05-01aa75ed71a1.0006.03/DOC_1",
+    "title": "publications.europa.eu",
+    "quality": "primary",
+    "angle": "Controlling AI access",
+    "claims": 1
+  },
+  {
+    "key": "eur-lex-europa",
+    "id": "source-24",
+    "file": "raw_outputs/sources/source-24.md",
+    "url": "https://eur-lex.europa.eu/eli/dir/2019/790/oj/eng",
+    "title": "eur-lex.europa.eu",
+    "quality": "primary",
+    "angle": "Controlling AI access",
+    "claims": 1
+  },
+  {
+    "key": "publications-europa1",
+    "id": "source-25",
+    "file": "raw_outputs/sources/source-25.md",
+    "url": "https://publications.europa.eu/resource/cellar/dc8116a1-3fe6-11ef-865a-01aa75ed71a1.0006.03/DOC_1",
+    "title": "publications.europa.eu",
+    "quality": "primary",
+    "angle": "Controlling AI access",
+    "claims": 1
+  },
+  {
+    "key": "eur-lex-europa1",
+    "id": "source-26",
+    "file": "raw_outputs/sources/source-26.md",
+    "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng",
+    "title": "eur-lex.europa.eu",
+    "quality": "primary",
+    "angle": "Controlling AI access",
+    "claims": 1
+  },
+  {
+    "key": "ec-europa",
+    "id": "source-27",
+    "file": "raw_outputs/sources/source-27.md",
+    "url": "https://ec.europa.eu/newsroom/dae/redirection/document/118115",
+    "title": "ec.europa.eu",
+    "quality": "primary",
+    "angle": "Controlling AI access",
+    "claims": 1
+  },
+  {
+    "key": "digital-strategy-ec-europa",
+    "id": "source-28",
+    "file": "raw_outputs/sources/source-28.md",
+    "url": "https://digital-strategy.ec.europa.eu/en/policies/contents-code-gpai",
+    "title": "digital-strategy.ec.europa.eu",
+    "quality": "primary",
+    "angle": "Controlling AI access",
+    "claims": 1
+  },
+  {
+    "key": "w3",
+    "id": "source-29",
+    "file": "raw_outputs/sources/source-29.md",
+    "url": "https://www.w3.org/community/reports/tdmrep/CG-FINAL-tdmrep-20240510/",
+    "title": "w3.org",
+    "quality": "primary",
+    "angle": "Controlling AI access",
+    "claims": 3
+  },
+  {
+    "key": "developers-cloudflare3",
+    "id": "source-30",
+    "file": "raw_outputs/sources/source-30.md",
+    "url": "https://developers.cloudflare.com/bots/additional-configurations/managed-robots-txt/",
+    "title": "developers.cloudflare.com",
+    "quality": "primary",
+    "angle": "Controlling AI access",
+    "claims": 1
+  },
+  {
+    "key": "blog-cloudflare1",
+    "id": "source-31",
+    "file": "raw_outputs/sources/source-31.md",
+    "url": "https://blog.cloudflare.com/content-independence-day-no-ai-crawl-without-compensation/",
+    "title": "blog.cloudflare.com",
+    "quality": "primary",
+    "angle": "Controlling AI access",
+    "claims": 0
+  },
+  {
+    "key": "developers-google7",
+    "id": "source-32",
+    "file": "raw_outputs/sources/source-32.md",
+    "url": "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "Google AI Overviews & AI Mode",
+    "claims": 15
+  },
+  {
+    "key": "support-google1",
+    "id": "source-33",
+    "file": "raw_outputs/sources/source-33.md",
+    "url": "https://support.google.com/webmasters/answer/16984139",
+    "title": "support.google.com",
+    "quality": "primary",
+    "angle": "Google AI Overviews & AI Mode",
+    "claims": 5
+  },
+  {
+    "key": "support-google2",
+    "id": "source-34",
+    "file": "raw_outputs/sources/source-34.md",
+    "url": "https://support.google.com/webmasters/answer/7042828",
+    "title": "support.google.com",
+    "quality": "primary",
+    "angle": "Google AI Overviews & AI Mode",
+    "claims": 5
+  },
+  {
+    "key": "developers-google8",
+    "id": "source-35",
+    "file": "raw_outputs/sources/source-35.md",
+    "url": "https://developers.google.com/search/blog/2026/06/gen-ai-performance-reports",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "Google AI Overviews & AI Mode",
+    "claims": 3
+  },
+  {
+    "key": "blog",
+    "id": "source-36",
+    "file": "raw_outputs/sources/source-36.md",
+    "url": "https://blog.google/products-and-platforms/products/search/new-opportunities-control-and-insights-for-website-owners/",
+    "title": "blog.google",
+    "quality": "primary",
+    "angle": "Google AI Overviews & AI Mode",
+    "claims": 3
+  },
+  {
+    "key": "blog1",
+    "id": "source-37",
+    "file": "raw_outputs/sources/source-37.md",
+    "url": "https://blog.google/products/search/generative-ai-google-search-may-2024/",
+    "title": "blog.google",
+    "quality": "primary",
+    "angle": "Google AI Overviews & AI Mode",
+    "claims": 1
+  },
+  {
+    "key": "blog2",
+    "id": "source-38",
+    "file": "raw_outputs/sources/source-38.md",
+    "url": "https://blog.google/products/search/google-search-ai-mode-update/",
+    "title": "blog.google",
+    "quality": "primary",
+    "angle": "Google AI Overviews & AI Mode",
+    "claims": 1
+  },
+  {
+    "key": "help-openai",
+    "id": "source-39",
+    "file": "raw_outputs/sources/source-39.md",
+    "url": "https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt",
+    "title": "help.openai.com",
+    "quality": "primary",
+    "angle": "How ChatGPT, Claude, Perplexity and Copilot find and cite sources",
+    "claims": 2
+  },
+  {
+    "key": "web-archive",
+    "id": "source-40",
+    "file": "raw_outputs/sources/source-40.md",
+    "url": "https://web.archive.org/web/20261004224023/https://help.openai.com/en/articles/12627856-publishers-and-developers-faq",
+    "title": "web.archive.org",
+    "quality": "primary",
+    "angle": "How ChatGPT, Claude, Perplexity and Copilot find and cite sources",
+    "claims": 2
+  },
+  {
+    "key": "developers-openai1",
+    "id": "source-41",
+    "file": "raw_outputs/sources/source-41.md",
+    "url": "https://developers.openai.com/api/docs/guides/tools-web-search",
+    "title": "developers.openai.com",
+    "quality": "primary",
+    "angle": "How ChatGPT, Claude, Perplexity and Copilot find and cite sources",
+    "claims": 1
+  },
+  {
+    "key": "support-claude1",
+    "id": "source-42",
+    "file": "raw_outputs/sources/source-42.md",
+    "url": "https://support.claude.com/en/articles/10684626-enable-and-use-web-search",
+    "title": "support.claude.com",
+    "quality": "primary",
+    "angle": "How ChatGPT, Claude, Perplexity and Copilot find and cite sources",
+    "claims": 2
+  },
+  {
+    "key": "platform-claude",
+    "id": "source-43",
+    "file": "raw_outputs/sources/source-43.md",
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool",
+    "title": "platform.claude.com",
+    "quality": "primary",
+    "angle": "How ChatGPT, Claude, Perplexity and Copilot find and cite sources",
+    "claims": 1
+  },
+  {
+    "key": "perplexity",
+    "id": "source-44",
+    "file": "raw_outputs/sources/source-44.md",
+    "url": "https://www.perplexity.ai/help-center/en/articles/10352895-how-does-perplexity-work",
+    "title": "perplexity.ai",
+    "quality": "primary",
+    "angle": "How ChatGPT, Claude, Perplexity and Copilot find and cite sources",
+    "claims": 1
+  },
+  {
+    "key": "perplexity1",
+    "id": "source-45",
+    "file": "raw_outputs/sources/source-45.md",
+    "url": "https://www.perplexity.ai/hub/blog/introducing-the-perplexity-publishers-program",
+    "title": "perplexity.ai",
+    "quality": "primary",
+    "angle": "How ChatGPT, Claude, Perplexity and Copilot find and cite sources",
+    "claims": 1
+  },
+  {
+    "key": "perplexity2",
+    "id": "source-46",
+    "file": "raw_outputs/sources/source-46.md",
+    "url": "https://www.perplexity.ai/hub/blog/introducing-comet-plus",
+    "title": "perplexity.ai",
+    "quality": "primary",
+    "angle": "How ChatGPT, Claude, Perplexity and Copilot find and cite sources",
+    "claims": 1
+  },
+  {
+    "key": "learn-microsoft",
+    "id": "source-47",
+    "file": "raw_outputs/sources/source-47.md",
+    "url": "https://learn.microsoft.com/en-us/copilot/plan/privacy-and-protections",
+    "title": "learn.microsoft.com",
+    "quality": "primary",
+    "angle": "How ChatGPT, Claude, Perplexity and Copilot find and cite sources",
+    "claims": 1
+  },
+  {
+    "key": "support-microsoft",
+    "id": "source-48",
+    "file": "raw_outputs/sources/source-48.md",
+    "url": "https://support.microsoft.com/en-us/privacy/microsoft-copilot/transparency-note",
+    "title": "support.microsoft.com",
+    "quality": "primary",
+    "angle": "How ChatGPT, Claude, Perplexity and Copilot find and cite sources",
+    "claims": 1
+  },
+  {
+    "key": "blogs-bing1",
+    "id": "source-49",
+    "file": "raw_outputs/sources/source-49.md",
+    "url": "https://blogs.bing.com/webmaster/2026/2/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview/",
+    "title": "blogs.bing.com",
+    "quality": "primary",
+    "angle": "How ChatGPT, Claude, Perplexity and Copilot find and cite sources",
+    "claims": 3
+  },
+  {
+    "key": "blogs-bing2",
+    "id": "source-50",
+    "file": "raw_outputs/sources/source-50.md",
+    "url": "https://blogs.bing.com/search/2026/6/New-AI-Visibility-Insights-in-Bing-Webmaster-Tools-Intents-Topics-Citation-Share-Compare/",
+    "title": "blogs.bing.com",
+    "quality": "primary",
+    "angle": "How ChatGPT, Claude, Perplexity and Copilot find and cite sources",
+    "claims": 1
+  },
+  {
+    "key": "blogs-bing3",
+    "id": "source-51",
+    "file": "raw_outputs/sources/source-51.md",
+    "url": "https://blogs.bing.com/webmaster/2023/9/Announcing-new-options-for-webmasters-to-control-usage-of-their-content-in-Bing-Chat/",
+    "title": "blogs.bing.com",
+    "quality": "primary",
+    "angle": "How ChatGPT, Claude, Perplexity and Copilot find and cite sources",
+    "claims": 1
+  },
+  {
+    "key": "indexnow",
+    "id": "source-52",
+    "file": "raw_outputs/sources/source-52.md",
+    "url": "https://www.indexnow.org/",
+    "title": "indexnow.org",
+    "quality": "primary",
+    "angle": "How ChatGPT, Claude, Perplexity and Copilot find and cite sources",
+    "claims": 1
+  },
+  {
+    "key": "docs-cloud-google",
+    "id": "source-53",
+    "file": "raw_outputs/sources/source-53.md",
+    "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/grounding-with-google-search",
+    "title": "docs.cloud.google.com",
+    "quality": "primary",
+    "angle": "How ChatGPT, Claude, Perplexity and Copilot find and cite sources",
+    "claims": 1
+  },
+  {
+    "key": "llmstxt",
+    "id": "source-54",
+    "file": "raw_outputs/sources/source-54.md",
+    "url": "https://llmstxt.org/",
+    "title": "llmstxt.org",
+    "quality": "primary",
+    "angle": "llms.txt & emerging standards",
+    "claims": 7
+  },
+  {
+    "key": "llmstxt1",
+    "id": "source-55",
+    "file": "raw_outputs/sources/source-55.md",
+    "url": "https://llmstxt.org/changes.html",
+    "title": "llmstxt.org",
+    "quality": "primary",
+    "angle": "llms.txt & emerging standards",
+    "claims": 2
+  },
+  {
+    "key": "developer-chrome",
+    "id": "source-56",
+    "file": "raw_outputs/sources/source-56.md",
+    "url": "https://developer.chrome.com/docs/lighthouse/agentic-browsing/llms-txt",
+    "title": "developer.chrome.com",
+    "quality": "primary",
+    "angle": "llms.txt & emerging standards",
+    "claims": 1
+  },
+  {
+    "key": "datatracker-ietf",
+    "id": "source-57",
+    "file": "raw_outputs/sources/source-57.md",
+    "url": "https://datatracker.ietf.org/wg/aipref/about/",
+    "title": "datatracker.ietf.org",
+    "quality": "primary",
+    "angle": "llms.txt & emerging standards",
+    "claims": 1
+  },
+  {
+    "key": "datatracker-ietf1",
+    "id": "source-58",
+    "file": "raw_outputs/sources/source-58.md",
+    "url": "https://datatracker.ietf.org/wg/aipref/documents/",
+    "title": "datatracker.ietf.org",
+    "quality": "primary",
+    "angle": "llms.txt & emerging standards",
+    "claims": 1
+  },
+  {
+    "key": "ietf",
+    "id": "source-59",
+    "file": "raw_outputs/sources/source-59.md",
+    "url": "https://www.ietf.org/archive/id/draft-ietf-aipref-vocab-08.html",
+    "title": "ietf.org",
+    "quality": "primary",
+    "angle": "llms.txt & emerging standards",
+    "claims": 1
+  },
+  {
+    "key": "ietf1",
+    "id": "source-60",
+    "file": "raw_outputs/sources/source-60.md",
+    "url": "https://www.ietf.org/archive/id/draft-ietf-aipref-attach-05.html",
+    "title": "ietf.org",
+    "quality": "primary",
+    "angle": "llms.txt & emerging standards",
+    "claims": 1
+  },
+  {
+    "key": "ietf2",
+    "id": "source-61",
+    "file": "raw_outputs/sources/source-61.md",
+    "url": "https://www.ietf.org/archive/id/draft-kelley-aipref-training-preference-signal-01.html",
+    "title": "ietf.org",
+    "quality": "primary",
+    "angle": "llms.txt & emerging standards",
+    "claims": 1
+  },
+  {
+    "key": "openai",
+    "id": "source-62",
+    "file": "raw_outputs/sources/source-62.md",
+    "url": "https://openai.com/index/helping-websites-express-ai-training-preferences/",
+    "title": "openai.com",
+    "quality": "primary",
+    "angle": "llms.txt & emerging standards",
+    "claims": 1
+  },
+  {
+    "key": "rslstandard",
+    "id": "source-63",
+    "file": "raw_outputs/sources/source-63.md",
+    "url": "https://rslstandard.org/press/rsl-1-specification-2025",
+    "title": "rslstandard.org",
+    "quality": "primary",
+    "angle": "llms.txt & emerging standards",
+    "claims": 1
+  },
+  {
+    "key": "rslstandard1",
+    "id": "source-64",
+    "file": "raw_outputs/sources/source-64.md",
+    "url": "https://rslstandard.org/rsl",
+    "title": "rslstandard.org",
+    "quality": "primary",
+    "angle": "llms.txt & emerging standards",
+    "claims": 1
+  },
+  {
+    "key": "blog-cloudflare2",
+    "id": "source-65",
+    "file": "raw_outputs/sources/source-65.md",
+    "url": "https://blog.cloudflare.com/content-signals-policy/",
+    "title": "blog.cloudflare.com",
+    "quality": "primary",
+    "angle": "llms.txt & emerging standards",
+    "claims": 2
+  },
+  {
+    "key": "datatracker-ietf2",
+    "id": "source-66",
+    "file": "raw_outputs/sources/source-66.md",
+    "url": "https://datatracker.ietf.org/doc/draft-romm-aipref-contentsignals/",
+    "title": "datatracker.ietf.org",
+    "quality": "primary",
+    "angle": "llms.txt & emerging standards",
+    "claims": 1
+  },
+  {
+    "key": "ppc",
+    "id": "source-67",
+    "file": "raw_outputs/sources/source-67.md",
+    "url": "https://ppc.land/google-microsoft-openai-and-anthropic-back-one-ai-training-opt-out/",
+    "title": "ppc.land",
+    "quality": "secondary",
+    "angle": "llms.txt & emerging standards",
+    "claims": 0
+  },
+  {
+    "key": "developers-google9",
+    "id": "source-68",
+    "file": "raw_outputs/sources/source-68.md",
+    "url": "https://developers.google.com/search/docs/fundamentals/gen-ai-attribution-factuality",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "What AI systems read: rendering, structured data & content",
+    "claims": 1
+  },
+  {
+    "key": "developers-google10",
+    "id": "source-69",
+    "file": "raw_outputs/sources/source-69.md",
+    "url": "https://developers.google.com/search/docs/appearance/structured-data/sd-policies",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "What AI systems read: rendering, structured data & content",
+    "claims": 1
+  },
+  {
+    "key": "developers-google11",
+    "id": "source-70",
+    "file": "raw_outputs/sources/source-70.md",
+    "url": "https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "What AI systems read: rendering, structured data & content",
+    "claims": 1
+  },
+  {
+    "key": "developers-google12",
+    "id": "source-71",
+    "file": "raw_outputs/sources/source-71.md",
+    "url": "https://developers.google.com/search/docs/crawling-indexing/googlebot",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "What AI systems read: rendering, structured data & content",
+    "claims": 1
+  },
+  {
+    "key": "developers-google13",
+    "id": "source-72",
+    "file": "raw_outputs/sources/source-72.md",
+    "url": "https://developers.google.com/search/blog/2026/03/crawler-blog-post",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "What AI systems read: rendering, structured data & content",
+    "claims": 1
+  },
+  {
+    "key": "developers-google14",
+    "id": "source-73",
+    "file": "raw_outputs/sources/source-73.md",
+    "url": "https://developers.google.com/search/updates",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "What AI systems read: rendering, structured data & content",
+    "claims": 3
+  },
+  {
+    "key": "developers-google15",
+    "id": "source-74",
+    "file": "raw_outputs/sources/source-74.md",
+    "url": "https://developers.google.com/search/blog/2026/05/a-new-resource-for-optimizing",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "What AI systems read: rendering, structured data & content",
+    "claims": 1
+  },
+  {
+    "key": "vercel",
+    "id": "source-75",
+    "file": "raw_outputs/sources/source-75.md",
+    "url": "https://vercel.com/blog/the-rise-of-the-ai-crawler",
+    "title": "vercel.com",
+    "quality": "secondary",
+    "angle": "What AI systems read: rendering, structured data & content",
+    "claims": 3
+  },
+  {
+    "key": "arxiv",
+    "id": "source-76",
+    "file": "raw_outputs/sources/source-76.md",
+    "url": "https://arxiv.org/html/2311.09735v3",
+    "title": "arxiv.org",
+    "quality": "primary",
+    "angle": "What AI systems read: rendering, structured data & content",
+    "claims": 9
+  },
+  {
+    "key": "arxiv1",
+    "id": "source-77",
+    "file": "raw_outputs/sources/source-77.md",
+    "url": "https://arxiv.org/abs/2311.09735",
+    "title": "arxiv.org",
+    "quality": "primary",
+    "angle": "What AI systems read: rendering, structured data & content",
+    "claims": 2
+  },
+  {
+    "key": "about-ads-microsoft",
+    "id": "source-78",
+    "file": "raw_outputs/sources/source-78.md",
+    "url": "https://about.ads.microsoft.com/en/blog/post/october-2025/optimizing-your-content-for-inclusion-in-ai-search-answers",
+    "title": "about.ads.microsoft.com",
+    "quality": "primary",
+    "angle": "What AI systems read: rendering, structured data & content",
+    "claims": 0
+  },
+  {
+    "key": "support-google3",
+    "id": "source-79",
+    "file": "raw_outputs/sources/source-79.md",
+    "url": "https://support.google.com/analytics/answer/9756891",
+    "title": "support.google.com",
+    "quality": "primary",
+    "angle": "Measuring AI referrals & crawler activity",
+    "claims": 4
+  },
+  {
+    "key": "support-google4",
+    "id": "source-80",
+    "file": "raw_outputs/sources/source-80.md",
+    "url": "https://support.google.com/analytics/answer/9164320",
+    "title": "support.google.com",
+    "quality": "primary",
+    "angle": "Measuring AI referrals & crawler activity",
+    "claims": 1
+  },
+  {
+    "key": "help-openai1",
+    "id": "source-81",
+    "file": "raw_outputs/sources/source-81.md",
+    "url": "https://help.openai.com/en/articles/12627856-publishers-and-developers-faq",
+    "title": "help.openai.com",
+    "quality": "primary",
+    "angle": "Measuring AI referrals & crawler activity",
+    "claims": 1
+  },
+  {
+    "key": "developers-google16",
+    "id": "source-82",
+    "file": "raw_outputs/sources/source-82.md",
+    "url": "https://developers.google.com/search/docs/monitor-debug/identify-google-search-traffic",
+    "title": "developers.google.com",
+    "quality": "primary",
+    "angle": "Measuring AI referrals & crawler activity",
+    "claims": 1
+  },
+  {
+    "key": "docs-perplexity1",
+    "id": "source-83",
+    "file": "raw_outputs/sources/source-83.md",
+    "url": "https://docs.perplexity.ai/guides/bots",
+    "title": "docs.perplexity.ai",
+    "quality": "primary",
+    "angle": "Measuring AI referrals & crawler activity",
+    "claims": 1
+  },
+  {
+    "key": "support-claude2",
+    "id": "source-84",
+    "file": "raw_outputs/sources/source-84.md",
+    "url": "https://support.claude.com/en/articles/18234133-how-do-anthropic-hosted-browsers-identify-themselves-when-they-browse-the-web-on-a-user-s-behalf",
+    "title": "support.claude.com",
+    "quality": "primary",
+    "angle": "Measuring AI referrals & crawler activity",
+    "claims": 1
+  },
+  {
+    "key": "blogs-bing4",
+    "id": "source-85",
+    "file": "raw_outputs/sources/source-85.md",
+    "url": "https://blogs.bing.com/webmaster/2012/8/How-to-Verify-that-Bingbot-is-Bingbot/",
+    "title": "blogs.bing.com",
+    "quality": "primary",
+    "angle": "Measuring AI referrals & crawler activity",
+    "claims": 1
+  },
+  {
+    "key": "blog-cloudflare3",
+    "id": "source-86",
+    "file": "raw_outputs/sources/source-86.md",
+    "url": "https://blog.cloudflare.com/ai-search-crawl-refer-ratio-on-radar/",
+    "title": "blog.cloudflare.com",
+    "quality": "secondary",
+    "angle": "Measuring AI referrals & crawler activity",
+    "claims": 1
+  },
+  {
+    "key": "blog-cloudflare4",
+    "id": "source-87",
+    "file": "raw_outputs/sources/source-87.md",
+    "url": "https://blog.cloudflare.com/radar-2025-year-in-review/",
+    "title": "blog.cloudflare.com",
+    "quality": "secondary",
+    "angle": "Measuring AI referrals & crawler activity",
+    "claims": 1
+  },
+  {
+    "key": "commoncrawl2",
+    "id": "source-88",
+    "file": "raw_outputs/sources/source-88.md",
+    "url": "https://commoncrawl.org/about",
+    "title": "commoncrawl.org",
+    "quality": "primary",
+    "angle": "The AI crawler landscape",
+    "claims": 1
+  },
+  {
+    "key": "arxiv2",
+    "id": "source-89",
+    "file": "raw_outputs/sources/source-89.md",
+    "url": "https://arxiv.org/pdf/2311.09735v3",
+    "title": "arxiv.org",
+    "quality": "primary",
+    "angle": "What AI systems read: rendering, structured data & content",
+    "claims": 3
+  }
+]

@@ -1,0 +1,367 @@
+{
+  "question": "What are llms.txt and the emerging AI content-preference standards (IETF aipref, RSL, Cloudflare Content Signals, TDMRep), what do they specify, and which major AI or search vendors have adopted each as of November 2026?",
+  "summary": "llms.txt is a community proposal from September 2024, revised as v2 in August 2026 with link-relation discovery. It is a guide for agents, not an access control. Google Search says no AI text files are needed for its AI features, and no major AI vendor's own documentation found here says its crawlers or assistants read other sites' llms.txt files. The IETF aipref working group's vocabulary draft and its attachment draft (a Content-Usage HTTP header and robots.txt rule) are still Internet-Drafts without consensus as of November 2026. On October 30, 2026 Google, Microsoft and OpenAI announced support for a shared robots.txt AI-training token (__usage_ai-training) built on that work, but none had implemented it as of November 2026: Microsoft starts February 1, 2027, Google plans early 2027 and OpenAI gave no date. RSL 1.0 (December 2025) and Cloudflare's Content Signals are industry specifications backed by publishers and CDNs. TDMRep is a 2024 W3C Community Group report. None of the three has documented support from a major AI crawler operator in the sources reviewed.",
+  "caveats": [
+    "No primary vendor documentation (OpenAI, Anthropic, Google, Microsoft, Perplexity) was found stating that its crawler or assistant reads third-party llms.txt files. Secondary SEO coverage conflicts on this, especially for Perplexity, so no claim was written. Absence is hard to prove, and vendor docs can change.",
+    "The llms.txt proposal names its individual author. This repo's rule forbids personal names, so the claims give the publication date and venue (llmstxt.org) but not the author's name.",
+    "Anthropic's position on the shared __usage_ai-training token comes only from secondary coverage (PPC Land, 31 Oct 2026), which reports an IETF ai-control mailing-list message saying Anthropic has started implementing support. The mail archive could not be retrieved as text, so no claim was written. The draft's own header lists Anthropic as the author's affiliation.",
+    "No primary source documents any major AI crawler honoring RSL license files, Cloudflare Content-Signal lines, or TDMRep. RSL's announced supporters are publishers, CDNs (Cloudflare, Akamai, Fastly) and standards bodies, not AI labs. Secondary coverage from 2025 reported that no AI company had agreed to RSL terms, and nothing more recent was found.",
+    "The aipref charter set August 2026 milestones for sending the vocabulary and attachment drafts to the IESG. As of November 2026 both are still working-group Internet-Drafts (vocab-08, attach-05), so the milestones have slipped.",
+    "contentsignals.org now renders entirely in client-side JavaScript and describes itself as a guide to the IETF aipref proposal. Its text could not be quoted reliably, so the Cloudflare blog and docs were cited instead.",
+    "The EU GPAI Code of Practice's treatment of machine-readable opt-outs (relevant to TDMRep and Content Signals' Article 4 reservation language) was out of scope and not researched."
+  ],
+  "sources": [
+    {
+      "url": "https://llmstxt.org/",
+      "title": "The /llms.txt file, v2",
+      "quality": "primary",
+      "angle": "llms.txt & emerging standards"
+    },
+    {
+      "url": "https://llmstxt.org/changes.html",
+      "title": "Changes – llms-txt (v2, August 2026)",
+      "quality": "primary",
+      "angle": "llms.txt & emerging standards"
+    },
+    {
+      "url": "https://developers.google.com/search/docs/appearance/ai-features",
+      "title": "AI features and your website | Google Search Central",
+      "quality": "primary",
+      "angle": "llms.txt & emerging standards"
+    },
+    {
+      "url": "https://developer.chrome.com/docs/lighthouse/agentic-browsing/llms-txt",
+      "title": "llms.txt | Lighthouse agentic browsing audits | Chrome for Developers",
+      "quality": "primary",
+      "angle": "llms.txt & emerging standards"
+    },
+    {
+      "url": "https://datatracker.ietf.org/wg/aipref/about/",
+      "title": "AI Preferences (aipref) working group – charter",
+      "quality": "primary",
+      "angle": "llms.txt & emerging standards"
+    },
+    {
+      "url": "https://datatracker.ietf.org/wg/aipref/documents/",
+      "title": "AI Preferences (aipref) working group – documents",
+      "quality": "primary",
+      "angle": "llms.txt & emerging standards"
+    },
+    {
+      "url": "https://www.ietf.org/archive/id/draft-ietf-aipref-vocab-08.html",
+      "title": "A Vocabulary For Expressing AI Usage Preferences (draft-ietf-aipref-vocab-08)",
+      "quality": "primary",
+      "angle": "llms.txt & emerging standards"
+    },
+    {
+      "url": "https://www.ietf.org/archive/id/draft-ietf-aipref-attach-05.html",
+      "title": "Associating AI Usage Preferences with Content in HTTP (draft-ietf-aipref-attach-05)",
+      "quality": "primary",
+      "angle": "llms.txt & emerging standards"
+    },
+    {
+      "url": "https://www.ietf.org/archive/id/draft-kelley-aipref-training-preference-signal-01.html",
+      "title": "Machine-Readable Training Preference Signal (individual Internet-Draft, revision 01)",
+      "quality": "primary",
+      "angle": "llms.txt & emerging standards"
+    },
+    {
+      "url": "https://developers.google.com/search/blog/2026/10/ai-training-control",
+      "title": "Supporting a shared AI training control for websites | Google Search Central Blog",
+      "quality": "primary",
+      "angle": "llms.txt & emerging standards"
+    },
+    {
+      "url": "https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers",
+      "title": "Google's common crawlers | Google Crawling Infrastructure",
+      "quality": "primary",
+      "angle": "llms.txt & emerging standards"
+    },
+    {
+      "url": "https://blogs.bing.com/search/2026/10/your-content-your-choice-clearer-preferences-for-training-and-grounding/",
+      "title": "Your content, your choice: clearer preferences for training and grounding | Microsoft Bing Blog",
+      "quality": "primary",
+      "angle": "llms.txt & emerging standards"
+    },
+    {
+      "url": "https://openai.com/index/helping-websites-express-ai-training-preferences/",
+      "title": "Making it easier for websites to express AI training preferences | OpenAI",
+      "quality": "primary",
+      "angle": "llms.txt & emerging standards"
+    },
+    {
+      "url": "https://rslstandard.org/press/rsl-1-specification-2025",
+      "title": "RSL AI Licensing 1.0 Now an Official Industry Standard | RSL",
+      "quality": "primary",
+      "angle": "llms.txt & emerging standards"
+    },
+    {
+      "url": "https://rslstandard.org/rsl",
+      "title": "Really Simple Licensing (RSL) 1.0 Specification",
+      "quality": "primary",
+      "angle": "llms.txt & emerging standards"
+    },
+    {
+      "url": "https://blog.cloudflare.com/content-signals-policy/",
+      "title": "Giving users choice with Cloudflare's new Content Signals Policy | Cloudflare Blog",
+      "quality": "primary",
+      "angle": "llms.txt & emerging standards"
+    },
+    {
+      "url": "https://developers.cloudflare.com/bots/additional-configurations/managed-robots-txt/",
+      "title": "robots.txt setting · Cloudflare bot solutions docs",
+      "quality": "primary",
+      "angle": "llms.txt & emerging standards"
+    },
+    {
+      "url": "https://datatracker.ietf.org/doc/draft-romm-aipref-contentsignals/",
+      "title": "Vocabulary For Expressing Content Signals (individual Internet-Draft, revision 00)",
+      "quality": "primary",
+      "angle": "llms.txt & emerging standards"
+    },
+    {
+      "url": "https://www.w3.org/community/reports/tdmrep/CG-FINAL-tdmrep-20240510/",
+      "title": "TDM Reservation Protocol (TDMRep) Final Community Group Report",
+      "quality": "primary",
+      "angle": "llms.txt & emerging standards"
+    },
+    {
+      "url": "https://ppc.land/google-microsoft-openai-and-anthropic-back-one-ai-training-opt-out/",
+      "title": "Google, Microsoft, OpenAI and Anthropic back one AI training opt-out | PPC Land",
+      "quality": "secondary",
+      "angle": "llms.txt & emerging standards"
+    }
+  ],
+  "claims": [
+    {
+      "id": "c01",
+      "claim": "The llms.txt proposal was originally published in September 2024.",
+      "confidence": "high",
+      "sources": [
+        "https://llmstxt.org/changes.html",
+        "https://llmstxt.org/"
+      ],
+      "evidence": "The original llms.txt proposal was published in September 2024, when the idea that language models would routinely read websites was still speculative."
+    },
+    {
+      "id": "c02",
+      "claim": "RECENT CHANGE: llms.txt v2 (August 2026) adds discovery through standard link relations: rel=\"alternate\" type=\"text/markdown\" points to a page's markdown version and rel=\"describedby\" points to the llms.txt file covering it, sent as HTML <link> elements or an HTTP Link header (as of November 2026).",
+      "confidence": "high",
+      "sources": [
+        "https://llmstxt.org/changes.html",
+        "https://llmstxt.org/"
+      ],
+      "evidence": "v2 answers with standard link relations: rel=\"alternate\" type=\"text/markdown\" points to a page’s markdown version, and rel=\"describedby\" points to the llms.txt file that covers it, provided as HTML <link> elements or an HTTP Link: header."
+    },
+    {
+      "id": "c03",
+      "claim": "In the llms.txt format, an H1 with the name of the project or site is the only required section; the other parts (a blockquote summary, detail sections, and H2-delimited link lists) are optional and come in a fixed order.",
+      "confidence": "high",
+      "sources": [
+        "https://llmstxt.org/"
+      ],
+      "evidence": "A file following the spec contains the following sections as markdown, in the specific order: An optional byte-order mark (BOM) An H1 with the name of the project or site. This is the only required section"
+    },
+    {
+      "id": "c04",
+      "claim": "An llms.txt file can sit at the site root or at any subpath; it covers the URLs under its path, and where more than one file applies agents should use the most specific one (llms.txt v2, as of November 2026).",
+      "confidence": "high",
+      "sources": [
+        "https://llmstxt.org/"
+      ],
+      "evidence": "The llms.txt file spec is for files named llms.txt, at the root path /llms.txt of a website or at any subpath (e.g. /docs/llms.txt). A file covers the URLs under its path, and where more than one file applies, agents should use the most specific one."
+    },
+    {
+      "id": "c05",
+      "claim": "llms.txt is not an access-control file: the proposal says robots.txt tells automated tools what access is acceptable, while llms.txt is read on demand by an agent assisting a user.",
+      "confidence": "high",
+      "sources": [
+        "https://llmstxt.org/"
+      ],
+      "evidence": "robots.txt and llms.txt have different purposes. robots.txt lets automated tools know what access to a site is considered acceptable, such as for search indexing bots. llms.txt information is instead used on demand, when an agent needs information about a topic while assisting a user."
+    },
+    {
+      "id": "c06",
+      "claim": "Google Search's documentation says sites do not need to create new machine-readable files or 'AI text files' to appear in AI Overviews or AI Mode, so an llms.txt file is not required for Google's AI search features (as of November 2026; page last updated 2025-12-10).",
+      "confidence": "medium",
+      "sources": [
+        "https://developers.google.com/search/docs/appearance/ai-features"
+      ],
+      "evidence": "You don't need to create new machine readable files, AI text files, or markup to appear in these features. There's also no special schema.org structured data that you need to add."
+    },
+    {
+      "id": "c07",
+      "claim": "RECENT CHANGE: Chrome Lighthouse has an llms.txt audit among its agentic browsing audits; it flags a server error when fetching llms.txt, but a missing file (404) is marked Not Applicable because providing the file is optional (as of November 2026; page last updated 2026-05-05).",
+      "confidence": "high",
+      "sources": [
+        "https://developer.chrome.com/docs/lighthouse/agentic-browsing/llms-txt"
+      ],
+      "evidence": "If the file is not provided by the server (resulting in a 404), the audit is marked as Not Applicable (N/A), as providing the file is optional at the moment."
+    },
+    {
+      "id": "c08",
+      "claim": "OpenAI, Anthropic and Google (Gemini) publish llms.txt files for their own developer documentation, according to the llms.txt proposal; publishing a file is not the same as their crawlers or assistants reading other sites' files (as of November 2026).",
+      "confidence": "medium",
+      "sources": [
+        "https://llmstxt.org/"
+      ],
+      "evidence": "The AI labs themselves publish llms.txt files for their own developer docs: OpenAI, Anthropic, and Gemini."
+    },
+    {
+      "id": "c09",
+      "claim": "The IETF AI Preferences (aipref) working group's charter covers only how preferences are expressed and attached to content; technical enforcement of preferences and crawler authentication are explicitly out of scope.",
+      "confidence": "high",
+      "sources": [
+        "https://datatracker.ietf.org/wg/aipref/about/"
+      ],
+      "evidence": "The following topics are out of scope for this charter: Technical enforcement of preferences Application layer protocols for authenticating or authorizing clients and/or crawlers"
+    },
+    {
+      "id": "c10",
+      "claim": "As of November 2026 the aipref vocabulary is still a working Internet-Draft (draft-ietf-aipref-vocab-08, 14 September 2026), not an RFC, and the draft itself says its contents do not reflect working-group consensus.",
+      "confidence": "high",
+      "sources": [
+        "https://www.ietf.org/archive/id/draft-ietf-aipref-vocab-08.html",
+        "https://datatracker.ietf.org/wg/aipref/documents/"
+      ],
+      "evidence": "As detailed below, this is a working document. Its contents DO NOT REFLECT CONSENSUS of the Working Group either in whole or part."
+    },
+    {
+      "id": "c11",
+      "claim": "The aipref attachment draft (draft-ietf-aipref-attach-05, August 2026) attaches preferences to content fetched over HTTP in two ways: a rule in robots.txt (the Robots Exclusion Protocol) and an HTTP header field.",
+      "confidence": "high",
+      "sources": [
+        "https://www.ietf.org/archive/id/draft-ietf-aipref-attach-05.html"
+      ],
+      "evidence": "Methods are defined for associating usage preferences with content that is obtained using the HTTP protocol. This document defines attachment methods using the Robots Exclusion Protocol and HTTP header fields."
+    },
+    {
+      "id": "c12",
+      "claim": "Under the individual Internet-Draft that defines the shared AI-training signal ('Machine-Readable Training Preference Signal', revision 01, November 2026), the preference is expressed in a robots.txt group whose User-Agent is the policy token __usage_ai-training; a wildcard 'User-Agent: *' group does not count as expressing it.",
+      "confidence": "high",
+      "sources": [
+        "https://www.ietf.org/archive/id/draft-kelley-aipref-training-preference-signal-01.html"
+      ],
+      "evidence": "However, wildcard groups (i.e., User-Agent: * ) MUST NOT be interpreted as matching the policy token."
+    },
+    {
+      "id": "c13",
+      "claim": "RECENT CHANGE: Google's crawler documentation says Google intends to support the shared training preference signal (user-agent: __usage_ai-training) in early 2027; it is not supported yet (as of November 2026).",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers",
+        "https://developers.google.com/search/blog/2026/10/ai-training-control"
+      ],
+      "evidence": "Note: Google intends to support the shared machine-readable training preference signal (with \"user-agent: __usage_ai-training\") in early 2027."
+    },
+    {
+      "id": "c14",
+      "claim": "RECENT CHANGE: Google plans to treat an opt-out through the shared training policy token, where Google-Extended is not explicitly named, as if the site had disallowed Google-Extended (announced October 30, 2026).",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/search/blog/2026/10/ai-training-control"
+      ],
+      "evidence": "When a website uses this policy token to opt out of training in its robots.txt file (and Google-Extended is not explicitly specified), Google plans to interpret that as if the publisher had disallowed Google-Extended."
+    },
+    {
+      "id": "c15",
+      "claim": "RECENT CHANGE: Microsoft will honor the shared AI Training preference in robots.txt, plus its own page-level AI Training and AI Grounding preferences, starting February 1, 2027 (announced October 30, 2026).",
+      "confidence": "high",
+      "sources": [
+        "https://blogs.bing.com/search/2026/10/your-content-your-choice-clearer-preferences-for-training-and-grounding/"
+      ],
+      "evidence": "Starting February 1, 2027, Microsoft will honor the new preferences as it crawls: AI Training preferences in robots.txt apply to the relevant site or path, while page-level AI Training and AI Grounding preferences apply to individual pages."
+    },
+    {
+      "id": "c16",
+      "claim": "RECENT CHANGE: After March 1, 2027, Microsoft will no longer read NoArchive and NoCache as training or grounding preferences, so sites relying on them must switch to the new preferences (as of November 2026).",
+      "confidence": "high",
+      "sources": [
+        "https://blogs.bing.com/search/2026/10/your-content-your-choice-clearer-preferences-for-training-and-grounding/"
+      ],
+      "evidence": "To maintain your chosen preferences, complete the steps above by March 1, 2027; after that date, NoArchive and NoCache will no longer be read as a preference for training or grounding."
+    },
+    {
+      "id": "c17",
+      "claim": "RECENT CHANGE: OpenAI announced on October 30, 2026 that it will honor the shared robots.txt AI-training signal, but said it aims to implement it 'in the coming months', so it was not yet live when announced.",
+      "confidence": "high",
+      "sources": [
+        "https://openai.com/index/helping-websites-express-ai-training-preferences/"
+      ],
+      "evidence": "We aim to implement the signal in the coming months, and will share another update with details about our implementation when we do so."
+    },
+    {
+      "id": "c18",
+      "claim": "RSL (Really Simple Licensing) 1.0 was published as an official specification by the RSL Technical Steering Committee on December 10, 2025; it is an industry specification, not an IETF or W3C standard.",
+      "confidence": "high",
+      "sources": [
+        "https://rslstandard.org/press/rsl-1-specification-2025",
+        "https://rslstandard.org/rsl"
+      ],
+      "evidence": "SAN FRANCISCO — December 10, 2025 — Today, the RSL Technical Steering Committee, comprised of leading Internet, media, and technology companies, announced the publication of the official standards specification for Really Simple Licensing (RSL) 1.0"
+    },
+    {
+      "id": "c19",
+      "claim": "An RSL license is discovered through a robots.txt 'License:' directive, an HTTP Link header, or an HTML <link> element pointing to the RSL XML document.",
+      "confidence": "high",
+      "sources": [
+        "https://rslstandard.org/rsl"
+      ],
+      "evidence": "Each hosted site references the platform license via robots.txt (License:), HTTP Link headers, or HTML <link> so clients can discover and apply the policy."
+    },
+    {
+      "id": "c20",
+      "claim": "Cloudflare's Content Signals Policy (launched September 24, 2025) adds three robots.txt signals, search, ai-input and ai-train, which a site sets with a line such as 'Content-Signal: search=yes, ai-train=no'.",
+      "confidence": "high",
+      "sources": [
+        "https://blog.cloudflare.com/content-signals-policy/"
+      ],
+      "evidence": "This policy defines three content signals - search, ai-input, and ai-train - and their relevance to crawlers."
+    },
+    {
+      "id": "c21",
+      "claim": "Cloudflare states that content signals express preferences and are not technical countermeasures against scraping, so some companies might ignore them; it recommends pairing them with WAF rules and Bot Management.",
+      "confidence": "high",
+      "sources": [
+        "https://blog.cloudflare.com/content-signals-policy/"
+      ],
+      "evidence": "It’s important to remember that content signals express preferences; they are not technical countermeasures against scraping. Some companies might simply ignore them."
+    },
+    {
+      "id": "c22",
+      "claim": "RECENT CHANGE: Cloudflare is testing an optional fourth Content Signals field, content-use (use=immediate, use=reference or use=full), and adds use=reference to managed robots.txt files (as of November 2026; doc last updated Nov 2, 2026).",
+      "confidence": "high",
+      "sources": [
+        "https://developers.cloudflare.com/bots/additional-configurations/managed-robots-txt/"
+      ],
+      "evidence": "It adds a fourth field alongside the existing search, ai-input, and ai-train signals to describe what a crawler may keep and reuse after accessing your content."
+    },
+    {
+      "id": "c23",
+      "claim": "The individual IETF Internet-Draft that proposed the Content Signals categories ('Vocabulary For Expressing Content Signals', revision 00, October 2025) has expired and never had formal standing in the IETF process (as of November 2026).",
+      "confidence": "high",
+      "sources": [
+        "https://datatracker.ietf.org/doc/draft-romm-aipref-contentsignals/"
+      ],
+      "evidence": "This I-D is not endorsed by the IETF and has no formal standing in the IETF standards process. Document Type Expired Internet-Draft (individual)"
+    },
+    {
+      "id": "c24",
+      "claim": "TDMRep (the TDM Reservation Protocol, final community group report of 10 May 2024) was published by a W3C Community Group and is not a W3C Standard or on the W3C Standards Track.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/community/reports/tdmrep/CG-FINAL-tdmrep-20240510/"
+      ],
+      "evidence": "This specification was published by the Text and Data Mining Reservation Protocol Community Group. It is not a W3C Standard nor is it on the W3C Standards Track."
+    },
+    {
+      "id": "c25",
+      "claim": "TDMRep's site-wide declaration is a JSON file named tdmrep.json that must be hosted in the server's /.well-known directory; HTTP headers, HTML metadata, and EPUB or PDF metadata are alternatives.",
+      "confidence": "high",
+      "sources": [
+        "https://www.w3.org/community/reports/tdmrep/CG-FINAL-tdmrep-20240510/"
+      ],
+      "evidence": "This specification defines a JSON file named tdmrep.json, which MUST be hosted in the /.well-known repository of a Web server."
+    }
+  ]
+}

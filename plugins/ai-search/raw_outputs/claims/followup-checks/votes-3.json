@@ -1,0 +1,12 @@
+{
+  "votes": [
+    { "id": "c01", "refuted": false, "reason": "Quote found verbatim in the 'Role in AI Development' section of the live commoncrawl.org/about page, including the 'typically after filtering and processing by third parties' condition the claim keeps." },
+    { "id": "c02", "refuted": false, "reason": "Both FAQ sentences found verbatim on commoncrawl.org/faq; the listed examples (translation software, predicting trends, disease propagation) indeed do not mention AI model training, and the claim stays limited to what the FAQ says." },
+    { "id": "c03", "refuted": false, "reason": "Meta-WebIndexer section on the live Meta page (Updated: May 21, 2026) contains the quoted text verbatim, supporting both the Meta AI search purpose and the robots.txt cite-and-link sentence." },
+    { "id": "c04", "refuted": false, "reason": "Both UA strings appear verbatim in code elements under the Meta-WebIndexer section after 'will be similar to one of the following', matching the claim." },
+    { "id": "c05", "refuted": false, "reason": "Robots.txt section quoted verbatim; the page's only robots.txt groups are meta-externalagent and meta-externalads, and only Meta-ExternalFetcher and FacebookExternalHit are said to bypass robots.txt, so every part of the claim holds." },
+    { "id": "c06", "refuted": false, "reason": "Table 5 in the arXiv v3 HTML and PDF (v3 is the latest version) shows No Optimization 24.1 and Keyword Stuffing 21.9 on Position-Adjusted Word Count, with the caption as quoted." },
+    { "id": "c07", "refuted": false, "reason": "Table 5 in the arXiv v3 HTML and PDF shows No Optimization 24.7 and Keyword Stuffing 28.1 on Subjective Impression, with the caption as quoted." },
+    { "id": "c08", "refuted": false, "reason": "Table 7 in the v3 PDF (layout text) and HTML shows exactly the cited No Optimization and Keyword Stuffing values under the Word/Position/Overall and the eight Subjective Impression column headers, all as the claim states." }
+  ]
+}

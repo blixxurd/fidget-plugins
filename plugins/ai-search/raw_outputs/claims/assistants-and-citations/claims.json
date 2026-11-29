@@ -1,0 +1,361 @@
+{
+  "question": "For ChatGPT, Claude, Perplexity, Microsoft Copilot and Gemini grounding, which crawler or index supplies web results, what does each maker document about how sites appear and get cited, how can a site opt in or out, and what referral tagging or publisher programs are documented?",
+  "summary": "Each assistant separates a search/index crawler from a user-triggered fetcher: OpenAI uses OAI-SearchBot for ChatGPT search and ChatGPT-User for user actions, Anthropic uses Claude-SearchBot and Claude-User, and Perplexity uses PerplexityBot and Perplexity-User; the search crawlers obey robots.txt and are the documented way to appear, while the user-triggered fetchers may or generally do ignore robots.txt (OpenAI, Perplexity). ChatGPT search also queries third-party search providers, Claude's image results come from Bing, and Microsoft Copilot grounds on the Bing search service, where Bing Webmaster Tools now reports AI citations and Bing recommends IndexNow for freshness. Training opt-outs (GPTBot, ClaudeBot, Google-Extended) are independent of search visibility, and Google-Extended also controls non-Search grounding of Gemini. All makers document visible citations, and the OpenAI and Anthropic APIs require developers to show them. The only documented referral tag found is ChatGPT's utm_source=chatgpt.com, from an OpenAI FAQ that has since been taken down; Perplexity documents revenue-sharing publisher programs.",
+  "caveats": [
+    "OpenAI's Publishers and Developers FAQ (help.openai.com/en/articles/12627856), the only primary source for utm_source=chatgpt.com, now 302-redirects to the 'ChatGPT Atlas retirement' article; the claim is cited from the 2026-10-04 Wayback Machine copy. No live OpenAI page found on 2026-11-27 documents the UTM parameter.",
+    "No primary source documents referral tagging (UTM parameters or referrer behavior) for Claude, Perplexity, Microsoft Copilot or Gemini.",
+    "Anthropic does not document in a readable page which search provider powers Claude's text web results; its subprocessor list (trust.anthropic.com/subprocessors) is JavaScript-rendered and could not be read. Third-party reports say Brave Search is listed, but that was not verified, so no claim is made. Only image search is documented as powered by Bing.",
+    "Microsoft's consumer Copilot transparency note documents web grounding and citations but does not name Bing or a crawler; the explicit Bing link is documented for Copilot Chat (Microsoft 365). No live Bing Webmaster Guidelines text on Copilot could be fetched (the page is JavaScript-rendered).",
+    "Bing's NOCACHE/NOARCHIVE controls were announced in September 2023 for 'Bing Chat'; no newer primary page confirming they apply unchanged to Microsoft Copilot was found.",
+    "Perplexity's publisher program pages are launch announcements (2024, 2025); no current terms page (payout rates, eligibility) was found. perplexity.ai/publishers returned 404.",
+    "Google's consumer Gemini app has no documented publisher-facing citation or crawler page beyond Google-Extended; the Gemini API grounding page (ai.google.dev) redirects to a JavaScript-rendered AI Studio page, so the Google Cloud grounding page was used instead.",
+    "Anthropic's Claude-Agent hosted-browser user agent (support.claude.com/en/articles/18234133), OpenAI's OAI-AdsBot and Anthropic's note that IP blocking may not reliably opt a site out of its bots were read but left out to keep the set within 25 claims; both are agent or ads traffic rather than search and citation."
+  ],
+  "sources": [
+    {
+      "url": "https://developers.openai.com/api/docs/bots",
+      "title": "Overview of OpenAI Crawlers",
+      "quality": "primary",
+      "angle": "How ChatGPT, Claude, Perplexity and Copilot find and cite sources"
+    },
+    {
+      "url": "https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt",
+      "title": "Searching the web with ChatGPT (OpenAI Help Center)",
+      "quality": "primary",
+      "angle": "How ChatGPT, Claude, Perplexity and Copilot find and cite sources"
+    },
+    {
+      "url": "https://web.archive.org/web/20261004224023/https://help.openai.com/en/articles/12627856-publishers-and-developers-faq",
+      "title": "Publishers and Developers - FAQ (OpenAI Help Center, archived 2026-10-04; live URL now redirects)",
+      "quality": "primary",
+      "angle": "How ChatGPT, Claude, Perplexity and Copilot find and cite sources"
+    },
+    {
+      "url": "https://developers.openai.com/api/docs/guides/tools-web-search",
+      "title": "Web search (OpenAI API docs)",
+      "quality": "primary",
+      "angle": "How ChatGPT, Claude, Perplexity and Copilot find and cite sources"
+    },
+    {
+      "url": "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler",
+      "title": "Does Anthropic crawl data from the web, and how can site owners block the crawler? (Claude Help Center)",
+      "quality": "primary",
+      "angle": "How ChatGPT, Claude, Perplexity and Copilot find and cite sources"
+    },
+    {
+      "url": "https://support.claude.com/en/articles/10684626-enable-and-use-web-search",
+      "title": "Enable and use web search (Claude Help Center)",
+      "quality": "primary",
+      "angle": "How ChatGPT, Claude, Perplexity and Copilot find and cite sources"
+    },
+    {
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool",
+      "title": "Web search tool (Claude API docs)",
+      "quality": "primary",
+      "angle": "How ChatGPT, Claude, Perplexity and Copilot find and cite sources"
+    },
+    {
+      "url": "https://docs.perplexity.ai/docs/resources/perplexity-crawlers",
+      "title": "Perplexity Crawlers (Perplexity docs)",
+      "quality": "primary",
+      "angle": "How ChatGPT, Claude, Perplexity and Copilot find and cite sources"
+    },
+    {
+      "url": "https://www.perplexity.ai/help-center/en/articles/10352895-how-does-perplexity-work",
+      "title": "How does Perplexity work? (Perplexity Help Center)",
+      "quality": "primary",
+      "angle": "How ChatGPT, Claude, Perplexity and Copilot find and cite sources"
+    },
+    {
+      "url": "https://www.perplexity.ai/hub/blog/introducing-the-perplexity-publishers-program",
+      "title": "Introducing the Perplexity Publishers' Program",
+      "quality": "primary",
+      "angle": "How ChatGPT, Claude, Perplexity and Copilot find and cite sources"
+    },
+    {
+      "url": "https://www.perplexity.ai/hub/blog/introducing-comet-plus",
+      "title": "Introducing Comet Plus",
+      "quality": "primary",
+      "angle": "How ChatGPT, Claude, Perplexity and Copilot find and cite sources"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/copilot/plan/privacy-and-protections",
+      "title": "Microsoft Copilot Chat Privacy and Protections (Microsoft Learn)",
+      "quality": "primary",
+      "angle": "How ChatGPT, Claude, Perplexity and Copilot find and cite sources"
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/privacy/microsoft-copilot/transparency-note",
+      "title": "Transparency Note for Microsoft Copilot",
+      "quality": "primary",
+      "angle": "How ChatGPT, Claude, Perplexity and Copilot find and cite sources"
+    },
+    {
+      "url": "https://blogs.bing.com/webmaster/2026/2/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview/",
+      "title": "Introducing AI Performance in Bing Webmaster Tools Public Preview (Bing Webmaster Blog)",
+      "quality": "primary",
+      "angle": "How ChatGPT, Claude, Perplexity and Copilot find and cite sources"
+    },
+    {
+      "url": "https://blogs.bing.com/search/2026/6/New-AI-Visibility-Insights-in-Bing-Webmaster-Tools-Intents-Topics-Citation-Share-Compare/",
+      "title": "New AI Visibility Insights in Bing Webmaster Tools: Intents, Topics, Citation Share, Compare (Bing Search Blog)",
+      "quality": "primary",
+      "angle": "How ChatGPT, Claude, Perplexity and Copilot find and cite sources"
+    },
+    {
+      "url": "https://blogs.bing.com/webmaster/2023/9/Announcing-new-options-for-webmasters-to-control-usage-of-their-content-in-Bing-Chat/",
+      "title": "Announcing new options for webmasters to control usage of their content in Bing Chat (Bing Webmaster Blog)",
+      "quality": "primary",
+      "angle": "How ChatGPT, Claude, Perplexity and Copilot find and cite sources"
+    },
+    {
+      "url": "https://www.indexnow.org/",
+      "title": "IndexNow",
+      "quality": "primary",
+      "angle": "How ChatGPT, Claude, Perplexity and Copilot find and cite sources"
+    },
+    {
+      "url": "https://developers.google.com/crawling/docs/google-extended",
+      "title": "How the Google-Extended Product Token Works (Google for Developers)",
+      "quality": "primary",
+      "angle": "How ChatGPT, Claude, Perplexity and Copilot find and cite sources"
+    },
+    {
+      "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/grounding-with-google-search",
+      "title": "Grounding with Google Search (Google Cloud docs)",
+      "quality": "primary",
+      "angle": "How ChatGPT, Claude, Perplexity and Copilot find and cite sources"
+    }
+  ],
+  "claims": [
+    {
+      "id": "c01",
+      "claim": "As of November 2026, OpenAI documents that sites opted out of OAI-SearchBot in robots.txt will not be shown in ChatGPT search answers, though they can still appear as navigational links.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.openai.com/api/docs/bots"
+      ],
+      "evidence": "OAI-SearchBot is used to surface websites in search results in ChatGPT’s search features. Sites that are opted out of OAI-SearchBot will not be shown in ChatGPT search answers, though can still appear as navigational links."
+    },
+    {
+      "id": "c02",
+      "claim": "As of November 2026, OpenAI's OAI-SearchBot (search) and GPTBot (training) robots.txt settings are independent, so a site can allow OAI-SearchBot to appear in ChatGPT search while disallowing GPTBot to keep content out of foundation-model training.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.openai.com/api/docs/bots"
+      ],
+      "evidence": "Each setting is independent of the others – for example, a webmaster can allow OAI-SearchBot in order to appear in search results while disallowing GPTBot to indicate that crawled content should not be used for training OpenAI’s generative AI foundation models."
+    },
+    {
+      "id": "c03",
+      "claim": "As of November 2026, OpenAI says ChatGPT-User visits pages for user actions, is not used for automatic crawling, may not be bound by robots.txt because requests are user-initiated, and does not determine whether content appears in ChatGPT search; OAI-SearchBot is the control for search opt-outs.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.openai.com/api/docs/bots"
+      ],
+      "evidence": "ChatGPT-User is not used for crawling the web in an automatic fashion. Because these actions are initiated by a user, robots.txt rules may not apply. ChatGPT-User is not used to determine whether content may appear in Search. Please use OAI-SearchBot in robots.txt for managing Search opt outs and automatic crawl."
+    },
+    {
+      "id": "c04",
+      "claim": "As of November 2026, OpenAI's help center says that to make a website eligible for ChatGPT search results a site should allow OAI-SearchBot and make sure its host or CDN allows traffic from OpenAI's published searchbot IP addresses, and that placement is not guaranteed.",
+      "confidence": "high",
+      "sources": [
+        "https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt",
+        "https://developers.openai.com/api/docs/bots"
+      ],
+      "evidence": "ChatGPT ranks search results using multiple factors intended to help users find relevant, reliable information. Placement is not guaranteed. To make a website eligible for inclusion, allow OAI-Searchbot to crawl the site and confirm that the website host or content delivery network allows traffic from OpenAI’s published searchbot IP addresses."
+    },
+    {
+      "id": "c05",
+      "claim": "As of November 2026, ChatGPT search sometimes uses third-party search providers, rewriting the user's question into one or more targeted queries that it sends to those providers.",
+      "confidence": "high",
+      "sources": [
+        "https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt"
+      ],
+      "evidence": "To provide relevant responses to your questions, ChatGPT search sometimes partners with other search providers. When it does, ChatGPT search typically rewrites your query into one or more targeted queries that it sends those providers."
+    },
+    {
+      "id": "c06",
+      "claim": "As of October 2026, OpenAI's Publishers and Developers FAQ stated that ChatGPT automatically adds utm_source=chatgpt.com to referral URLs so publishers who allow OAI-SearchBot can track ChatGPT referral traffic in analytics tools; by November 2026 that FAQ URL redirects to the ChatGPT Atlas retirement article, so the statement survives only in the archived copy.",
+      "confidence": "medium",
+      "sources": [
+        "https://web.archive.org/web/20261004224023/https://help.openai.com/en/articles/12627856-publishers-and-developers-faq"
+      ],
+      "evidence": "Publishers who allow OAI-SearchBot to access their content can track referral traffic from ChatGPT using analytics platforms such as Google Analytics. ChatGPT automatically includes the UTM parameter utm_source=chatgpt.com in referral URLs, enabling clear tracking and analysis of inbound traffic from ChatGPT search results."
+    },
+    {
+      "id": "c07",
+      "claim": "As of November 2026, OpenAI's API documentation for the web search tool requires developers whose interface displays web results or information from them to show inline citations as prominent, clickable links.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.openai.com/api/docs/guides/tools-web-search"
+      ],
+      "evidence": "When your interface displays web results or information from them, you must show inline citations as prominent, clickable links."
+    },
+    {
+      "id": "c08",
+      "claim": "As of November 2026, Anthropic documents Claude-SearchBot as the crawler that indexes content to improve Claude's search results, and says disallowing it may reduce a site's visibility and accuracy in user search results.",
+      "confidence": "high",
+      "sources": [
+        "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler"
+      ],
+      "evidence": "Disabling Claude-SearchBot on your site prevents our system from indexing your content for search optimization, which may reduce your site's visibility and accuracy in user search results."
+    },
+    {
+      "id": "c09",
+      "claim": "As of November 2026, Anthropic says blocking Claude-User stops Claude from retrieving a site's content in response to a user's query, which may reduce the site's visibility for user-directed web search.",
+      "confidence": "high",
+      "sources": [
+        "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler"
+      ],
+      "evidence": "Claude-User allows site owners to control which sites can be accessed through these user-initiated requests. Disabling Claude-User on your site prevents our system from retrieving your content in response to a user query, which may reduce your site's visibility for user-directed web search."
+    },
+    {
+      "id": "c10",
+      "claim": "RECENT CHANGE: As of October 30, 2026, Anthropic began recognizing a machine-readable preference signal that lets website owners say whether their content may be used to train AI models.",
+      "confidence": "high",
+      "sources": [
+        "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler"
+      ],
+      "evidence": "As of October 30, 2026, Anthropic has begun recognizing a machine-readable signal that lets website owners express a preference about whether their content may be used to train AI models."
+    },
+    {
+      "id": "c11",
+      "claim": "As of November 2026, Anthropic's help center says that when Claude uses web search in its apps, every response includes citations to the sources it used.",
+      "confidence": "high",
+      "sources": [
+        "https://support.claude.com/en/articles/10684626-enable-and-use-web-search"
+      ],
+      "evidence": "When you ask about topics that benefit from current information, Claude invokes a search tool to inform and ground its generated responses with content from the live web. Every response includes citations, so you can easily verify sources yourself."
+    },
+    {
+      "id": "c12",
+      "claim": "As of November 2026, image results in Claude's web search are powered by Bing, and each image includes a source link to the original page.",
+      "confidence": "high",
+      "sources": [
+        "https://support.claude.com/en/articles/10684626-enable-and-use-web-search"
+      ],
+      "evidence": "Claude selects images from web search results, powered by Bing, and displays them alongside its text response. Each image includes a source link so you can visit the original page for more details."
+    },
+    {
+      "id": "c13",
+      "claim": "As of November 2026, Anthropic requires developers who display Claude API web search outputs directly to end users to include citations to the original source.",
+      "confidence": "high",
+      "sources": [
+        "https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool"
+      ],
+      "evidence": "When displaying API outputs directly to end users, citations must be included to the original source."
+    },
+    {
+      "id": "c14",
+      "claim": "As of November 2026, Perplexity documents PerplexityBot as the crawler that surfaces and links websites in Perplexity search results, says it is not used to crawl content for AI foundation models, and recommends allowing it plus its published IP ranges to appear in results.",
+      "confidence": "high",
+      "sources": [
+        "https://docs.perplexity.ai/docs/resources/perplexity-crawlers"
+      ],
+      "evidence": "PerplexityBot is designed to surface and link websites in search results on Perplexity. It is not used to crawl content for AI foundation models. To ensure your site appears in search results, we recommend allowing PerplexityBot in your site’s robots.txt file and permitting requests from our published IP ranges listed below."
+    },
+    {
+      "id": "c15",
+      "claim": "As of November 2026, Perplexity says its Perplexity-User fetcher, which visits pages when a user asks a question, generally ignores robots.txt because the fetch is user-requested.",
+      "confidence": "high",
+      "sources": [
+        "https://docs.perplexity.ai/docs/resources/perplexity-crawlers"
+      ],
+      "evidence": "Since a user requested the fetch, this fetcher generally ignores robots.txt rules."
+    },
+    {
+      "id": "c16",
+      "claim": "As of November 2026, Perplexity's help center states that each Perplexity answer includes numbered citations linking to the original sources.",
+      "confidence": "high",
+      "sources": [
+        "https://www.perplexity.ai/help-center/en/articles/10352895-how-does-perplexity-work"
+      ],
+      "evidence": "Each answer includes numbered citations linking to the original sources, allowing you to easily verify the information or explore further."
+    },
+    {
+      "id": "c17",
+      "claim": "Perplexity's Publishers Program, announced July 30, 2024, promised partner publishers a share of revenue when Perplexity earns revenue from an interaction in which that publisher's content is referenced.",
+      "confidence": "medium",
+      "sources": [
+        "https://www.perplexity.ai/hub/blog/introducing-the-perplexity-publishers-program"
+      ],
+      "evidence": "When Perplexity earns revenue from an interaction where a publisher’s content is referenced, that publisher will also earn a share."
+    },
+    {
+      "id": "c18",
+      "claim": "Perplexity's Comet Plus subscription, announced August 25, 2025, allocates revenue to participating publishers based on three types of traffic: human visits, search citations and agent actions.",
+      "confidence": "medium",
+      "sources": [
+        "https://www.perplexity.ai/hub/blog/introducing-comet-plus"
+      ],
+      "evidence": "Comet Plus is the first compensation model that allocates revenue to our partners based on three types of internet traffic: human visits, search citations, and agent actions."
+    },
+    {
+      "id": "c19",
+      "claim": "As of November 2026, Microsoft documents that Copilot Chat grounds answers by sending generated web search queries of a few words, derived from the prompt, to the Bing search service, without user or tenant identifiers.",
+      "confidence": "high",
+      "sources": [
+        "https://learn.microsoft.com/en-us/copilot/plan/privacy-and-protections"
+      ],
+      "evidence": "Web grounding sends web search queries consisting of a few words generated from the prompt to Bing to provide relevant information for the response. Queries are sent via a secure connection to Bing and don't include any user or tenant identifiers."
+    },
+    {
+      "id": "c20",
+      "claim": "As of November 2026, Microsoft's transparency note says consumer Microsoft Copilot text responses grounded in web data include hyperlinked citations listed below the text that link to the websites used.",
+      "confidence": "high",
+      "sources": [
+        "https://support.microsoft.com/en-us/privacy/microsoft-copilot/transparency-note"
+      ],
+      "evidence": "When responses are provided in the form of text—and the responses are grounded in data from the web—the output contains hyperlinked citations listed below the text so users can access the website(s) that were used to ground the response and learn more about the topic from there."
+    },
+    {
+      "id": "c21",
+      "claim": "RECENT CHANGE: Since its February 2026 public preview, Bing Webmaster Tools' AI Performance report shows how often a site's content is cited as a source in Microsoft Copilot, AI-generated summaries in Bing and select partner integrations, including which URLs are cited.",
+      "confidence": "high",
+      "sources": [
+        "https://blogs.bing.com/webmaster/2026/2/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview/",
+        "https://blogs.bing.com/search/2026/6/New-AI-Visibility-Insights-in-Bing-Webmaster-Tools-Intents-Topics-Citation-Share-Compare/"
+      ],
+      "evidence": "We are happy to introduce AI Performance in Bing Webmaster Tools, a new set of insights that shows how publisher content appears across Microsoft Copilot, AI-generated summaries in Bing, and select partner integrations. For the first time, you can understand how often your content is cited in generative answers, with clear visibility into which URLs are referenced and how citation activity changes over time."
+    },
+    {
+      "id": "c22",
+      "claim": "As announced by Bing in September 2023 (for what was then Bing Chat), content tagged NOARCHIVE is not included or linked in Bing Chat answers, content tagged NOCACHE may be included showing only URL, title and snippet.",
+      "confidence": "medium",
+      "sources": [
+        "https://blogs.bing.com/webmaster/2023/9/Announcing-new-options-for-webmasters-to-control-usage-of-their-content-in-Bing-Chat/"
+      ],
+      "evidence": "Content with the NOCACHE tag may be included in Bing Chat answers. We will only display URL/Snippet/Title in the answer; Going forward, for content in our Bing Index that is labeled NOCACHE, only URLs, Titles and Snippets may be used in training Microsoft’s generative AI foundation models. Content tagged NOARCHIVE will not be included in Bing Chat answers, not be linked to in the answers."
+    },
+    {
+      "id": "c23",
+      "claim": "As of February 2026, Bing recommends IndexNow, which notifies participating search engines of added, updated or removed content, so that AI systems reference the current version of a page.",
+      "confidence": "medium",
+      "sources": [
+        "https://blogs.bing.com/webmaster/2026/2/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview/",
+        "https://www.indexnow.org/"
+      ],
+      "evidence": "IndexNow helps keep information fresh across search and AI experiences by notifying participating search engines whenever content is added, updated, or removed. By enabling faster discovery of content changes, IndexNow helps ensure that AI systems reference the most current version of a page when generating answers."
+    },
+    {
+      "id": "c24",
+      "claim": "As of November 2026, Google states that disallowing the Google-Extended robots.txt token does not affect a site's inclusion in Google Search and is not used as a Google Search ranking signal.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/crawling/docs/google-extended"
+      ],
+      "evidence": "Google-Extended doesn't impact a site's inclusion in Google Search nor is it used as a ranking signal in Google Search."
+    },
+    {
+      "id": "c25",
+      "claim": "As of November 2026, Google Cloud documents that Gemini's Grounding with Google Search on Gemini Enterprise Agent Platform does not use web pages that have disallowed Google-Extended for grounding.",
+      "confidence": "high",
+      "sources": [
+        "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/grounding-with-google-search",
+        "https://developers.google.com/crawling/docs/google-extended"
+      ],
+      "evidence": "Note for web publishers: Grounding with Google Search on Gemini Enterprise Agent Platform does not use web pages for grounding that have disallowed Google-Extended. Web publishers can manage inclusion in Google-Extended with a robots.txt file."
+    }
+  ]
+}

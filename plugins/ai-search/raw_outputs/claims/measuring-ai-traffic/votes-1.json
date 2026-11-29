@@ -1,0 +1,29 @@
+{
+  "votes": [
+    { "id": "c01", "refuted": false, "reason": "Quote found verbatim in the AI Assistant row of the GA default channel group help page (curl, 2026-11-27); claim matches it." },
+    { "id": "c02", "refuted": false, "reason": "Organic Search definition on the same page says it includes AI Overviews and AI Mode, and the AI Assistant row excludes them, so the claim holds as worded." },
+    { "id": "c03", "refuted": false, "reason": "Both sentences found verbatim in the channel rules table (medium exactly 'ai-assistant'; medium and campaign set when the referrer matches a list of AI Assistants)." },
+    { "id": "c04", "refuted": false, "reason": "What's new page has a May 13, 2026 entry 'New AI Assistant traffic measurement' with the quoted text naming ChatGPT, Gemini and Claude." },
+    { "id": "c05", "refuted": false, "reason": "Quote found verbatim at the top of the default channel group page; that a custom channel group is the way to reclassify unrecognized referrers follows directly from defaults being uneditable." },
+    { "id": "c06", "refuted": false, "reason": "Wayback copy dated 2026-10-04 contains the quote verbatim in the Publisher FAQs, and the live URL now redirects to help.openai.com/en/articles/20001371-chatgpt-atlas-retirement, as the claim says." },
+    { "id": "c07", "refuted": false, "reason": "Quote found verbatim on Google's AI features page under 'Measuring the performance of your site', placing AI Overviews and AI Mode in the Performance report's Web search type." },
+    { "id": "c08", "refuted": false, "reason": "Quote found verbatim in the AI Overviews entry of the Search Console impressions/position/clicks help page." },
+    { "id": "c09", "refuted": false, "reason": "Quote found verbatim in the AI Mode entry of the same Search Console help page." },
+    { "id": "c10", "refuted": false, "reason": "Help page carries the August 31, 2026 rollout note and lists AI Overviews and AI Mode impressions; the blog is dated Wednesday, June 3, 2026 and says it rolled out to a subset of websites first." },
+    { "id": "c11", "refuted": false, "reason": "Help page documents only impression data in the default view (quote verbatim), and the June 3 blog mentions 'adding additional metrics over time'." },
+    { "id": "c12", "refuted": false, "reason": "Under 'Not seeing the report?' the help page gives both quoted sentences verbatim, covering too few impressions and self-exclusion." },
+    { "id": "c13", "refuted": false, "reason": "Quote found verbatim; the page's Referer table lists https://www.google.com/ and says the Referer doesn't include the search query." },
+    { "id": "c14", "refuted": false, "reason": "Manual verification steps found verbatim on Google's verify-requests page, with the three domains as stated." },
+    { "id": "c15", "refuted": false, "reason": "Google-Agent entry on the user-triggered fetchers page contains the quote verbatim, including user-triggered-agents.json." },
+    { "id": "c16", "refuted": false, "reason": "Google-Extended entry on the common crawlers page contains the quote verbatim; not being identifiable in logs follows from having no separate user agent string." },
+    { "id": "c17", "refuted": false, "reason": "OpenAI bots page (now at developers.openai.com/api/docs/bots) lists searchbot.json, gptbot.json, chatgpt-user.json and adsbot.json under openai.com for the four named bots." },
+    { "id": "c18", "refuted": false, "reason": "All three ChatGPT-User sentences found verbatim on OpenAI's bots page." },
+    { "id": "c19", "refuted": false, "reason": "Perplexity crawlers page (redirected to docs/resources/perplexity-crawlers) lists both perplexitybot.json and perplexity-user.json URLs exactly as claimed." },
+    { "id": "c20", "refuted": false, "reason": "Both sentences found verbatim on the Claude help page, and the 'this list' link's href is https://claude.com/crawling/bots.json." },
+    { "id": "c21", "refuted": false, "reason": "Help page says the browser UA adds the Claude-Agent token, IPs are published at https://claude.com/.well-known/sail, and anyone can send the same UA (quote verbatim)." },
+    { "id": "c22", "refuted": false, "reason": "Both steps found verbatim in the 2012 Bing Webmaster blog post; this is still Microsoft's own guidance and no current Microsoft page found says otherwise." },
+    { "id": "c23", "refuted": false, "reason": "Bing blog post dated February 10, 2026 (datePublished 2026-02-10) titled Public Preview contains the quote verbatim, covering Copilot, Bing AI summaries and partner integrations." },
+    { "id": "c24", "refuted": false, "reason": "Cloudflare post defines the ratio as crawler HTML requests over HTML requests referred by a platform hostname and contains the native-app Referer caveat verbatim; claim labels it secondary." },
+    { "id": "c25", "refuted": false, "reason": "Cloudflare 2025 Year in Review says Anthropic had the highest ratio, ~25,000:1 to ~100,000:1 after the erratic January-May period, and Perplexity had the lowest of major AI platforms, generally below 200:1 from September onwards." }
+  ]
+}

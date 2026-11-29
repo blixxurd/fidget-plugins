@@ -1,0 +1,317 @@
+{
+  "question": "What does Google document about how AI Overviews and AI Mode choose and show sources, what makes a site eligible, which controls apply, and how this shows up in Search Console?",
+  "summary": "Google's documentation says a page is eligible to appear as a supporting link in AI Overviews or AI Mode if it is indexed and snippet-eligible, and that no special files, schema markup, chunking or other 'AEO/GEO' optimizations are needed; Google Search ignores llms.txt. The features are grounded in Google's core ranking systems through retrieval-augmented generation and may use query fan-out to retrieve more sources. Snippet controls (nosnippet, max-snippet, data-nosnippet, noindex) limit what AI features can use, and since August 31, 2026 a worldwide Search Console 'Search generative AI' control lets a site opt out of AI Overviews, AI Mode and Discover generative AI features without affecting ranking elsewhere; Google-Extended governs training and non-Search grounding, not these features. AI feature traffic counts in the Performance report's Web search type, and a dedicated Generative AI performance report (impressions only) reached all sites on August 31, 2026.",
+  "caveats": [
+    "Conflict between Google pages: 'AI features and your website' (last updated 2025-12-10) still says there are no additional technical requirements and names robots.txt for Googlebot plus snippet controls as the controls, while the newer optimization guide (2026-07-10) and the Search Console help page add the Search generative AI control as an eligibility condition. The older page appears not to have been updated for the June-August 2026 control.",
+    "The Search generative AI control is the default-include setting, so the 'must be included' condition only bites for sites that opted out; the sources do not say whether opting out also removes the site from Gemini Apps grounding (that is governed by Google-Extended per the Google-Extended page).",
+    "Google does not document how sources are selected or ranked within an AI Overview or AI Mode response beyond grounding on core ranking systems and fan-out; no ranking factors specific to AI features are published.",
+    "The Generative AI performance report shows impressions only; Google's sources do not document clicks or CTR for AI features as a separate metric, only that AI-feature clicks are counted in the overall Web Performance report.",
+    "International rollout dates for AI Overviews and AI Mode beyond the U.S. launches (country and language expansions) were not verified from primary sources in this pass.",
+    "Usage figures (e.g., monthly active users) and the 'clicks are higher quality' statement are Google's own unaudited claims and were not used as claims."
+  ],
+  "sources": [
+    {
+      "url": "https://developers.google.com/search/docs/appearance/ai-features",
+      "title": "AI features and your website (Google Search Central, last updated 2025-12-10)",
+      "quality": "primary",
+      "angle": "Google AI Overviews & AI Mode"
+    },
+    {
+      "url": "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide",
+      "title": "Optimizing your website for generative AI features on Google Search (Google Search Central, last updated 2026-07-10)",
+      "quality": "primary",
+      "angle": "Google AI Overviews & AI Mode"
+    },
+    {
+      "url": "https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag",
+      "title": "Robots meta tag, data-nosnippet, and X-Robots-Tag specifications (Google Search Central, last updated 2026-03-24)",
+      "quality": "primary",
+      "angle": "Google AI Overviews & AI Mode"
+    },
+    {
+      "url": "https://support.google.com/webmasters/answer/16908024",
+      "title": "Search generative AI control (Search Console Help)",
+      "quality": "primary",
+      "angle": "Google AI Overviews & AI Mode"
+    },
+    {
+      "url": "https://support.google.com/webmasters/answer/16984139",
+      "title": "Generative AI performance report (Search) (Search Console Help)",
+      "quality": "primary",
+      "angle": "Google AI Overviews & AI Mode"
+    },
+    {
+      "url": "https://support.google.com/webmasters/answer/7042828",
+      "title": "What are impressions, position, and clicks? (Search Console Help, Performance report data)",
+      "quality": "primary",
+      "angle": "Google AI Overviews & AI Mode"
+    },
+    {
+      "url": "https://developers.google.com/crawling/docs/google-extended",
+      "title": "Overview of the Google-Extended token (Google crawling infrastructure docs)",
+      "quality": "primary",
+      "angle": "Google AI Overviews & AI Mode"
+    },
+    {
+      "url": "https://developers.google.com/search/blog/2026/06/gen-ai-performance-reports",
+      "title": "Introducing Search Generative AI performance reports in Search Console (Search Central blog, 2026-06-03)",
+      "quality": "primary",
+      "angle": "Google AI Overviews & AI Mode"
+    },
+    {
+      "url": "https://blog.google/products-and-platforms/products/search/new-opportunities-control-and-insights-for-website-owners/",
+      "title": "New opportunities, control and insights for website owners (blog.google, 2026-06-03, updated 2026-08-31)",
+      "quality": "primary",
+      "angle": "Google AI Overviews & AI Mode"
+    },
+    {
+      "url": "https://blog.google/products/search/generative-ai-google-search-may-2024/",
+      "title": "Generative AI in Search: Let Google do the searching for you (blog.google, 2024-05-14)",
+      "quality": "primary",
+      "angle": "Google AI Overviews & AI Mode"
+    },
+    {
+      "url": "https://blog.google/products/search/google-search-ai-mode-update/",
+      "title": "AI in Search: Going beyond information to intelligence (blog.google, 2025-05-20)",
+      "quality": "primary",
+      "angle": "Google AI Overviews & AI Mode"
+    }
+  ],
+  "claims": [
+    {
+      "id": "c01",
+      "claim": "Google's 'AI features and your website' page states that to be eligible as a supporting link in AI Overviews or AI Mode, a page must be indexed and eligible to be shown in Google Search with a snippet, and that there are no additional technical requirements (page last updated December 2025).",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/search/docs/appearance/ai-features"
+      ],
+      "evidence": "To be eligible to be shown as a supporting link in AI Overviews or AI Mode, a page must be indexed and eligible to be shown in Google Search with a snippet, fulfilling the Search technical requirements. There are no additional technical requirements."
+    },
+    {
+      "id": "c02",
+      "claim": "RECENT CHANGE: As of November 2026, Google's newer optimization guide adds a second eligibility condition: besides meeting the Search technical requirements, a site must be included in Search generative AI features in Search Console to be eligible for display in those features.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide",
+        "https://developers.google.com/search/docs/appearance/ai-features"
+      ],
+      "evidence": "In addition to the technical requirements for Search, a site must be included in Search generative AI features in Search Console to be eligible for display in generative AI features on Google Search."
+    },
+    {
+      "id": "c03",
+      "claim": "Google says there are no additional requirements and no special optimizations necessary to appear in AI Overviews or AI Mode; standard SEO best practices remain relevant.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/search/docs/appearance/ai-features"
+      ],
+      "evidence": "The best practices for SEO remain relevant for AI features in Google Search (such as AI Overviews and AI Mode). There are no additional requirements to appear in AI Overviews or AI Mode, nor other special optimizations necessary."
+    },
+    {
+      "id": "c04",
+      "claim": "Dated rollout: On May 20, 2025 Google began rolling out AI Mode to everyone in the U.S. with no Search Labs sign-up required, after testing it in Labs earlier that year.",
+      "confidence": "high",
+      "sources": [
+        "https://blog.google/products/search/google-search-ai-mode-update/"
+      ],
+      "evidence": "So earlier this year we began testing AI Mode in Search in Labs, and starting today we’re rolling out AI Mode in the U.S. — no Labs sign-up required."
+    },
+    {
+      "id": "c05",
+      "claim": "Google Search does not use llms.txt or other AI text files, markup or Markdown for Search or its generative AI features; creating them neither harms nor helps visibility or rankings in Google Search (as of November 2026).",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide"
+      ],
+      "evidence": "You don't need to create new machine readable files, AI text files, markup, or Markdown to appear in Google Search (including its generative AI capabilities), as Google Search itself doesn't use them."
+    },
+    {
+      "id": "c06",
+      "claim": "Google says publishing llms.txt for other services is fine, but Google Search ignores the file, so it will neither harm nor help Google Search visibility.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide"
+      ],
+      "evidence": "It's completely fine if you decide to create and maintain LLMS.txt files (or other similar files) for other services or systems that use these files. Doing so will neither harm nor help your site's visibility or rankings in Google Search, as Google Search ignores them."
+    },
+    {
+      "id": "c07",
+      "claim": "Structured data is not required for Google's generative AI search features and there is no special schema.org markup to add, though Google recommends continuing to use it for rich-result eligibility.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide",
+        "https://developers.google.com/search/docs/appearance/ai-features"
+      ],
+      "evidence": "Structured data isn't required for generative AI search, and there's no special schema.org markup you need to add. However, it's a good idea to continue using it as part of your overall SEO strategy, as it helps with being eligible for rich results on Google Search."
+    },
+    {
+      "id": "c08",
+      "claim": "Google says there is no requirement to 'chunk' content into small pieces for its AI features and that there is no ideal page length.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide"
+      ],
+      "evidence": "There's no requirement to break your content into tiny pieces for AI to better understand it. Google systems are able to understand the nuance of multiple topics on a page and show the relevant piece to users."
+    },
+    {
+      "id": "c09",
+      "claim": "Google describes its generative AI search features as rooted in its core Search ranking and quality systems, using retrieval-augmented generation (grounding) that retrieves pages from the Search index via core ranking systems.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide"
+      ],
+      "evidence": "Retrieval-augmented generation (RAG): A technique (also known as grounding) used to improve the quality, accuracy, and freshness of AI responses by relying on our core Search ranking systems to retrieve relevant, up-to-date web pages from our Search index."
+    },
+    {
+      "id": "c10",
+      "claim": "Both AI Overviews and AI Mode may use a 'query fan-out' technique, issuing multiple related searches across subtopics and data sources, which lets Google show a wider and more diverse set of links than a classic web search.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/search/docs/appearance/ai-features",
+        "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide",
+        "https://support.google.com/webmasters/answer/7042828"
+      ],
+      "evidence": "Both AI Overviews and AI Mode may use a \"query fan-out\" technique — issuing multiple related searches across subtopics and data sources — to develop a response. While responses are being generated, our advanced models identify more supporting web pages, allowing us to display a wider and more diverse set of helpful links associated with the response than with a classic web search, enabling new opportunities for exploration."
+    },
+    {
+      "id": "c11",
+      "claim": "Creating separate pages for every query variation or fan-out query primarily to manipulate rankings or generative AI responses violates Google's scaled content abuse spam policy.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide"
+      ],
+      "evidence": "While it might be tempting to create separate content for every possible variation of how people might search (for example, by focusing on other queries that people have asked, or fan-out queries), doing so primarily to manipulate rankings or generative AI responses in Google Search violates Google's scaled content abuse spam policy."
+    },
+    {
+      "id": "c12",
+      "claim": "AI Overviews are shown only when Google's systems determine they are additive to classic Search, so they often don't trigger; AI Mode and AI Overviews may use different models and show different links.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/search/docs/appearance/ai-features"
+      ],
+      "evidence": "AI Mode and AI Overviews may use different models and techniques, so the set of responses and links they show will vary. AI Overviews are only shown when our systems determine that it is additive to classic Search, and as such, often don't trigger."
+    },
+    {
+      "id": "c13",
+      "claim": "The nosnippet robots rule applies to AI Overviews and AI Mode and also prevents the page's content from being used as a direct input for them (as of November 2026).",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag",
+        "https://developers.google.com/search/docs/appearance/ai-features"
+      ],
+      "evidence": "This applies to all forms of search results (at Google: web search, Google Images, Discover, AI Overviews, AI Mode) and will also prevent the content from being used as a direct input for AI Overviews and AI Mode."
+    },
+    {
+      "id": "c14",
+      "claim": "The max-snippet robots rule also limits how much of a page's content may be used as a direct input for AI Overviews and AI Mode (as of November 2026).",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag"
+      ],
+      "evidence": "This applies to all forms of search results (such as Google web search, Google Images, Discover, Assistant, AI Overviews, AI Mode) and will also limit how much of the content may be used as a direct input for AI Overviews and AI Mode."
+    },
+    {
+      "id": "c15",
+      "claim": "RECENT CHANGE: As of August 31, 2026, Google has rolled out the Search generative AI control in Search Console to all websites worldwide; it governs inclusion in AI Overviews, AI Mode and generative AI features in Google Discover.",
+      "confidence": "high",
+      "sources": [
+        "https://support.google.com/webmasters/answer/16908024",
+        "https://blog.google/products-and-platforms/products/search/new-opportunities-control-and-insights-for-website-owners/"
+      ],
+      "evidence": "Note: As of August 31, 2026, we’ve rolled out this control to all websites worldwide. Use the Search generative AI control to manage your site's inclusion in the following generative AI features on Google Search. We expect to update this list over time as we develop Google Search. AI Overviews AI Mode Generative AI features in Google Discover"
+    },
+    {
+      "id": "c16",
+      "claim": "RECENT CHANGE: The Search generative AI control was announced on June 3, 2026, when Google said it was beginning to test it.",
+      "confidence": "high",
+      "sources": [
+        "https://blog.google/products-and-platforms/products/search/new-opportunities-control-and-insights-for-website-owners/",
+        "https://support.google.com/webmasters/answer/16908024"
+      ],
+      "evidence": "Today, we're beginning to test a new control that lets website owners manage how their links and content appear in generative AI Search features."
+    },
+    {
+      "id": "c17",
+      "claim": "Under the Search generative AI control, excluding a site means links to it and its content won't appear in these features (other sites' similar content still can) and content crawled from it isn't eligible as input to generate AI responses or previews in them (as of November 2026).",
+      "confidence": "high",
+      "sources": [
+        "https://support.google.com/webmasters/answer/16908024"
+      ],
+      "evidence": "If you exclude your site, links to your site and your site's content won't appear in Search generative AI features. Content from other sites will still be available in those features, and it may appear similar to yours. Content crawled from your site won't be eligible to be used as an input to generate an AI response or preview in Search generative AI features."
+    },
+    {
+      "id": "c18",
+      "claim": "Google states the Search generative AI control is not used as a ranking or inclusion signal for other parts of Search (as of November 2026).",
+      "confidence": "high",
+      "sources": [
+        "https://support.google.com/webmasters/answer/16908024",
+        "https://blog.google/products-and-platforms/products/search/new-opportunities-control-and-insights-for-website-owners/"
+      ],
+      "evidence": "This control only affects whether your content can appear in certain Search generative AI features; this control isn't used as a ranking or inclusion signal affecting other parts of Search."
+    },
+    {
+      "id": "c19",
+      "claim": "After changing the Search generative AI control, content is excluded within 1-2 days after the control goes live, though caching and propagation can make some content take longer.",
+      "confidence": "high",
+      "sources": [
+        "https://support.google.com/webmasters/answer/16908024"
+      ],
+      "evidence": "Once you change your control in Search Console, it generally takes a few days for your site's content to be excluded from the applicable Search generative AI features. Content will be excluded within 1-2 days after the control goes live, but some content may take longer to be excluded due to caching and propagation across Google systems."
+    },
+    {
+      "id": "c20",
+      "claim": "Blocking Google-Extended does not affect inclusion in Google Search or ranking, and it is not the control for grounding in AI Overviews or AI Mode; Google directs site owners to the Search Console control for that (as of November 2026).",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/crawling/docs/google-extended"
+      ],
+      "evidence": "Google-Extended doesn't impact a site's inclusion in Google Search nor is it used as a ranking signal in Google Search. To manage whether your content is used for grounding in generative AI features on Google Search (such as AI Overviews and AI Mode), use the Search generative AI control in Google Search Console."
+    },
+    {
+      "id": "c21",
+      "claim": "Traffic from AI Overviews and AI Mode is included in Search Console's overall Performance report under the 'Web' search type rather than reported as a separate search type.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/search/docs/appearance/ai-features",
+        "https://support.google.com/webmasters/answer/16984139"
+      ],
+      "evidence": "Just like the rest of the search results page, sites appearing in AI features (such as AI Overviews and AI Mode) are included in the overall search traffic in Search Console. In particular, they're reported on in the Performance report, within the \"Web\" search type."
+    },
+    {
+      "id": "c22",
+      "claim": "In Search Console, an AI Overview occupies a single position in search results and every link in it is assigned that same position; clicking an external link in it counts as a click.",
+      "confidence": "high",
+      "sources": [
+        "https://support.google.com/webmasters/answer/7042828"
+      ],
+      "evidence": "Click: Clicking a link to an external page in the AI Overview counts as a click. Impression: Standard impression rules apply. Position: An AI Overview occupies a single position in search results, and all links in the AI Overview are assigned that same position."
+    },
+    {
+      "id": "c23",
+      "claim": "In Search Console, a follow-up question in AI Mode is treated as a new query, with its impressions, position and clicks attributed to that new query; Search Labs experiments are excluded from the data.",
+      "confidence": "high",
+      "sources": [
+        "https://support.google.com/webmasters/answer/7042828"
+      ],
+      "evidence": "If a user asks a follow-up question within AI Mode, they are essentially performing a new query. All impression, position, and click data in the new response are counted as coming from this new user query. Note: Search Console doesn't include data from experiments in Search Labs, as these experiments are still in active development."
+    },
+    {
+      "id": "c24",
+      "claim": "RECENT CHANGE: As of November 2026, Search Console's Generative AI performance report reports impressions for AI Overviews and AI Mode.",
+      "confidence": "high",
+      "sources": [
+        "https://support.google.com/webmasters/answer/16984139",
+        "https://developers.google.com/search/blog/2026/06/gen-ai-performance-reports"
+      ],
+      "evidence": "The generative AI performance report includes impressions for the following generative AI capabilities on Google Search: AI Overviews AI Mode We expect to update this list over time as we develop Google Search."
+    },
+    {
+      "id": "c25",
+      "claim": "Dated rollout: Google began rolling out AI Overviews to everyone in the U.S. on May 14, 2024, with more countries to follow.",
+      "confidence": "high",
+      "sources": [
+        "https://blog.google/products/search/generative-ai-google-search-may-2024/"
+      ],
+      "evidence": "So today, AI Overviews will begin rolling out to everyone in the U.S., with more countries coming soon."
+    }
+  ]
+}

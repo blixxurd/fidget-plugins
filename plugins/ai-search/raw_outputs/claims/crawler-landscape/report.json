@@ -1,0 +1,366 @@
+{
+  "question": "Which AI companies crawl the web, under which user agents and for what purpose (training, search indexing, or user-triggered fetching), whether each says it honors robots.txt, and how each lets a site verify its traffic?",
+  "summary": "As of November 2026 the major AI vendors split their web access into separate, independently controllable agents: a training crawler (GPTBot, ClaudeBot, Meta-ExternalAgent, Amazonbot, CCBot as a dataset feeding many models), a search or index crawler (OAI-SearchBot, Claude-SearchBot, PerplexityBot, Meta-WebIndexer, Amzn-SearchBot), and a user-triggered fetcher (ChatGPT-User, Claude-User, Perplexity-User, Meta-ExternalFetcher, Amzn-User, Google's user-triggered fetchers). Google and Apple instead crawl with one search crawler (Googlebot, Applebot) and expose training and non-Search use as a robots.txt control token (Google-Extended, Applebot-Extended) that does not crawl and does not affect search inclusion; Google's AI Overviews and AI Mode are governed by Googlebot plus a Search Console control, and Microsoft's Copilot draws on Bing's crawl with new page-level AI Training and AI Grounding preferences starting February 1, 2027. Vendors say their automatic crawlers honor robots.txt, but OpenAI, Google, Perplexity, Meta and Amazon say their user-triggered fetchers may not follow it, while Anthropic says Claude-User does. Every vendor covered except Meta documents a verification method: published IP-range JSON files (OpenAI, Anthropic, Google, Apple, Perplexity, Common Crawl, Amazon) and/or forward-confirmed reverse DNS (Google, Apple, Common Crawl, Bing).",
+  "caveats": [
+    "ByteDance (Bytespider): no official ByteDance crawler documentation could be fetched; bytespider.bytedance.com did not resolve and the Toutiao webmaster site is a script-rendered app. Every page describing Bytespider's purpose, user agent and robots.txt behavior was third-party and they disagree on whether it honors robots.txt, so no claim was written.",
+    "Microsoft Bingbot verification: the only Microsoft source fetched for reverse DNS (search.msn.com, forward-confirmed) is a 2012 Bing webmaster blog post that also says Bing does not publish IP ranges, which is outdated: a bingbot.json IP list is served at bing.com/toolbox/bingbot.json. The current Bing Webmaster Tools help pages render only via script and could not be read, so no Bingbot verification claim was written.",
+    "Microsoft does not document a separate AI crawler user agent for Copilot in the sources read; the October 30, 2026 Bing post ties Copilot grounding to content collected by Microsoft's crawlers and to Bingbot meta tags, so Copilot is governed through Bingbot rules plus the new AI Training/AI Grounding preferences.",
+    "Meta's crawler page names no IP list or reverse-DNS method in the text served; it refers to allow-listing 'the user agent strings or the IP addresses (more secure)' without giving the addresses, so Meta crawler verification is a gap.",
+    "Perplexity documents that Perplexity-User 'generally ignores' robots.txt; it says nothing explicit about PerplexityBot honoring robots.txt beyond recommending that sites allow it there.",
+    "Verified but left out to stay within 25 claims: Google's user-triggered Google-Agent (added March 2026, IPs in user-triggered-agents.json, experimenting with Web Bot Auth), Anthropic's hosted-browser Claude-Agent (IPs at claude.com/.well-known/sail), Meta-WebIndexer (Meta AI search citations), OpenAI's per-bot IP JSON files (searchbot.json, gptbot.json, chatgpt-user.json), Applebot following Googlebot rules when not named, and Google's stated intention (noted October 30, 2026) to support the shared __usage_ai-training robots.txt signal in early 2027.",
+    "Evidence strings are whitespace-normalized from the fetched pages; Google's pages wrap lines in the HTML source. Google's former URL developers.google.com/search/docs/crawling-indexing/google-common-crawlers now redirects to developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers, and Meta's former developers.facebook.com/docs/... path redirects to /documentation/...; claims cite the current URLs."
+  ],
+  "findings": [
+    {
+      "claim": "As of November 2026, OpenAI's GPTBot is its training crawler: disallowing GPTBot in robots.txt signals that a site's content should not be used to train OpenAI's generative AI foundation models.",
+      "confidence": "high",
+      "sources": [
+        "https://platform.openai.com/docs/bots"
+      ],
+      "evidence": "GPTBot is used to make our generative AI foundation models more useful and safe. It is used to crawl content that may be used in training our generative AI foundation models. Disallowing GPTBot indicates a site’s content should not be used in training generative AI foundation models.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "As of November 2026, OpenAI's OAI-SearchBot is the crawler that surfaces sites in ChatGPT search; a site that blocks it will not be shown in ChatGPT search answers, though it can still appear as a navigational link.",
+      "confidence": "high",
+      "sources": [
+        "https://platform.openai.com/docs/bots"
+      ],
+      "evidence": "OAI-SearchBot is for search. OAI-SearchBot is used to surface websites in search results in ChatGPT’s search features. Sites that are opted out of OAI-SearchBot will not be shown in ChatGPT search answers, though can still appear as navigational links.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "As of November 2026, OpenAI says ChatGPT-User fetches pages on user request rather than crawling automatically, that robots.txt rules may not apply to it, and that it is not the agent that controls ChatGPT search opt-outs (OAI-SearchBot is).",
+      "confidence": "high",
+      "sources": [
+        "https://platform.openai.com/docs/bots"
+      ],
+      "evidence": "ChatGPT-User is not used for crawling the web in an automatic fashion. Because these actions are initiated by a user, robots.txt rules may not apply. ChatGPT-User is not used to determine whether content may appear in Search. Please use OAI-SearchBot in robots.txt for managing Search opt outs and automatic crawl.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "As of November 2026, Anthropic's ClaudeBot is its training crawler; restricting ClaudeBot signals that the site's future materials should be excluded from Anthropic's AI model training datasets.",
+      "confidence": "high",
+      "sources": [
+        "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler"
+      ],
+      "evidence": "ClaudeBot helps enhance the utility and safety of our generative AI models by collecting web content that could potentially contribute to their training. When a site restricts ClaudeBot access, it signals that the site's future materials should be excluded from our AI model training datasets.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "As of November 2026, Anthropic's Claude-SearchBot indexes content to improve Claude's search results, and disabling it prevents Anthropic from indexing a site for search, which may reduce the site's visibility in Claude's search results.",
+      "confidence": "high",
+      "sources": [
+        "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler"
+      ],
+      "evidence": "Claude-SearchBot navigates the web to improve search result quality for users. It analyzes online content specifically to enhance the relevance and accuracy of search responses. Disabling Claude-SearchBot on your site prevents our system from indexing your content for search optimization, which may reduce your site's visibility and accuracy in user search results.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "As of November 2026, Anthropic's Claude-User is the agent used when a Claude user's question leads Claude to fetch a page, and Anthropic says disabling Claude-User prevents those user-initiated retrievals of a site's content.",
+      "confidence": "high",
+      "sources": [
+        "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler"
+      ],
+      "evidence": "Claude-User supports Claude AI users. When individuals ask questions to Claude, it may access websites using a Claude-User agent. Claude-User allows site owners to control which sites can be accessed through these user-initiated requests. Disabling Claude-User on your site prevents our system from retrieving your content in response to a user query, which may reduce your site's visibility for user-directed web search.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "As of November 2026, Anthropic states its bots honor robots.txt directives and support the non-standard Crawl-delay extension.",
+      "confidence": "high",
+      "sources": [
+        "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler"
+      ],
+      "evidence": "Anthropic’s Bots respect “do not crawl” signals by honoring industry standard directives in robots.txt. Anthropic’s Bots respect anti-circumvention technologies (e.g., we will not attempt to bypass CAPTCHAs for the sites we crawl.) To limit crawling activity, we support the non-standard Crawl-delay extension to robots.txt.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "As of November 2026, Anthropic says opting out of its bots requires robots.txt (per subdomain), warns that blocking its IP addresses may not reliably work as an opt-out because it stops Anthropic reading robots.txt, and publishes a source-IP list (claude.com/crawling/bots.json) for verifying its crawlers.",
+      "confidence": "high",
+      "sources": [
+        "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler"
+      ],
+      "evidence": "To block a Bot from your entire website, add this to the robots.txt file in your top-level directory. Please do this for every subdomain that you wish to opt out from. … Opting out of being crawled by Anthropic Bots requires modifying the robots.txt file in the manner above. Alternate methods like blocking IP address(es) from which Anthropic Bots operates may not work correctly or persistently guarantee an opt-out, as doing so impedes our ability to read your robots.txt file. If a crawler has a source IP address on this list , it indicates that the crawler is coming from Anthropic.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "RECENT CHANGE: As of October 30, 2026, Anthropic has begun recognizing the IETF aipref-based machine-readable 'no AI training' preference signal, rolling it out over time; a robots.txt rule that names ClaudeBot takes priority over the general signal.",
+      "confidence": "high",
+      "sources": [
+        "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler"
+      ],
+      "evidence": "As of October 30, 2026, Anthropic has begun recognizing a machine-readable signal that lets website owners express a preference about whether their content may be used to train AI models. … If your robots.txt file names ClaudeBot , we follow that rule, even if your general setting says something different. If your robots.txt file doesn’t mention ClaudeBot , we follow the general setting described above.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "As of November 2026, Google-Extended does not affect a site's inclusion or ranking in Google Search; grounding in Search's generative AI features (AI Overviews, AI Mode) is managed separately through the Search generative AI control in Google Search Console.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/crawling/docs/google-extended"
+      ],
+      "evidence": "Google-Extended doesn't impact a site's inclusion in Google Search nor is it used as a ranking signal in Google Search. To manage whether your content is used for grounding in generative AI features on Google Search (such as AI Overviews and AI Mode), use the Search generative AI control in Google Search Console.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "As of November 2026, Google-Extended is a robots.txt product token, not a separate crawler: Googlebot, GoogleOther and other crawlers record a page's Google-Extended status, and Google applies it to restrict downstream training and non-Search grounding.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/crawling/docs/google-extended",
+        "https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers"
+      ],
+      "evidence": "In order to maximize efficiency and help websites save bandwidth, Google doesn't run a separate \"Google-Extended web crawler\". Instead, when Googlebot, GoogleOther , or other training- and grounding-related crawlers crawl a web page , they record the page's Google-Extended status. Google's systems then apply the status to restrict downstream training and non-Search grounding for pages and sites that have disallowed Google-Extended.",
+      "vote": "1 of 3 refuted",
+      "verification": "3-vote adversarial check: 1 of 3 refuted (survived)"
+    },
+    {
+      "claim": "As of November 2026, robots.txt rules addressed to Googlebot affect Google Search, including Discover and all Google Search features, as well as Google Images, Video mode and Google News.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers"
+      ],
+      "evidence": "Crawling preferences addressed to the Googlebot user agent affect Google Search (including Discover and all Google Search features), as well as other products such as Google Images, Video mode, Google News, and Discover.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "As of November 2026, Google says a request can be verified as Google's by a reverse DNS lookup that resolves to googlebot.com, google.com or googleusercontent.com followed by a matching forward DNS lookup, or by matching the IP against Google's published JSON IP-range lists.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.google.com/crawling/docs/crawlers-fetchers/verify-google-requests"
+      ],
+      "evidence": "Run a reverse DNS lookup on the accessing IP address from your logs, using the host command. Verify that the domain name is either googlebot.com , google.com , or googleusercontent.com . Run a forward DNS lookup on the domain name retrieved in step 1 using the host command on the retrieved domain name. Verify that it's the same as the original accessing IP address from your logs.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "As of November 2026, Apple says Applebot-crawled data powers search in Spotlight, Siri and Safari and may also be used to train Apple's foundation models, and publishers opt out of that training by disallowing Applebot-Extended in robots.txt.",
+      "confidence": "high",
+      "sources": [
+        "https://support.apple.com/en-us/119829"
+      ],
+      "evidence": "The data crawled by Applebot may also be used to help train Apple foundation models powering generative AI features across Apple products, including Apple Intelligence, Services, and Developer Tools. Web publishers can opt-out from having their content used to train generative foundation models by disallowing Applebot-Extended in the robots.txt file.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "As of November 2026, Applebot-Extended does not crawl; it only governs how Applebot-crawled data is used, and pages that disallow it can still appear in Apple search results.",
+      "confidence": "high",
+      "sources": [
+        "https://support.apple.com/en-us/119829"
+      ],
+      "evidence": "Applebot-Extended does not crawl webpages. Webpages that disallow Applebot-Extended can still be included in search results. Applebot-Extended is only used to determine how to use the data crawled by the Applebot user agent.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "As of November 2026, Applebot traffic can be verified by reverse DNS in the applebot.apple.com domain or by matching the IP against Apple's published Applebot CIDR JSON file.",
+      "confidence": "high",
+      "sources": [
+        "https://support.apple.com/en-us/119829"
+      ],
+      "evidence": "Traffic coming from Applebot is generally identified by using reverse DNS in the *. applebot.apple.com domain. Another way is to match the IP address with a CIDR prefix contained in the following JSON file: Applebot IP CIDRs .",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "As of November 2026, Perplexity says PerplexityBot surfaces and links sites in Perplexity search results, is not used to crawl content for AI foundation models, and crawls from published IP ranges (perplexitybot.json).",
+      "confidence": "high",
+      "sources": [
+        "https://docs.perplexity.ai/docs/resources/perplexity-crawlers"
+      ],
+      "evidence": "PerplexityBot is designed to surface and link websites in search results on Perplexity. It is not used to crawl content for AI foundation models. To ensure your site appears in search results, we recommend allowing PerplexityBot in your site’s robots.txt file and permitting requests from our published IP ranges listed below. … Published IP addresses: https://www.perplexity.ai/perplexitybot.json",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "As of November 2026, Perplexity says its user-triggered fetcher Perplexity-User generally ignores robots.txt, since a user requested the fetch.",
+      "confidence": "high",
+      "sources": [
+        "https://docs.perplexity.ai/docs/resources/perplexity-crawlers"
+      ],
+      "evidence": "Since a user requested the fetch, this fetcher generally ignores robots.txt rules.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "RECENT CHANGE: Microsoft announced on October 30, 2026 that, starting February 1, 2027, it will honor new AI Training (robots.txt or page-level) and AI Grounding (page-level only) preferences covering content collected by its crawlers for Bing, Copilot and Microsoft 365, replacing NoArchive and NoCache for those uses.",
+      "confidence": "high",
+      "sources": [
+        "https://blogs.bing.com/search/2026/10/your-content-your-choice-clearer-preferences-for-training-and-grounding/"
+      ],
+      "evidence": "This announcement covers web publisher preferences for web content collected through our crawlers and used for training or to inform generated responses, including web-grounded responses in Bing, Copilot, and Microsoft 365 . … These preferences will replace existing Microsoft preferences NoArchive and NoCache for training and grounding , allowing for greater flexibility and enhanced preference clarity. Starting February 1, 2027, Microsoft will honor the new preferences as it crawls: AI Training preferences in robots.txt apply to the relevant site or path, while page-level AI Training and AI Grounding preferences apply to individual pages.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "As of November 2026, Meta-ExternalAgent is the Meta crawler used for uses such as training foundation AI models or indexing content directly to improve products.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.facebook.com/documentation/sharing/webmasters/web-crawlers"
+      ],
+      "evidence": "The Meta-ExternalAgent crawler crawls the web for use cases such as training foundation AI models or improving products by indexing content directly.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "As of November 2026, Meta says its Meta-ExternalFetcher fetches links at a user's request (including for AI agents completing tasks) and may bypass robots.txt.",
+      "confidence": "high",
+      "sources": [
+        "https://developers.facebook.com/documentation/sharing/webmasters/web-crawlers"
+      ],
+      "evidence": "The Meta-ExternalFetcher crawler fetches individual links at a user's request and supports product functions such as evaluating and improving agentic AI capabilities—including helping AI navigate websites to complete tasks for users. Accordingly, this crawler may bypass robots.txt rules.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "As of November 2026, Common Crawl says CCBot checks robots.txt first and fetches a page only if crawling it is allowed; disallowing the CCBot user agent stops it crawling the site.",
+      "confidence": "high",
+      "sources": [
+        "https://commoncrawl.org/faq"
+      ],
+      "evidence": "CCBot is an automated crawler, checking first the robots.txt , and if crawling a page is allowed, fetches pages using HTTP GET requests. … Add these lines to your robots.txt file and our crawler will stop crawling your website: User-agent: CCBot Disallow: /",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "As of November 2026, Common Crawl says CCBot runs from dedicated IP ranges with reverse DNS under crawl.commoncrawl.org (not over IPv6), published as JSON at index.commoncrawl.org/ccbot.json, and warns that other crawlers falsely identify themselves as CCBot.",
+      "confidence": "high",
+      "sources": [
+        "https://commoncrawl.org/ccbot"
+      ],
+      "evidence": "Please note that we are aware of crawlers falsely identifying themselves as CCBot. We recommend verifying UserAgent strings to ensure authenticity. ‍ CCBot is now run on dedicated IP address ranges with reverse DNS (except over IPv6 where reverse DNS is not yet supported.) This allows webmasters to verify whether a logged request stems from the real CCBot … These IP ranges (v4 and v6) are also provided as JSON at https://index.commoncrawl.org/ccbot.json .",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    },
+    {
+      "claim": "As of November 2026, Amazon says Amazonbot may be used to train Amazon AI models, while its separate Amzn-SearchBot (search experiences such as Alexa) and Amzn-User (user-triggered fetches) do not crawl for generative AI training.",
+      "confidence": "high",
+      "sources": [
+        "https://developer.amazon.com/docs/amazonbot/amazonbot"
+      ],
+      "evidence": "Amazonbot is used to improve our products and services. This helps us provide more accurate information to customers and may be used to train Amazon AI models. … Amzn-SearchBot does not crawl content for generative AI model training. … Amzn-User does not crawl content for generative AI model training.",
+      "vote": "0 of 3 refuted",
+      "verification": "3-vote adversarial check: 0 of 3 refuted (survived)"
+    }
+  ],
+  "refuted": [
+    {
+      "claim": "As of November 2026, Google's common crawlers (such as Googlebot) always respect robots.txt for automatic crawls, while its user-triggered fetchers ignore robots.txt because a user requested the fetch.",
+      "source": "https://developers.google.com/crawling/docs/crawlers-fetchers/verify-google-requests",
+      "vote": "2 of 3 refuted",
+      "reasons": [
+        "skeptic 2: The verify page says user-triggered fetchers 'ignore robots.txt rules', but the cited dedicated user-triggered fetchers page says they 'generally ignore' it, so the claim's unqualified 'ignore' drops Google's hedge.",
+        "skeptic 3: The verify page says user-triggered fetchers 'ignore' robots.txt, but Google's dedicated user-triggered fetchers page, which the claim also cites, says they 'generally ignore' it, so the unqualified claim drops a condition."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://platform.openai.com/docs/bots",
+      "title": "Overview of OpenAI Crawlers",
+      "quality": "primary",
+      "angle": "The AI crawler landscape",
+      "claimCount": 3
+    },
+    {
+      "url": "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler",
+      "title": "Does Anthropic crawl data from the web, and how can site owners block the crawler? (Claude Help Center)",
+      "quality": "primary",
+      "angle": "The AI crawler landscape",
+      "claimCount": 6
+    },
+    {
+      "url": "https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers",
+      "title": "Google's common crawlers and user agents (Google Crawling Infrastructure)",
+      "quality": "primary",
+      "angle": "The AI crawler landscape",
+      "claimCount": 2
+    },
+    {
+      "url": "https://developers.google.com/crawling/docs/google-extended",
+      "title": "Overview of the Google-Extended token (Google Crawling Infrastructure)",
+      "quality": "primary",
+      "angle": "The AI crawler landscape",
+      "claimCount": 2
+    },
+    {
+      "url": "https://developers.google.com/crawling/docs/crawlers-fetchers/verify-google-requests",
+      "title": "Verify requests from Google crawlers and fetchers",
+      "quality": "primary",
+      "angle": "The AI crawler landscape",
+      "claimCount": 1
+    },
+    {
+      "url": "https://developers.google.com/crawling/docs/crawlers-fetchers/google-user-triggered-fetchers",
+      "title": "List of Google user-triggered fetchers",
+      "quality": "primary",
+      "angle": "The AI crawler landscape",
+      "claimCount": 0
+    },
+    {
+      "url": "https://support.apple.com/en-us/119829",
+      "title": "About Applebot (Apple Support)",
+      "quality": "primary",
+      "angle": "The AI crawler landscape",
+      "claimCount": 3
+    },
+    {
+      "url": "https://docs.perplexity.ai/docs/resources/perplexity-crawlers",
+      "title": "Perplexity Crawlers (Perplexity documentation)",
+      "quality": "primary",
+      "angle": "The AI crawler landscape",
+      "claimCount": 2
+    },
+    {
+      "url": "https://blogs.bing.com/search/2026/10/your-content-your-choice-clearer-preferences-for-training-and-grounding/",
+      "title": "Your content, your choice: clearer preferences for training and grounding (Microsoft Bing Blog, October 30, 2026)",
+      "quality": "primary",
+      "angle": "The AI crawler landscape",
+      "claimCount": 1
+    },
+    {
+      "url": "https://developers.facebook.com/documentation/sharing/webmasters/web-crawlers",
+      "title": "Meta Web Crawlers (Meta for Developers)",
+      "quality": "primary",
+      "angle": "The AI crawler landscape",
+      "claimCount": 2
+    },
+    {
+      "url": "https://commoncrawl.org/ccbot",
+      "title": "Common Crawl - CCBot",
+      "quality": "primary",
+      "angle": "The AI crawler landscape",
+      "claimCount": 1
+    },
+    {
+      "url": "https://commoncrawl.org/faq",
+      "title": "Common Crawl FAQ",
+      "quality": "primary",
+      "angle": "The AI crawler landscape",
+      "claimCount": 1
+    },
+    {
+      "url": "https://developer.amazon.com/docs/amazonbot/amazonbot",
+      "title": "Amazon Web Search crawlers | Amazonbot (Amazon developer docs)",
+      "quality": "primary",
+      "angle": "The AI crawler landscape",
+      "claimCount": 1
+    }
+  ],
+  "stats": {
+    "claims": 25,
+    "survived": 24,
+    "refuted": 1,
+    "skeptics": 3
+  }
+}
