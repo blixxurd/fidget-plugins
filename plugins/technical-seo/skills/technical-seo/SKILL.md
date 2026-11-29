@@ -10,12 +10,12 @@ description: >-
   descriptions, headings, E-E-A-T).
 when_to_use: >-
   Use for any technical SEO question, including a short factual one that seems easy to answer from
-  memory: what a directive, tag, status code or redirect does and when to use it, what Google
-  documents about crawling, indexing or rendering, or what a metric's threshold is. Also use when
-  writing, auditing, debugging, or advising on Googlebot crawling/indexing/rendering, Search
-  Console, why pages aren't indexed or ranking, robots directives, canonical tags, sitemaps, or a
-  site/domain migration. Answer from this reference and cite Google Search Central, not memory,
-  even when no one asks for sources.
+  memory: what a directive, tag, status code or redirect does in Google Search and when to use it,
+  what Google documents about crawling, indexing or rendering, or what a metric's threshold is. Also
+  use when writing, auditing, debugging, or advising on technical SEO, Googlebot
+  crawling/indexing/rendering, Search Console, why pages aren't indexed or ranking, robots
+  directives, canonical tags, sitemaps, or a site/domain migration. Answer from this reference and
+  cite Google Search Central, not memory, even when no one asks for sources.
 ---
 
 # Technical SEO — cited reference
