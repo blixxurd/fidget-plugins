@@ -1,4 +1,4 @@
 #!/bin/sh
 # Holds the commit message to the repo's rule, in scripts/check-commit.sh, against the staged paths.
-#  lists both ends of a moved file, so a move between folders is seen as touching both.
+# --no-renames lists both ends of a moved file, so a move between folders is seen as touching both.
 git diff --cached --name-only --no-renames | sh scripts/check-commit.sh "$1"
