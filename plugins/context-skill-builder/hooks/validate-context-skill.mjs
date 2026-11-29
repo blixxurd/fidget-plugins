@@ -48,11 +48,15 @@ try {
       execFileSync("node", [validator], { cwd: dir, stdio: "pipe" });
     } catch (e) {
       const where = relative(cwd, dir); // "" for the working directory itself
-      const out = `${e.stdout || ""}${e.stderr || ""}`.trim();
+      // The validator prints its errors to stderr and its warnings to stdout, warnings first.
+      // Errors lead here, so a folder with many warnings still shows what failed.
+      const lines = `${e.stderr || ""}\n${e.stdout || ""}`.split("\n").filter((l) => l.trim());
+      const shown = lines.slice(0, 12);
+      if (lines.length > shown.length) shown.push(`… ${lines.length - shown.length} more lines from the validator`);
       warnings.push(
         `context-skill: ${where ? `${where}/` : ""}index.json has drifted from the content. Run ` +
           `\`node scripts/validate-index.mjs --fix\`${where ? ` in ${where}/` : ""} then re-check.\n` +
-          out.split("\n").slice(0, 12).join("\n")
+          shown.join("\n")
       );
     }
   }

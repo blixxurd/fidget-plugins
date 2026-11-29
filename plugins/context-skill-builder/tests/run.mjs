@@ -196,6 +196,14 @@ check("the hook warns for a drifted folder under plugins/, without blocking", r.
 check("the warning says where to run --fix", r.message.includes("--fix` in plugins/drifted/"), r.message);
 check("the hook leaves consistent and unmarked folders out of the warning", !warned("consistent") && !warned("unmarked"), r.message);
 check("the hook runs each folder's validator from inside that folder", r.message.includes(`ran in ${realpathSync(probe)}`), r.message);
+// A validator with many warnings (stdout, printed first) and one error (stderr), like a real
+// reference's: the error must survive the warning's cut.
+const noisy = marked(scaffold(fresh("noisy")));
+writeFileSync(join(noisy, "scripts", "validate-index.mjs"),
+  'for (let i = 0; i < 15; i++) console.log(`   - warning ${i}`);\nconsole.error("   - the one error");\nprocess.exit(1);\n');
+r = hook(noisy);
+check("the hook's warning shows the validator's errors ahead of its warnings",
+  r.status === 0 && r.message.includes("the one error") && /more lines from the validator/.test(r.message), r.message);
 check("a folder nested deeper than plugins/<name>/ is not looked for", (() => {
   const deep = fresh("deep");
   drift(marked(scaffold(join(deep, "plugins", "group", "nested"))));
