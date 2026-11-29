@@ -273,9 +273,27 @@ writeJson(join(existing, ".claude-plugin", "plugin.json"), { name: "existing", v
 run("git", ["add", "plugins/existing"], built);
 const existingBefore = snapshot(existing);
 r = layout(existing);
-check("a build over a folder that holds a plugin is refused, unchanged", r.status === 1 && snapshot(existing) === existingBefore, r.stderr);
+check("a build over a folder that holds a plugin is refused, unchanged, and never told to delete it",
+  r.status === 1 && snapshot(existing) === existingBefore && !/rm -rf/.test(r.stderr), r.stderr);
 r = layout(existing, "--relayout");
-check("--relayout refuses a folder this script didn't lay out, unchanged", r.status === 1 && snapshot(existing) === existingBefore, r.stderr);
+check("--relayout refuses a folder this script didn't lay out, unchanged", r.status === 1 && snapshot(existing) === existingBefore && !/rm -rf/.test(r.stderr), r.stderr);
+// A copy of the template made by hand before the script ran: both refusals say to delete it
+// and rerun, and after that the build goes ahead.
+const hand = scaffold(join(built, "plugins", "hand"));
+const handBefore = snapshot(hand);
+r = layout(hand);
+check("a build over a hand copy of the template says to delete it and rerun, unchanged",
+  r.status === 1 && r.stderr.includes("rm -rf plugins/hand") && snapshot(hand) === handBefore, r.stderr);
+r = layout(hand, "--relayout");
+check("--relayout on a hand copy says the same", r.status === 1 && r.stderr.includes("rm -rf plugins/hand"), r.stderr);
+rmSync(hand, { recursive: true });
+check("after deleting the copy, the rerun builds", layout(hand).status === 0 && existsSync(join(hand, "Makefile")));
+const handReplaced = scaffold(join(built, "plugins", "hand-replaced"));
+renameSync(join(handReplaced, "skills", "__SKILL_NAME__"), join(handReplaced, "skills", "hand-replaced"));
+const handPj = join(handReplaced, ".claude-plugin", "plugin.json");
+writeFileSync(handPj, text(handPj).replaceAll("__SKILL_NAME__", "hand-replaced"));
+r = layout(handReplaced);
+check("a hand copy with its placeholders replaced and skill renamed is recognized too", r.status === 1 && r.stderr.includes("rm -rf plugins/hand-replaced"), r.stderr);
 const empty = join(built, "plugins", "empty");
 mkdirSync(empty);
 check("a build into an empty folder goes ahead", layout(empty).status === 0 && existsSync(join(empty, "index.json")));

@@ -8,7 +8,9 @@
 //
 // The first form copies the template into <git root>/plugins/<name>/, which must not exist
 // yet or be empty: it refuses (exit 1) a folder that holds anything, so a build never writes
-// over a plugin that is already there. Then it lays the folder out:
+// over a plugin that is already there. When the folder is a copy of the template made by hand
+// (only the template's files, none tracked by git), the refusal says to delete it and rerun.
+// Then it lays the folder out:
 //   - removes CLAUDE.md (strict plugin validation fails on one at a plugin root; AGENTS.md
 //     carries the rules) and .github/ (the monorepo's CI is at its root);
 //   - points plugin.json homepage at the folder and repository at the monorepo, on GitHub,
@@ -84,14 +86,29 @@ if (join(realpathSync(near), relative(near, target)) !== join(realpathSync(root)
 }
 const folder = `plugins/${name}`;
 const markerPath = join(target, ".context-skill");
+const laidOut = existsSync(markerPath) && readFileSync(markerPath, "utf8").includes(LAID_OUT);
+// A copy of the template made by hand before this script ran: the template's files and nothing
+// else (its skill folder may be renamed and its placeholders replaced), not laid out, and not
+// one file tracked by git. A plugin already in the monorepo is committed, so it never fits.
+const filesIn = (dir, base = dir) =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.name === ".DS_Store" ? [] : e.isDirectory() ? filesIn(join(dir, e.name), base) : [relative(base, join(dir, e.name))]
+  );
+const shape = (dir) => filesIn(dir).map((f) => f.replace(/^skills\/[^/]+\//, "skills/*/")).sort().join("\n");
+const handCopy = () =>
+  existsSync(target) && !laidOut && !git(root, "ls-files", "--", folder) && shape(target) === shape(TEMPLATE);
+const deleteIt = `${folder}/ looks like a copy of the template made by hand (only the template's files, none tracked by git). ` +
+  `This script makes that copy itself: delete the folder (rm -rf ${folder}) and rerun it without --relayout.`;
 if (build && existsSync(target) && readdirSync(target).length) {
+  if (handCopy()) die(1, deleteIt);
   die(1, `${folder}/ already holds files, and a build never writes over them; pick a new name. ` +
     "To redo the layout of a folder this script laid out (a corrected owner or repo, a renamed folder), rerun with --relayout.");
 }
-if (!build && !existsSync(manifestPath)) die(1, `${folder}/ has no .claude-plugin/plugin.json`);
-if (args.includes("--relayout") && !(existsSync(markerPath) && readFileSync(markerPath, "utf8").includes(LAID_OUT))) {
+if (args.includes("--relayout") && !laidOut) {
+  if (handCopy()) die(1, deleteIt);
   die(1, `${folder}/ was not laid out by this script, so --relayout leaves it alone`);
 }
+if (!build && !existsSync(manifestPath)) die(1, `${folder}/ has no .claude-plugin/plugin.json`);
 // Two-space JSON with flat arrays and objects on one line, as the template writes them.
 const pretty = (v) =>
   JSON.stringify(v, null, 2)

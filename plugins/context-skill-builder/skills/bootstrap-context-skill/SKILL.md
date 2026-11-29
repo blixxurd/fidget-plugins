@@ -40,12 +40,13 @@ scaffold  →  research + 3-vote check  →  materialize evidence  →  enrich s
 template     (per theme, subagents)      report → raw_outputs/    WebFetch text     guide + samples   index.json, green
 ```
 
-1. **Scaffold.** Copy `${CLAUDE_PLUGIN_ROOT}/assets/template/` into the target repo, a new or
-   empty folder (never copy over files already there), and replace the placeholder tokens
-   (`__SKILL_NAME__`, `__DOMAIN__`, …; list in the pipeline doc). The template is born-green
-   (passes the validator out of the box). For a target of `plugins/<name>/` at a git repo's
-   root (a monorepo build), `${CLAUDE_PLUGIN_ROOT}/assets/monorepo-layout.mjs` does the copy
-   instead and lays the folder out; pipeline step 1 has the details.
+1. **Scaffold** into a new or empty folder (never copy over files already there). For a
+   target of `plugins/<name>/` at a git repo's root (a monorepo build), don't copy the
+   template yourself: run `${CLAUDE_PLUGIN_ROOT}/assets/monorepo-layout.mjs <target>`, which
+   copies it and lays the folder out. Otherwise copy `${CLAUDE_PLUGIN_ROOT}/assets/template/`
+   into the target. Then replace the placeholder tokens (`__SKILL_NAME__`, `__DOMAIN__`, …;
+   list in the pipeline doc). The template is born-green (passes the validator out of the
+   box). Pipeline step 1 has the details.
 
 2. **Research and check each theme.** Decide the **themes** the skill should cover (each
    becomes a guide section); if the topic is underspecified, ask 2–3 scoping questions

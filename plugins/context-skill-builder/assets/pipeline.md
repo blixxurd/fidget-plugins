@@ -28,48 +28,29 @@ fill a gap — an unsourced claim shouldn't ship.
 ## Step 1 — Scaffold
 
 The target must be a new or empty folder: a build never writes over files already there.
-Copy the template skeleton into it, only if it is empty:
-
-```bash
-mkdir -p <target-dir> && [ -z "$(ls -A <target-dir>)" ] && cp -R "${CLAUDE_PLUGIN_ROOT}/assets/template/." <target-dir>/
-```
-
-If the emptiness test fails, the target holds files: stop and ask for a new one rather than
-copy over it, which would replace what is there. (A monorepo build copies with the layout
-script instead; see below.)
-
-Then replace these placeholder tokens across the copied files (name is kebab-case):
-
-| token              | meaning                                  | example                       |
-|--------------------|------------------------------------------|-------------------------------|
-| `__SKILL_NAME__`   | skill / plugin name (kebab-case)         | `react-perf`                  |
-| `__SKILL_TITLE__`  | human title                              | `React Performance`           |
-| `__DOMAIN__`       | one-line description of the subject      | `optimizing React render cost`|
-| `__AUTHOR__`       | author name                              | `Fidget Softworks LLC`        |
-| `__OWNER__`/`__REPO__` | GitHub owner/repo for the skill's fetch fallback | `your-handle` / `react-perf` |
-
-Rename `skills/__SKILL_NAME__/` to the real name. (The guide stays `docs/GUIDE.md` unless
-you also update `index.json`'s `guide` field and the section anchors.) Keep the
-`.context-skill` marker — it opts the repo into the validator Stop hook.
+How the template gets in depends on the target, so pick the branch first.
 
 ### In a plugins monorepo
 
-When the target is `<git root>/plugins/<name>/` of a GitHub repo, don't copy by hand. The
-layout script copies the template into the new folder and lays it out; then replace the
-placeholders as above:
+When the target is `<git root>/plugins/<name>/` of a GitHub repo, don't copy the template
+yourself. The layout script copies it into the new folder and lays the folder out; then
+replace the placeholders (below):
 
 ```bash
 node "${CLAUDE_PLUGIN_ROOT}/assets/monorepo-layout.mjs" <target-dir>
 ```
 
 - **It refuses** a folder that already holds anything, such as an existing plugin (ask for a
-  new name), and any target that isn't `<git root>/plugins/<name>/`.
+  new name), and any target that isn't `<git root>/plugins/<name>/`. If the folder is a copy
+  of the template made by hand, it says so: delete that copy and rerun the script, rather
+  than pick a new name and leave the copy behind.
 - **It lays out the folder:** removes `CLAUDE.md` (`claude plugin validate --strict` fails on
   one at a plugin root, and `AGENTS.md` carries the rules) and `.github/` (the monorepo's CI is
   at its root); points `plugin.json` `homepage` at the folder and `repository` at the
   monorepo; fills the skill's fallback URLs (`__OWNER__`/`__REPO__`) with the folder's raw
-  URLs; adds a `Makefile` whose `check` runs the validators; notes the folder in `AGENTS.md`, between two markers;
-  copies the root's `LICENSE` in if it has one; and keeps the `.context-skill` marker.
+  URLs; adds a `Makefile` whose `check` runs the validators; notes the folder in `AGENTS.md`,
+  between two markers; copies the root's `LICENSE` in if it has one; and keeps the
+  `.context-skill` marker.
 - **The owner and repo** come from the first GitHub remote, `origin` first. With none it
   exits 2: ask the user for them and rerun with `--owner <owner> --repo <repo>`, always the
   two together.
@@ -85,6 +66,35 @@ node "${CLAUDE_PLUGIN_ROOT}/assets/monorepo-layout.mjs" <target-dir>
 
 The monorepo's own rules (its root `CLAUDE.md` or `AGENTS.md`) still apply to the folder:
 follow them for anything else it needs, such as install lines in the README.
+
+### Standalone (any other target)
+
+Copy the template skeleton into the target, only if it is empty:
+
+```bash
+mkdir -p <target-dir> && [ -z "$(ls -A <target-dir>)" ] && cp -R "${CLAUDE_PLUGIN_ROOT}/assets/template/." <target-dir>/
+```
+
+If the emptiness test fails, the target holds files: stop and ask for a new one rather than
+copy over it, which would replace what is there.
+
+### Placeholders
+
+Then, either way, replace these placeholder tokens across the copied files (name is
+kebab-case):
+
+| token              | meaning                                  | example                       |
+|--------------------|------------------------------------------|-------------------------------|
+| `__SKILL_NAME__`   | skill / plugin name (kebab-case)         | `react-perf`                  |
+| `__SKILL_TITLE__`  | human title                              | `React Performance`           |
+| `__DOMAIN__`       | one-line description of the subject      | `optimizing React render cost`|
+| `__AUTHOR__`       | author name                              | `Fidget Softworks LLC`        |
+| `__OWNER__`/`__REPO__` | GitHub owner/repo for the skill's fetch fallback | `your-handle` / `react-perf` |
+
+In a monorepo build the layout has already filled `__OWNER__`/`__REPO__`. Rename
+`skills/__SKILL_NAME__/` to the real name. (The guide stays `docs/GUIDE.md` unless
+you also update `index.json`'s `guide` field and the section anchors.) Keep the
+`.context-skill` marker — it opts the repo into the validator Stop hook.
 
 ## Step 2 — Research and fact-check each theme
 
