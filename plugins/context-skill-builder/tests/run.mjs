@@ -335,6 +335,50 @@ writeFileSync(notesAgents, handEdited);
 r = layout(notes, "--relayout");
 check("a note edited by hand is left alone, with a warning", r.status === 0 && text(notesAgents) === handEdited && /edited by hand/.test(r.stdout), r.stdout);
 
+// Fallback URLs: a relayout rewrites every URL under the prefix it owns, however the text
+// around it ends, and no other raw link, even one whose file name exists here.
+const urls = firstBuild("git@github.com:acme/widgets.git", "urls");
+const urlsSkill = join(urls, "skills", "__SKILL_NAME__", "SKILL.md");
+const own = "https://raw.githubusercontent.com/acme/widgets/main/plugins/urls/";
+const foreign = "https://raw.githubusercontent.com/anthropics/claude-code/main/README.md";
+const forms = [
+  `See ${own}index.json.`, `**${own}docs/GUIDE.md**`, `"${own}llms.txt"`, `[guide](${own}docs/GUIDE.md)`, `<${own}README.md>`,
+  `Upstream readme: ${foreign}`,
+];
+writeFileSync(urlsSkill, text(urlsSkill) + "\n" + forms.join("\n") + "\n");
+r = layout(urls, "--relayout", "--owner", "neworg", "--repo", "newrepo");
+const urlsText = text(urlsSkill);
+const moved = "https://raw.githubusercontent.com/neworg/newrepo/main/plugins/urls/";
+check("--relayout moves owned URLs ending in a full stop, bold, quotes, a link or angle brackets",
+  r.status === 0 && !urlsText.includes("acme/widgets") &&
+  [`See ${moved}index.json.`, `**${moved}docs/GUIDE.md**`, `"${moved}llms.txt"`, `[guide](${moved}docs/GUIDE.md)`, `<${moved}README.md>`].every((f) => urlsText.includes(f)),
+  urlsText.match(/https:\/\/raw\S+/g)?.join("\n"));
+check("--relayout leaves another repo's raw link alone, even when its file name exists here", urlsText.includes(`Upstream readme: ${foreign}`));
+const slashed = firstBuild("git@github.com:acme/widgets.git", "slashed", "--branch", "release/v1");
+r = layout(slashed, "--relayout", "--owner", "neworg", "--repo", "newrepo", "--branch", "release/v1");
+const slashedFresh = firstBuild("git@github.com:acme/widgets.git", "slashed", "--owner", "neworg", "--repo", "newrepo", "--branch", "release/v1");
+const slashedSkill = text(join(slashed, "skills", "__SKILL_NAME__", "SKILL.md"));
+check("after a build on a branch with a slash, a relayout to a new owner moves every URL",
+  r.status === 0 && !slashedSkill.includes("acme/widgets") && slashedSkill.includes("neworg/newrepo/release/v1/plugins/slashed/index.json") &&
+  snapshot(slashed) === snapshot(slashedFresh), slashedSkill.match(/https:\/\/raw\S+/g)?.join("\n"));
+// A folder laid out by 0.3.0 has no record of its prefix: the homepage it wrote stands in.
+const old030 = firstBuild("git@github.com:acme/widgets.git", "old030");
+const old030Marker = join(old030, ".context-skill");
+writeFileSync(old030Marker, text(old030Marker).split("\n").filter((l) => !l.startsWith("Last layout's")).join("\n"));
+r = layout(old030, "--relayout", "--owner", "neworg", "--repo", "newrepo");
+const old030Skill = text(join(old030, "skills", "__SKILL_NAME__", "SKILL.md"));
+check("a 0.3.0 folder with no recorded prefix is relaid out from its homepage",
+  r.status === 0 && !old030Skill.includes("acme/widgets") && old030Skill.includes("neworg/newrepo/main/plugins/old030/") &&
+  text(old030Marker).includes("Last layout's fallback URLs: https://raw.githubusercontent.com/neworg/newrepo/main/plugins/old030/"));
+// The record wins over a homepage changed by hand.
+const docsSite = firstBuild("git@github.com:acme/widgets.git", "docs-site");
+const docsPj = join(docsSite, ".claude-plugin", "plugin.json");
+writeFileSync(docsPj, text(docsPj).replace(/"homepage": "[^"]*"/, '"homepage": "https://docs.example/ref"'));
+r = layout(docsSite, "--relayout", "--owner", "neworg", "--repo", "newrepo");
+const docsSkill = text(join(docsSite, "skills", "__SKILL_NAME__", "SKILL.md"));
+check("with the homepage changed by hand, the recorded prefix still moves the URLs",
+  r.status === 0 && !docsSkill.includes("acme/widgets") && docsSkill.includes("neworg/newrepo/main/plugins/docs-site/"));
+
 r = layout(ref, "--entry");
 check("--entry refuses while placeholders remain", r.status !== 0 && /placeholder/.test(r.stderr));
 const pjPath = join(ref, ".claude-plugin", "plugin.json");

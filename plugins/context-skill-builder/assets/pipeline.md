@@ -79,7 +79,9 @@ node "${CLAUDE_PLUGIN_ROOT}/assets/monorepo-layout.mjs" <target-dir>
 - **To redo a layout** it made, after a wrong owner or repo, a wrong branch or a renamed
   folder, run it again with `--relayout` and the corrected flags. That copies nothing,
   refuses a folder it didn't lay out, and leaves the URLs and the `AGENTS.md` note as a first
-  build with those flags would. After a rename, change `plugin.json`'s `name` to match by hand.
+  build with those flags would. It moves only the fallback URLs under the prefix it wrote,
+  which `.context-skill` records, so other raw links in the skill stay as they are. After a
+  rename, change `plugin.json`'s `name` to match by hand.
 
 The monorepo's own rules (its root `CLAUDE.md` or `AGENTS.md`) still apply to the folder:
 follow them for anything else it needs, such as install lines in the README.
@@ -175,7 +177,8 @@ Edit `skills/<name>/SKILL.md` so its `description` triggers on the domain, and i
 routes: **read `index.json` → read only the matched section's `lines` range → open its
 sample/source → load the claims ledger only if provenance is in question.** Fill in the
 WebFetch fallback URLs (`__OWNER__`/`__REPO__`); in a monorepo build the layout script
-already did.
+already did, and a `--relayout` moves only URLs under the prefix it wrote, so keep that
+prefix for any fallback URL you add.
 
 ## Step 8 — Emit the manifest, then validate
 
