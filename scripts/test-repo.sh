@@ -53,21 +53,28 @@ touched() { (cd "$tmp/t" && printf "$1" | sh "$here/scripts/plugins-touched.sh")
 [ "$(touched 'plugins/gone/x\n')" = "" ] || fail "a deleted folder is not checked"
 [ "$(touched '')" = "" ] || fail "nothing staged checks nothing"
 
-# --- .githooks/commit-msg ---------------------------------------------------------------
-git -C "$tmp/t" init -q
-msg() { (cd "$tmp/t" && printf '%s\n' "$1" > "$tmp/m" && sh "$here/.githooks/commit-msg" "$tmp/m" 2>/dev/null); }
-msg 'feat(a): add a thing' || fail "a folder scope"
-msg 'chore(repo): tidy' || fail "the repo scope"
-msg "Merge branch 'x'" || fail "a merge subject"
-msg 'Revert "fix(a): undo"' || fail "a revert of a good subject"
-if msg 'feat: no scope'; then fail "not refused: no scope"; fi
-if msg 'feat(zzz): x'; then fail "not refused: a scope that is no folder"; fi
-if msg 'update stuff'; then fail "not refused: not a Conventional Commit"; fi
-(cd "$tmp/t" && echo 1 > plugins/b/f && git add plugins/b/f)
-if msg 'fix(a): x'; then fail "not refused: a folder scope that stages another folder's file"; fi
-msg 'fix(b): x' || fail "a folder scope that stages its own file"
-msg 'chore(repo): x' || fail "the repo scope staging a plugin file"
-(cd "$tmp/t" && mkdir -p plugins/new && echo 1 > plugins/new/f && git add plugins/new/f && rm -rf plugins/new && git rm -q --cached plugins/b/f)
-msg 'feat(new): add it' || fail "a scope named only by its staged files"
+# --- scripts/check-commit.sh ------------------------------------------------------------
+# rule <subject> <paths, \n-separated>: the commit rule on a message and the commit's paths.
+rule() { (cd "$tmp/t" && printf '%s\n' "$1" > "$tmp/m" && printf "$2" | sh "$here/scripts/check-commit.sh" "$tmp/m" 2>/dev/null); }
+rule 'feat(a): add a thing' 'plugins/a/x\n' || fail "a folder scope on its own folder"
+rule 'chore(repo): tidy' 'README.md\n' || fail "the repo scope"
+rule 'chore(repo): across' 'README.md\nplugins/a/x\nplugins/b/y\n' || fail "the repo scope across folders"
+rule "Merge branch 'x'" 'plugins/a/x\nplugins/b/y\n' || fail "a merge subject"
+rule 'Revert "fix(a): undo"' 'plugins/a/x\n' || fail "a revert of a good subject"
+rule 'feat(new): add it' 'plugins/new/f\n' || fail "a scope named only by the commit's paths"
+if rule 'feat: no scope' 'plugins/a/x\n'; then fail "not refused: no scope"; fi
+if rule 'feat(zzz): x' ''; then fail "not refused: a scope that is no folder"; fi
+if rule 'update stuff' 'plugins/a/x\n'; then fail "not refused: not a Conventional Commit"; fi
+if rule 'fix(a): x' 'plugins/a/x\nplugins/b/f\n'; then fail "not refused: a folder scope changing another folder"; fi
+if rule 'fix(a): x' 'plugins/a/x\nREADME.md\n'; then fail "not refused: a folder scope changing the root"; fi
+
+# --- .githooks/commit-msg, wired to the staged paths --------------------------------------
+# A move between folders must count as touching both; git lists only the new path unless told not to.
+(cd "$tmp/t" && git init -q && echo 1 > plugins/a/moved && git add plugins/a/moved \
+  && git -c user.name=t -c user.email= commit -q --no-verify -m init && git mv plugins/a/moved plugins/b/moved)
+mkdir -p "$tmp/t/scripts" && cp "$here/scripts/check-commit.sh" "$tmp/t/scripts/"
+hook() { (cd "$tmp/t" && printf '%s\n' "$1" > "$tmp/m" && sh "$here/.githooks/commit-msg" "$tmp/m" 2>/dev/null); }
+if hook 'fix(b): move it here'; then fail "not refused: a move from plugins/a into plugins/b scoped (b)"; fi
+hook 'chore(repo): move it' || fail "a move between folders scoped (repo)"
 
 [ "$fails" -eq 0 ] || exit 1

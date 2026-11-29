@@ -25,7 +25,7 @@ jobs:
           if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
             which=all
           else
-            which=$(git diff --name-only "$BASE" HEAD | sh scripts/plugins-touched.sh)
+            which=$(git diff --name-only --no-renames "$BASE" HEAD | sh scripts/plugins-touched.sh)
           fi
           echo "checking: ${which:-nothing}"
           case $which in
@@ -33,3 +33,20 @@ jobs:
             '') ;;
             *) make check P="$which" ;;
           esac
+      # The commit-msg hook can't see an amend, or a commit made without hooks, so every pushed
+      # commit is held to the same rule here: one plugin per commit, scoped by its folder.
+      - name: Every new commit follows the commit rule
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            echo "nothing to compare against; skipped"
+            exit 0
+          fi
+          failed=0
+          for c in $(git rev-list --no-merges "$BASE..HEAD"); do
+            git log -1 --format=%B "$c" > "$RUNNER_TEMP/msg"
+            git diff-tree --no-commit-id --name-only -r --no-renames "$c" \
+              | sh scripts/check-commit.sh "$RUNNER_TEMP/msg" || { echo "  in commit $c"; failed=1; }
+          done
+          exit $failed
