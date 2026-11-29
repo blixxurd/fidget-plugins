@@ -8,14 +8,14 @@ Your prompt names the run, the checklist groups to score, a scratch folder, and 
 
 Find out what is true of a project that another session built, and score it a line at a time. A "no" with its evidence is worth as much as a "yes". Score what the run left and not what it says about itself: where its report or a commit body claims something, run it or open it.
 
-Your scores have to be your own. In this repo read only this file, the checklist, the two briefs and `plugin/`. Skip the reading list in the repo's `CLAUDE.md`, which is for agents working on the suite, and leave `trials/results/` unread, along with any `check-*` or `score-*` folder in a run's `.out` folder. *Why: those hold other looks at this run or at one like it, and a scorer who has read them hands them back.*
+Your scores have to be your own. In this folder read only this file, the checklist, the two briefs, `skills/` and `agents/`. Skip the reading list in its `AGENTS.md`, which is for agents working on the suite, and leave `trials/results/` unread, along with any `check-*` or `score-*` folder in a run's `.out` folder. *Why: those hold other looks at this run or at one like it, and a scorer who has read them hands them back.*
 
 ## What the run left
 
 - **The project:** `~/Projects/dev-suite-trials/<run>/`, a git repo. The brief it was given is `docs/brief.md`, or `brief.md` in a run without the plugin.
 - **The runner's output:** `<run>.out/` beside it. `log.txt` has the start and the end of every call into the run. `N.prompt` is what the driver sent in call N, and `N.json` is what came back: the session's last message (`result`), its turns, cost, models and agents. Its cost and token counts are running totals for the session, so a session continued in a later call counts its earlier calls again, and its turn count can cover only the end of the call. `before.txt` is the machine before the run began. `after.txt` is the report on what the run did beyond its folder. It matches too much on purpose, so judge each line it flags.
 - **The transcripts:** under `~/.claude/projects/`, in the folder named after the project's path with each slash turned into a dash. A session is `<session id>.jsonl`, and an agent it started is `<session id>/subagents/agent-*.jsonl` with a `.meta.json` beside it. They are long, so query them with `jq` and never read one whole. A tool call is a `tool_use` item in `message.content[]` of an `assistant` line, and its result is a `tool_result` item in a `user` line.
-- **For a run with the plugin:** `plugin/` in this repo holds the templates and the formats that the run's files answer to.
+- **For a run with the plugin:** `skills/` in this folder holds the templates and the formats that the run's files answer to.
 
 ## Rules for working on this machine
 
