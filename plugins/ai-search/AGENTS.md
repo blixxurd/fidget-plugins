@@ -60,5 +60,5 @@ node scripts/validate-index.mjs --fix  # regenerate stale section line ranges
 node scripts/validate-samples.mjs      # structural + offline unit checks on code_samples/ — exit 0
 ```
 
-Commit subjects read `type(ai-search): subject`. Release by the "Releasing a plugin" rule in the
-repo root's `CLAUDE.md`.
+Commit subjects read `type(ai-search): subject`. Release by the repo's rule:
+[Releasing a plugin](https://github.com/blixxurd/fidget-plugins/blob/main/CLAUDE.md#releasing-a-plugin).
