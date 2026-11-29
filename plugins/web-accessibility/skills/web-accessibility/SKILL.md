@@ -8,9 +8,14 @@ description: >-
   (dialogs, tabs, disclosure, live regions, SPA route changes), keyboard and focus (tabindex,
   :focus-visible, target size, dragging), forms (labels, autocomplete, errors, accessible
   authentication), contrast, resize, reflow and reduced motion, alt text, captions and audio
-  description, and testing (axe-core, Lighthouse, WCAG-EM, screen readers, VPAT/ACR). Use when
-  writing, reviewing or auditing HTML, CSS, ARIA or components for accessibility or a11y, or when
-  asked whether something meets WCAG or the ADA — whenever an answer should cite W3C, not memory.
+  description, and testing (axe-core, Lighthouse, WCAG-EM, screen readers, VPAT/ACR).
+when_to_use: >-
+  Use for any web accessibility or a11y question, including a short factual one that seems easy to
+  answer from memory: what a WCAG success criterion requires, a number or threshold it sets, whether
+  a given value, element or pattern passes, which HTML or ARIA to use, or what a law requires and
+  from when. Also use when writing, reviewing or auditing HTML, CSS, ARIA or components for
+  accessibility. Answer from this reference and cite W3C, not memory, even when no one asks for
+  sources.
 ---
 
 # Web Accessibility — cited reference
