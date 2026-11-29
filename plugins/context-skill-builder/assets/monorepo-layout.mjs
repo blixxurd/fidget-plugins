@@ -1,11 +1,14 @@
 #!/usr/bin/env node
-// Lay out a freshly copied template as one folder of a plugins monorepo: a git repo whose
-// plugins live at <git root>/plugins/<name>/, each folder a whole plugin (pipeline step 1).
+// Scaffold a new reference as one folder of a plugins monorepo: a git repo whose plugins live
+// at <git root>/plugins/<name>/, each folder a whole plugin (pipeline step 1).
 //
 //   node monorepo-layout.mjs <target-dir> [--owner <owner> --repo <repo>]
+//   node monorepo-layout.mjs <target-dir> --relayout [--owner <owner> --repo <repo>]
 //   node monorepo-layout.mjs <target-dir> --entry
 //
-// The first form, run right after copying the template into <git root>/plugins/<name>/:
+// The first form copies the template into <git root>/plugins/<name>/, which must not exist
+// yet or be empty: it refuses (exit 1) a folder that holds anything, so a build never writes
+// over a plugin that is already there. Then it lays the folder out:
 //   - removes CLAUDE.md (strict plugin validation fails on one at a plugin root; AGENTS.md
 //     carries the rules) and .github/ (the monorepo's CI is at its root);
 //   - points plugin.json homepage at the folder and repository at the monorepo, on GitHub,
@@ -15,18 +18,27 @@
 //   - adds a Makefile whose `check` runs every scripts/validate-*.mjs from inside the folder;
 //   - says in AGENTS.md where the folder sits and that the monorepo's own rules apply;
 //   - copies the monorepo's root LICENSE in, if it has one, so the folder stands alone;
-//   - keeps the .context-skill marker, which the Stop hook looks for under plugins/.
-// It refuses (exit 1) a target that is not <git root>/plugins/<name>/, and running it again
-// changes nothing.
+//   - keeps the .context-skill marker, which the Stop hook looks for under plugins/, and adds
+//     the line by which --relayout knows the folder.
+// It refuses (exit 1) a target that is not <git root>/plugins/<name>/.
+//
+// --relayout lays out again, without copying, a folder this script laid out before (its
+// .context-skill says so); it refuses any other folder. Run with nothing changed, it changes
+// nothing.
 //
 // --entry changes nothing: it prints the marketplace catalog entry for the finished folder,
 // a git-subdir source, read from plugin.json. It refuses while placeholders remain.
 //
 // Node's standard library only. The default branch is taken to be main.
 
-import { cpSync, existsSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
-import { basename, join, resolve } from "node:path";
+import { appendFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { basename, dirname, join, relative, resolve } from "node:path";
 import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const TEMPLATE = join(dirname(fileURLToPath(import.meta.url)), "template");
+// The line this script adds to .context-skill, by which --relayout knows a folder it laid out.
+const LAID_OUT = "Laid out as a plugins-monorepo folder by context-skill-builder's monorepo-layout.mjs.";
 
 const args = process.argv.slice(2);
 const flag = (name) => {
@@ -38,9 +50,9 @@ const die = (code, msg) => {
   console.error(`monorepo-layout: ${msg}`);
   process.exit(code);
 };
-if (!target) die(1, "usage: node monorepo-layout.mjs <target-dir> [--owner <owner> --repo <repo>] | --entry");
+if (!target) die(1, "usage: node monorepo-layout.mjs <target-dir> [--relayout | --entry] [--owner <owner> --repo <repo>]");
+const build = !args.includes("--relayout") && !args.includes("--entry");
 const manifestPath = join(target, ".claude-plugin", "plugin.json");
-if (!existsSync(manifestPath)) die(1, `${target} has no .claude-plugin/plugin.json; copy the template in first`);
 
 const git = (cwd, ...a) => {
   try {
@@ -49,14 +61,25 @@ const git = (cwd, ...a) => {
     return null;
   }
 };
-const root = git(target, "rev-parse", "--show-toplevel");
+// The target may not exist yet: find its repo from the nearest folder that does.
+let near = target;
+while (!existsSync(near)) near = dirname(near);
+const root = git(near, "rev-parse", "--show-toplevel");
 if (!root) die(1, `${target} is not inside a git repo; build a standalone repo instead`);
 const name = basename(target);
-if (realpathSync(target) !== join(realpathSync(root), "plugins", name)) {
+if (join(realpathSync(near), relative(near, target)) !== join(realpathSync(root), "plugins", name)) {
   die(1, `the target must be <git root>/plugins/<name>/ (here ${join(root, "plugins", name)}); build a standalone repo instead`);
 }
 const folder = `plugins/${name}`;
-const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+const markerPath = join(target, ".context-skill");
+if (build && existsSync(target) && readdirSync(target).length) {
+  die(1, `${folder}/ already holds files, and a build never writes over them; pick a new name. ` +
+    "To redo the layout of a folder this script laid out (a corrected owner or repo, a renamed folder), rerun with --relayout.");
+}
+if (!build && !existsSync(manifestPath)) die(1, `${folder}/ has no .claude-plugin/plugin.json`);
+if (args.includes("--relayout") && !(existsSync(markerPath) && readFileSync(markerPath, "utf8").includes(LAID_OUT))) {
+  die(1, `${folder}/ was not laid out by this script, so --relayout leaves it alone`);
+}
 // Two-space JSON with flat arrays and objects on one line, as the template writes them.
 const pretty = (v) =>
   JSON.stringify(v, null, 2)
@@ -64,6 +87,7 @@ const pretty = (v) =>
     .replace(/\{\n\s+([^[\]{}]*?)\n\s+\}/g, (_, inner) => `{ ${inner.split(/,\n\s+/).join(", ")} }`);
 
 if (args.includes("--entry")) {
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
   const left = JSON.stringify(manifest).match(/__[A-Z_]+__/);
   if (left) die(1, `plugin.json still has the placeholder ${left[0]}; replace the placeholders first`);
   const m = /^https:\/\/github\.com\/([^/]+)\/([^/]+)$/.exec(manifest.repository ?? "");
@@ -91,6 +115,14 @@ if (!owner || !repo) {
 }
 const repository = `https://github.com/${owner}/${repo}`;
 const done = [];
+
+// A build copies the template in now that nothing can refuse it.
+if (build) {
+  mkdirSync(target, { recursive: true });
+  cpSync(TEMPLATE, target, { recursive: true });
+  done.push("copied the template");
+}
+const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
 
 // plugin.json: homepage and repository after author, the other fields as they were.
 const order = ["name", "description", "version", "author", "homepage", "repository", "license", "keywords"];
@@ -165,9 +197,9 @@ if (existsSync(license) && !existsSync(join(target, "LICENSE"))) {
   done.push("LICENSE from the repo root");
 }
 
-const marker = join(target, ".context-skill");
-if (!existsSync(marker)) {
-  writeFileSync(marker, 'This file marks the folder as a generated "context skill" for the validator Stop hook.\n');
+const marker = existsSync(markerPath) ? readFileSync(markerPath, "utf8") : "";
+if (!marker.includes(LAID_OUT)) {
+  appendFileSync(markerPath, (marker ? "\n" : 'This file marks the folder as a generated "context skill".\n\n') + LAID_OUT + "\n");
   done.push(".context-skill");
 }
 
