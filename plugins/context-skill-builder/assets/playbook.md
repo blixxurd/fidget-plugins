@@ -80,7 +80,8 @@ your-context-skill/
 │                                #   samples[]:  {file, sections[]}
 │                                #   sources[]:  {key, id, file, url, title}
 ├── .claude-plugin/plugin.json   # packaging: ships this repo as a Claude Code plugin
-├── skills/<name>/SKILL.md       # the routing skill (triggers on the domain, routes to a section)
+├── skills/<name>/SKILL.md       # the routing skill: description + when_to_use fire on any
+│                                #   question in the domain; the body routes to a section
 ├── docs/<guide>.md              # synthesized answer; <a id="sN"> anchors (P2); cite inline (P3)
 ├── code_samples/                # runnable, dense-header, version-pinned examples (P3)
 │   └── README.md                #   sample → section map (projection of the manifest)

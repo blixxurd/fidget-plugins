@@ -186,8 +186,24 @@ comment** (thesis, key levers, sources). Pin versions. **State the exact verific
 
 ## Step 7 — Author the routing skill
 
-Edit `skills/<name>/SKILL.md` so its `description` triggers on the domain, and its body
-routes: **read `index.json` → read only the matched section's `lines` range → open its
+Edit `skills/<name>/SKILL.md`. Its frontmatter decides when Claude uses the reference; fill
+the template's `REPLACE-WITH-…` slots in it:
+
+- **`description`** says what the reference covers: the subjects of its sections, with the
+  key terms, tools and standards in them.
+- **`when_to_use`** says to use it for **any** question in the domain, including a short
+  factual one that seems easy to answer from memory, naming the kinds of question (what a
+  term or rule means, a number or threshold, which option fits, what the authority
+  documents); then the tasks (writing, reviewing, auditing…); then to answer from the
+  reference and cite its sources even when no one asks. A "Use when writing…" list of tasks,
+  or a conditional like "whenever an answer should cite X", misses a short question that asks
+  for no sources, and the skill goes unused.
+- **Describe kinds of question, not the prompts you test with.** Frontmatter fitted to test
+  prompts fires on those and little else.
+- **Stay well under the cap.** Claude Code appends `when_to_use` to `description` in the
+  skill listing and cuts the two at 1,536 characters together; aim for about 1,200 or fewer.
+
+Its body routes: **read `index.json` → read only the matched section's `lines` range → open its
 sample/source → load the claims ledger only if provenance is in question.** Fill in the
 WebFetch fallback URLs (`__OWNER__`/`__REPO__`); in a monorepo build the layout script
 already did, and a `--relayout` moves only URLs under the prefix it wrote, so keep that

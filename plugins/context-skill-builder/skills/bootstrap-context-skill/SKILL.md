@@ -81,9 +81,12 @@ template     (per theme, subagents)      report → raw_outputs/    WebFetch tex
 6. **Code samples (optional, preferred).** One runnable, dense-header, version-pinned sample
    per theme under `code_samples/`. State the exact verification level.
 
-7. **Author the routing skill.** Edit `skills/<name>/SKILL.md` in the target so it triggers
-   on the domain and routes: read `index.json` → read just the matched section's line range →
-   open its sample/source → claims ledger only if provenance is in question.
+7. **Author the routing skill.** Edit `skills/<name>/SKILL.md` in the target: its
+   `description` says what the reference covers, and its `when_to_use` makes it fire on any
+   question in the domain, short factual ones included, and says to cite the sources unasked
+   (pipeline step 7 has the rules). Its body routes: read `index.json` → read just the
+   matched section's line range → open its sample/source → claims ledger only if provenance
+   is in question.
 
 8. **Emit + validate the manifest.** Write `index.json` (paste in the mapper's `sources[]`,
    add `sections[]` with the anchors and the keys each cites), then

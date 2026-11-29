@@ -112,6 +112,16 @@ for (const [name, breakIt] of Object.entries(broken)) {
   check(`the schema check refuses ${name}`, errorsOf(m).length > 0);
 }
 
+// ---- the template's routing skill has the frontmatter that makes it fire -----------------
+// description says what the reference covers; when_to_use says to use it for any question in
+// the domain. Claude Code cuts the two at 1,536 characters together.
+const frontmatter = readFileSync(join(TEMPLATE, "skills", "__SKILL_NAME__", "SKILL.md"), "utf8").split("\n---")[0];
+const field = (k) => (frontmatter.match(new RegExp(`^${k}: >-\\n((?:  .*\\n?)+)`, "m"))?.[1] ?? "").split("\n").map((l) => l.trim()).filter(Boolean).join(" ");
+check("the template's routing skill has a description and a when_to_use", field("description") !== "" && field("when_to_use") !== "",
+  frontmatter);
+check("the template's description and when_to_use together stay under 1,536 characters",
+  (field("description") + field("when_to_use")).length < 1536);
+
 // ---- the template is born-green, and its validator catches drift -----------------------
 const validate = (dir, ...args) => node([join(dir, "scripts", "validate-index.mjs"), ...args], { cwd: dir });
 const green = scaffold(fresh("template"));
