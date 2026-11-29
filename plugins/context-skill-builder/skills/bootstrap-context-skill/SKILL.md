@@ -5,7 +5,7 @@ description: >-
   three independent skeptics, and turning the survivors into a cited, LLM-navigable reference
   repo that ships as a Claude Code plugin. Use when the user says they want to "build a
   context skill", "research X and package it as a skill", "turn this research into a
-  skill/guide", or asks for the agent-harness-best-practices format (manifest + anchored
+  skill/guide", or asks for the agent-harness format (manifest + anchored
   guide + samples + provenance chain + validator).
 ---
 
@@ -15,7 +15,7 @@ A **context skill** is a knowledge repository structured so an LLM agent navigat
 cheaply, answers from it confidently, and can trust what it finds — packaged as a Claude
 Code plugin whose skill routes Claude to the **one** relevant, cited section on demand
 (never dumping the whole guide into context). The reference implementation is
-`agent-harness-best-practices`. This skill replicates that pattern for any domain.
+the `agent-harness` plugin. This skill replicates that pattern for any domain.
 
 **The goal to design for** (the whole pattern serves this one sentence): drive the common
 question to **one manifest lookup + one bounded, self-contained, already-cited read.**
@@ -42,7 +42,10 @@ template     (per theme, subagents)      report → raw_outputs/    WebFetch tex
 
 1. **Scaffold.** Copy `${CLAUDE_PLUGIN_ROOT}/assets/template/` into the target repo and
    replace the placeholder tokens (`__SKILL_NAME__`, `__DOMAIN__`, …; list in the pipeline
-   doc). The template is born-green (passes the validator out of the box).
+   doc). The template is born-green (passes the validator out of the box). For a target of
+   `plugins/<name>/` at a git repo's root (a monorepo build), run
+   `${CLAUDE_PLUGIN_ROOT}/assets/monorepo-layout.mjs` right after the copy; pipeline step 1
+   has the details.
 
 2. **Research and check each theme.** Decide the **themes** the skill should cover (each
    becomes a guide section); if the topic is underspecified, ask 2–3 scoping questions
@@ -97,7 +100,9 @@ Full rationale + how-to in `${CLAUDE_PLUGIN_ROOT}/assets/playbook.md`. In brief:
 6. **CI-enforced consistency** — the validator asserts every invariant; `--fix` regenerates derived data.
 7. **Redundant entry points, single source of truth** — `llms.txt`/README/indexes are projections of the manifest.
 
-Verify your output against `${CLAUDE_PLUGIN_ROOT}/assets/checklist.md` before finishing.
+Verify your output against `${CLAUDE_PLUGIN_ROOT}/assets/checklist.md` before finishing,
+then hand it over (pipeline step 9): a standalone repo is published as its own plugin; a
+monorepo build ends with the catalog entry `monorepo-layout.mjs --entry` prints.
 
 ## Note on verification
 
@@ -110,5 +115,6 @@ ship an unsourced claim.
 ## Kickoff
 
 The `/new-context-skill <name>` command (in `commands/`) sets up a run. If invoked without
-it, ask for: the **domain/topic**, the **themes** to cover, and the **target directory**.
+it, ask for: the **domain/topic**, the **themes** to cover, and the **target directory**
+(`plugins/<name>/` at a git repo's root makes it a monorepo build).
 Then start at step 1.

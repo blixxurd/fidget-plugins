@@ -12,9 +12,14 @@ researching, confirm (ask only for whatever wasn't supplied above):
 2. **Themes** — the sections to cover (each becomes one researcher, three skeptics and one
    guide section).
 3. **Target directory** — where to create the repo (default: a new sibling dir named after the skill).
+   A target of `plugins/<name>/` at the root of a git repo is a **monorepo build**: the
+   reference becomes one folder of that plugins monorepo instead of a repo of its own.
 
 Then:
 - Copy `${CLAUDE_PLUGIN_ROOT}/assets/template/` into the target and replace placeholders.
+  In a monorepo build, run `node ${CLAUDE_PLUGIN_ROOT}/assets/monorepo-layout.mjs <target>`
+  between the two (pipeline step 1). If it exits 2, ask the user for the GitHub owner and
+  repo and rerun it with `--owner` and `--repo`.
 - For each theme, in parallel: a researcher subagent briefed by
   `${CLAUDE_PLUGIN_ROOT}/assets/research/researcher.md`, then three independent skeptic
   subagents briefed by `${CLAUDE_PLUGIN_ROOT}/assets/research/skeptic.md`, then
@@ -27,6 +32,10 @@ Then:
 - Emit `index.json` (paste the mapper's `sources[]`, add `sections[]`), then run
   `node scripts/validate-index.mjs --fix && node scripts/validate-index.mjs` and do not
   finish until it exits 0.
+- Hand it over (pipeline step 9). Standalone: tell the user to publish the repo as its own
+  plugin. Monorepo: run the monorepo's own checks on the folder, then give the user the
+  catalog entry that `node ${CLAUDE_PLUGIN_ROOT}/assets/monorepo-layout.mjs <target> --entry`
+  prints, to add to their marketplace, instead of a repo to publish.
 
 Surface any gap (e.g. a theme where too few claims survived the skeptics) instead of
 papering over it.

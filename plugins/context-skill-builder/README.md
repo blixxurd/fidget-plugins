@@ -6,7 +6,7 @@ Claude Code plugin and routes Claude to the one relevant, sourced section on dem
 loading the whole guide into context).
 
 It encodes the replicable pattern behind
-[`agent-harness`](https://github.com/blixxurd/context-agent-harnesses): a pre-joined
+[`agent-harness`](https://github.com/blixxurd/fidget-plugins/tree/main/plugins/agent-harness): a pre-joined
 manifest, stable anchors, self-contained cited sections, a provenance chain, and a CI
 validator.
 
@@ -31,7 +31,9 @@ trust. No other research skill is needed.
 - **`commands/new-context-skill.md`** — `/new-context-skill <name> [dir] [themes...]`
   to kick off a run.
 - **`hooks/`** — a **self-gating** Stop hook that runs the manifest validator only inside
-  generated context-skill repos (marked by a `.context-skill` file); silent everywhere else.
+  generated context-skill repos, marked by a `.context-skill` file at the session's working
+  directory or in a folder one level under its `plugins/` (a plugins monorepo, worked on
+  from its root). It warns on drift, never blocks, and is silent everywhere else.
 - **`assets/`** — the reusable core:
   - `research/researcher.md` and `research/skeptic.md` — the briefs for the researcher and
     skeptic subagents: what a claim must meet, and what refutes one.
@@ -43,11 +45,19 @@ trust. No other research skill is needed.
   - `pipeline.md` — the step-by-step build process.
   - `checklist.md` — the pre-ship adoption checklist.
   - `index.schema.json` — JSON Schema for the navigation manifest.
+  - `monorepo-layout.mjs` — lays out a monorepo build's folder and prints its catalog entry.
   - `template/` — a **born-green** copyable skeleton (passes the validator out of the box).
 
-## Usage
+## Install
 
-Install as a plugin, then:
+In Claude Code:
+
+```
+/plugin marketplace add https://fidget.io/marketplace.json
+/plugin install context-skill-builder@fidget
+```
+
+## Usage
 
 ```
 /new-context-skill <skill-name> [target-dir] [themes...]
@@ -57,6 +67,14 @@ or just tell Claude "research X and package it as a context skill" with the
 `bootstrap-context-skill` skill available. A run spawns one researcher and three skeptics
 per theme, so expect it to take a while and use a fair amount of tokens.
 
+By default the result is a standalone repo, published as its own plugin. To add it to a
+plugins monorepo instead (a git repo with each plugin at `plugins/<name>/`), run it inside
+that repo with `plugins/<skill-name>` as the target. The folder then gets an `AGENTS.md`
+and no `CLAUDE.md` or `.github/`, a `plugin.json` pointing at the monorepo and the folder
+(owner and repo from the git remote, or asked for), a `Makefile` whose `check` runs its
+validators, and the `.context-skill` marker. The run ends with the catalog entry to add to
+your marketplace, a `git-subdir` source, rather than a repo to publish.
+
 ## License
 
-MIT.
+MIT ([LICENSE](LICENSE)).

@@ -19,8 +19,11 @@ is the product.
 ## Step 0 — Scope
 
 Confirm the **domain**, the **themes** to cover (each becomes a guide section), and the
-**target directory**. If the topic is underspecified, ask 2–3 scoping questions before
-researching. Don't invent provenance to fill a gap — an unsourced claim shouldn't ship.
+**target directory**. A target of `plugins/<name>/` at the root of a git repo is a
+**monorepo build**: the reference becomes one folder of that plugins monorepo instead of a
+repo of its own. Any other target is a standalone repo, the default. If the topic is
+underspecified, ask 2–3 scoping questions before researching. Don't invent provenance to
+fill a gap — an unsourced claim shouldn't ship.
 
 ## Step 1 — Scaffold
 
@@ -38,11 +41,31 @@ Then replace these placeholder tokens across the copied files (name is kebab-cas
 | `__SKILL_TITLE__`  | human title                              | `React Performance`           |
 | `__DOMAIN__`       | one-line description of the subject      | `optimizing React render cost`|
 | `__AUTHOR__`       | author name                              | `Fidget Softworks LLC`        |
-| `__OWNER__`/`__REPO__` | GitHub owner/repo for the skill's fetch fallback | `aaron` / `react-perf` |
+| `__OWNER__`/`__REPO__` | GitHub owner/repo for the skill's fetch fallback | `your-handle` / `react-perf` |
 
 Rename `skills/__SKILL_NAME__/` to the real name. (The guide stays `docs/GUIDE.md` unless
 you also update `index.json`'s `guide` field and the section anchors.) Keep the
 `.context-skill` marker — it opts the repo into the validator Stop hook.
+
+### In a plugins monorepo
+
+When the target is `<git root>/plugins/<name>/`, run the layout script right after the copy,
+before replacing the other placeholders:
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/assets/monorepo-layout.mjs" <target-dir>
+```
+
+It removes `CLAUDE.md` (`claude plugin validate --strict` fails on one at a plugin root, and
+`AGENTS.md` carries the rules) and `.github/` (the monorepo's CI is at its root), points
+`plugin.json` `homepage` at the folder and `repository` at the monorepo, fills the skill's
+fallback URLs (`__OWNER__`/`__REPO__`) with the folder's raw URLs, adds a `Makefile` whose
+`check` runs the validators, notes the folder in `AGENTS.md`, copies the root's `LICENSE` in
+if it has one, and keeps the `.context-skill` marker. It takes the owner and repo from the git remote; with no
+GitHub remote it exits 2, so ask the user for them and rerun with `--owner <owner> --repo
+<repo>`. It refuses any other target. The monorepo's own rules (its root `CLAUDE.md` or
+`AGENTS.md`) still apply to the folder: follow them for anything else it needs, such as
+install lines in the README.
 
 ## Step 2 — Research and fact-check each theme
 
@@ -134,7 +157,8 @@ comment** (thesis, key levers, sources). Pin versions. **State the exact verific
 Edit `skills/<name>/SKILL.md` so its `description` triggers on the domain, and its body
 routes: **read `index.json` → read only the matched section's `lines` range → open its
 sample/source → load the claims ledger only if provenance is in question.** Fill in the
-WebFetch fallback URLs (`__OWNER__`/`__REPO__`).
+WebFetch fallback URLs (`__OWNER__`/`__REPO__`); in a monorepo build the layout script
+already did.
 
 ## Step 8 — Emit the manifest, then validate
 
@@ -153,4 +177,18 @@ Fix every error (warnings are advisory). The repo isn't done until the validator
 
 Run the adoption **checklist** (`${CLAUDE_PLUGIN_ROOT}/assets/checklist.md`). Update
 `llms.txt`, `README.md`, and `AGENTS.md` so the redundant entry points match the manifest.
-Optionally `git init` and add CI (the validator + any sample type-check).
+Then hand it over:
+
+- **Standalone:** optionally `git init` and add CI (the validator + any sample type-check),
+  and tell the user to publish the repo as its own plugin.
+- **Monorepo:** no `git init` or CI of its own; the monorepo's covers the folder. Run
+  `make check` in the folder and the monorepo's own checks on it, then print the catalog
+  entry and give it to the user to add to their marketplace, instead of a repo to publish:
+
+  ```bash
+  node "${CLAUDE_PLUGIN_ROOT}/assets/monorepo-layout.mjs" <target-dir> --entry
+  ```
+
+  It is a `git-subdir` source (`url` `<owner>/<repo>`, `path` `plugins/<name>`) with the
+  name, description, license and keywords from `plugin.json`. Add any other fields the
+  catalog's entries carry.
