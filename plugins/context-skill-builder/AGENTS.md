@@ -10,7 +10,8 @@ anchored guide, the sources and every vote, and a validator.
 
 ## Where things live
 
-- `commands/new-context-skill.md`: the `/new-context-skill` command that starts a build.
+- `commands/new-context-skill.md`: the command that starts a build. People type it as
+  `/context-skill-builder:new-context-skill`; a plugin's commands run only under their full name.
 - `skills/bootstrap-context-skill/SKILL.md`: the skill that drives the build.
 - `assets/pipeline.md`: the build, step by step. The command and the skill point here.
 - `assets/research/`: the researcher and skeptic briefs.

@@ -51,6 +51,20 @@ for (const f of jsonFiles(PLUGIN)) {
   check(`${f.slice(PLUGIN.length + 1)} parses as JSON`, !problem, problem);
 }
 
+// ---- what people are told to type -------------------------------------------------------
+// A plugin's command runs only under its full name, /context-skill-builder:new-context-skill;
+// the bare name reaches the model as plain text. No file may tell anyone to type the bare one.
+// (The pattern is built in pieces so this file doesn't match it.)
+const bareCommand = new RegExp("(?<![\\w:./-])/" + "new-context-skill\\b");
+const textFiles = (dir) =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.name === "node_modules" ? [] : e.isDirectory() ? textFiles(join(dir, e.name)) : /\.(md|mjs|json|txt)$/.test(e.name) ? [join(dir, e.name)] : []
+  );
+const bareAt = textFiles(PLUGIN).flatMap((f) =>
+  readFileSync(f, "utf8").split("\n").flatMap((l, i) => (bareCommand.test(l) ? [`${f.slice(PLUGIN.length + 1)}:${i + 1}`] : []))
+);
+check("no file tells people to type the command's bare name", bareAt.length === 0, bareAt.join(" "));
+
 // ---- the template's index.json matches the schema --------------------------------------
 // Only the keywords index.schema.json uses. Any other keyword throws, so a schema change this
 // check doesn't understand fails it instead of passing unchecked.

@@ -115,7 +115,7 @@ ship an unsourced claim.
 
 ## Kickoff
 
-The `/new-context-skill <name>` command (in `commands/`) sets up a run. If invoked without
-it, ask for: the **domain/topic**, the **themes** to cover, and the **target directory**
-(`plugins/<name>/` at a git repo's root makes it a monorepo build).
+The `/context-skill-builder:new-context-skill <name>` command (in `commands/`) sets up a
+run. If invoked without it, ask for: the **domain/topic**, the **themes** to cover, and the
+**target directory** (`plugins/<name>/` at a git repo's root makes it a monorepo build).
 Then start at step 1.
