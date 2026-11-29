@@ -1,0 +1,156 @@
+# The build pipeline: research → context skill
+
+Step-by-step for researching a topic, fact-checking what the research found, and turning
+the survivors into a finished, validated context-skill repo. The `bootstrap-context-skill`
+skill drives this; this file is the detailed reference.
+
+```
+scaffold  →  research + 3-vote check  →  materialize  →  enrich  →  synthesize  →  manifest + validate
+template     (per theme, subagents)       report→raw_outputs  WebFetch  guide+samples   index.json, green
+```
+
+The plugin brings its own research and verification: researcher and skeptic subagents,
+briefed by `assets/research/`, and `assemble-report.mjs` to tally their votes. It needs no
+other research skill. Keep `raw_outputs/` as **read-only evidence** (the receipts). `docs/`
+is the product.
+
+---
+
+## Step 0 — Scope
+
+Confirm the **domain**, the **themes** to cover (each becomes a guide section), and the
+**target directory**. If the topic is underspecified, ask 2–3 scoping questions before
+researching. Don't invent provenance to fill a gap — an unsourced claim shouldn't ship.
+
+## Step 1 — Scaffold
+
+Copy the template skeleton into the target and replace placeholders:
+
+```bash
+cp -R "${CLAUDE_PLUGIN_ROOT}/assets/template/." <target-dir>/
+```
+
+Then replace these placeholder tokens across the copied files (name is kebab-case):
+
+| token              | meaning                                  | example                       |
+|--------------------|------------------------------------------|-------------------------------|
+| `__SKILL_NAME__`   | skill / plugin name (kebab-case)         | `react-perf`                  |
+| `__SKILL_TITLE__`  | human title                              | `React Performance`           |
+| `__DOMAIN__`       | one-line description of the subject      | `optimizing React render cost`|
+| `__AUTHOR__`       | author name                              | `Fidget Softworks LLC`        |
+| `__OWNER__`/`__REPO__` | GitHub owner/repo for the skill's fetch fallback | `aaron` / `react-perf` |
+
+Rename `skills/__SKILL_NAME__/` to the real name. (The guide stays `docs/GUIDE.md` unless
+you also update `index.json`'s `guide` field and the section anchors.) Keep the
+`.context-skill` marker — it opts the repo into the validator Stop hook.
+
+## Step 2 — Research and fact-check each theme
+
+Each theme gets its own folder of receipts, `<target-dir>/raw_outputs/claims/<theme-slug>/`.
+Use the Agent tool (subagent type `general-purpose`), and run the themes in parallel.
+
+1. **Research.** Spawn one researcher subagent per theme. Its prompt names the domain, the
+   theme's title and scope, any sources to prioritize, and its two outputs:
+   `raw_outputs/claims/<theme-slug>/claims.json` and the search log
+   `raw_outputs/search/<theme-slug>.md`. It must start by reading
+   `${CLAUDE_PLUGIN_ROOT}/assets/research/researcher.md`, which sets the bar for a claim:
+   specific, from a primary source where one exists, with a verbatim supporting quote.
+
+2. **Check.** Once a theme's `claims.json` exists, spawn **three** skeptic subagents for it,
+   independently and in parallel. Each gets the path to `claims.json` and its own output,
+   `raw_outputs/claims/<theme-slug>/votes-1.json` (then `-2`, `-3`), and must start by
+   reading `${CLAUDE_PLUGIN_ROOT}/assets/research/skeptic.md`. Tell them nothing about what
+   you expect: a skeptic given your view of the claims tends to return it.
+
+3. **Tally.**
+
+   ```bash
+   node "${CLAUDE_PLUGIN_ROOT}/assets/assemble-report.mjs" \
+     raw_outputs/claims/<theme-slug>/claims.json \
+     raw_outputs/claims/<theme-slug>/votes-{1,2,3}.json \
+     -o raw_outputs/claims/<theme-slug>/report.json
+   ```
+
+   A claim survives only if fewer than 2 of the 3 skeptics refuted it; a missing vote counts
+   as a refutation. The report is what step 3 reads:
+
+   ```
+   { question, summary, caveats, findings:[{claim, confidence, sources:[urls], evidence, vote}],
+     refuted:[{claim, source, vote, reasons}], sources:[{url, title, quality, angle, claimCount}], stats }
+   ```
+
+If a theme keeps too few survivors to carry a section, research the gap again rather than
+writing the section from memory.
+
+## Step 3 — Materialize the evidence (`raw_outputs/`)
+
+For each saved report, run the mapper (additive; de-dupes sources by URL across runs):
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/assets/research-to-raw-outputs.mjs" raw_outputs/claims/<theme-slug>/report.json <target-dir> --theme "<Theme>"
+```
+
+Run it once per theme, one theme at a time: themes share the sources crosswalk, so two runs
+at once would assign the same ids.
+
+It writes and prints:
+- `raw_outputs/sources/sources.json` + `INDEX.md` — the key ↔ id ↔ file ↔ url crosswalk
+  (keys auto-derived from each domain; rename to semantic keys if you prefer).
+- `raw_outputs/sources/source-NN.md` — **header-only stubs** (enriched in Step 4).
+- `raw_outputs/claims/verified-claims.json` — `survivors` ← findings (with confidence,
+  sourceId/key/url, the verifier evidence as the quote, and a `verification` note), `dropped`
+  ← refuted (with the vote).
+- `raw_outputs/synthesis/findings-digest.md` — one section per theme: summary + per-finding
+  block with its vote + caveats + refuted.
+- **stdout:** a ready-to-paste `sources[]` array for `index.json` (used in Step 8).
+
+## Step 4 — Enrich the sources
+
+The report carries source URLs and quotes, not full text. WebFetch each source URL and paste
+the extracted primary text into its `raw_outputs/sources/source-NN.md` (below the stub header),
+so a claim resolves all the way to its supporting passage. Skip low-value/unreliable
+sources, but note that you did.
+
+## Step 5 — Synthesize the guide (`docs/GUIDE.md`)
+
+Write one themed section per research theme, from the findings digest. **Each section:**
+- opens with a stable anchor `<a id="sN"></a>` immediately above its `## N. Title` heading;
+- states the **principle**, then **concrete practices**;
+- carries an **inline citation key** (e.g. `[react]`) on every claim, each defined once in a
+  bibliography at the bottom (`[react]: https://...`) — use the keys the mapper assigned;
+- ends with a **`→ Code:`** pointer to its runnable sample (if any).
+
+Anchors are the durable contract; line numbers are derived (the validator fills them). Close
+with a **Quick decision cheat-sheet** and **Top anti-patterns**.
+
+## Step 6 — Code samples (optional, preferred)
+
+One runnable sample per theme under `code_samples/<lang>/`, each with a **dense header
+comment** (thesis, key levers, sources). Pin versions. **State the exact verification level**
+(e.g. "type-checked, not executed"). Update `code_samples/README.md` (sample→section).
+
+## Step 7 — Author the routing skill
+
+Edit `skills/<name>/SKILL.md` so its `description` triggers on the domain, and its body
+routes: **read `index.json` → read only the matched section's `lines` range → open its
+sample/source → load the claims ledger only if provenance is in question.** Fill in the
+WebFetch fallback URLs (`__OWNER__`/`__REPO__`).
+
+## Step 8 — Emit the manifest, then validate
+
+Edit `index.json`: paste the mapper's `sources[]` array, and add a `sections[]` entry per
+guide section with its `id`/`anchor`, `samples[]`, and the source `keys` it cites. Then:
+
+```bash
+cd <target-dir>
+node scripts/validate-index.mjs --fix   # regenerate derived line ranges
+node scripts/validate-index.mjs         # must exit 0
+```
+
+Fix every error (warnings are advisory). The repo isn't done until the validator is green.
+
+## Step 9 — Final pass
+
+Run the adoption **checklist** (`${CLAUDE_PLUGIN_ROOT}/assets/checklist.md`). Update
+`llms.txt`, `README.md`, and `AGENTS.md` so the redundant entry points match the manifest.
+Optionally `git init` and add CI (the validator + any sample type-check).

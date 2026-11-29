@@ -1,0 +1,62 @@
+# context-skill-builder
+
+A Claude Code plugin that **researches a topic, fact-checks every claim, and packages the
+survivors as a context skill**: a cited, LLM-navigable reference repo that itself ships as a
+Claude Code plugin and routes Claude to the one relevant, sourced section on demand (never
+loading the whole guide into context).
+
+It encodes the replicable pattern behind
+[`agent-harness`](https://github.com/blixxurd/context-agent-harnesses): a pre-joined
+manifest, stable anchors, self-contained cited sections, a provenance chain, and a CI
+validator.
+
+## The process it automates
+
+```
+scaffold  →  research + 3-vote check  →  materialize  →  enrich  →  synthesize  →  manifest + validate
+template     (per theme, subagents)      report→raw_outputs  WebFetch  guide+samples   index.json, green
+```
+
+The plugin brings its own research engine, run with Claude Code's subagents. For each theme,
+a **researcher** gathers primary sources and writes specific claims, each with a verbatim
+supporting quote. Then **three skeptics**, independently, try to refute every claim against
+its source, and a claim survives only if fewer than 2 of 3 refute it. Every vote and its
+reason is kept in the generated repo, so "verified" can be checked rather than taken on
+trust. No other research skill is needed.
+
+## What's in here
+
+- **`skills/bootstrap-context-skill/`** — the skill that fires when you want to research a
+  topic and package it as a context skill, and routes through the pipeline.
+- **`commands/new-context-skill.md`** — `/new-context-skill <name> [dir] [themes...]`
+  to kick off a run.
+- **`hooks/`** — a **self-gating** Stop hook that runs the manifest validator only inside
+  generated context-skill repos (marked by a `.context-skill` file); silent everywhere else.
+- **`assets/`** — the reusable core:
+  - `research/researcher.md` and `research/skeptic.md` — the briefs for the researcher and
+    skeptic subagents: what a claim must meet, and what refutes one.
+  - `assemble-report.mjs` — tallies the skeptics' votes on a theme's claims into its report.
+  - `research-to-raw-outputs.mjs` — maps each theme's report into `raw_outputs/` (sources
+    crosswalk, verified-claims ledger with votes, findings digest) and prints a paste-ready
+    `index.json` `sources[]` array.
+  - `playbook.md` — the seven LLM-navigability patterns, generalized.
+  - `pipeline.md` — the step-by-step build process.
+  - `checklist.md` — the pre-ship adoption checklist.
+  - `index.schema.json` — JSON Schema for the navigation manifest.
+  - `template/` — a **born-green** copyable skeleton (passes the validator out of the box).
+
+## Usage
+
+Install as a plugin, then:
+
+```
+/new-context-skill <skill-name> [target-dir] [themes...]
+```
+
+or just tell Claude "research X and package it as a context skill" with the
+`bootstrap-context-skill` skill available. A run spawns one researcher and three skeptics
+per theme, so expect it to take a while and use a fair amount of tokens.
+
+## License
+
+MIT.
