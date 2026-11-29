@@ -68,13 +68,14 @@ or just tell Claude "research X and package it as a context skill" with the
 per theme, so expect it to take a while and use a fair amount of tokens.
 
 By default the result is a standalone repo, published as its own plugin. To add it to a
-plugins monorepo instead (a git repo with each plugin at `plugins/<name>/`), run it inside
-that repo with a new `plugins/<skill-name>` as the target; a build never writes over a
-folder that already holds files. The folder then gets an `AGENTS.md` and no `CLAUDE.md` or
-`.github/`, a `plugin.json` pointing at the monorepo and the folder (owner and repo from the
-git remote, or asked for), a `Makefile` whose `check` runs its validators, and the
-`.context-skill` marker. The run ends with the catalog entry to add to
-your marketplace, a `git-subdir` source, rather than a repo to publish.
+plugins monorepo on GitHub instead (a git repo with each plugin at `plugins/<name>/`), run
+it inside that repo with a new `plugins/<skill-name>` as the target; a build never writes
+over a folder that already holds files. The folder then gets an `AGENTS.md` and no
+`CLAUDE.md` or `.github/`, a `plugin.json` pointing at the monorepo and the folder (the
+owner, repo and default branch come from the git remote; with no remote, the owner and repo
+are asked for), a `Makefile` whose `check` runs its validators, and the `.context-skill`
+marker. The run ends with the catalog entry to add
+to your marketplace, a `git-subdir` source, rather than a repo to publish.
 
 ## License
 

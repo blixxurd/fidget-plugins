@@ -21,7 +21,8 @@ Then:
   copy over it (pipeline step 1 has the guarded copy). In a monorepo build,
   `node ${CLAUDE_PLUGIN_ROOT}/assets/monorepo-layout.mjs <target>` does the copy instead and
   lays the folder out, and refuses a folder that holds files. If it exits 2, ask the user for
-  the GitHub owner and repo and rerun it with `--owner` and `--repo`.
+  the GitHub owner and repo and rerun it with `--owner` and `--repo`. If it says it assumed
+  `main` and that isn't the default branch, rerun it with `--relayout --branch <branch>`.
 - For each theme, in parallel: a researcher subagent briefed by
   `${CLAUDE_PLUGIN_ROOT}/assets/research/researcher.md`, then three independent skeptic
   subagents briefed by `${CLAUDE_PLUGIN_ROOT}/assets/research/skeptic.md`, then

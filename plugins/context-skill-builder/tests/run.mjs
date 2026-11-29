@@ -336,6 +336,31 @@ check("and creates nothing then", !existsSync(bareRef));
 r = layout(bareRef, "--owner", "acme", "--repo", "tools");
 check("--owner and --repo stand in for the remote",
   r.status === 0 && json(join(bareRef, ".claude-plugin", "plugin.json")).homepage === "https://github.com/acme/tools/tree/main/plugins/y");
+// Remotes and the default branch.
+const lone = join(monorepo(null), "plugins", "lone");
+r = layout(lone, "--owner", "acme");
+check("--owner without --repo is refused, and nothing is created", r.status === 1 && /together/.test(r.stderr) && !existsSync(lone), r.stderr);
+const multi = monorepo("https://gitlab.example/acme/mirror.git");
+run("git", ["remote", "add", "upstream", "git@github.com:acme/upstream.git"], multi);
+r = layout(join(multi, "plugins", "m"));
+check("a GitHub remote other than origin is found when origin isn't GitHub",
+  r.status === 0 && json(join(multi, "plugins", "m", ".claude-plugin", "plugin.json")).repository === "https://github.com/acme/upstream", r.stderr);
+check("with no recorded default branch, the output says main is assumed", /main is assumed/.test(r.stdout), r.stdout);
+const master = monorepo("git@github.com:acme/legacy.git");
+run("git", ["symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/master"], master);
+const masterRef = join(master, "plugins", "old-branch");
+r = layout(masterRef);
+const masterSkill = text(join(masterRef, "skills", "__SKILL_NAME__", "SKILL.md"));
+check("the remote's recorded default branch goes into the homepage and fallback URLs",
+  r.status === 0 && json(join(masterRef, ".claude-plugin", "plugin.json")).homepage === "https://github.com/acme/legacy/tree/master/plugins/old-branch" &&
+  masterSkill.includes("https://raw.githubusercontent.com/acme/legacy/master/plugins/old-branch/index.json") && !/main is assumed/.test(r.stdout),
+  r.stdout + r.stderr);
+const trunk = firstBuild("git@github.com:acme/widgets.git", "branchy");
+r = layout(trunk, "--relayout", "--branch", "trunk");
+const trunkFresh = firstBuild("git@github.com:acme/widgets.git", "branchy", "--branch", "trunk");
+check("--branch overrides, and --relayout with it matches a first build with it",
+  r.status === 0 && json(join(trunk, ".claude-plugin", "plugin.json")).homepage.includes("/tree/trunk/") && snapshot(trunk) === snapshot(trunkFresh), r.stderr);
+
 const elsewhere = join(monorepo("git@github.com:acme/widgets.git"), "refs", "z");
 r = layout(elsewhere);
 check("a target that is not <git root>/plugins/<name>/ is refused, and nothing is created", r.status === 1 && !existsSync(elsewhere), r.stderr);

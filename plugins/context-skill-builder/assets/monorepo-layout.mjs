@@ -2,8 +2,8 @@
 // Scaffold a new reference as one folder of a plugins monorepo: a git repo whose plugins live
 // at <git root>/plugins/<name>/, each folder a whole plugin (pipeline step 1).
 //
-//   node monorepo-layout.mjs <target-dir> [--owner <owner> --repo <repo>]
-//   node monorepo-layout.mjs <target-dir> --relayout [--owner <owner> --repo <repo>]
+//   node monorepo-layout.mjs <target-dir> [--owner <owner> --repo <repo>] [--branch <branch>]
+//   node monorepo-layout.mjs <target-dir> --relayout [--owner <owner> --repo <repo>] [--branch <branch>]
 //   node monorepo-layout.mjs <target-dir> --entry
 //
 // The first form copies the template into <git root>/plugins/<name>/, which must not exist
@@ -12,9 +12,11 @@
 //   - removes CLAUDE.md (strict plugin validation fails on one at a plugin root; AGENTS.md
 //     carries the rules) and .github/ (the monorepo's CI is at its root);
 //   - points plugin.json homepage at the folder and repository at the monorepo, on GitHub,
-//     with the owner and repo taken from the git remote (origin first), or from --owner and
-//     --repo when there is no GitHub remote (exit 2 asks for them);
+//     with the owner and repo from the first GitHub remote (origin first), or from --owner
+//     and --repo, given together (exit 2 asks for them when there is no GitHub remote);
 //   - points the routing skill's WebFetch fallback URLs at the folder;
+//   - uses the default branch in those URLs: --branch, else the one the remote's HEAD names
+//     (recorded by a clone), else main, which the output then says it assumed;
 //   - adds a Makefile whose `check` runs every scripts/validate-*.mjs from inside the folder;
 //   - says in AGENTS.md where the folder sits and that the monorepo's own rules apply;
 //   - copies the monorepo's root LICENSE in, if it has one, so the folder stands alone;
@@ -31,7 +33,8 @@
 // --entry changes nothing: it prints the marketplace catalog entry for the finished folder,
 // a git-subdir source, read from plugin.json. It refuses while placeholders remain.
 //
-// Node's standard library only. The default branch is taken to be main.
+// Node's standard library only, and offline: the default branch is read from what git has
+// recorded, never fetched. Only GitHub monorepos are supported: the URLs are github.com's.
 
 import { appendFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
@@ -105,16 +108,25 @@ if (args.includes("--entry")) {
   process.exit(0);
 }
 
-// The owner and repo: --owner/--repo, else the GitHub remote (origin first).
-let owner = flag("--owner"), repo = flag("--repo");
-if (!owner || !repo) {
-  const remotes = (git(root, "remote") ?? "").split("\n").filter(Boolean);
-  const remote = remotes.includes("origin") ? "origin" : remotes[0];
-  const url = remote ? git(root, "remote", "get-url", remote) ?? "" : "";
-  const m = /github\.com[:/]([^/\s]+)\/([^/\s]+?)(?:\.git)?\/?$/.exec(url);
-  if (!m) die(2, "no GitHub remote to take the owner and repo from; ask for them, then rerun with --owner <owner> --repo <repo>");
-  [, owner, repo] = m;
-}
+// The owner and repo: --owner and --repo together, else the first GitHub remote, origin first.
+const ownerFlag = flag("--owner"), repoFlag = flag("--repo");
+if (!ownerFlag !== !repoFlag) die(1, "pass --owner and --repo together, or neither to take both from the git remote");
+const remotes = (git(root, "remote") ?? "").split("\n").filter(Boolean).sort((a, b) => (b === "origin") - (a === "origin"));
+const github = remotes
+  .map((remote) => {
+    const m = /github\.com[:/]([^/\s]+)\/([^/\s]+?)(?:\.git)?\/?$/.exec(git(root, "remote", "get-url", remote) ?? "");
+    return m && { remote, owner: m[1], repo: m[2] };
+  })
+  .filter(Boolean);
+const same = (a, b) => a.toLowerCase() === b.toLowerCase();
+const from = ownerFlag ? github.find((g) => same(g.owner, ownerFlag) && same(g.repo, repoFlag)) : github[0];
+if (!ownerFlag && !from) die(2, "no GitHub remote to take the owner and repo from; ask for them, then rerun with --owner <owner> --repo <repo>");
+const owner = ownerFlag ?? from.owner, repo = repoFlag ?? from.repo;
+// The default branch: --branch, else the one the remote's HEAD names (a clone records it, as
+// does `git remote set-head <remote> --auto`), else main.
+const head = from ? git(root, "symbolic-ref", "--short", `refs/remotes/${from.remote}/HEAD`) : null;
+const branch = flag("--branch") ?? (head?.startsWith(`${from.remote}/`) ? head.slice(from.remote.length + 1) : null) ?? "main";
+const assumed = !flag("--branch") && !head;
 const repository = `https://github.com/${owner}/${repo}`;
 const done = [];
 
@@ -130,7 +142,7 @@ const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
 const order = ["name", "description", "version", "author", "homepage", "repository", "license", "keywords"];
 const next = {};
 for (const k of order) if (k in manifest || k === "homepage" || k === "repository") next[k] = manifest[k];
-Object.assign(next, manifest, { homepage: `${repository}/tree/main/${folder}`, repository });
+Object.assign(next, manifest, { homepage: `${repository}/tree/${branch}/${folder}`, repository });
 const json = pretty(next) + "\n";
 if (readFileSync(manifestPath, "utf8") !== json) {
   writeFileSync(manifestPath, json);
@@ -149,7 +161,7 @@ for (const f of ["CLAUDE.md", ".github"]) {
 // with another owner, repo or folder name rewrites it the way a first run would. Only a URL
 // whose path is a file in this folder is the fallback; any other raw link is left alone.
 const raw = /https:\/\/raw\.githubusercontent\.com\/[^/\s`)>]+\/[^/\s`)>]+\/[^/\s`)>]+\/(?:plugins\/[^/\s`)>]+\/)?([^\s`)>]+)/g;
-const rawHere = `https://raw.githubusercontent.com/${owner}/${repo}/main/${folder}/`;
+const rawHere = `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${folder}/`;
 const skillsDir = join(target, "skills");
 for (const s of existsSync(skillsDir) ? readdirSync(skillsDir) : []) {
   const p = join(skillsDir, s, "SKILL.md");
@@ -215,5 +227,7 @@ if (!marker.includes(LAID_OUT)) {
 }
 
 console.log(
-  `✓ ${folder} is laid out for ${owner}/${repo}` + (done.length ? `: ${done.join(", ")}.` : " (nothing to change).")
+  `✓ ${folder} is laid out for ${owner}/${repo} on ${branch}` +
+    (done.length ? `: ${done.join(", ")}.` : " (nothing to change).") +
+    (assumed ? `\n  The remote doesn't record its default branch, so main is assumed; if it isn't, rerun with --relayout --branch <branch>.` : "")
 );
