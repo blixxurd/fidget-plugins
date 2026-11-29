@@ -1,9 +1,10 @@
 # AGENTS.md
 
-Orientation for AI agents and humans working in this repository. (Durable rules live here,
-not in chat preamble, so they survive context compaction.)
+Orientation for AI agents and humans working on this plugin, the `plugins/web-accessibility/` folder of
+[blixxurd/fidget-plugins](https://github.com/blixxurd/fidget-plugins). (Durable rules live here, not in
+chat preamble, so they survive context compaction.)
 
-## What this repo is
+## What this plugin is
 
 A cited, fact-checked **reference** on building web pages and apps that meet WCAG 2.2 AA and work
 with assistive technology: 8 guide sections, 192 surviving claims (3-vote adversarial check), 133
@@ -45,10 +46,18 @@ more verified guidance.
 ## Verifying
 
 ```bash
+make check                             # both validators below, in this folder — run before every commit
 node scripts/validate-index.mjs        # anchors, line ranges, sample/source links — exit 0
 node scripts/validate-index.mjs --fix  # regenerate stale section line ranges
 node scripts/validate-samples.mjs      # structural checks on code_samples/, runs contrast-ratio.mjs — exit 0
 ```
 
-CI (`.github/workflows/validate.yml`) runs both validators on every push and PR. Neither needs an
-`npm install`; both use the Node standard library only.
+From the repo root, `make check P=web-accessibility` adds the folder contract and strict plugin
+validation; the commit gate and CI run that. Neither validator needs an `npm install` or the network;
+both use the Node standard library only.
+
+## Committing and releasing
+
+Commit subjects read `type(web-accessibility): subject`, and a commit touches only this folder. Release
+by the rule in the repo's
+[CLAUDE.md](https://github.com/blixxurd/fidget-plugins/blob/main/CLAUDE.md#releasing-a-plugin).

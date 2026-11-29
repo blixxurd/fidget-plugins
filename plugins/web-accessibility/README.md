@@ -42,7 +42,7 @@ the contrast-ratio tool is executed (see [`code_samples/README.md`](code_samples
 
 ## Use it as a Claude Code plugin
 
-This repo ships as a Claude Code plugin: a skill routes Claude to the bundled guide, samples, and
+This folder ships as a Claude Code plugin: a skill routes Claude to the bundled guide, samples, and
 sources on demand (it reads only the relevant section — it does not load the whole guide). Packaging is
 in [`.claude-plugin/`](.claude-plugin/) and [`skills/`](skills/); the content stays in `docs/`,
 `code_samples/`, and `raw_outputs/` — one source of truth.
@@ -72,11 +72,11 @@ ledger is [`raw_outputs/claims/verified-claims.json`](raw_outputs/claims/verifie
 ├── skills/web-accessibility/ # the routing skill
 ├── scripts/validate-index.mjs    # CI: manifest consistency (+ --fix for line ranges)
 ├── scripts/validate-samples.mjs  # CI: structural checks on the samples; runs contrast-ratio.mjs
-└── .github/workflows/validate.yml  # runs both validators on push/PR
+└── Makefile                  # make check runs both validators
 ```
 
 > **Using this as LLM context?** Point your tool at [`llms.txt`](llms.txt) (a structured index of
-> every doc, sample, and source), or feed the master guide directly. Agents editing the repo should read
+> every doc, sample, and source), or feed the master guide directly. Agents editing this folder should read
 > [`AGENTS.md`](AGENTS.md) first.
 
 ## License

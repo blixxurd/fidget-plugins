@@ -99,7 +99,7 @@ When you do verify and the source has changed, prefer the live source and say so
 
 Fetch the same files from the public repo with WebFetch instead:
 
-- Manifest: `https://raw.githubusercontent.com/blixxurd/web-accessibility-best-practices/main/index.json`
-- Guide: `https://raw.githubusercontent.com/blixxurd/web-accessibility-best-practices/main/docs/GUIDE.md`
-- Source index: `https://raw.githubusercontent.com/blixxurd/web-accessibility-best-practices/main/raw_outputs/sources/INDEX.md`
-- Samples: `https://raw.githubusercontent.com/blixxurd/web-accessibility-best-practices/main/code_samples/README.md`
+- Manifest: `https://raw.githubusercontent.com/blixxurd/fidget-plugins/main/plugins/web-accessibility/index.json`
+- Guide: `https://raw.githubusercontent.com/blixxurd/fidget-plugins/main/plugins/web-accessibility/docs/GUIDE.md`
+- Source index: `https://raw.githubusercontent.com/blixxurd/fidget-plugins/main/plugins/web-accessibility/raw_outputs/sources/INDEX.md`
+- Samples: `https://raw.githubusercontent.com/blixxurd/fidget-plugins/main/plugins/web-accessibility/code_samples/README.md`
