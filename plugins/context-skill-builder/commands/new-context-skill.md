@@ -17,9 +17,12 @@ researching, confirm (ask only for whatever wasn't supplied above):
 
 Then:
 - Copy `${CLAUDE_PLUGIN_ROOT}/assets/template/` into the target and replace placeholders.
-  In a monorepo build, run `node ${CLAUDE_PLUGIN_ROOT}/assets/monorepo-layout.mjs <target>`
-  between the two (pipeline step 1). If it exits 2, ask the user for the GitHub owner and
-  repo and rerun it with `--owner` and `--repo`.
+  The target must be new or empty: if it holds files, stop and ask for another rather than
+  copy over it (pipeline step 1 has the guarded copy). In a monorepo build,
+  `node ${CLAUDE_PLUGIN_ROOT}/assets/monorepo-layout.mjs <target>` does the copy instead and
+  lays the folder out, and refuses a folder that holds files. If it exits 2, ask the user for
+  the GitHub owner and repo and rerun it with `--owner` and `--repo`. If it says it assumed
+  `main` and that isn't the default branch, rerun it with `--relayout --branch <branch>`.
 - For each theme, in parallel: a researcher subagent briefed by
   `${CLAUDE_PLUGIN_ROOT}/assets/research/researcher.md`, then three independent skeptic
   subagents briefed by `${CLAUDE_PLUGIN_ROOT}/assets/research/skeptic.md`, then

@@ -16,9 +16,10 @@ anchored guide, the sources and every vote, and a validator.
 - `assets/research/`: the researcher and skeptic briefs.
 - `assets/assemble-report.mjs` tallies the votes; `assets/research-to-raw-outputs.mjs` maps
   a theme's report into the new reference's `raw_outputs/`.
-- `assets/monorepo-layout.mjs`: turns a template copy at `<git root>/plugins/<name>/` into a
-  folder of that monorepo, and prints its catalog entry (`--entry`). Standalone builds don't
-  use it.
+- `assets/monorepo-layout.mjs`: copies the template into a new `<git root>/plugins/<name>/`
+  and lays it out as a folder of that monorepo, refusing a folder that holds files.
+  `--relayout` redoes the layout of a folder it laid out; `--entry` prints the catalog entry.
+  Standalone builds don't use it.
 - `assets/template/`: the skeleton every new reference is copied from. It must pass its own
   `scripts/validate-index.mjs` as it stands.
 - `assets/index.schema.json`, `playbook.md`, `checklist.md`: the manifest schema, the
@@ -39,5 +40,7 @@ lot of tokens. Ask before starting one.
 
 ## Commits and releases
 
-Commit subjects read `type(context-skill-builder): subject`. Releases follow the rule in the
-repo root's `CLAUDE.md`; don't raise `version` as part of a change.
+The repo's commit gate and CI run `make check` on this folder. Commit subjects read
+`type(context-skill-builder): subject`. Release by the repo's rule:
+[Releasing a plugin](https://github.com/blixxurd/fidget-plugins/blob/main/CLAUDE.md#releasing-a-plugin).
+Don't raise `version` as part of a change.

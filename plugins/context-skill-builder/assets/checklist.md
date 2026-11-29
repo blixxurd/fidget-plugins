@@ -24,4 +24,4 @@ Run this before calling a generated context-skill done.
 - [ ] `skills/<name>/SKILL.md` `description` triggers on the domain and the body routes via the manifest.
 - [ ] The skill uses `${CLAUDE_PLUGIN_ROOT}` for bundled paths and has a WebFetch fallback to the public repo.
 - [ ] `.context-skill` marker present (opts the repo into the validator Stop hook).
-- [ ] In a monorepo build: no `CLAUDE.md` or `.github/`, `homepage`/`repository` point at the folder, and `make check` and the monorepo's own checks pass.
+- [ ] In a monorepo build: no `CLAUDE.md` or `.github/`, `homepage` points at the folder and `repository` at the monorepo, and `make check` and the monorepo's own checks pass.

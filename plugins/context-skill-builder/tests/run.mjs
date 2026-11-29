@@ -10,10 +10,10 @@
 //   - the mapper turns a report into the raw_outputs/ ledger and sources crosswalk
 //   - the Stop hook finds marked references at the working directory or one level under
 //     plugins/, runs each validator from inside its folder, warns on drift, never blocks
-//   - monorepo-layout.mjs turns a template copy at <git root>/plugins/<name>/ into a folder
-//     of that monorepo, refuses any other target, and prints its catalog entry
+//   - monorepo-layout.mjs builds a new folder at <git root>/plugins/<name>/ from the template,
+//     refuses a folder that holds files or any other target, and prints its catalog entry
 
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -196,6 +196,14 @@ check("the hook warns for a drifted folder under plugins/, without blocking", r.
 check("the warning says where to run --fix", r.message.includes("--fix` in plugins/drifted/"), r.message);
 check("the hook leaves consistent and unmarked folders out of the warning", !warned("consistent") && !warned("unmarked"), r.message);
 check("the hook runs each folder's validator from inside that folder", r.message.includes(`ran in ${realpathSync(probe)}`), r.message);
+// A validator with many warnings (stdout, printed first) and one error (stderr), like a real
+// reference's: the error must survive the warning's cut.
+const noisy = marked(scaffold(fresh("noisy")));
+writeFileSync(join(noisy, "scripts", "validate-index.mjs"),
+  'for (let i = 0; i < 15; i++) console.log(`   - warning ${i}`);\nconsole.error("   - the one error");\nprocess.exit(1);\n');
+r = hook(noisy);
+check("the hook's warning shows the validator's errors ahead of its warnings",
+  r.status === 0 && r.message.includes("the one error") && /more lines from the validator/.test(r.message), r.message);
 check("a folder nested deeper than plugins/<name>/ is not looked for", (() => {
   const deep = fresh("deep");
   drift(marked(scaffold(join(deep, "plugins", "group", "nested"))));
@@ -208,7 +216,10 @@ check("a folder nested deeper than plugins/<name>/ is not looked for", (() => {
 const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("GIT_")));
 const run = (cmd, args, cwd) => spawnSync(cmd, args, { cwd, env, encoding: "utf8" });
 const LAYOUT = join(ASSETS, "monorepo-layout.mjs");
-const layout = (dir, ...args) => run("node", [LAYOUT, dir, ...args], dir);
+// Reads that come back empty instead of throwing, so a layout that failed fails its case.
+const text = (p) => { try { return readFileSync(p, "utf8"); } catch { return ""; } };
+const json = (p) => { try { return readJson(p); } catch { return {}; } };
+const layout = (dir, ...args) => run("node", [LAYOUT, dir, ...args], tmp);
 const monorepo = (remote) => {
   const root = fresh("build");
   mkdirSync(join(root, "plugins"), { recursive: true });
@@ -223,24 +234,23 @@ const snapshot = (dir) =>
   }).join("\n");
 
 const built = monorepo("git@github.com:acme/widgets.git");
-const ref = scaffold(join(built, "plugins", "demo-ref"));
-mkdirSync(join(ref, ".github", "workflows"), { recursive: true });
+const ref = join(built, "plugins", "demo-ref");
 r = layout(ref);
-check("monorepo-layout.mjs lays out <git root>/plugins/<name>/", r.status === 0, r.stderr.trim());
+check("monorepo-layout.mjs copies the template into a new <git root>/plugins/<name>/ and lays it out", r.status === 0, r.stderr.trim());
 const has = (f) => existsSync(join(ref, f));
 check("the folder has no CLAUDE.md and no .github/", !has("CLAUDE.md") && !has(".github"));
 check("the folder keeps AGENTS.md and the .context-skill marker", has("AGENTS.md") && has(".context-skill"));
-const pj = readJson(join(ref, ".claude-plugin", "plugin.json"));
+const pj = json(join(ref, ".claude-plugin", "plugin.json"));
 check("plugin.json homepage points at the folder and repository at the monorepo, from the git remote",
   pj.homepage === "https://github.com/acme/widgets/tree/main/plugins/demo-ref" && pj.repository === "https://github.com/acme/widgets",
   `${pj.homepage} ${pj.repository}`);
 check("plugin.json keeps its other fields", pj.version === "0.1.0" && pj.license === "MIT" && pj.name === "__SKILL_NAME__");
-const skill = readFileSync(join(ref, "skills", "__SKILL_NAME__", "SKILL.md"), "utf8");
+const skill = text(join(ref, "skills", "__SKILL_NAME__", "SKILL.md"));
 check("the skill's fallback URLs point at the folder",
   skill.includes("https://raw.githubusercontent.com/acme/widgets/main/plugins/demo-ref/index.json") && !skill.includes("__OWNER__"));
-check("the folder gets the monorepo's LICENSE", readFileSync(join(ref, "LICENSE"), "utf8") === "the monorepo's license\n");
-check("AGENTS.md says where the folder sits", readFileSync(join(ref, "AGENTS.md"), "utf8").includes("`plugins/demo-ref/` of `acme/widgets`"));
-check("the folder Makefile has a check target", /^check:/m.test(readFileSync(join(ref, "Makefile"), "utf8")));
+check("the folder gets the monorepo's LICENSE", text(join(ref, "LICENSE")) === "the monorepo's license\n");
+check("AGENTS.md says where the folder sits", text(join(ref, "AGENTS.md")).includes("`plugins/demo-ref/` of `acme/widgets`"));
+check("the folder Makefile has a check target", /^check:/m.test(text(join(ref, "Makefile"))));
 r = run("make", ["-s", "check"], ref);
 check("the folder's make check runs its validators and passes", r.status === 0 && /index.json is consistent/.test(r.stdout), r.stdout + r.stderr);
 drift(ref);
@@ -248,12 +258,63 @@ check("the folder's make check fails when its manifest drifts", run("make", ["-s
 validate(ref, "--fix");
 const before = snapshot(ref);
 r = layout(ref);
-check("running the layout again changes nothing", r.status === 0 && snapshot(ref) === before);
+check("a second build into the same folder is refused, unchanged", r.status === 1 && /--relayout/.test(r.stderr) && snapshot(ref) === before, r.stderr);
+r = layout(ref, "--relayout");
+check("--relayout with the same arguments changes nothing", r.status === 0 && snapshot(ref) === before, r.stderr);
+writeFileSync(join(ref, "CLAUDE.md"), "x");
+mkdirSync(join(ref, ".github", "workflows"), { recursive: true });
+r = layout(ref, "--relayout");
+check("--relayout removes a CLAUDE.md and .github/ that came back", r.status === 0 && !has("CLAUDE.md") && !has(".github"));
+
+// A folder that already holds a plugin, committed: neither a build nor --relayout touches it.
+const existing = join(built, "plugins", "existing");
+cpSync(TEMPLATE, existing, { recursive: true });
+writeJson(join(existing, ".claude-plugin", "plugin.json"), { name: "existing", version: "1.2.0", author: { name: "x" }, license: "MIT" });
+run("git", ["add", "plugins/existing"], built);
+const existingBefore = snapshot(existing);
+r = layout(existing);
+check("a build over a folder that holds a plugin is refused, unchanged", r.status === 1 && snapshot(existing) === existingBefore, r.stderr);
+r = layout(existing, "--relayout");
+check("--relayout refuses a folder this script didn't lay out, unchanged", r.status === 1 && snapshot(existing) === existingBefore, r.stderr);
+const empty = join(built, "plugins", "empty");
+mkdirSync(empty);
+check("a build into an empty folder goes ahead", layout(empty).status === 0 && existsSync(join(empty, "index.json")));
+
+// A rerun converges: --relayout with the final arguments leaves the folder as a first build
+// with those arguments would.
+const firstBuild = (remote, name, ...args) => {
+  const dir = join(monorepo(remote), "plugins", name);
+  layout(dir, ...args);
+  return dir;
+};
+const fixed = firstBuild("git@github.com:acme/widgets.git", "conv", "--owner", "fork", "--repo", "copy");
+// A section of the agent's own after the layout's note, which a rerun must keep.
+writeFileSync(join(fixed, "AGENTS.md"), text(join(fixed, "AGENTS.md")) + "\n## Notes\n\nKept.\n");
+r = layout(fixed, "--relayout");
+const fresh1 = firstBuild("git@github.com:acme/widgets.git", "conv");
+writeFileSync(join(fresh1, "AGENTS.md"), text(join(fresh1, "AGENTS.md")) + "\n## Notes\n\nKept.\n");
+check("--relayout with a corrected owner and repo matches a first build with them",
+  r.status === 0 && snapshot(fixed) === snapshot(fresh1), r.stderr);
+const renamedFrom = firstBuild("git@github.com:acme/widgets.git", "old-name");
+const renamed = join(dirname(renamedFrom), "new-name");
+renameSync(renamedFrom, renamed);
+r = layout(renamed, "--relayout");
+const fresh2 = firstBuild("git@github.com:acme/widgets.git", "new-name");
+check("--relayout after a folder rename matches a first build under the new name",
+  r.status === 0 && snapshot(renamed) === snapshot(fresh2), r.stderr);
+const renamedSkill = text(join(renamed, "skills", "__SKILL_NAME__", "SKILL.md"));
+check("no fallback URL keeps the old name or doubles the folder",
+  !renamedSkill.includes("old-name") && !/plugins\/[^/]+\/plugins\//.test(renamedSkill), renamedSkill.match(/https:\/\/raw\S+/g)?.join(" "));
+const skillPath = join(renamed, "skills", "__SKILL_NAME__", "SKILL.md");
+writeFileSync(skillPath, text(skillPath) + "\nUpstream: `https://raw.githubusercontent.com/other/project/main/spec/rules.md`\n");
+layout(renamed, "--relayout");
+check("--relayout leaves a raw link to another repo's file alone",
+  text(skillPath).includes("https://raw.githubusercontent.com/other/project/main/spec/rules.md"));
 
 r = layout(ref, "--entry");
 check("--entry refuses while placeholders remain", r.status !== 0 && /placeholder/.test(r.stderr));
 const pjPath = join(ref, ".claude-plugin", "plugin.json");
-writeFileSync(pjPath, readFileSync(pjPath, "utf8").replaceAll("__SKILL_NAME__", "demo-ref").replaceAll("__DOMAIN__", "demo").replaceAll("__AUTHOR__", "x"));
+writeFileSync(pjPath, text(pjPath).replaceAll("__SKILL_NAME__", "demo-ref").replaceAll("__DOMAIN__", "demo").replaceAll("__AUTHOR__", "x"));
 const beforeEntry = snapshot(ref);
 r = layout(ref, "--entry");
 let entry = {};
@@ -264,22 +325,47 @@ check("--entry prints a git-subdir catalog entry for the folder",
 check("--entry changes nothing", snapshot(ref) === beforeEntry);
 
 const https = monorepo("https://github.com/acme/gadgets.git");
-r = layout(scaffold(join(https, "plugins", "x")));
+r = layout(join(https, "plugins", "x"));
 check("an https remote gives the owner and repo",
-  r.status === 0 && readJson(join(https, "plugins", "x", ".claude-plugin", "plugin.json")).repository === "https://github.com/acme/gadgets");
+  r.status === 0 && json(join(https, "plugins", "x", ".claude-plugin", "plugin.json")).repository === "https://github.com/acme/gadgets");
 const bare = monorepo(null);
-const bareRef = scaffold(join(bare, "plugins", "y"));
+const bareRef = join(bare, "plugins", "y");
 r = layout(bareRef);
 check("with no remote it exits 2 and asks for --owner and --repo", r.status === 2 && /--owner/.test(r.stderr), r.stderr);
-check("and changes nothing then", existsSync(join(bareRef, "CLAUDE.md")));
+check("and creates nothing then", !existsSync(bareRef));
 r = layout(bareRef, "--owner", "acme", "--repo", "tools");
 check("--owner and --repo stand in for the remote",
-  r.status === 0 && readJson(join(bareRef, ".claude-plugin", "plugin.json")).homepage === "https://github.com/acme/tools/tree/main/plugins/y");
-const elsewhere = scaffold(join(monorepo("git@github.com:acme/widgets.git"), "refs", "z"));
+  r.status === 0 && json(join(bareRef, ".claude-plugin", "plugin.json")).homepage === "https://github.com/acme/tools/tree/main/plugins/y");
+// Remotes and the default branch.
+const lone = join(monorepo(null), "plugins", "lone");
+r = layout(lone, "--owner", "acme");
+check("--owner without --repo is refused, and nothing is created", r.status === 1 && /together/.test(r.stderr) && !existsSync(lone), r.stderr);
+const multi = monorepo("https://gitlab.example/acme/mirror.git");
+run("git", ["remote", "add", "upstream", "git@github.com:acme/upstream.git"], multi);
+r = layout(join(multi, "plugins", "m"));
+check("a GitHub remote other than origin is found when origin isn't GitHub",
+  r.status === 0 && json(join(multi, "plugins", "m", ".claude-plugin", "plugin.json")).repository === "https://github.com/acme/upstream", r.stderr);
+check("with no recorded default branch, the output says main is assumed", /main is assumed/.test(r.stdout), r.stdout);
+const master = monorepo("git@github.com:acme/legacy.git");
+run("git", ["symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/master"], master);
+const masterRef = join(master, "plugins", "old-branch");
+r = layout(masterRef);
+const masterSkill = text(join(masterRef, "skills", "__SKILL_NAME__", "SKILL.md"));
+check("the remote's recorded default branch goes into the homepage and fallback URLs",
+  r.status === 0 && json(join(masterRef, ".claude-plugin", "plugin.json")).homepage === "https://github.com/acme/legacy/tree/master/plugins/old-branch" &&
+  masterSkill.includes("https://raw.githubusercontent.com/acme/legacy/master/plugins/old-branch/index.json") && !/main is assumed/.test(r.stdout),
+  r.stdout + r.stderr);
+const trunk = firstBuild("git@github.com:acme/widgets.git", "branchy");
+r = layout(trunk, "--relayout", "--branch", "trunk");
+const trunkFresh = firstBuild("git@github.com:acme/widgets.git", "branchy", "--branch", "trunk");
+check("--branch overrides, and --relayout with it matches a first build with it",
+  r.status === 0 && json(join(trunk, ".claude-plugin", "plugin.json")).homepage.includes("/tree/trunk/") && snapshot(trunk) === snapshot(trunkFresh), r.stderr);
+
+const elsewhere = join(monorepo("git@github.com:acme/widgets.git"), "refs", "z");
 r = layout(elsewhere);
-check("a target that is not <git root>/plugins/<name>/ is refused, unchanged", r.status === 1 && existsSync(join(elsewhere, "CLAUDE.md")), r.stderr);
-const loose = scaffold(fresh("no-git"));
-check("a target outside any git repo is refused", layout(loose).status === 1 && existsSync(join(loose, "CLAUDE.md")));
+check("a target that is not <git root>/plugins/<name>/ is refused, and nothing is created", r.status === 1 && !existsSync(elsewhere), r.stderr);
+const loose = join(fresh("no-git"), "plugins", "w");
+check("a target outside any git repo is refused", layout(loose).status === 1 && !existsSync(loose));
 
 if (failures.length) {
   for (const f of failures) console.error(`FAIL: ${f}`);

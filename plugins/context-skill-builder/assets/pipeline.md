@@ -27,11 +27,16 @@ fill a gap — an unsourced claim shouldn't ship.
 
 ## Step 1 — Scaffold
 
-Copy the template skeleton into the target and replace placeholders:
+The target must be a new or empty folder: a build never writes over files already there.
+Copy the template skeleton into it, only if it is empty:
 
 ```bash
-cp -R "${CLAUDE_PLUGIN_ROOT}/assets/template/." <target-dir>/
+mkdir -p <target-dir> && [ -z "$(ls -A <target-dir>)" ] && cp -R "${CLAUDE_PLUGIN_ROOT}/assets/template/." <target-dir>/
 ```
+
+If the emptiness test fails, the target holds files: stop and ask for a new one rather than
+copy over it, which would replace what is there. (A monorepo build copies with the layout
+script instead; see below.)
 
 Then replace these placeholder tokens across the copied files (name is kebab-case):
 
@@ -49,23 +54,35 @@ you also update `index.json`'s `guide` field and the section anchors.) Keep the
 
 ### In a plugins monorepo
 
-When the target is `<git root>/plugins/<name>/`, run the layout script right after the copy,
-before replacing the other placeholders:
+When the target is `<git root>/plugins/<name>/` of a GitHub repo, don't copy by hand. The
+layout script copies the template into the new folder and lays it out; then replace the
+placeholders as above:
 
 ```bash
 node "${CLAUDE_PLUGIN_ROOT}/assets/monorepo-layout.mjs" <target-dir>
 ```
 
-It removes `CLAUDE.md` (`claude plugin validate --strict` fails on one at a plugin root, and
-`AGENTS.md` carries the rules) and `.github/` (the monorepo's CI is at its root), points
-`plugin.json` `homepage` at the folder and `repository` at the monorepo, fills the skill's
-fallback URLs (`__OWNER__`/`__REPO__`) with the folder's raw URLs, adds a `Makefile` whose
-`check` runs the validators, notes the folder in `AGENTS.md`, copies the root's `LICENSE` in
-if it has one, and keeps the `.context-skill` marker. It takes the owner and repo from the git remote; with no
-GitHub remote it exits 2, so ask the user for them and rerun with `--owner <owner> --repo
-<repo>`. It refuses any other target. The monorepo's own rules (its root `CLAUDE.md` or
-`AGENTS.md`) still apply to the folder: follow them for anything else it needs, such as
-install lines in the README.
+- **It refuses** a folder that already holds anything, such as an existing plugin (ask for a
+  new name), and any target that isn't `<git root>/plugins/<name>/`.
+- **It lays out the folder:** removes `CLAUDE.md` (`claude plugin validate --strict` fails on
+  one at a plugin root, and `AGENTS.md` carries the rules) and `.github/` (the monorepo's CI is
+  at its root); points `plugin.json` `homepage` at the folder and `repository` at the
+  monorepo; fills the skill's fallback URLs (`__OWNER__`/`__REPO__`) with the folder's raw
+  URLs; adds a `Makefile` whose `check` runs the validators; notes the folder in `AGENTS.md`;
+  copies the root's `LICENSE` in if it has one; and keeps the `.context-skill` marker.
+- **The owner and repo** come from the first GitHub remote, `origin` first. With none it
+  exits 2: ask the user for them and rerun with `--owner <owner> --repo <repo>`, always the
+  two together.
+- **The default branch** in those URLs comes from `--branch`, else from the remote's recorded
+  HEAD (a clone has it), else it is `main`, and the output says so. If the monorepo's default
+  branch isn't `main`, pass `--branch`.
+- **To redo a layout** it made, after a wrong owner or repo, a wrong branch or a renamed
+  folder, run it again with `--relayout` and the corrected flags. That copies nothing,
+  refuses a folder it didn't lay out, and leaves the URLs and the `AGENTS.md` note as a first
+  build with those flags would. After a rename, change `plugin.json`'s `name` to match by hand.
+
+The monorepo's own rules (its root `CLAUDE.md` or `AGENTS.md`) still apply to the folder:
+follow them for anything else it needs, such as install lines in the README.
 
 ## Step 2 — Research and fact-check each theme
 
