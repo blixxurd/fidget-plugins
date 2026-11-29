@@ -1,9 +1,10 @@
 # AGENTS.md
 
-Orientation for AI agents and humans working in this repository. (Durable rules live here,
-not in chat preamble, so they survive context compaction.)
+Orientation for AI agents and humans working on this plugin, the `plugins/technical-seo/`
+folder of the fidget-plugins repo. (Durable rules live here, not in chat preamble, so they
+survive context compaction.)
 
-## What this repo is
+## What this plugin is
 
 A cited, fact-checked **reference** on technical SEO best practices — crawling, indexing, rendering, structured data, migrations, and on-page optimization. It is documentation + (optionally)
 runnable examples — not a deployable application. Treat it as context to read from, and a
@@ -30,12 +31,15 @@ place to extend with more verified guidance.
 - **`index.json` must stay consistent** with the files it describes — the validator (and CI)
   enforce it.
 
-## Verifying
+## Checking, committing, releasing
 
 ```bash
+make check                             # both validators below; from the repo root: make check P=technical-seo
 node scripts/validate-index.mjs        # anchors, line ranges, sample/source links — exit 0
 node scripts/validate-index.mjs --fix  # regenerate stale section line ranges
 node scripts/validate-samples.mjs      # structural checks on code_samples/ — exit 0
 ```
 
-CI (`.github/workflows/validate.yml`) runs both validators on every push and PR.
+The repo's commit gate and CI run `make check` on this folder. Commit subjects read
+`type(technical-seo): subject`. Release by the repo's rule:
+[Releasing a plugin](https://github.com/blixxurd/fidget-plugins/blob/main/CLAUDE.md#releasing-a-plugin).

@@ -20,7 +20,12 @@ structurally validated in CI (not executed — see `code_samples/README.md`).
 
 ## Use it as a Claude Code plugin
 
-This repo ships as a Claude Code plugin: a skill routes Claude to the bundled guide,
+```
+/plugin marketplace add https://fidget.io/marketplace.json
+/plugin install technical-seo@fidget
+```
+
+It ships as a Claude Code plugin: a skill routes Claude to the bundled guide,
 samples, and sources on demand (it reads only the relevant section — it does not load the
 whole guide). Packaging is in [`.claude-plugin/`](.claude-plugin/) and [`skills/`](skills/);
 the content stays in `docs/`, `code_samples/`, and `raw_outputs/` — one source of truth.
@@ -42,7 +47,7 @@ were synthesized into the guide, every claim cited.
 ├── raw_outputs/              # raw research (search, sources, claims, synthesis)
 ├── scripts/validate-index.mjs    # CI: manifest consistency (+ --fix for line ranges)
 ├── scripts/validate-samples.mjs  # CI: structural checks on the code samples
-└── .github/workflows/validate.yml  # runs both validators on push/PR
+└── Makefile                  # `make check` runs both validators; CI runs it on push/PR
 ```
 
 > **Using this as LLM context?** Point your tool at [`llms.txt`](llms.txt) (a structured
