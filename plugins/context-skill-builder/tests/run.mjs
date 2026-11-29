@@ -13,7 +13,7 @@
 //   - monorepo-layout.mjs builds a new folder at <git root>/plugins/<name>/ from the template,
 //     refuses a folder that holds files or any other target, and prints its catalog entry
 
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -279,6 +279,37 @@ check("--relayout refuses a folder this script didn't lay out, unchanged", r.sta
 const empty = join(built, "plugins", "empty");
 mkdirSync(empty);
 check("a build into an empty folder goes ahead", layout(empty).status === 0 && existsSync(join(empty, "index.json")));
+
+// A rerun converges: --relayout with the final arguments leaves the folder as a first build
+// with those arguments would.
+const firstBuild = (remote, name, ...args) => {
+  const dir = join(monorepo(remote), "plugins", name);
+  layout(dir, ...args);
+  return dir;
+};
+const fixed = firstBuild("git@github.com:acme/widgets.git", "conv", "--owner", "fork", "--repo", "copy");
+// A section of the agent's own after the layout's note, which a rerun must keep.
+writeFileSync(join(fixed, "AGENTS.md"), text(join(fixed, "AGENTS.md")) + "\n## Notes\n\nKept.\n");
+r = layout(fixed, "--relayout");
+const fresh1 = firstBuild("git@github.com:acme/widgets.git", "conv");
+writeFileSync(join(fresh1, "AGENTS.md"), text(join(fresh1, "AGENTS.md")) + "\n## Notes\n\nKept.\n");
+check("--relayout with a corrected owner and repo matches a first build with them",
+  r.status === 0 && snapshot(fixed) === snapshot(fresh1), r.stderr);
+const renamedFrom = firstBuild("git@github.com:acme/widgets.git", "old-name");
+const renamed = join(dirname(renamedFrom), "new-name");
+renameSync(renamedFrom, renamed);
+r = layout(renamed, "--relayout");
+const fresh2 = firstBuild("git@github.com:acme/widgets.git", "new-name");
+check("--relayout after a folder rename matches a first build under the new name",
+  r.status === 0 && snapshot(renamed) === snapshot(fresh2), r.stderr);
+const renamedSkill = text(join(renamed, "skills", "__SKILL_NAME__", "SKILL.md"));
+check("no fallback URL keeps the old name or doubles the folder",
+  !renamedSkill.includes("old-name") && !/plugins\/[^/]+\/plugins\//.test(renamedSkill), renamedSkill.match(/https:\/\/raw\S+/g)?.join(" "));
+const skillPath = join(renamed, "skills", "__SKILL_NAME__", "SKILL.md");
+writeFileSync(skillPath, text(skillPath) + "\nUpstream: `https://raw.githubusercontent.com/other/project/main/spec/rules.md`\n");
+layout(renamed, "--relayout");
+check("--relayout leaves a raw link to another repo's file alone",
+  text(skillPath).includes("https://raw.githubusercontent.com/other/project/main/spec/rules.md"));
 
 r = layout(ref, "--entry");
 check("--entry refuses while placeholders remain", r.status !== 0 && /placeholder/.test(r.stderr));

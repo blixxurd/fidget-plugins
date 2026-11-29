@@ -23,8 +23,10 @@
 // It refuses (exit 1) a target that is not <git root>/plugins/<name>/.
 //
 // --relayout lays out again, without copying, a folder this script laid out before (its
-// .context-skill says so); it refuses any other folder. Run with nothing changed, it changes
-// nothing.
+// .context-skill says so); it refuses any other folder. It leaves the folder as a first build
+// with the same arguments would: plugin.json homepage and repository, the fallback URLs and
+// the AGENTS.md section are rewritten for the current owner, repo and folder name, and the
+// rest of the folder is kept. After a rename, plugin.json's name is still changed by hand.
 //
 // --entry changes nothing: it prints the marketplace catalog entry for the finished folder,
 // a git-subdir source, read from plugin.json. It refuses while placeholders remain.
@@ -143,14 +145,17 @@ for (const f of ["CLAUDE.md", ".github"]) {
 }
 
 // The routing skill's WebFetch fallback reads the raw files from the folder in the monorepo.
-const raw = /https:\/\/raw\.githubusercontent\.com\/[^/\s`)]+\/[^/\s`)]+\/main\//g;
+// A whole raw URL is matched, with any plugins/<name>/ an earlier layout put in, so a rerun
+// with another owner, repo or folder name rewrites it the way a first run would. Only a URL
+// whose path is a file in this folder is the fallback; any other raw link is left alone.
+const raw = /https:\/\/raw\.githubusercontent\.com\/[^/\s`)>]+\/[^/\s`)>]+\/[^/\s`)>]+\/(?:plugins\/[^/\s`)>]+\/)?([^\s`)>]+)/g;
 const rawHere = `https://raw.githubusercontent.com/${owner}/${repo}/main/${folder}/`;
 const skillsDir = join(target, "skills");
 for (const s of existsSync(skillsDir) ? readdirSync(skillsDir) : []) {
   const p = join(skillsDir, s, "SKILL.md");
   if (!existsSync(p)) continue;
   const before = readFileSync(p, "utf8");
-  const after = before.replace(raw, (url, at, text) => (text.startsWith(rawHere, at) ? url : rawHere));
+  const after = before.replace(raw, (url, path) => (existsSync(join(target, path)) ? rawHere + path : url));
   if (after !== before) {
     writeFileSync(p, after);
     done.push(`skills/${s}/SKILL.md fallback URLs`);
@@ -176,18 +181,24 @@ if (!existsSync(makefile)) {
   done.push("Makefile");
 }
 
+// AGENTS.md: the section is written afresh each run, so it always names the current folder,
+// owner and repo; the rest of the file is left as it is.
 const agents = join(target, "AGENTS.md");
 const heading = "## In the monorepo";
+const section =
+  `${heading}\n\n` +
+  `This reference is the folder \`${folder}/\` of \`${owner}/${repo}\`. \`make check\` here runs\n` +
+  "its validators. The repo root's own rules cover commits, releases and anything else a\n" +
+  "folder there needs.\n";
 const agentsText = existsSync(agents) ? readFileSync(agents, "utf8") : "# AGENTS.md\n";
-if (!agentsText.includes(heading)) {
-  writeFileSync(
-    agents,
-    agentsText.replace(/\n*$/, "\n\n") +
-      `${heading}\n\n` +
-      `This reference is the folder \`${folder}/\` of \`${owner}/${repo}\`. \`make check\` here runs\n` +
-      "its validators. The repo root's own rules cover commits, releases and anything else a\n" +
-      "folder there needs.\n"
-  );
+const at = agentsText.indexOf(`${heading}\n`);
+const nextHeading = at < 0 ? -1 : agentsText.indexOf("\n## ", at + heading.length);
+const agentsNext =
+  at < 0
+    ? agentsText.replace(/\n*$/, "\n\n") + section
+    : agentsText.slice(0, at) + section + (nextHeading < 0 ? "" : "\n" + agentsText.slice(nextHeading + 1));
+if (agentsNext !== agentsText) {
+  writeFileSync(agents, agentsNext);
   done.push("AGENTS.md");
 }
 

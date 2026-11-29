@@ -71,7 +71,9 @@ if it has one, and keeps the `.context-skill` marker. It takes the owner and rep
 GitHub remote it exits 2, so ask the user for them and rerun with `--owner <owner> --repo
 <repo>`. It refuses any other target. To redo the layout of a folder it laid out, after a
 wrong owner or repo or a renamed folder, run it again with `--relayout` (and the corrected
-`--owner`/`--repo`): that copies nothing, and refuses a folder it didn't lay out. The
+`--owner`/`--repo`): that copies nothing, refuses a folder it didn't lay out, and leaves the
+folder's URLs and `AGENTS.md` note as a first build with those arguments would. After a
+rename, change `plugin.json`'s `name` to match by hand. The
 monorepo's own rules (its root `CLAUDE.md` or
 `AGENTS.md`) still apply to the folder: follow them for anything else it needs, such as
 install lines in the README.
