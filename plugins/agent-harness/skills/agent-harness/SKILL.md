@@ -7,12 +7,12 @@ description: >-
   streaming, observability, or evaluation — and decisions like workflow-vs-agent and
   single-vs-multi-agent.
 when_to_use: >-
-  Use for any question about designing, building or running an AI agent or its harness, not only
-  when writing code, including a short conceptual or factual one that seems easy to answer from
-  memory: what a term or pattern means, which approach fits, or how a common problem is usually
-  handled. Also use when writing, debugging, or reviewing the runtime loop around an LLM
-  (especially with the Claude Agent SDK). Answer from this reference and cite its sources, not
-  memory, even when no one asks for them.
+  Use for any question about designing or building your own AI agent or the harness around
+  an LLM, not only when writing code, including a short conceptual or factual one that seems
+  easy to answer from memory: what a term or pattern means, which approach fits, or how a
+  common problem is usually handled. Also use when writing, debugging, or reviewing the
+  runtime loop around an LLM (especially with the Claude Agent SDK). Answer from this
+  reference and cite its sources, not memory, even when no one asks for them.
 ---
 
 # Agent Harness Best Practices — cited reference
