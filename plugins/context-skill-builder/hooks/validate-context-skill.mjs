@@ -1,17 +1,19 @@
 #!/usr/bin/env node
 // Stop hook: keep generated context-skill repos honest (Pattern 6).
 //
-// This hook SELF-GATES: it does nothing unless the current working directory is a
-// generated context-skill repo, identified by a `.context-skill` marker file at its
-// root. In every other project it exits 0 silently, so installing this plugin never
-// affects unrelated work.
+// This hook SELF-GATES: it does nothing unless it finds a generated context skill, marked
+// by a `.context-skill` file, in one of two places:
+//   - the current working directory (a standalone reference repo), or
+//   - a folder one level under `plugins/` in it (a plugins monorepo, where a session works
+//     from the repo root and each reference is `plugins/<name>/`).
+// Everywhere else it exits 0 silently, so installing this plugin never affects unrelated work.
 //
-// When it does fire, it runs the repo's own `scripts/validate-index.mjs` and, if the
-// manifest has drifted, surfaces a NON-BLOCKING warning (systemMessage) telling you to
-// run `--fix`. It never blocks Stop — drift is a nudge, not a wall.
+// For each marked folder it runs that folder's own `scripts/validate-index.mjs` from inside
+// the folder and, if the manifest has drifted, surfaces a NON-BLOCKING warning
+// (systemMessage) telling you to run `--fix`. It never blocks Stop — drift is a nudge, not a wall.
 
-import { existsSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, readdirSync } from "node:fs";
+import { join, relative } from "node:path";
 import { execFileSync } from "node:child_process";
 
 const readStdin = async () => {
@@ -22,31 +24,40 @@ const readStdin = async () => {
 
 const emit = (obj) => process.stdout.write(JSON.stringify(obj));
 
+// The working directory, then each folder one level under its plugins/.
+const candidates = (cwd) => {
+  let names = [];
+  try { names = readdirSync(join(cwd, "plugins")).sort(); } catch {}
+  return [cwd, ...names.map((n) => join(cwd, "plugins", n))];
+};
+
 try {
   const raw = await readStdin();
   const payload = raw ? JSON.parse(raw) : {};
   const cwd = payload.cwd || process.cwd();
 
-  // Gate 1: only generated context-skill repos opt in.
-  if (!existsSync(join(cwd, ".context-skill"))) process.exit(0);
+  const warnings = [];
+  for (const dir of candidates(cwd)) {
+    // Gate 1: only generated context skills opt in.
+    if (!existsSync(join(dir, ".context-skill"))) continue;
+    // Gate 2: it must actually have a validator + manifest to check.
+    const validator = join(dir, "scripts", "validate-index.mjs");
+    if (!existsSync(validator) || !existsSync(join(dir, "index.json"))) continue;
 
-  // Gate 2: must actually have a validator + manifest to check.
-  const validator = join(cwd, "scripts", "validate-index.mjs");
-  if (!existsSync(validator) || !existsSync(join(cwd, "index.json"))) process.exit(0);
-
-  try {
-    execFileSync("node", [validator], { cwd, stdio: "pipe" });
-    process.exit(0); // consistent — stay silent
-  } catch (e) {
-    const out = `${e.stdout || ""}${e.stderr || ""}`.trim();
-    emit({
-      systemMessage:
-        "context-skill: index.json has drifted from the content. Run " +
-        "`node scripts/validate-index.mjs --fix` then re-check.\n" +
-        out.split("\n").slice(0, 12).join("\n"),
-    });
-    process.exit(0); // non-blocking
+    try {
+      execFileSync("node", [validator], { cwd: dir, stdio: "pipe" });
+    } catch (e) {
+      const where = relative(cwd, dir); // "" for the working directory itself
+      const out = `${e.stdout || ""}${e.stderr || ""}`.trim();
+      warnings.push(
+        `context-skill: ${where ? `${where}/` : ""}index.json has drifted from the content. Run ` +
+          `\`node scripts/validate-index.mjs --fix\`${where ? ` in ${where}/` : ""} then re-check.\n` +
+          out.split("\n").slice(0, 12).join("\n")
+      );
+    }
   }
+  if (warnings.length) emit({ systemMessage: warnings.join("\n\n") });
+  process.exit(0); // non-blocking; consistent repos stay silent
 } catch {
   process.exit(0); // never let a hook error interrupt the session
 }

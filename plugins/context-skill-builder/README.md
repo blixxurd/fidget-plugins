@@ -31,7 +31,9 @@ trust. No other research skill is needed.
 - **`commands/new-context-skill.md`** — `/new-context-skill <name> [dir] [themes...]`
   to kick off a run.
 - **`hooks/`** — a **self-gating** Stop hook that runs the manifest validator only inside
-  generated context-skill repos (marked by a `.context-skill` file); silent everywhere else.
+  generated context-skill repos, marked by a `.context-skill` file at the session's working
+  directory or in a folder one level under its `plugins/` (a plugins monorepo, worked on
+  from its root). It warns on drift, never blocks, and is silent everywhere else.
 - **`assets/`** — the reusable core:
   - `research/researcher.md` and `research/skeptic.md` — the briefs for the researcher and
     skeptic subagents: what a claim must meet, and what refutes one.

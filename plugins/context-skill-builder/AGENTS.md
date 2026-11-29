@@ -20,7 +20,9 @@ anchored guide, the sources and every vote, and a validator.
   `scripts/validate-index.mjs` as it stands.
 - `assets/index.schema.json`, `playbook.md`, `checklist.md`: the manifest schema, the
   patterns, and the pre-ship checklist.
-- `hooks/`: the Stop hook that runs a marked reference's validator.
+- `hooks/`: the Stop hook. It runs the validator of each reference marked with
+  `.context-skill`, at the working directory or one level under its `plugins/`, and only
+  ever warns.
 - `tests/run.mjs`: the plugin's own checks.
 
 ## Checking it

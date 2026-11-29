@@ -8,9 +8,10 @@
 //   - the template is born-green: a fresh copy passes its own validator, and drift fails it
 //   - the vote tally keeps a claim only if fewer than 2 of 3 skeptics refuted it
 //   - the mapper turns a report into the raw_outputs/ ledger and sources crosswalk
-//   - the Stop hook stays silent outside a marked repo, warns on drift, and never blocks
+//   - the Stop hook finds marked references at the working directory or one level under
+//     plugins/, runs each validator from inside its folder, warns on drift, never blocks
 
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -173,6 +174,31 @@ check("the hook warns in a marked repo whose manifest drifted, without blocking"
   r.status === 0 && /drifted/.test(r.message) && /section "s0".lines/.test(r.message), r.stdout);
 r = hook(driftedRepo, "not json");
 check("the hook exits 0 silently on input it can't read", r.status === 0 && r.stdout === "");
+
+// A plugins monorepo: the session's cwd is the repo root, the markers are in plugins/<name>/.
+const mono = fresh("monorepo");
+const plugin = (name) => scaffold(join(mono, "plugins", name));
+marked(plugin("consistent"));
+drift(plugin("unmarked")); // no .context-skill: never checked
+rmSync(join(mono, "plugins", "unmarked", ".context-skill"));
+writeFileSync(join(mono, "plugins", "README.md"), "a file, not a folder");
+r = hook(mono);
+check("the hook is silent at a monorepo root whose marked folders are consistent", r.status === 0 && r.stdout === "", r.stdout);
+drift(marked(plugin("drifted")));
+// This folder's validator reports where it ran, to prove the hook runs it from inside the folder.
+const probe = marked(plugin("probe"));
+writeFileSync(join(probe, "scripts", "validate-index.mjs"), 'console.error(`ran in ${process.cwd()}`); process.exit(1);\n');
+r = hook(mono);
+const warned = (name) => r.message.includes(`plugins/${name}/index.json has drifted`);
+check("the hook warns for a drifted folder under plugins/, without blocking", r.status === 0 && warned("drifted"), r.stdout);
+check("the warning says where to run --fix", r.message.includes("--fix` in plugins/drifted/"), r.message);
+check("the hook leaves consistent and unmarked folders out of the warning", !warned("consistent") && !warned("unmarked"), r.message);
+check("the hook runs each folder's validator from inside that folder", r.message.includes(`ran in ${realpathSync(probe)}`), r.message);
+check("a folder nested deeper than plugins/<name>/ is not looked for", (() => {
+  const deep = fresh("deep");
+  drift(marked(scaffold(join(deep, "plugins", "group", "nested"))));
+  return hook(deep).stdout === "";
+})());
 
 if (failures.length) {
   for (const f of failures) console.error(`FAIL: ${f}`);
