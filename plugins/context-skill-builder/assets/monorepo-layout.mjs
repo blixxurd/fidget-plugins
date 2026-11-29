@@ -1,0 +1,176 @@
+#!/usr/bin/env node
+// Lay out a freshly copied template as one folder of a plugins monorepo: a git repo whose
+// plugins live at <git root>/plugins/<name>/, each folder a whole plugin (pipeline step 1).
+//
+//   node monorepo-layout.mjs <target-dir> [--owner <owner> --repo <repo>]
+//   node monorepo-layout.mjs <target-dir> --entry
+//
+// The first form, run right after copying the template into <git root>/plugins/<name>/:
+//   - removes CLAUDE.md (strict plugin validation fails on one at a plugin root; AGENTS.md
+//     carries the rules) and .github/ (the monorepo's CI is at its root);
+//   - points plugin.json homepage at the folder and repository at the monorepo, on GitHub,
+//     with the owner and repo taken from the git remote (origin first), or from --owner and
+//     --repo when there is no GitHub remote (exit 2 asks for them);
+//   - points the routing skill's WebFetch fallback URLs at the folder;
+//   - adds a Makefile whose `check` runs every scripts/validate-*.mjs from inside the folder;
+//   - says in AGENTS.md where the folder sits and that the monorepo's own rules apply;
+//   - copies the monorepo's root LICENSE in, if it has one, so the folder stands alone;
+//   - keeps the .context-skill marker, which the Stop hook looks for under plugins/.
+// It refuses (exit 1) a target that is not <git root>/plugins/<name>/, and running it again
+// changes nothing.
+//
+// --entry changes nothing: it prints the marketplace catalog entry for the finished folder,
+// a git-subdir source, read from plugin.json. It refuses while placeholders remain.
+//
+// Node's standard library only. The default branch is taken to be main.
+
+import { cpSync, existsSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { basename, join, resolve } from "node:path";
+import { execFileSync } from "node:child_process";
+
+const args = process.argv.slice(2);
+const flag = (name) => {
+  const i = args.indexOf(name);
+  return i >= 0 ? args[i + 1] : undefined;
+};
+const target = args[0] && !args[0].startsWith("--") ? resolve(args[0]) : null;
+const die = (code, msg) => {
+  console.error(`monorepo-layout: ${msg}`);
+  process.exit(code);
+};
+if (!target) die(1, "usage: node monorepo-layout.mjs <target-dir> [--owner <owner> --repo <repo>] | --entry");
+const manifestPath = join(target, ".claude-plugin", "plugin.json");
+if (!existsSync(manifestPath)) die(1, `${target} has no .claude-plugin/plugin.json; copy the template in first`);
+
+const git = (cwd, ...a) => {
+  try {
+    return execFileSync("git", ["-C", cwd, ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+  } catch {
+    return null;
+  }
+};
+const root = git(target, "rev-parse", "--show-toplevel");
+if (!root) die(1, `${target} is not inside a git repo; build a standalone repo instead`);
+const name = basename(target);
+if (realpathSync(target) !== join(realpathSync(root), "plugins", name)) {
+  die(1, `the target must be <git root>/plugins/<name>/ (here ${join(root, "plugins", name)}); build a standalone repo instead`);
+}
+const folder = `plugins/${name}`;
+const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+// Two-space JSON with flat arrays and objects on one line, as the template writes them.
+const pretty = (v) =>
+  JSON.stringify(v, null, 2)
+    .replace(/\[\n\s+([^[\]{}]*?)\n\s+\]/g, (_, inner) => `[${inner.split(/,\n\s+/).join(", ")}]`)
+    .replace(/\{\n\s+([^[\]{}]*?)\n\s+\}/g, (_, inner) => `{ ${inner.split(/,\n\s+/).join(", ")} }`);
+
+if (args.includes("--entry")) {
+  const left = JSON.stringify(manifest).match(/__[A-Z_]+__/);
+  if (left) die(1, `plugin.json still has the placeholder ${left[0]}; replace the placeholders first`);
+  const m = /^https:\/\/github\.com\/([^/]+)\/([^/]+)$/.exec(manifest.repository ?? "");
+  if (!m) die(1, "plugin.json repository is not https://github.com/<owner>/<repo>; run the layout first");
+  const entry = {
+    name: manifest.name,
+    source: { source: "git-subdir", url: `${m[1]}/${m[2]}`, path: folder },
+    description: manifest.description,
+    ...(manifest.license && { license: manifest.license }),
+    ...(manifest.keywords && { keywords: manifest.keywords }),
+  };
+  console.log(pretty(entry));
+  process.exit(0);
+}
+
+// The owner and repo: --owner/--repo, else the GitHub remote (origin first).
+let owner = flag("--owner"), repo = flag("--repo");
+if (!owner || !repo) {
+  const remotes = (git(root, "remote") ?? "").split("\n").filter(Boolean);
+  const remote = remotes.includes("origin") ? "origin" : remotes[0];
+  const url = remote ? git(root, "remote", "get-url", remote) ?? "" : "";
+  const m = /github\.com[:/]([^/\s]+)\/([^/\s]+?)(?:\.git)?\/?$/.exec(url);
+  if (!m) die(2, "no GitHub remote to take the owner and repo from; ask for them, then rerun with --owner <owner> --repo <repo>");
+  [, owner, repo] = m;
+}
+const repository = `https://github.com/${owner}/${repo}`;
+const done = [];
+
+// plugin.json: homepage and repository after author, the other fields as they were.
+const order = ["name", "description", "version", "author", "homepage", "repository", "license", "keywords"];
+const next = {};
+for (const k of order) if (k in manifest || k === "homepage" || k === "repository") next[k] = manifest[k];
+Object.assign(next, manifest, { homepage: `${repository}/tree/main/${folder}`, repository });
+const json = pretty(next) + "\n";
+if (readFileSync(manifestPath, "utf8") !== json) {
+  writeFileSync(manifestPath, json);
+  done.push("plugin.json homepage and repository");
+}
+
+for (const f of ["CLAUDE.md", ".github"]) {
+  if (existsSync(join(target, f))) {
+    rmSync(join(target, f), { recursive: true, force: true });
+    done.push(`removed ${f}`);
+  }
+}
+
+// The routing skill's WebFetch fallback reads the raw files from the folder in the monorepo.
+const raw = /https:\/\/raw\.githubusercontent\.com\/[^/\s`)]+\/[^/\s`)]+\/main\//g;
+const rawHere = `https://raw.githubusercontent.com/${owner}/${repo}/main/${folder}/`;
+const skillsDir = join(target, "skills");
+for (const s of existsSync(skillsDir) ? readdirSync(skillsDir) : []) {
+  const p = join(skillsDir, s, "SKILL.md");
+  if (!existsSync(p)) continue;
+  const before = readFileSync(p, "utf8");
+  const after = before.replace(raw, (url, at, text) => (text.startsWith(rawHere, at) ? url : rawHere));
+  if (after !== before) {
+    writeFileSync(p, after);
+    done.push(`skills/${s}/SKILL.md fallback URLs`);
+  }
+}
+
+const makefile = join(target, "Makefile");
+if (!existsSync(makefile)) {
+  writeFileSync(
+    makefile,
+    [
+      ".DEFAULT_GOAL := help",
+      ".PHONY: help check",
+      "",
+      "help: ## List the commands",
+      "\t@awk 'BEGIN {FS = \":.*## \"} /^[a-zA-Z_-]+:.*## / {printf \"  %-6s %s\\n\", $$1, $$2}' $(MAKEFILE_LIST)",
+      "",
+      "check: ## Run every validator in scripts/, from this folder",
+      "\t@set -e; for v in scripts/validate-*.mjs; do node $$v; done",
+      "",
+    ].join("\n")
+  );
+  done.push("Makefile");
+}
+
+const agents = join(target, "AGENTS.md");
+const heading = "## In the monorepo";
+const agentsText = existsSync(agents) ? readFileSync(agents, "utf8") : "# AGENTS.md\n";
+if (!agentsText.includes(heading)) {
+  writeFileSync(
+    agents,
+    agentsText.replace(/\n*$/, "\n\n") +
+      `${heading}\n\n` +
+      `This reference is the folder \`${folder}/\` of \`${owner}/${repo}\`. \`make check\` here runs\n` +
+      "its validators. The repo root's own rules cover commits, releases and anything else a\n" +
+      "folder there needs.\n"
+  );
+  done.push("AGENTS.md");
+}
+
+const license = join(root, "LICENSE");
+if (existsSync(license) && !existsSync(join(target, "LICENSE"))) {
+  cpSync(license, join(target, "LICENSE"));
+  done.push("LICENSE from the repo root");
+}
+
+const marker = join(target, ".context-skill");
+if (!existsSync(marker)) {
+  writeFileSync(marker, 'This file marks the folder as a generated "context skill" for the validator Stop hook.\n');
+  done.push(".context-skill");
+}
+
+console.log(
+  `✓ ${folder} is laid out for ${owner}/${repo}` + (done.length ? `: ${done.join(", ")}.` : " (nothing to change).")
+);

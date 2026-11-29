@@ -16,6 +16,9 @@ anchored guide, the sources and every vote, and a validator.
 - `assets/research/`: the researcher and skeptic briefs.
 - `assets/assemble-report.mjs` tallies the votes; `assets/research-to-raw-outputs.mjs` maps
   a theme's report into the new reference's `raw_outputs/`.
+- `assets/monorepo-layout.mjs`: turns a template copy at `<git root>/plugins/<name>/` into a
+  folder of that monorepo, and prints its catalog entry (`--entry`). Standalone builds don't
+  use it.
 - `assets/template/`: the skeleton every new reference is copied from. It must pass its own
   `scripts/validate-index.mjs` as it stands.
 - `assets/index.schema.json`, `playbook.md`, `checklist.md`: the manifest schema, the
@@ -29,7 +32,7 @@ anchored guide, the sources and every vote, and a validator.
 
 `make check` runs everything offline in a temp folder: the scripts parse, the template
 matches the schema and passes its validator, the vote tally and mapper on a small fixture,
-and the Stop hook. It never starts a build.
+the Stop hook, and the monorepo layout on a throwaway git repo. It never starts a build.
 
 A real build spawns a researcher and three skeptics per theme, takes a long time and costs a
 lot of tokens. Ask before starting one.

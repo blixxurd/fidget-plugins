@@ -17,10 +17,11 @@ Run this before calling a generated context-skill done.
 ## Durability
 - [ ] The **CI validator** passes (`node scripts/validate-index.mjs` exits 0); `--fix` regenerates derived data.
 - [ ] Redundant entry points (`llms.txt`, `README`, indexes) exist but are **projections of the manifest**.
-- [ ] Durable rules live in `AGENTS.md` (+ a `CLAUDE.md` pointer) so they **survive compaction**.
+- [ ] Durable rules live in `AGENTS.md` (+ a `CLAUDE.md` pointer in a standalone repo) so they **survive compaction**.
 
 ## Packaging (as a Claude Code plugin)
 - [ ] `.claude-plugin/plugin.json` has the right `name`/`description`/`keywords`.
 - [ ] `skills/<name>/SKILL.md` `description` triggers on the domain and the body routes via the manifest.
 - [ ] The skill uses `${CLAUDE_PLUGIN_ROOT}` for bundled paths and has a WebFetch fallback to the public repo.
 - [ ] `.context-skill` marker present (opts the repo into the validator Stop hook).
+- [ ] In a monorepo build: no `CLAUDE.md` or `.github/`, `homepage`/`repository` point at the folder, and `make check` and the monorepo's own checks pass.

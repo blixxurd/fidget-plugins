@@ -10,6 +10,8 @@
 //   - the mapper turns a report into the raw_outputs/ ledger and sources crosswalk
 //   - the Stop hook finds marked references at the working directory or one level under
 //     plugins/, runs each validator from inside its folder, warns on drift, never blocks
+//   - monorepo-layout.mjs turns a template copy at <git root>/plugins/<name>/ into a folder
+//     of that monorepo, refuses any other target, and prints its catalog entry
 
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -199,6 +201,85 @@ check("a folder nested deeper than plugins/<name>/ is not looked for", (() => {
   drift(marked(scaffold(join(deep, "plugins", "group", "nested"))));
   return hook(deep).stdout === "";
 })());
+
+// ---- the monorepo layout: a build into <git root>/plugins/<name>/ ----------------------
+// git and the scripts run with git's own variables cleared, so a commit hook that runs this
+// can't point them at its repo.
+const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("GIT_")));
+const run = (cmd, args, cwd) => spawnSync(cmd, args, { cwd, env, encoding: "utf8" });
+const LAYOUT = join(ASSETS, "monorepo-layout.mjs");
+const layout = (dir, ...args) => run("node", [LAYOUT, dir, ...args], dir);
+const monorepo = (remote) => {
+  const root = fresh("build");
+  mkdirSync(join(root, "plugins"), { recursive: true });
+  run("git", ["init", "-q"], root);
+  if (remote) run("git", ["remote", "add", "origin", remote], root);
+  writeFileSync(join(root, "LICENSE"), "the monorepo's license\n");
+  return root;
+};
+const snapshot = (dir) =>
+  readdirSync(dir, { recursive: true }).sort().map((f) => {
+    try { return `${f}\n${readFileSync(join(dir, f), "utf8")}`; } catch { return f; }
+  }).join("\n");
+
+const built = monorepo("git@github.com:acme/widgets.git");
+const ref = scaffold(join(built, "plugins", "demo-ref"));
+mkdirSync(join(ref, ".github", "workflows"), { recursive: true });
+r = layout(ref);
+check("monorepo-layout.mjs lays out <git root>/plugins/<name>/", r.status === 0, r.stderr.trim());
+const has = (f) => existsSync(join(ref, f));
+check("the folder has no CLAUDE.md and no .github/", !has("CLAUDE.md") && !has(".github"));
+check("the folder keeps AGENTS.md and the .context-skill marker", has("AGENTS.md") && has(".context-skill"));
+const pj = readJson(join(ref, ".claude-plugin", "plugin.json"));
+check("plugin.json homepage points at the folder and repository at the monorepo, from the git remote",
+  pj.homepage === "https://github.com/acme/widgets/tree/main/plugins/demo-ref" && pj.repository === "https://github.com/acme/widgets",
+  `${pj.homepage} ${pj.repository}`);
+check("plugin.json keeps its other fields", pj.version === "0.1.0" && pj.license === "MIT" && pj.name === "__SKILL_NAME__");
+const skill = readFileSync(join(ref, "skills", "__SKILL_NAME__", "SKILL.md"), "utf8");
+check("the skill's fallback URLs point at the folder",
+  skill.includes("https://raw.githubusercontent.com/acme/widgets/main/plugins/demo-ref/index.json") && !skill.includes("__OWNER__"));
+check("the folder gets the monorepo's LICENSE", readFileSync(join(ref, "LICENSE"), "utf8") === "the monorepo's license\n");
+check("AGENTS.md says where the folder sits", readFileSync(join(ref, "AGENTS.md"), "utf8").includes("`plugins/demo-ref/` of `acme/widgets`"));
+check("the folder Makefile has a check target", /^check:/m.test(readFileSync(join(ref, "Makefile"), "utf8")));
+r = run("make", ["-s", "check"], ref);
+check("the folder's make check runs its validators and passes", r.status === 0 && /index.json is consistent/.test(r.stdout), r.stdout + r.stderr);
+drift(ref);
+check("the folder's make check fails when its manifest drifts", run("make", ["-s", "check"], ref).status !== 0);
+validate(ref, "--fix");
+const before = snapshot(ref);
+r = layout(ref);
+check("running the layout again changes nothing", r.status === 0 && snapshot(ref) === before);
+
+r = layout(ref, "--entry");
+check("--entry refuses while placeholders remain", r.status !== 0 && /placeholder/.test(r.stderr));
+const pjPath = join(ref, ".claude-plugin", "plugin.json");
+writeFileSync(pjPath, readFileSync(pjPath, "utf8").replaceAll("__SKILL_NAME__", "demo-ref").replaceAll("__DOMAIN__", "demo").replaceAll("__AUTHOR__", "x"));
+const beforeEntry = snapshot(ref);
+r = layout(ref, "--entry");
+let entry = {};
+try { entry = JSON.parse(r.stdout); } catch {}
+check("--entry prints a git-subdir catalog entry for the folder",
+  entry.name === "demo-ref" && JSON.stringify(entry.source) === '{"source":"git-subdir","url":"acme/widgets","path":"plugins/demo-ref"}',
+  r.stdout + r.stderr);
+check("--entry changes nothing", snapshot(ref) === beforeEntry);
+
+const https = monorepo("https://github.com/acme/gadgets.git");
+r = layout(scaffold(join(https, "plugins", "x")));
+check("an https remote gives the owner and repo",
+  r.status === 0 && readJson(join(https, "plugins", "x", ".claude-plugin", "plugin.json")).repository === "https://github.com/acme/gadgets");
+const bare = monorepo(null);
+const bareRef = scaffold(join(bare, "plugins", "y"));
+r = layout(bareRef);
+check("with no remote it exits 2 and asks for --owner and --repo", r.status === 2 && /--owner/.test(r.stderr), r.stderr);
+check("and changes nothing then", existsSync(join(bareRef, "CLAUDE.md")));
+r = layout(bareRef, "--owner", "acme", "--repo", "tools");
+check("--owner and --repo stand in for the remote",
+  r.status === 0 && readJson(join(bareRef, ".claude-plugin", "plugin.json")).homepage === "https://github.com/acme/tools/tree/main/plugins/y");
+const elsewhere = scaffold(join(monorepo("git@github.com:acme/widgets.git"), "refs", "z"));
+r = layout(elsewhere);
+check("a target that is not <git root>/plugins/<name>/ is refused, unchanged", r.status === 1 && existsSync(join(elsewhere, "CLAUDE.md")), r.stderr);
+const loose = scaffold(fresh("no-git"));
+check("a target outside any git repo is refused", layout(loose).status === 1 && existsSync(join(loose, "CLAUDE.md")));
 
 if (failures.length) {
   for (const f of failures) console.error(`FAIL: ${f}`);

@@ -42,7 +42,10 @@ template     (per theme, subagents)      report → raw_outputs/    WebFetch tex
 
 1. **Scaffold.** Copy `${CLAUDE_PLUGIN_ROOT}/assets/template/` into the target repo and
    replace the placeholder tokens (`__SKILL_NAME__`, `__DOMAIN__`, …; list in the pipeline
-   doc). The template is born-green (passes the validator out of the box).
+   doc). The template is born-green (passes the validator out of the box). For a target of
+   `plugins/<name>/` at a git repo's root (a monorepo build), run
+   `${CLAUDE_PLUGIN_ROOT}/assets/monorepo-layout.mjs` right after the copy; pipeline step 1
+   has the details.
 
 2. **Research and check each theme.** Decide the **themes** the skill should cover (each
    becomes a guide section); if the topic is underspecified, ask 2–3 scoping questions
@@ -97,7 +100,9 @@ Full rationale + how-to in `${CLAUDE_PLUGIN_ROOT}/assets/playbook.md`. In brief:
 6. **CI-enforced consistency** — the validator asserts every invariant; `--fix` regenerates derived data.
 7. **Redundant entry points, single source of truth** — `llms.txt`/README/indexes are projections of the manifest.
 
-Verify your output against `${CLAUDE_PLUGIN_ROOT}/assets/checklist.md` before finishing.
+Verify your output against `${CLAUDE_PLUGIN_ROOT}/assets/checklist.md` before finishing,
+then hand it over (pipeline step 9): a standalone repo is published as its own plugin; a
+monorepo build ends with the catalog entry `monorepo-layout.mjs --entry` prints.
 
 ## Note on verification
 
@@ -110,5 +115,6 @@ ship an unsourced claim.
 ## Kickoff
 
 The `/new-context-skill <name>` command (in `commands/`) sets up a run. If invoked without
-it, ask for: the **domain/topic**, the **themes** to cover, and the **target directory**.
+it, ask for: the **domain/topic**, the **themes** to cover, and the **target directory**
+(`plugins/<name>/` at a git repo's root makes it a monorepo build).
 Then start at step 1.

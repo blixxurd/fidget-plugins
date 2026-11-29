@@ -45,6 +45,7 @@ trust. No other research skill is needed.
   - `pipeline.md` — the step-by-step build process.
   - `checklist.md` — the pre-ship adoption checklist.
   - `index.schema.json` — JSON Schema for the navigation manifest.
+  - `monorepo-layout.mjs` — lays out a monorepo build's folder and prints its catalog entry.
   - `template/` — a **born-green** copyable skeleton (passes the validator out of the box).
 
 ## Install
@@ -65,6 +66,14 @@ In Claude Code:
 or just tell Claude "research X and package it as a context skill" with the
 `bootstrap-context-skill` skill available. A run spawns one researcher and three skeptics
 per theme, so expect it to take a while and use a fair amount of tokens.
+
+By default the result is a standalone repo, published as its own plugin. To add it to a
+plugins monorepo instead (a git repo with each plugin at `plugins/<name>/`), run it inside
+that repo with `plugins/<skill-name>` as the target. The folder then gets an `AGENTS.md`
+and no `CLAUDE.md` or `.github/`, a `plugin.json` pointing at the monorepo and the folder
+(owner and repo from the git remote, or asked for), a `Makefile` whose `check` runs its
+validators, and the `.context-skill` marker. The run ends with the catalog entry to add to
+your marketplace, a `git-subdir` source, rather than a repo to publish.
 
 ## License
 
