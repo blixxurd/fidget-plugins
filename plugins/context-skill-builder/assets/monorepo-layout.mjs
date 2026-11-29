@@ -18,7 +18,8 @@
 //   - uses the default branch in those URLs: --branch, else the one the remote's HEAD names
 //     (recorded by a clone), else main, which the output then says it assumed;
 //   - adds a Makefile whose `check` runs every scripts/validate-*.mjs from inside the folder;
-//   - says in AGENTS.md where the folder sits and that the monorepo's own rules apply;
+//   - says in AGENTS.md, in a note between two markers, where the folder sits and that the
+//     monorepo's own rules apply;
 //   - copies the monorepo's root LICENSE in, if it has one, so the folder stands alone;
 //   - keeps the .context-skill marker, which the Stop hook looks for under plugins/, and adds
 //     the line by which --relayout knows the folder.
@@ -27,7 +28,7 @@
 // --relayout lays out again, without copying, a folder this script laid out before (its
 // .context-skill says so); it refuses any other folder. It leaves the folder as a first build
 // with the same arguments would: plugin.json homepage and repository, the fallback URLs and
-// the AGENTS.md section are rewritten for the current owner, repo and folder name, and the
+// the AGENTS.md note are rewritten for the current owner, repo and folder name, and the
 // rest of the folder is kept. After a rename, plugin.json's name is still changed by hand.
 //
 // --entry changes nothing: it prints the marketplace catalog entry for the finished folder,
@@ -129,6 +130,7 @@ const branch = flag("--branch") ?? (head?.startsWith(`${from.remote}/`) ? head.s
 const assumed = !flag("--branch") && !head;
 const repository = `https://github.com/${owner}/${repo}`;
 const done = [];
+const warnings = [];
 
 // A build copies the template in now that nothing can refuse it.
 if (build) {
@@ -193,22 +195,29 @@ if (!existsSync(makefile)) {
   done.push("Makefile");
 }
 
-// AGENTS.md: the section is written afresh each run, so it always names the current folder,
-// owner and repo; the rest of the file is left as it is.
+// AGENTS.md: the note sits between two markers and is written afresh each run, so it always
+// names the current folder, owner and repo; text outside the markers is never touched.
 const agents = join(target, "AGENTS.md");
+const NOTE_BEGIN = "<!-- monorepo-layout:begin (rewritten by --relayout; keep your own text outside these markers) -->";
+const NOTE_END = "<!-- monorepo-layout:end -->";
 const heading = "## In the monorepo";
-const section =
-  `${heading}\n\n` +
+const note =
+  `${NOTE_BEGIN}\n${heading}\n\n` +
   `This reference is the folder \`${folder}/\` of \`${owner}/${repo}\`. \`make check\` here runs\n` +
   "its validators. The repo root's own rules cover commits, releases and anything else a\n" +
-  "folder there needs.\n";
+  `folder there needs.\n${NOTE_END}\n`;
+const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const markedNote = new RegExp(`${esc(NOTE_BEGIN)}\\n[\\s\\S]*?${esc(NOTE_END)}\\n?`);
+// 0.3.0 wrote the note without markers, in exactly this form.
+const unmarkedNote =
+  /## In the monorepo\n\nThis reference is the folder `[^`\n]+\/` of `[^`\n]+`\. `make check` here runs\nits validators\. The repo root's own rules cover commits, releases and anything else a\nfolder there needs\.\n/;
 const agentsText = existsSync(agents) ? readFileSync(agents, "utf8") : "# AGENTS.md\n";
-const at = agentsText.indexOf(`${heading}\n`);
-const nextHeading = at < 0 ? -1 : agentsText.indexOf("\n## ", at + heading.length);
-const agentsNext =
-  at < 0
-    ? agentsText.replace(/\n*$/, "\n\n") + section
-    : agentsText.slice(0, at) + section + (nextHeading < 0 ? "" : "\n" + agentsText.slice(nextHeading + 1));
+let agentsNext = agentsText;
+if (markedNote.test(agentsText)) agentsNext = agentsText.replace(markedNote, () => note);
+else if (unmarkedNote.test(agentsText)) agentsNext = agentsText.replace(unmarkedNote, () => note);
+else if (agentsText.includes(`${heading}\n`)) {
+  warnings.push(`AGENTS.md's "${heading}" note was edited by hand, so it is left as it is; check it names ${folder}/ of ${owner}/${repo}`);
+} else agentsNext = agentsText.replace(/\n*$/, "\n\n") + note;
 if (agentsNext !== agentsText) {
   writeFileSync(agents, agentsNext);
   done.push("AGENTS.md");
@@ -229,5 +238,6 @@ if (!marker.includes(LAID_OUT)) {
 console.log(
   `✓ ${folder} is laid out for ${owner}/${repo} on ${branch}` +
     (done.length ? `: ${done.join(", ")}.` : " (nothing to change).") +
-    (assumed ? `\n  The remote doesn't record its default branch, so main is assumed; if it isn't, rerun with --relayout --branch <branch>.` : "")
+    (assumed ? `\n  The remote doesn't record its default branch, so main is assumed; if it isn't, rerun with --relayout --branch <branch>.` : "") +
+    warnings.map((w) => `\n  ${w}.`).join("")
 );

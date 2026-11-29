@@ -68,7 +68,7 @@ node "${CLAUDE_PLUGIN_ROOT}/assets/monorepo-layout.mjs" <target-dir>
   one at a plugin root, and `AGENTS.md` carries the rules) and `.github/` (the monorepo's CI is
   at its root); points `plugin.json` `homepage` at the folder and `repository` at the
   monorepo; fills the skill's fallback URLs (`__OWNER__`/`__REPO__`) with the folder's raw
-  URLs; adds a `Makefile` whose `check` runs the validators; notes the folder in `AGENTS.md`;
+  URLs; adds a `Makefile` whose `check` runs the validators; notes the folder in `AGENTS.md`, between two markers;
   copies the root's `LICENSE` in if it has one; and keeps the `.context-skill` marker.
 - **The owner and repo** come from the first GitHub remote, `origin` first. With none it
   exits 2: ask the user for them and rerun with `--owner <owner> --repo <repo>`, always the
@@ -194,6 +194,8 @@ Fix every error (warnings are advisory). The repo isn't done until the validator
 
 Run the adoption **checklist** (`${CLAUDE_PLUGIN_ROOT}/assets/checklist.md`). Update
 `llms.txt`, `README.md`, and `AGENTS.md` so the redundant entry points match the manifest.
+In a monorepo build, keep your own `AGENTS.md` text outside the layout's note markers: a
+`--relayout` rewrites what is between them.
 Then hand it over:
 
 - **Standalone:** optionally `git init` and add CI (the validator + any sample type-check),

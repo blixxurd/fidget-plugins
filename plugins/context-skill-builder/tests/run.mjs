@@ -311,6 +311,30 @@ layout(renamed, "--relayout");
 check("--relayout leaves a raw link to another repo's file alone",
   text(skillPath).includes("https://raw.githubusercontent.com/other/project/main/spec/rules.md"));
 
+// AGENTS.md: a relayout rewrites only the note, never what the run wrote after it, and a note
+// in 0.3.0's unmarked form is recognized and marked.
+const appended = "\n### Sections\n\n- s0: the first theme\n\nA paragraph the run added.\n\n# Appendix\n\nMore text.\n";
+const notes = firstBuild("git@github.com:acme/widgets.git", "notes");
+const notesAgents = join(notes, "AGENTS.md");
+writeFileSync(notesAgents, text(notesAgents) + appended);
+r = layout(notes, "--relayout", "--owner", "neworg", "--repo", "newrepo");
+const notesText = text(notesAgents);
+check("--relayout keeps text added after the AGENTS.md note", r.status === 0 && notesText.endsWith(appended), notesText);
+check("--relayout updates the note itself",
+  notesText.includes("`plugins/notes/` of `neworg/newrepo`") && !notesText.includes("acme/widgets") && notesText.split("## In the monorepo").length === 2, notesText);
+const legacyNote = "## In the monorepo\n\nThis reference is the folder `plugins/notes/` of `acme/widgets`. `make check` here runs\n" +
+  "its validators. The repo root's own rules cover commits, releases and anything else a\nfolder there needs.\n";
+writeFileSync(notesAgents, "# AGENTS.md\n\nIntro.\n\n" + legacyNote + appended);
+r = layout(notes, "--relayout", "--owner", "neworg", "--repo", "newrepo");
+const legacyText = text(notesAgents);
+check("a 0.3.0 note without markers is replaced and marked, the text after it kept",
+  r.status === 0 && legacyText.startsWith("# AGENTS.md\n\nIntro.\n\n<!-- monorepo-layout:begin") && legacyText.endsWith(appended) &&
+  legacyText.includes("of `neworg/newrepo`") && !legacyText.includes("acme/widgets"), legacyText);
+const handEdited = "# AGENTS.md\n\n## In the monorepo\n\nRewritten by hand.\n" + appended;
+writeFileSync(notesAgents, handEdited);
+r = layout(notes, "--relayout");
+check("a note edited by hand is left alone, with a warning", r.status === 0 && text(notesAgents) === handEdited && /edited by hand/.test(r.stdout), r.stdout);
+
 r = layout(ref, "--entry");
 check("--entry refuses while placeholders remain", r.status !== 0 && /placeholder/.test(r.stderr));
 const pjPath = join(ref, ".claude-plugin", "plugin.json");
