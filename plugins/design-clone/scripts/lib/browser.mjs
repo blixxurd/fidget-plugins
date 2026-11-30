@@ -3,16 +3,18 @@
 // browser version (without "Headless"), a real window size, the user's locale and time zone,
 // and a normal Accept-Language header. Nothing more: no stealth plugins, no fingerprint
 // spoofing, no hiding of automation flags.
-import { existsSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { homedir, platform } from "node:os";
 import { join } from "node:path";
 import { install } from "./inpage.mjs";
 import { pageProblem } from "./challenge.mjs";
+import { decode, encode, stack } from "./png.mjs";
 
 export const WIDTHS = [1440, 390];
 export const VIEWPORT_HEIGHT = { 1440: 900, 390: 844 };
-export const MAX_SHOT_HEIGHT = 16000;
+export const MAX_SHOT_HEIGHT = 30000;
+export const SHOT_TILE = 8000;
 
 export function chromeCandidates(os = platform()) {
   if (os === "darwin") {
@@ -128,16 +130,23 @@ export async function settle(page, { maxHeight = MAX_SHOT_HEIGHT } = {}) {
   return { hidden };
 }
 
-// A full-page screenshot, cut off at MAX_SHOT_HEIGHT on very long pages.
+// A full-page screenshot. Chrome can't capture much past 16,000 px in one go, so a taller page
+// is captured in tiles and stitched; past MAX_SHOT_HEIGHT it is cut off.
 export async function shoot(page, path) {
   const height = await page.evaluate(() => document.documentElement.scrollHeight).catch(() => 0);
   const width = page.viewportSize().width;
-  if (height > MAX_SHOT_HEIGHT) {
-    await page.screenshot({ path, clip: { x: 0, y: 0, width, height: MAX_SHOT_HEIGHT }, fullPage: true, animations: "disabled", caret: "hide" });
-    return { truncated: true, height: MAX_SHOT_HEIGHT, pageHeight: height };
+  const target = Math.min(height, MAX_SHOT_HEIGHT);
+  if (target <= SHOT_TILE) {
+    await page.screenshot({ path, fullPage: true, animations: "disabled", caret: "hide" });
+    return { truncated: false, height, pageHeight: height };
   }
-  await page.screenshot({ path, fullPage: true, animations: "disabled", caret: "hide" });
-  return { truncated: false, height, pageHeight: height };
+  const tiles = [];
+  for (let y = 0; y < target; y += SHOT_TILE) {
+    const h = Math.min(SHOT_TILE, target - y);
+    tiles.push(decode(await page.screenshot({ clip: { x: 0, y, width, height: h }, fullPage: true, animations: "disabled", caret: "hide" })));
+  }
+  writeFileSync(path, encode(stack(tiles)));
+  return { truncated: height > MAX_SHOT_HEIGHT, height: target, pageHeight: height, tiles: tiles.length };
 }
 
 // Hover and focus styles of each distinct link and button look, read by moving the mouse over

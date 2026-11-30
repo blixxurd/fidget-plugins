@@ -12,11 +12,36 @@ export function install() {
   const SKIP = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE", "LINK", "META", "HEAD", "TITLE", "BR", "WBR", "SOURCE", "TRACK", "PARAM"]);
   const TRANSPARENT = /^(transparent|rgba\(0, 0, 0, 0\)|rgb\(0 0 0 \/ 0\))$/;
 
+  // Whether an element clips its content (overflow other than visible), cached for the pass.
+  const clipCache = new WeakMap();
+  function clips(a) {
+    let v = clipCache.get(a);
+    if (v === undefined) {
+      const cs = getComputedStyle(a);
+      v = cs.overflowX !== "visible" || cs.overflowY !== "visible";
+      clipCache.set(a, v);
+    }
+    return v;
+  }
+  // Cut off by an ancestor that clips: a collapsed menu (height 0, overflow hidden) or a
+  // panel scrolled out of view.
+  function clippedAway(el, r) {
+    let i = 0;
+    for (let a = el.parentElement; a && a !== document.body && a !== document.documentElement && i < 20; a = a.parentElement, i++) {
+      if (!clips(a)) continue;
+      const p = a.getBoundingClientRect();
+      if (p.width < 1 || p.height < 1 || r.bottom <= p.top || r.top >= p.bottom || r.right <= p.left || r.left >= p.right) return true;
+    }
+    return false;
+  }
+
   function visible(el) {
     if (!el || SKIP.has(el.tagName)) return false;
     const r = el.getBoundingClientRect();
     if (r.width < 2 || r.height < 2) return false;
-    if (r.right <= 0 || r.left >= document.documentElement.scrollWidth) return false;
+    // Off-canvas (a slide-out menu parked beside the page) or collapsed is not on screen.
+    if (r.right <= 0 || r.left >= W() || clippedAway(el, r)) return false;
+    if (el.closest("[inert]")) return false;
     if (el.checkVisibility && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true, checkOpacity: true, checkVisibilityCSS: true })) return false;
     if (el.closest("[data-dc-hidden]")) return false;
     return true;
@@ -68,20 +93,71 @@ export function install() {
     return o;
   }
 
-  // Style statistics of the visible page, for the tokens.
+  // Icon fonts draw pictures with letters; their text is not type.
+  const ICON_FONT = /icon|awesome|material symbols|material icons|glyph|dashicons|ionicons|feather|fontello|icomoon|remixicon|phosphor|bootstrap-icons|lucide|tabler|boxicons|typicons|entypo|linearicons|simple-line|themify|et-line|socicon|^"?fa[srbl]?"?$|font ?awesome|fa-(solid|regular|brands)/i;
+  const firstFamily = (stack) => String(stack).split(",")[0].trim().replace(/^["']|["']$/g, "");
+  function isIconText(el, cs) {
+    if (ICON_FONT.test(firstFamily(cs.fontFamily))) return true;
+    const t = [...el.childNodes].filter((c) => c.nodeType === 3).map((c) => c.textContent).join("").trim();
+    return Boolean(t) && /^[\uE000-\uF8FF\s]+$/.test(t);
+  }
+
+  // Characters of type an element sets directly: none when the text is too small to read
+  // (font-size: 0 hides a label) or drawn in an icon font.
+  function typeChars(el, cs) {
+    const n = directChars(el);
+    return n && (px(cs.fontSize) < 6 || isIconText(el, cs)) ? 0 : n;
+  }
+
+  // The background a text actually sits on: its own, or the nearest ancestor's.
+  const bgCache = new Map();
+  function effectiveBg(el) {
+    const chain = [];
+    let bg = null;
+    for (let a = el; a; a = a.parentElement) {
+      if (bgCache.has(a)) {
+        bg = bgCache.get(a);
+        break;
+      }
+      chain.push(a);
+      const own = ownBg(getComputedStyle(a));
+      if (own) {
+        bg = own;
+        break;
+      }
+    }
+    bg ??= rootBackground();
+    for (const a of chain) bgCache.set(a, bg);
+    return bg;
+  }
+  function luminance(color) {
+    const m = String(color).match(/[\d.]+/g);
+    if (!m) return 1;
+    const [r, g, b] = m.slice(0, 3).map((v) => {
+      const c = Number(v) / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  }
+
+  // Style statistics of the visible page, for the tokens. Hidden text, text too small to read
+  // and icon-font glyphs are left out.
   function stats() {
     const s = { colors: {}, pairs: {}, fontSizes: {}, lineHeights: {}, families: {}, weights: {}, spacing: {}, radii: {}, shadows: {}, borderWidths: {} };
     for (const el of elements()) {
       if (!visible(el)) continue;
       const cs = getComputedStyle(el);
       const r = el.getBoundingClientRect();
-      const chars = directChars(el);
+      const chars = typeChars(el, cs);
       const heading = isHeading(el);
       const button = isButtonLike(el, cs);
       const link = el.tagName === "A";
       const bg = ownBg(cs);
       if (chars) {
         const c = bump(s.colors, cs.color, "text", chars);
+        // How light the background under this text is, summed per character, so a color used
+        // mostly on dark bands can be told from one used on the page itself.
+        c.bgLum = (c.bgLum || 0) + luminance(effectiveBg(el)) * chars;
         if (link) c.link = (c.link || 0) + 1;
         if (heading) c.heading = (c.heading || 0) + 1;
         const size = String(Math.round(px(cs.fontSize) * 10) / 10);
@@ -93,6 +169,8 @@ export function install() {
         const fam = bump(s.families, cs.fontFamily, "chars", chars);
         if (heading) fam.heading = (fam.heading || 0) + chars;
         else fam.body = (fam.body || 0) + chars;
+        const wkey = `w${parseInt(cs.fontWeight, 10) || 400}`;
+        fam[wkey] = (fam[wkey] || 0) + chars;
         bump(s.weights, cs.fontWeight, "chars", chars);
       }
       if (bg) {
@@ -194,10 +272,12 @@ export function install() {
           continue;
         }
         // <main>, or a tall plain wrapper, opens into its bands, unless that would cut it into
-        // many small pieces (a long list, a FAQ).
+        // many small pieces (a long list, a FAQ). A wrapper far taller than the window opens
+        // too, even with a background of its own: it is the page's body, not one section.
         const tall = bh > H();
-        const fewAndBig = kids.length >= 2 && kids.length <= 10 && covered / kids.length >= 100;
-        if ((isMain || (plain && tall)) && fewAndBig && covered >= bh * 0.6) {
+        const veryTall = bh > H() * 2.5 && !keep(b) && kids.length >= 3;
+        const fewAndBig = kids.length >= 2 && kids.length <= (veryTall ? 30 : 10) && covered / kids.length >= 100;
+        if ((isMain || (plain && tall) || veryTall) && fewAndBig && covered >= bh * 0.6) {
           next.push(...kids);
           changed = true;
         } else next.push(b);
@@ -210,12 +290,22 @@ export function install() {
     blocks = blocks.filter((b, i) => !blocks.some((o, j) => j !== i && o.contains(b)));
     const out = [];
     let n = 0;
+    // The footer: a <footer> or contentinfo band; else a band near the end that holds a real
+    // footer (not a quote's attribution); else, of the last two bands, one full of links.
+    const isFooter = (el) => el.tagName === "FOOTER" || el.getAttribute("role") === "contentinfo";
+    const holdsFooter = (el) => [...el.querySelectorAll("footer, [role=contentinfo]")].some((f) => !f.closest("blockquote, figure, article, aside") && f.getBoundingClientRect().height >= el.getBoundingClientRect().height * 0.5);
+    let footerAt = blocks.findIndex(isFooter);
+    if (footerAt < 0) footerAt = blocks.findIndex((b, i) => i >= blocks.length - 2 && holdsFooter(b));
+    if (footerAt < 0 && blocks.length >= 3) {
+      const tail = [blocks.length - 1, blocks.length - 2].map((i) => [i, blocks[i].querySelectorAll("a[href]").length]).sort((a, b) => b[1] - a[1])[0];
+      if (tail[1] >= 3) footerAt = tail[0];
+    }
     blocks.forEach((el, i) => {
       const box = absBox(el);
-      const first = i === 0, last = i === blocks.length - 1;
+      const first = i === 0;
       let name;
       if ((el.tagName === "HEADER" || el.getAttribute("role") === "banner" || (first && el.querySelector("nav") && box.h < 260)) && !out.some((s) => s.name === "header")) name = "header";
-      else if ((el.tagName === "FOOTER" || el.getAttribute("role") === "contentinfo" || (last && el.querySelector("footer"))) && !out.some((s) => s.name === "footer")) name = "footer";
+      else if (i === footerAt && !out.some((s) => s.name === "footer")) name = "footer";
       else if (el.tagName === "NAV" && !out.some((s) => s.name === "nav")) name = "nav";
       else {
         n++;
@@ -245,6 +335,32 @@ export function install() {
     }));
   }
 
+  // Shingles of each section's structure, for giving one section the same name on every page.
+  function sectionSigs() {
+    const out = {};
+    const STRUCT = /^(SECTION|ARTICLE|ASIDE|NAV|HEADER|FOOTER|H[1-6]|UL|OL|LI|FORM|IMG|PICTURE|FIGURE|P|A|BUTTON|INPUT|BLOCKQUOTE|TIME)$/;
+    const tagOf = (el) => (STRUCT.test(el.tagName) ? el.tagName.toLowerCase() : el.children.length >= 2 ? "div+" : "div");
+    for (const el of document.querySelectorAll("[data-dc-ref]")) {
+      const set = new Set([`root:${tagOf(el)}`]);
+      for (const d of elements(el, 1500)) {
+        if (d === el || !visible(d)) continue;
+        const p = d.parentElement;
+        set.add(`${p === el ? "^" : tagOf(p)}>${tagOf(d)}`);
+      }
+      out[el.getAttribute("data-dc-ref")] = [...set];
+    }
+    return out;
+  }
+
+  function renameSections(map) {
+    const els = [...document.querySelectorAll("[data-dc-ref]")];
+    for (const el of els) {
+      const from = el.getAttribute("data-dc-ref");
+      if (map[from]) el.setAttribute("data-dc-ref", map[from]);
+    }
+    return true;
+  }
+
   function sectionEl(attr, name) {
     return document.querySelector(`[${attr}="${CSS.escape(name)}"]`);
   }
@@ -261,7 +377,7 @@ export function install() {
     for (const d of elements(el, 4000)) {
       if (!visible(d)) continue;
       const dcs = getComputedStyle(d);
-      const chars = directChars(d);
+      const chars = typeChars(d, dcs);
       if (chars) {
         const t = {
           size: Math.round(px(dcs.fontSize) * 10) / 10,
@@ -302,7 +418,8 @@ export function install() {
     if (!el || !visible(el)) return null;
     const items = [];
     for (const d of elements(el, 3000)) {
-      if (d === el || !visible(d)) continue;
+      // The section itself counts only when it is the image (a band that is one photo).
+      if ((d === el && !/^(IMG|PICTURE|VIDEO|CANVAS)$/.test(d.tagName)) || !visible(d)) continue;
       const dcs = getComputedStyle(d);
       const r = d.getBoundingClientRect();
       const text = (d.innerText || "").replace(/\s+/g, " ").trim();
@@ -312,7 +429,7 @@ export function install() {
       else if (/^(UL|OL)$/.test(d.tagName)) items.push({ kind: "list", items: d.querySelectorAll(":scope > li").length });
       else if (/^(IMG|PICTURE|VIDEO|CANVAS)$/.test(d.tagName) || (/url\(/.test(dcs.backgroundImage) && r.width * r.height >= 2500)) {
         if (d.tagName === "IMG" && d.closest("picture")) continue;
-        items.push({ kind: d.tagName === "VIDEO" ? "video" : "image", w: Math.round(r.width), h: Math.round(r.height), logo: Boolean(d.closest("header, nav, footer, [role=banner]") && r.height <= 120) });
+        items.push({ kind: d.tagName === "VIDEO" ? "video" : "image", w: Math.round(r.width), h: Math.round(r.height), box: absBox(d), logo: Boolean(d.closest("header, nav, footer, [role=banner]") && r.height <= 120) });
       } else if (d.tagName === "svg" && r.width >= 32 && r.height >= 32) items.push({ kind: "graphic", w: Math.round(r.width), h: Math.round(r.height) });
       else if (/^(INPUT|SELECT|TEXTAREA)$/.test(d.tagName) && d.type !== "hidden") items.push({ kind: "field", type: d.type || d.tagName.toLowerCase(), w: Math.round(r.width) });
     }
@@ -372,8 +489,9 @@ export function install() {
   function namesAndAssets() {
     const classes = new Set(), ids = new Set(), assets = new Set();
     for (const el of document.querySelectorAll("*")) {
-      if (el.id) ids.add(el.id);
-      for (const c of el.classList || []) classes.add(c);
+      // Never the names this code adds itself.
+      if (el.id && !el.id.startsWith("__dc")) ids.add(el.id);
+      for (const c of el.classList || []) if (!c.startsWith("__dc")) classes.add(c);
       for (const attr of ["src", "href", "poster", "data-src"]) {
         const v = el.getAttribute?.(attr);
         if (v && !/^(#|mailto:|tel:|javascript:|data:)/.test(v)) {
@@ -387,8 +505,22 @@ export function install() {
   function frames() {
     return [...document.querySelectorAll("iframe")].map((f) => {
       const r = f.getBoundingClientRect();
-      return { src: f.src || "", width: Math.round(r.width), height: Math.round(r.height), visible: visible(f), badge: Boolean(f.closest(".grecaptcha-badge")) };
+      return { src: f.src || "", width: Math.round(r.width), height: Math.round(r.height), box: absBox(f), visible: visible(f), badge: Boolean(f.closest(".grecaptcha-badge")) };
     });
+  }
+
+  // The page's visible text, for the scanner's copied-text check. Never goes into a deliverable.
+  function visibleText() {
+    return (document.body?.innerText || "").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim().slice(0, 400000);
+  }
+
+  // Where a site writes its own names: titles, meta descriptions, headings, navigation, alt text.
+  function nameSources() {
+    const meta = (sel) => document.querySelector(sel)?.getAttribute("content") || "";
+    const texts = [document.title, meta('meta[property="og:title"]'), meta('meta[property="og:site_name"]'), meta('meta[property="og:description"]'), meta('meta[name="description"]')];
+    for (const el of document.querySelectorAll("h1, h2, h3, h4, nav a, header a, footer a, [role=navigation] a")) texts.push((el.innerText || "").trim());
+    for (const img of document.querySelectorAll("img[alt]")) texts.push(img.alt);
+    return texts.filter(Boolean).map((t) => t.slice(0, 300)).slice(0, 3000);
   }
 
   function facts() {
@@ -404,6 +536,7 @@ export function install() {
       stats: stats(),
       frames: frames(),
       text: (document.body?.innerText || "").replace(/\s+/g, " ").trim().slice(0, 4000),
+      nameSources: nameSources(),
       height: document.documentElement.scrollHeight,
       ...namesAndAssets(),
     };
@@ -445,6 +578,46 @@ export function install() {
 
   const OVERLAY = /cookie|consent|gdpr|ccpa|onetrust|cookiebot|didomi|usercentrics|truste|osano|termly|iubenda|quantcast|klaro|cmp-|privacy-banner|newsletter-popup|popup|modal|lightbox|intercom|drift|crisp|hubspot-messages|zendesk|tawk|livechat|chat-widget|olark|tidio|freshchat|qualified/i;
 
+  // Display ads: frames from ad servers, the usual ad slot markup, and ad containers named so.
+  const AD_HOST = /(^|\.)(doubleclick\.net|googlesyndication\.com|googleadservices\.com|adservice\.google\.[a-z.]+|amazon-adsystem\.com|adnxs\.com|criteo\.(com|net)|taboola\.com|outbrain\.com|pubmatic\.com|rubiconproject\.com|openx\.net|adsrvr\.org|moatads\.com|teads\.tv|sharethrough\.com|media\.net|yieldmo\.com|3lift\.com|triplelift\.com|33across\.com|gumgum\.com|kargo\.com|casalemedia\.com|indexww\.com|smartadserver\.com|adform\.net|lijit\.com|sovrn\.com|carbonads\.(com|net)|buysellads\.(com|net)|ezoic\.net|ezojs\.com|mediavine\.com|adthrive\.com|raptive\.com|freestar\.(com|io)|primis\.tech|connatix\.com|nativo\.com|zergnet\.com|revcontent\.com|mgid\.com|adsafeprotected\.com|serving-sys\.com|flashtalking\.com|innovid\.com|springserve\.com|spotxchange\.com|adsystem\.com|adroll\.com|bidswitch\.net|yieldlove\.com|seedtag\.com|kevel\.co|adzerk\.net|ads-twitter\.com)$/i;
+  const AD_WORDS = new Set(["ad", "ads", "advert", "adverts", "advertisement", "advertisements", "advertising", "adslot", "adunit", "adbox", "adcontainer", "adwrapper", "adzone", "adspace", "adsense", "adsbygoogle", "dfp", "taboola", "outbrain", "sponsorad", "googlead", "googleads"]);
+  const AD_ID = /^(div-gpt-ad|gpt-ad|google_ads|dfp-|ad-slot|adslot|ad_unit|aswift_)/i;
+  const AD_LABEL = /^(advertisement|advertisements|ad|ads|sponsored|sponsored content|anzeige|publicit[eé]|publicidad|pubblicit[aà])$/i;
+  const tokensOf = (el) => `${el.id || ""} ${typeof el.className === "string" ? el.className : el.getAttribute?.("class") || ""}`.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  function frameHost(f) {
+    try {
+      return new URL(f.src, location.href).hostname;
+    } catch {
+      return "";
+    }
+  }
+  // Content an ad container never holds: a heading, or real reading text.
+  function holdsContent(el) {
+    if (el.querySelector("h1, h2, article, main")) return true;
+    const text = (el.innerText || "").replace(/advertisement|sponsored/gi, "").replace(/\s+/g, " ").trim();
+    return text.length > 160;
+  }
+  function isAd(el) {
+    if (el === document.body || el === document.documentElement) return false;
+    if (el.tagName === "IFRAME") return AD_HOST.test(frameHost(el)) || /^(google_ads_iframe|aswift_)/i.test(el.id || "");
+    if (el.matches("ins.adsbygoogle, [data-ad-slot], [data-ad-unit], [data-adunit], [data-ad-client], [data-google-query-id], [aria-label='Advertisement' i], [data-ad]")) return !holdsContent(el);
+    if (AD_ID.test(el.id || "")) return !holdsContent(el);
+    const t = tokensOf(el);
+    if (t.some((w) => AD_WORDS.has(w)) || t.join("").match(/^(sponsorad|googlead)/)) return !holdsContent(el);
+    if (el.children.length <= 1 && (el.textContent || "").length < 40 && AD_LABEL.test((el.innerText || "").trim()) && el.getBoundingClientRect().height < 48) return true;
+    return false;
+  }
+  // The ad and the box around it that holds nothing else, so no empty slot is left behind.
+  function adBox(el) {
+    let box = el;
+    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+      const others = [...p.children].filter((c) => c !== box && visible(c) && !(c.innerText || "").trim().match(AD_LABEL) && (c.innerText || "").trim());
+      if (others.length || holdsContent(p) || p.getBoundingClientRect().height > box.getBoundingClientRect().height + 80) break;
+      box = p;
+    }
+    return box;
+  }
+
   function describe(el) {
     const r = el.getBoundingClientRect();
     return { tag: el.tagName.toLowerCase(), box: { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) } };
@@ -459,7 +632,15 @@ export function install() {
       el.setAttribute("data-dc-hidden", reason);
       hidden.push({ reason, ...describe(el) });
     };
+    // Ads first, wherever they sit: in the page or floating over it.
+    for (const el of [...document.querySelectorAll("iframe"), ...elements(document.body, 12000)]) {
+      if (el.closest("[data-dc-hidden]") || !el.isConnected) continue;
+      if (isAd(el)) hide(el.tagName === "IFRAME" ? adBox(el) : el, "ad");
+    }
+    // The reCAPTCHA badge, an invisible CAPTCHA's corner logo: not part of the design.
+    for (const el of document.querySelectorAll(".grecaptcha-badge, iframe[src*='recaptcha'][src*='size=invisible']")) if (!el.closest("[data-dc-hidden]")) hide(el.closest(".grecaptcha-badge") || el, "badge");
     for (const el of elements(document.body, 12000)) {
+      if (el.closest("[data-dc-hidden]")) continue;
       const cs = getComputedStyle(el);
       const fixed = cs.position === "fixed" || cs.position === "sticky";
       const dialog = el.matches("[aria-modal=true], dialog[open]");
@@ -475,6 +656,7 @@ export function install() {
       else if (fixed && cs.position === "fixed" && !headerLike && /cookie|consent|privacy|accept all|we use/i.test(text)) hide(el, "consent");
       else if (cs.position === "fixed" && !headerLike && cover >= 0.35) hide(el, "overlay");
       else if (cs.position === "fixed" && el.tagName === "IFRAME" && r.right >= W() - 4 && r.bottom >= H() - 4 && r.width <= 480) hide(el, "chat");
+      else if (fixed && !headerLike && r.height <= 320 && el.querySelector("iframe") && !el.querySelector("nav, h1, h2")) hide(el, "floating");
     }
     let style = document.getElementById("__dc-style");
     if (!style) {
@@ -508,22 +690,33 @@ export function install() {
 
   const STATE_PROPS = ["color", "backgroundColor", "borderTopColor", "borderBottomColor", "borderTopWidth", "textDecorationLine", "textDecorationColor", "textUnderlineOffset", "boxShadow", "outlineStyle", "outlineColor", "outlineWidth", "outlineOffset", "opacity", "transform", "filter", "backgroundImage", "fontWeight"];
 
-  // One element of each distinct look among the links and buttons, marked for probing.
+  // One element of each distinct look among the links and buttons, marked for probing. Looks
+  // are taken in turn from each section, so the header's many links don't use up the budget.
+  const MAX_PROBES = 40;
   function probes() {
-    const seen = new Map();
-    let i = 0;
+    const bySection = new Map();
+    const seen = new Set();
     for (const el of document.querySelectorAll("a[href], button, [role=button], input[type=submit], input[type=button]")) {
       if (!visible(el)) continue;
       const cs = getComputedStyle(el);
       const kind = isButtonLike(el, cs) ? "button" : "link";
       const key = [kind, cs.color, cs.backgroundColor, cs.borderTopColor, cs.borderTopWidth, cs.borderTopLeftRadius, cs.fontSize, cs.fontWeight, cs.paddingTop, cs.paddingLeft, cs.textDecorationLine].join("|");
-      if (seen.has(key) || seen.size >= 16) continue;
-      const ref = `p${i++}`;
-      el.setAttribute("data-dc-probe", ref);
+      if (seen.has(key)) continue;
+      seen.add(key);
       const section = el.closest("[data-dc-ref]")?.getAttribute("data-dc-ref") || null;
-      seen.set(key, { ref, kind, section, chars: (el.innerText || el.value || "").trim().length, base: readState(ref) });
+      if (!bySection.has(section)) bySection.set(section, []);
+      bySection.get(section).push({ el, kind, section });
     }
-    return [...seen.values()];
+    const picked = [];
+    const queues = [...bySection.values()];
+    for (let round = 0; picked.length < MAX_PROBES && queues.some((q) => q.length); round++) {
+      for (const q of queues) if (q.length && picked.length < MAX_PROBES) picked.push(q.shift());
+    }
+    return picked.map(({ el, kind, section }, i) => {
+      const ref = `p${i}`;
+      el.setAttribute("data-dc-probe", ref);
+      return { ref, kind, section, chars: (el.innerText || el.value || "").trim().length, base: readState(ref) };
+    });
   }
 
   function readState(ref) {
@@ -560,6 +753,68 @@ export function install() {
     return true;
   }
 
-  window.__dc = { stats, findSections, resolveSections, cloneSections, profile, outline, facts, cssFacts, hideOverlays, stillMotion, probes, readState, probeBox, focusProbe, blurAll, frames };
+  // ---- measuring, for the dc measure and shot commands ---------------------------------------
+
+  function scopeEl({ attr, name }) {
+    return name ? sectionEl(attr, name) : document.body;
+  }
+
+  // Visible elements in a section (or the page) matching a selector, with what a builder needs.
+  function measureEls({ attr, name, selector, limit = 60 }) {
+    const root = scopeEl({ attr, name });
+    if (!root) return { error: `no section "${name}"` };
+    let list;
+    try {
+      list = selector ? [...root.querySelectorAll(selector)] : elements(root, 4000).filter((d) => directChars(d) || /^(IMG|PICTURE|VIDEO|SVG|svg|BUTTON|INPUT|HR)$/.test(d.tagName));
+    } catch (e) {
+      return { error: `bad selector: ${e.message}` };
+    }
+    const out = [];
+    for (const el of list) {
+      if (!visible(el) || out.length >= limit) continue;
+      const cs = getComputedStyle(el);
+      const b = absBox(el);
+      const text = (el.innerText || "").replace(/\s+/g, " ").trim();
+      let lines = null;
+      if (directChars(el)) {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const tops = new Set([...range.getClientRects()].filter((r) => r.width > 1 && r.height > 1).map((r) => Math.round(r.top)));
+        lines = tops.size;
+      }
+      out.push({
+        tag: el.tagName.toLowerCase(),
+        box: b,
+        chars: text.length,
+        lines,
+        font: directChars(el) ? `${cs.fontSize}/${cs.lineHeight} ${cs.fontWeight} ${firstFamily(cs.fontFamily)}${cs.letterSpacing !== "normal" ? ` ls ${cs.letterSpacing}` : ""}${cs.textTransform !== "none" ? ` ${cs.textTransform}` : ""}` : null,
+        color: cs.color,
+        background: ownBg(cs) || (cs.backgroundImage !== "none" ? cs.backgroundImage.slice(0, 120) : null),
+        border: px(cs.borderTopWidth) || px(cs.borderBottomWidth) ? `${cs.borderTopWidth} ${cs.borderTopStyle} ${cs.borderTopColor} / bottom ${cs.borderBottomWidth} ${cs.borderBottomColor}` : null,
+        radius: cs.borderTopLeftRadius !== "0px" ? cs.borderTopLeftRadius : null,
+        padding: `${cs.paddingTop} ${cs.paddingRight} ${cs.paddingBottom} ${cs.paddingLeft}`,
+        margin: `${cs.marginTop} ${cs.marginRight} ${cs.marginBottom} ${cs.marginLeft}`,
+        gap: cs.display.includes("flex") || cs.display.includes("grid") ? `${cs.display} gap ${cs.rowGap} ${cs.columnGap}` : null,
+        shadow: cs.boxShadow !== "none" ? cs.boxShadow : null,
+      });
+    }
+    return { count: out.length, elements: out };
+  }
+
+  function boxOf({ attr, name, selector }) {
+    const root = scopeEl({ attr, name });
+    if (!root) return null;
+    let el = root;
+    if (selector) {
+      try {
+        el = [...root.querySelectorAll(selector)].find(visible) || null;
+      } catch {
+        return null;
+      }
+    }
+    return el && visible(el) ? absBox(el) : null;
+  }
+
+  window.__dc = { stats, findSections, resolveSections, cloneSections, sectionSigs, renameSections, profile, outline, facts, cssFacts, hideOverlays, stillMotion, probes, readState, probeBox, focusProbe, blurAll, frames, visibleText, nameSources, measureEls, boxOf };
   return true;
 }

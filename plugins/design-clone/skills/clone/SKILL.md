@@ -11,9 +11,20 @@ allowed-tools: Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/dc.mjs *)
 The request: $ARGUMENTS
 
 You rebuild how a site *looks*, in fresh code of your own, with the user approving each step.
-Every step runs through one command line. Below, `dc` stands for
-`node ${CLAUDE_PLUGIN_ROOT}/scripts/dc.mjs`; write the full command each time. Run
-`discover`, `extract` and `check` with a Bash timeout of 600000 ms.
+
+## How to run a command
+
+Every step is one command line, run as its own Bash call, written out in full every time:
+
+```
+node ${CLAUDE_PLUGIN_ROOT}/scripts/dc.mjs <command> <out> [options]
+```
+
+Below, `dc <command>` is shorthand for exactly that line. Never put it in a shell variable
+(`D="node …"; $D extract` fails in zsh with exit 127), never join commands with `;`, `&&`,
+`|` or `cd`, and never write a script or a `node -e` of your own: anything else asks the user
+for permission. Run `discover`, `extract`, `check`, `measure` and `shot` with a Bash timeout of
+600000 ms. Everything else you do is reading and writing files with your file tools.
 
 ## Hard rules
 
@@ -25,18 +36,31 @@ Every step runs through one command line. Below, `dc` stands for
    add stealth plugins, fingerprint spoofing or anything that hides automation.
 2. **Visually only.** Images become boxes of the same size, the logo becomes
    `assets/logo-mark.svg`, and copy becomes placeholder text of similar length
-   (`dc filler <chars>`). Don't reuse the site's own images, logo, icons or words.
-3. **Nothing of the source in the deliverables.** No brand name, no domain or URL, and none of
-   the source's code: no class names, ids, markup or CSS text. That covers the clone's files,
-   file names, comments, `NOTES.md` and the style guide. Name things by role (`.site-header`,
-   `.card-grid`) and write every rule yourself, using the tokens. `dc check` and `dc scan` look
-   for all of this; fix every finding before you show anything.
-4. **`reference/` holds the source.** The URL, screenshots and measurements live only in
+   (`dc filler <chars> [<chars> …]`). Don't reuse the site's own images, logo, icons or words.
+3. **Nothing of the source in the deliverables.** No brand name, no domain or URL, no names
+   from its text (products, people, places), no sentence of its copy, and none of its code:
+   no class names, ids, custom property names, markup or CSS text. That covers the clone's
+   files, file names, comments, `NOTES.md` and the style guide. Name things by role
+   (`.site-header`, `.card-grid`) and write every rule yourself, using the tokens. `dc check`
+   and `dc scan` look for all of this; fix every finding before you show anything.
+4. **`reference/` is the scripts' alone.** The URL, screenshots and measurements live only in
    `<out>/reference/`, which the output's `.gitignore` leaves out. Nothing outside it may point
-   into it.
-5. **Scope.** Build the static look, plus hover and focus on links and buttons. Leave out
-   motion, carousels, and menus that open or close. Never click a site's cookie or consent
-   button; the scripts hide those banners.
+   into it. Never edit, add or delete anything in it: the scripts seal what they write, and
+   the scan reports any other change. The one exception is `reference/scratch/`, where all
+   your scratch work goes (the `shot` command puts its pictures there). Never write to `/tmp`
+   or anywhere else outside `<out>`.
+5. **Never modify the plugin.** Its scripts, this skill and its templates are not yours to
+   change, patch or work around. If a script fails or seems wrong, tell the user what happened.
+6. **Scanner findings.** Fix every real one. If you are sure a finding is wrong (a common word
+   the scanner took for a name), don't rename things to dodge it and never touch `reference/`:
+   tell the user the file, the match and why you think it's wrong, and ask. If they agree, run
+   `dc allow <out> --kind <kind> --match "<match>" --reason "<their reason>"`. A brand name or
+   the source's domain can't be waived.
+7. **Scope.** Build the static look, plus the hover and focus looks that were measured on
+   links and buttons (`dc info` lists them per section). Never invent a hover, focus,
+   transition or animation that wasn't measured. Leave out motion, carousels, and menus that
+   open or close. Never click a site's cookie or consent button; the scripts hide those
+   banners, ads and the reCAPTCHA badge.
 
 ## Asking the user
 
@@ -59,13 +83,14 @@ waits for one.
    - Exit 4 means there is no Chrome. Ask before downloading Chromium (about 170 MB). If the
      user agrees, run `dc setup --data "${CLAUDE_PLUGIN_DATA}" --chromium`, then `init` again.
    - If the folder already holds this clone, `init` says so and you carry on. Read
-     `<out>/NOTES.md` and `reference/session.json` to see where things stand.
+     `<out>/NOTES.md`, then `dc info <out>`, to see where things stand.
 
 ## 2. Discover
 
-`dc discover <out>` reads up to about 12 same-site pages from the nav, the footer and
-sitemap.xml, about 1 s apart. It groups them by template and works out which parts (header,
-footer) every page shares.
+`dc discover <out>` reads up to about 12 same-site pages, about 1 s apart, taking links in
+turn from the nav, the page body, the footer and sitemap.xml, and at most two or three of each
+kind of address, so different templates (articles, categories, listings) get read. It groups
+the pages by template and works out which parts (header, footer) every page shares.
 
 - Exit 3 means the page given stopped at a challenge or error (rule 1). Tell the user, and ask
   for another page of the site or whether to stop.
@@ -82,19 +107,27 @@ different sampled page, use `dc choose <out> --pages p1,p4`.
 ## 3. Extract
 
 `dc extract <out>` opens each chosen page at 1440 and 390. It scrolls so lazy images load,
-hides cookie banners and overlays, and stills animations. Then it takes full-page and
+hides cookie banners, overlays and ads, and stills animations. Then it takes full-page and
 per-section screenshots and measures each section, plus the hover and focus looks of links and
-buttons. A page that stops (exit 3) gets rule 1: tell the user, and offer another sampled page
-of its template or skipping it.
+buttons. A section shared by several pages (the footer) gets the same name on each.
+
+- A page that stops (exit 3) gets rule 1: tell the user, and offer another sampled page of its
+  template or skipping it.
+- It lists what it hid for the screenshots. Mention the ads.
+- A **BLANK** line is a large flat stretch, often an embed (a video, a map, a feed) that didn't
+  load. Show the user where it is and ask: build a plain box of that size (default), or skip
+  that section.
 
 ## 4. Tokens
 
-`dc tokens <out>` merges near-duplicate values, gives them neutral role names (`--color-text`,
-`--space-3`), and writes a draft `<out>/tokens.css`. It prints the table, the font plan and
-anything left out.
+`dc tokens <out>` takes the values from the chosen pages, merges near-duplicates, gives them
+neutral role names (`--color-text`, `--space-3`), and writes a draft `<out>/tokens.css`. It
+prints the table, the font plan and anything left out.
 
-- Show the user the table. Name every font swap: a paid or unknown font becomes the nearest
-  free one, and an open or Google font stays as it is.
+- Show the user the table. For each font swap, name both fonts in the chat ("Proxima Nova →
+  Montserrat"), and say why: a paid or unknown font becomes a free one of the same kind
+  (sans, serif, slab, mono, display); an open or Google font stays. The original font's name
+  never goes into a deliverable.
 - Ask them to approve it or say what to change. Make the changes in `tokens.css` by hand.
   Don't rerun `dc tokens` after that, because it would overwrite their edits.
 - When they approve, start `<out>/NOTES.md` with the approval, in neutral words.
@@ -109,34 +142,46 @@ again reuses a server that is still up. Run it again at the start of any later t
 the session restarted.
 
 Build the shared parts first (the header and footer every page has), then each page from top
-to bottom. **Read `${CLAUDE_SKILL_DIR}/building.md` before the first section.** It covers
-what to read for each section, placeholders, the self-check loop, stacks other than plain
-HTML, and what the style guide must hold.
+to bottom. **Read `${CLAUDE_SKILL_DIR}/building.md` before the first section.** It covers the
+measuring commands, placeholders, the self-check loop, stacks other than plain HTML, and what
+the style guide must hold.
 
 For each section:
-1. Build it at both widths, marked `data-dc-section="<name>"` with the original's section name.
-2. Self-check with `dc check <out> --page <id> --section <name>`. Fix what it shows for 2–3
-   rounds.
+1. `dc info <out> --page <id> --section <name>` prints what was measured and what the section
+   holds. Look at the picture it names. Build the section at both widths, marked
+   `data-dc-section="<name>"` with the original's section name.
+2. Self-check with `dc check <out> --page <id> --section <name>`. Look at the one picture it
+   names per width (original | clone | diff). Fix what it shows for 2–3 rounds.
 3. Show the user the score at each width and what still differs, and point them at the
    compare page.
 4. Ask them to approve it or say what to change. Record each approval in `NOTES.md`.
 
+If a section can't or shouldn't be built (a blank embed, an ad band, a third-party widget),
+ask the user. If they agree to leave it out, run
+`dc skip <out> --page <id> --section <name> --reason "<why>"`. It records the reason in
+`NOTES.md`, and `check` and `finish` leave the section out.
+
 When a page's sections are all approved, run `dc check <out> --page <id>` on the whole page.
 Fix any seams between sections, show the page scores, and ask for a final approval of the page.
+Until every section is built, the page score covers only the sections built so far, and says
+so.
 
 ## 6. Style guide
 
 Run `dc styleguide <out>` again to refresh the token part. Then fill the two sections it
-leaves to you: every button and link look, each with copies held in their hover and focus
-states, and every component built, with placeholder content. `building.md` has the details.
+leaves to you: every measured button and link look, each with copies held in its measured
+hover and focus states, and every component built, with placeholder content. `building.md` has
+the details.
 
 ## 7. Finish
 
-Run `dc finish <out>`. It runs the brand and code scan over everything. It also checks that
-every chosen page was self-checked with no section missing, that `NOTES.md`, `tokens.css` and
-a filled style guide exist, and that `.gitignore` leaves out `reference/`. Then it stops the
-compare server. Fix what it reports and run it again until it passes.
+Run `dc finish <out>`. It runs the brand and code scan over everything and checks that
+`reference/` is as the scripts left it. It also checks that every chosen page was
+self-checked with every section built or skipped, that `NOTES.md`, `tokens.css` and a filled
+style guide exist, and that `.gitignore` leaves out `reference/`. Then it stops the compare
+and dev servers. Fix what it reports and run it again until it passes.
 
 Tell the user what was built: the pages, their scores at both widths, `style-guide.html` and
-`tokens.css`. Then tell them `reference/` holds the source's address, screenshots and
-measurements, is not part of the clone, and can be deleted (`finish` prints the command).
+`tokens.css`, and any section left out and why. Then tell them `reference/` holds the source's
+address, screenshots and measurements, is not part of the clone, and can be deleted (`finish`
+prints the command).

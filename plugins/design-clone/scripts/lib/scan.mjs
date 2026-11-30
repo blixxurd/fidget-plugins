@@ -1,9 +1,19 @@
-// The brand and code scanner. A clone may carry measured values only: no brand name, no
-// source domain or URL, none of the source's distinctive class names or ids, and no stretch
-// of its CSS or markup. This finds each of those in the deliverables, which are every file in
-// the output folder outside reference/.
+// The brand and code scanner. A clone may carry measured values only. This looks through the
+// deliverables, every file in the output folder outside reference/, for:
+//   brand        the brand's name or its distinctive word ("Acme" of "Acme Games"), anywhere
+//   domain       the source's domain, or a host it loaded assets from
+//   proper-name  a name from the source's own text (a product, person or place), in prose
+//   text-copy    six words in a row from the source's visible text, in prose
+//   source-name  a distinctive class name or id of the source, as a class, id or selector
+//   source-prop  a distinctive custom property name of the source, as a custom property
+//   css-copy     a 160-character stretch of the source's CSS
+//   markup-copy  a 240-character stretch of the source's markup
+// Prose is text a reader sees or reads: text between tags, alt and title text, comments,
+// strings, Markdown. Class names, attribute names and CSS properties are not prose.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
+import { CLASS_ALTERNATIVE, OPEN, PAID_ALTERNATIVES, SYSTEM } from "./fonts.mjs";
+import { COMMON, isCommon } from "./words.mjs";
 
 // Words a fresh build may well use for its own class names, so a source name made only of
 // these is not evidence of copying.
@@ -45,6 +55,9 @@ const SKIP_FILES = new Set(["package-lock.json", "yarn.lock", "pnpm-lock.yaml", 
 const SKIP_DIRS = new Set(["reference", "node_modules", ".git", ".next", ".nuxt", ".svelte-kit", ".astro", ".cache", ".turbo", ".vercel", "coverage"]);
 
 const STOP_TERMS = new Set(["home", "blog", "shop", "store", "news", "about", "the", "and", "app", "inc", "llc", "ltd", "official", "site", "website", "welcome", "page", "online", "www", "co", "com", "net", "org", "io", "dev", "web", "group", "company"]);
+// Words that say what kind of business a name belongs to, not whose it is: "Acme Games" is
+// "Acme". Dropped when the brand's own word is picked out of its name.
+const BRAND_GENERIC = new Set(["games", "game", "gaming", "news", "media", "studio", "studios", "inc", "llc", "ltd", "co", "corp", "company", "group", "the", "official", "online", "digital", "labs", "lab", "interactive", "entertainment", "publishing", "press", "magazine", "daily", "network", "agency", "global", "international", "systems", "solutions", "technologies", "technology", "tech", "software", "app", "apps", "hq", "shop", "store", "club", "co", "and", "of", "for", "partners", "ventures", "collective", "works", "design", "creative", "consulting", "marketing", "foundation", "institute", "museum", "radio", "tv", "times", "post", "journal", "tribune", "herald", "review", "weekly"]);
 const TWO_PART_SUFFIX = /\.(co|com|net|org|gov|ac|edu)\.[a-z]{2}$/i;
 
 // Words of an identifier or a line of text: split on anything not a letter or digit, and at
@@ -72,18 +85,37 @@ export function brandTerms({ host = "", titles = [], siteNames = [] } = {}) {
     terms.add(w.join(" "));
     if (w.length > 1) terms.add(joined);
   };
+  // The distinctive word of a longer name: "Acme Games" -> "acme". Common English words are
+  // left out, since a lone "block" or "club" would turn up in any clone.
+  const addWords = (t) => {
+    for (const w of words(t)) if (w.length >= 4 && !BRAND_GENERIC.has(w) && !STOP_TERMS.has(w) && !isCommon(w)) terms.add(w);
+  };
   const h = host.toLowerCase().replace(/^www\./, "");
   const labels = h.split(".");
   const cut = TWO_PART_SUFFIX.test(h) ? 2 : 1;
   const main = labels.slice(0, Math.max(1, labels.length - cut)).at(-1);
-  if (main) add(main);
-  for (const n of siteNames) if (n) add(n);
+  if (main) {
+    add(main);
+    // "acmegames" -> "acme": a domain written as one word, with a business word on the end.
+    for (const g of BRAND_GENERIC) {
+      const stem = main.replace(/-/g, "");
+      if (g.length >= 3 && stem.length > g.length + 3 && stem.endsWith(g)) addWords(stem.slice(0, -g.length));
+    }
+    for (const part of main.split("-")) addWords(part);
+  }
+  for (const n of siteNames) if (n) {
+    add(n);
+    addWords(n);
+  }
   // The part of the titles that repeats across pages is the site's name.
   const split = (t) => String(t).split(/\s+[|\-–—·:»]\s+|\s*[|–—·»]\s*/).map((x) => x.trim()).filter(Boolean);
   const counts = {};
   for (const t of titles) for (const part of new Set(split(t))) counts[part] = (counts[part] || 0) + 1;
   for (const [part, n] of Object.entries(counts)) {
-    if ((titles.length > 1 && n >= Math.max(2, Math.ceil(titles.length / 2))) || (titles.length === 1 && main && words(part).join("").includes(main.replace(/-/g, "")))) add(part);
+    if ((titles.length > 1 && n >= Math.max(2, Math.ceil(titles.length / 2))) || (titles.length === 1 && main && words(part).join("").includes(main.replace(/-/g, "")))) {
+      add(part);
+      addWords(part);
+    }
   }
   return [...terms];
 }
@@ -108,17 +140,83 @@ export function distinctiveNames(names, terms = []) {
   return [...out].sort();
 }
 
-// Hosts the source loaded assets from that a clone has no business using.
+// Hosts the source loaded assets from that a clone has no business using. Only real host
+// names: an about:blank frame or a data: URL has no host, and an empty host would match
+// every line.
+const HOSTNAME = /^(?=.{4,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
 export function sourceHosts(host, assetUrls = []) {
-  const own = host.toLowerCase().replace(/^www\./, "");
-  const hosts = new Set([own, `www.${own}`]);
+  const hosts = new Set();
+  const own = String(host || "").toLowerCase().replace(/^www\./, "");
+  if (HOSTNAME.test(own)) hosts.add(own).add(`www.${own}`);
   for (const u of assetUrls) {
+    let h = "";
     try {
-      const h = new URL(u).hostname.toLowerCase();
-      if (!PUBLIC_HOSTS.test(h)) hosts.add(h);
-    } catch {}
+      h = new URL(u).hostname.toLowerCase();
+    } catch {
+      continue;
+    }
+    if (HOSTNAME.test(h) && !PUBLIC_HOSTS.test(h)) hosts.add(h);
   }
   return [...hosts].sort();
+}
+
+// Names in the source's own words: capitalized words of its visible text, titles, headings and
+// navigation that are never written in lower case there and are not common English words.
+// "Hades", "Bastion", "Wrigleyville", "Cardona". Matched as written, in prose only.
+const FILLER = new Set("lorem ipsum dolor sit amet consectetur adipiscing elit sed eiusmod tempor incididunt labore dolore magna aliqua enim minim veniam quis nostrud exercitation ullamco laboris nisi aliquip commodo consequat duis aute irure reprehenderit voluptate velit esse cillum fugiat nulla pariatur".split(" "));
+const WORD = /[A-Za-z\u00C0-\u024F][A-Za-z\u00C0-\u024F'’]*/g;
+// Names a clone's own notes may use whatever the source says: the tools and free fonts the
+// clone is built with.
+const TOOL_WORDS = new Set([
+  "react", "vite", "tailwind", "next", "nuxt", "astro", "svelte", "sveltekit", "vue", "angular", "node", "npm", "typescript", "javascript",
+  "html", "css", "svg", "png", "jpeg", "webp", "json", "markdown", "chrome", "chromium", "safari", "firefox", "google", "fonts", "github",
+  "wordpress", "playwright", "figma", "lorem", "ipsum", "flexbox", "grid", "unicode", "emoji", "utf", "http", "https", "localhost",
+  // The style guide names the fonts the clone uses: system, open and free fonts.
+  ...[...Object.values(CLASS_ALTERNATIVE), ...Object.values(PAID_ALTERNATIVES), ...SYSTEM, ...OPEN].flatMap((f) => f.toLowerCase().split(/\s+/)),
+]);
+
+export function properNames(texts, { limit = 4000 } = {}) {
+  const lower = new Set();
+  const capital = new Map();
+  for (const t of texts) {
+    for (const m of String(t || "").matchAll(WORD)) {
+      const w = m[0].replace(/['’]s$/, "").replace(/['’]$/, "");
+      if (/^[a-z\u00DF-\u00FF]/.test(w)) lower.add(w.toLowerCase());
+      else if (/^[A-Z\u00C0-\u00DE][a-z\u00DF-\u024F]/.test(w)) capital.set(w, (capital.get(w) || 0) + 1);
+    }
+  }
+  const out = [];
+  for (const [w, n] of capital) {
+    const l = w.toLowerCase();
+    if (w.length < 4 || lower.has(l) || isCommon(l) || GENERIC.has(l) || FILLER.has(l) || TOOL_WORDS.has(l)) continue;
+    out.push([w, n]);
+  }
+  return out.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, limit).map(([w]) => w).sort();
+}
+
+// Six words in a row, lower case, as the unit of copied text. A run made mostly of short
+// function words ("one of the best ways to") or of placeholder Latin doesn't count.
+export const TEXT_COPY_WORDS = 6;
+const FUNCTION_WORDS = new Set("a an the of to and or but in on at by for from with as is are was were be been it its this that these those we you they he she his her our your their my me us them i not no so if do does did has have had will would can could should may might all any more most some such than then there here up out about into over also just only very".split(" "));
+const textWords = (s) => (String(s).toLowerCase().replace(/[’`]/g, "'").match(/[a-z0-9\u00df-\u024f]+(?:'[a-z\u00df-\u024f]+)*/g) || []);
+function meaningful(ws) {
+  let content = 0, latin = 0;
+  for (const w of ws) {
+    if (FILLER.has(w)) latin++;
+    else if (!FUNCTION_WORDS.has(w) && w.length >= 3) content++;
+  }
+  return content >= 3 && latin * 2 < ws.length;
+}
+export function textShingles(texts, n = TEXT_COPY_WORDS) {
+  const set = new Set();
+  for (const t of texts) {
+    const ws = textWords(t);
+    for (let i = 0; i + n <= ws.length; i++) {
+      const g = ws.slice(i, i + n);
+      if (meaningful(g)) set.add(g.join(" "));
+    }
+  }
+  return set;
 }
 
 function walk(dir, root = dir, out = []) {
@@ -168,13 +266,131 @@ function windows(text, len) {
 export const CSS_COPY_LENGTH = 160;
 export const HTML_COPY_LENGTH = 240;
 
+// ---- reading a deliverable: prose, identifiers, CSS ----------------------------------------
+
+const MARKUP_EXT = /\.(html?|vue|svelte|astro|jsx|tsx|liquid|njk|hbs|ejs|php|erb|twig|svg|xml)$/i;
+const COMPONENT_EXT = /\.(vue|svelte|astro|jsx|tsx)$/i;
+const CSS_EXT = /\.(css|scss|sass|less|styl)$/i;
+const SCRIPT_EXT = /\.(js|mjs|cjs|ts)$/i;
+const IDENT_ATTR = /^(class|classname|:class|v-bind:class|class:list|id|for|htmlfor)$/i;
+const PROSE_ATTR = /^(alt|title|aria-label|aria-description|aria-roledescription|placeholder|label|content|value|summary|data-title|data-label)$/i;
+
+const blank = (m) => m.replace(/[^\n]/g, " ");
+const stringsIn = (code, at) => [...code.matchAll(/(["'`])((?:\\.|(?!\1)[^\\\n])*)\1/g)].map((m) => ({ s: m[2], at: at + m.index + 1 }));
+const commentsIn = (code, at) => [...code.matchAll(/\/\*([\s\S]*?)\*\/|(?<![:"'\w])\/\/([^\n]*)/g)].map((m) => ({ s: m[1] ?? m[2], at: at + m.index + 2 }));
+
+// Selectors of CSS text: the text before each "{" back to the last "}", ";" or "{".
+function cssParts(css, at, out) {
+  const noComments = css.replace(/\/\*[\s\S]*?\*\//g, (m, i) => {
+    out.prose.push({ s: m.slice(2, -2), at: at + i + 2 });
+    return blank(m);
+  });
+  let last = 0;
+  for (let i = 0; i < noComments.length; i++) {
+    const ch = noComments[i];
+    if (ch === "{") {
+      const sel = noComments.slice(last, i);
+      if (!/^\s*@/.test(sel)) for (const m of sel.matchAll(/[.#](-?[_a-zA-Z][\w-]*)/g)) out.idents.push({ s: m[1], at: at + last + m.index + 1 });
+      last = i + 1;
+    } else if (ch === "}" || ch === ";") last = i + 1;
+  }
+  for (const m of noComments.matchAll(/--([A-Za-z_][\w-]*)/g)) out.props.push({ s: m[1], at: at + m.index + 2 });
+}
+
+function scriptParts(code, at, out) {
+  out.prose.push(...commentsIn(code, at));
+  for (const str of stringsIn(code, at)) {
+    out.prose.push(str);
+    for (const m of str.s.matchAll(/--([A-Za-z_][\w-]*)/g)) out.props.push({ s: m[1], at: str.at + m.index + 2 });
+  }
+  for (const m of code.matchAll(/(?:className|class)\s*[:=]\s*(["'`])([^"'`]*)\1|classList\.(?:add|remove|toggle)\(([^)]*)\)/g)) {
+    const list = m[2] ?? (m[3] || "").replace(/["'`,]/g, " ");
+    for (const t of list.matchAll(/[A-Za-z_][\w-]*/g)) out.idents.push({ s: t[0], at: at + m.index + t.index });
+  }
+}
+
+function markupParts(text, { component }) {
+  const out = { prose: [], idents: [], props: [] };
+  let rest = text.replace(/<style\b[^>]*>([\s\S]*?)<\/style>/gi, (m, body, i) => {
+    cssParts(body, i + m.indexOf(body), out);
+    return blank(m);
+  });
+  rest = rest.replace(/<script\b[^>]*>([\s\S]*?)<\/script>/gi, (m, body, i) => {
+    scriptParts(body, i + m.indexOf(body), out);
+    return blank(m);
+  });
+  rest = rest.replace(/<!--([\s\S]*?)-->/g, (m, body, i) => {
+    out.prose.push({ s: body, at: i + 4 });
+    return blank(m);
+  });
+  let last = 0;
+  const textRun = (from, to) => {
+    const s = rest.slice(from, to);
+    if (!s.trim()) return;
+    // In a component file the text between tags can be code (imports, functions); only plain
+    // text counts as prose there.
+    if (component && /[{};=]|=>|\bimport\b|\bexport\b/.test(s)) {
+      for (const str of stringsIn(s, from)) out.prose.push(str);
+      return;
+    }
+    out.prose.push({ s, at: from });
+  };
+  for (const tag of rest.matchAll(/<[^<>]*>/g)) {
+    textRun(last, tag.index);
+    last = tag.index + tag[0].length;
+    for (const a of tag[0].matchAll(/([:@\w.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|\{([^{}]*)\})/g)) {
+      const name = a[1];
+      const value = a[2] ?? a[3] ?? a[4] ?? "";
+      const at = tag.index + a.index + a[0].indexOf(value);
+      if (IDENT_ATTR.test(name)) {
+        const pieces = a[4] !== undefined ? stringsIn(value, at) : [{ s: value, at }];
+        for (const p of pieces) for (const t of p.s.matchAll(/[A-Za-z_][\w-]*/g)) out.idents.push({ s: t[0], at: p.at + t.index });
+      } else if (PROSE_ATTR.test(name)) out.prose.push({ s: value, at });
+      else if (/^style$/i.test(name)) for (const m of value.matchAll(/--([A-Za-z_][\w-]*)/g)) out.props.push({ s: m[1], at: at + m.index + 2 });
+    }
+  }
+  textRun(last, rest.length);
+  return out;
+}
+
+export function partsOf(file, text) {
+  if (CSS_EXT.test(file)) {
+    const out = { prose: [], idents: [], props: [] };
+    cssParts(text, 0, out);
+    return out;
+  }
+  if (MARKUP_EXT.test(file)) return markupParts(text, { component: COMPONENT_EXT.test(file) });
+  if (SCRIPT_EXT.test(file)) {
+    const out = { prose: [], idents: [], props: [] };
+    scriptParts(text, 0, out);
+    return out;
+  }
+  if (/\.json$/i.test(file)) return { prose: stringsIn(text, 0).filter((x) => !/^[\w./@:-]*$/.test(x.s) || /[A-Z]/.test(x.s)), idents: [], props: [] };
+  return { prose: [{ s: text, at: 0 }], idents: [], props: [] };
+}
+
+function lineAt(starts, at) {
+  let lo = 0, hi = starts.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (starts[mid] <= at) lo = mid;
+    else hi = mid - 1;
+  }
+  return lo + 1;
+}
+
 // scanFolder(outDir, brand) -> [{ file, line, kind, match }]
-// brand: { terms, hosts, urls, names, sourceCss: [text], sourceHtml: [text] } from reference/brand.json
+// brand: from reference/brand.json, plus the source's text, CSS and HTML read from reference/:
+//   { terms, hosts, names, props, properNames, sourceText: [text], sourceCss: [text], sourceHtml: [text] }
 export function scanFolder(outDir, brand) {
   const findings = [];
-  const termWords = (brand.terms || []).map((t) => t.split(" "));
-  const hosts = (brand.hosts || []).map((h) => h.toLowerCase());
+  const termWords = (brand.terms || []).map((t) => t.split(" ")).filter((t) => t.length && t.every(Boolean));
+  const hosts = (brand.hosts || []).map((h) => String(h).toLowerCase()).filter((h) => HOSTNAME.test(h));
+  const hostRes = hosts.map((h) => [h, new RegExp(`(?<![a-z0-9-])${h.replace(/[.]/g, "\\.")}(?![a-z0-9-])`)]);
   const names = new Set(brand.names || []);
+  const props = new Set(brand.props || []);
+  const proper = new Set(brand.properNames || []);
+  const shingles = brand.textShingles instanceof Set ? brand.textShingles : textShingles(brand.sourceText || []);
   const css = (brand.sourceCss || []).map(squash).filter((t) => t.length >= CSS_COPY_LENGTH);
   const html = (brand.sourceHtml || []).map((t) => squash(stripHtmlBoilerplate(t))).filter((t) => t.length >= HTML_COPY_LENGTH);
   const cssWindows = css.length ? windows(css.join("\u0000"), CSS_COPY_LENGTH) : new Set();
@@ -188,18 +404,44 @@ export function scanFolder(outDir, brand) {
     for (const tw of termWords) if (containsSeq(nameWords, tw)) findings.push({ file: rel, line: 0, kind: "brand", match: tw.join(" "), where: "file name" });
     if (SKIP_FILES.has(base) || !TEXT_EXT.test(base) || statSync(file).size > 5_000_000) continue;
     const text = readFileSync(file, "utf8");
+    const starts = [0];
+    for (let i = 0; i < text.length; i++) if (text[i] === "\n") starts.push(i + 1);
     const lines = text.split("\n");
     lines.forEach((line, i) => {
       const lw = words(line);
       for (const tw of termWords) if (containsSeq(lw, tw)) findings.push({ file: rel, line: i + 1, kind: "brand", match: tw.join(" ") });
       const lower = line.toLowerCase();
-      for (const h of hosts) if (lower.includes(h)) findings.push({ file: rel, line: i + 1, kind: "domain", match: h });
-      if (names.size) {
-        for (const tok of line.match(/[A-Za-z_][A-Za-z0-9_-]{3,}/g) || []) if (names.has(tok)) findings.push({ file: rel, line: i + 1, kind: "source-name", match: tok });
-      }
+      for (const [h, re] of hostRes) if (lower.includes(h) && re.test(lower)) findings.push({ file: rel, line: i + 1, kind: "domain", match: h });
     });
-    const isCss = /\.(css|scss|sass|less|styl)$/i.test(base);
-    const isMarkup = /\.(html?|vue|svelte|astro|jsx|tsx|liquid|njk|hbs|ejs|php|erb|twig)$/i.test(base);
+    const parts = partsOf(base, text);
+    if (names.size) for (const id of parts.idents) if (names.has(id.s)) findings.push({ file: rel, line: lineAt(starts, id.at), kind: "source-name", match: id.s });
+    if (props.size) for (const p of parts.props) if (props.has(p.s)) findings.push({ file: rel, line: lineAt(starts, p.at), kind: "source-prop", match: `--${p.s}` });
+    if (proper.size) {
+      for (const seg of parts.prose) {
+        for (const m of seg.s.matchAll(WORD)) {
+          const w = m[0].replace(/['’]s$/, "").replace(/['’]$/, "");
+          if (proper.has(w)) findings.push({ file: rel, line: lineAt(starts, seg.at + m.index), kind: "proper-name", match: w });
+        }
+      }
+    }
+    if (shingles.size) {
+      // The prose of the file as one run of words, each word remembering where it came from.
+      const stream = [];
+      for (const seg of parts.prose) {
+        for (const m of seg.s.toLowerCase().replace(/[’`]/g, "'").matchAll(/[a-z0-9\u00df-\u024f]+(?:'[a-z\u00df-\u024f]+)*/g)) stream.push([m[0], seg.at + m.index]);
+      }
+      let reported = 0, skipTo = -1;
+      for (let i = 0; i + TEXT_COPY_WORDS <= stream.length && reported < 5; i++) {
+        if (i < skipTo) continue;
+        const g = stream.slice(i, i + TEXT_COPY_WORDS).map((x) => x[0]);
+        if (!shingles.has(g.join(" "))) continue;
+        findings.push({ file: rel, line: lineAt(starts, stream[i][1]), kind: "text-copy", match: g.join(" ") });
+        reported++;
+        skipTo = i + TEXT_COPY_WORDS;
+      }
+    }
+    const isCss = CSS_EXT.test(base);
+    const isMarkup = MARKUP_EXT.test(base);
     if ((isCss || isMarkup) && cssWindows.size) {
       const hit = firstCopy(squash(isMarkup ? styleBlocks(text) : text), cssWindows, CSS_COPY_LENGTH, css);
       if (hit) findings.push({ file: rel, line: 0, kind: "css-copy", match: hit.slice(0, 80) + "…" });
@@ -246,10 +488,14 @@ function dedupe(findings) {
   });
 }
 
+// Kinds a user may waive, one match at a time, when the scanner is wrong. The brand and the
+// source's domain can't be waived.
+export const ALLOWABLE = new Set(["proper-name", "text-copy", "source-name", "source-prop", "css-copy", "markup-copy"]);
+
 export function formatFindings(findings) {
   if (!findings.length) return "brand and code scan: clean";
   const lines = [`brand and code scan: ${findings.length} finding${findings.length === 1 ? "" : "s"}`];
-  const label = { brand: "brand name", domain: "source domain", "source-name": "source class name or id", "css-copy": "copied CSS", "markup-copy": "copied markup" };
+  const label = { brand: "brand name", domain: "source domain", "proper-name": "a name from the source's text", "text-copy": "copied text", "source-name": "source class name or id", "source-prop": "source custom property", "css-copy": "copied CSS", "markup-copy": "copied markup", "reference-changed": "reference/ changed outside the scripts" };
   for (const f of findings.slice(0, 50)) lines.push(`  ${f.file}${f.line ? `:${f.line}` : ""}  ${label[f.kind] ?? f.kind}: ${f.match}${f.where ? ` (${f.where})` : ""}`);
   if (findings.length > 50) lines.push(`  … and ${findings.length - 50} more`);
   return lines.join("\n");

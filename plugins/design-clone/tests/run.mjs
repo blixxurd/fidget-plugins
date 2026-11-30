@@ -6,10 +6,11 @@
 //   node tests/run.mjs            unit cases, then the browser cases
 //   node tests/run.mjs --unit     unit cases only (what tests/break.mjs runs on broken copies)
 //   node tests/run.mjs --browser  browser cases only
+//   node tests/run.mjs --browser --part news   one fixture's browser cases: site, news or agency
 //
 // DC_SCRIPTS points the cases at another copy of scripts/ (tests/break.mjs uses it).
 import { spawn, spawnSync } from "node:child_process";
-import { appendFileSync, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
+import { appendFileSync, chmodSync, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { request, createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -19,6 +20,8 @@ const PLUGIN = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SCRIPTS = process.env.DC_SCRIPTS ? resolve(process.env.DC_SCRIPTS) : join(PLUGIN, "scripts");
 const FIX = join(PLUGIN, "tests", "fixtures");
 const mode = process.argv.includes("--unit") ? "unit" : process.argv.includes("--browser") ? "browser" : "all";
+// --part site|news|agency runs one fixture's browser cases (tests/break.mjs uses it).
+const part = process.argv.includes("--part") ? process.argv[process.argv.indexOf("--part") + 1] : null;
 const tmp = mkdtempSync(join(tmpdir(), "dc-check-"));
 process.on("exit", () => rmSync(tmp, { recursive: true, force: true }));
 
@@ -147,8 +150,11 @@ async function unit() {
   {
     const u = (p) => `https://shop.example${p}`;
     check("URL pattern keeps a section and generalizes ids and slugs", tpl.urlPattern(u("/products/12345")) === "/products/:id" && tpl.urlPattern(u("/blog/how-we-bind-every-notebook")) === "/blog/:slug" && tpl.urlPattern(u("/")) === "/");
+    const shapes = Object.fromEntries(["/", "/about", "/careers/", "/category/news/", "/category/news/north-side/", "/2026/11/20/a-story/", "/en-us/products/x", "/en-us/", "/journal/first"].map((p) => [p, tpl.urlShape(u(p))]));
+    check("URL shapes: top-level pages, a section's pages, dated posts and a locale prefix", JSON.stringify(shapes) === JSON.stringify({ "/": "/", "/about": "/*", "/careers/": "/*", "/category/news/": "/category/*", "/category/news/north-side/": "/category/*", "/2026/11/20/a-story/": "/:yyyy/*", "/en-us/products/x": "/en-us/products/*", "/en-us/": "/*", "/journal/first": "/journal/*" }), JSON.stringify(shapes));
     const pats = tpl.patternsFor([u("/journal"), u("/journal/first"), u("/journal/second"), u("/about")]);
-    check("siblings under one parent share a :slug pattern", pats.get(u("/journal/first")) === "/journal/:slug" && pats.get(u("/journal/second")) === "/journal/:slug" && pats.get(u("/journal")) === "/journal");
+    check("siblings under one section share a shape", pats.get(u("/journal/first")) === "/journal/*" && pats.get(u("/journal/second")) === "/journal/*" && pats.get(u("/journal")) === "/*");
+    check("pagination is never visited", !tpl.visitable(u("/category/news/page/2/"), u("/")) && !tpl.visitable(u("/blog?page=3"), u("/")) && tpl.visitable(u("/category/news/"), u("/")));
     check("normalizes URLs: hash, tracking, trailing slash, index.html", tpl.normalizeUrl("https://shop.example/a/index.html?utm_source=x&b=2#top") === "https://shop.example/a?b=2");
     check("never visits logout, login, cart or files", !tpl.visitable(u("/logout"), u("/")) && !tpl.visitable(u("/account/login"), u("/")) && !tpl.visitable(u("/cart"), u("/")) && !tpl.visitable(u("/brochure.pdf"), u("/")) && tpl.visitable(u("/about"), u("/")));
     check("a same-site link takes the start page's scheme and host", tpl.onStart("http://www.shop.example/a", "https://shop.example/") === "https://shop.example/a");
@@ -157,26 +163,64 @@ async function unit() {
     const detail = [...base, "article>p>a", "article>figure>img", "has:article:1", "has:time:1"];
     const pages = [
       { id: "p1", url: u("/"), pattern: "/", signature: [...base, "section>div+>img", "div+>div+>div+", "has:form:1", "x1", "x2", "x3"] },
-      { id: "p2", url: u("/journal"), pattern: "/journal", signature: [...base, "div+>a>h2", "a>h2>span", "div+>a>p"] },
-      { id: "p3", url: u("/journal/a"), pattern: "/journal/:slug", signature: [...detail, "only-a"] },
-      { id: "p4", url: u("/journal/b"), pattern: "/journal/:slug", signature: [...detail, "only-b"] },
-      { id: "p5", url: u("/about"), pattern: "/about", signature: [...detail, "only-c", "only-d", "only-e", "only-f"] },
+      { id: "p2", url: u("/journal"), pattern: "/*", signature: [...base, "div+>a>h2", "a>h2>span", "div+>a>p"] },
+      { id: "p3", url: u("/journal/a"), pattern: "/journal/*", signature: [...detail, "only-a"] },
+      { id: "p4", url: u("/journal/b"), pattern: "/journal/*", signature: [...detail, "only-b"] },
+      { id: "p5", url: u("/about"), pattern: "/*", signature: [...detail, "only-c", "only-d", "only-e", "only-f", "only-g", "only-h"] },
     ];
-    const groups = tpl.nameTemplates(tpl.groupTemplates(pages));
+    const groups = tpl.nameTemplates(tpl.groupTemplates(pages), pages.map((p) => p.url));
     const of = (id) => groups.find((g) => g.pages.includes(id));
-    check("detail pages share a template", of("p3") === of("p4"), JSON.stringify(groups.map((g) => g.pages)));
-    check("a page only somewhat like them, under another pattern, is its own template", of("p5") !== of("p3"));
-    check("templates get generic kind names", of("p1").name === "home" && of("p2").name === "listing" && of("p3").name === "detail" && of("p5").name === "page", JSON.stringify(groups.map((g) => g.name)));
+    check("posts share a template", of("p3") === of("p4"), JSON.stringify(groups.map((g) => g.pages)));
+    check("a page only somewhat like them, under another shape, is its own template", of("p5") !== of("p3"));
+    check("templates get generic kind names", of("p1").name === "home" && of("p2").name === "listing" && of("p3").name === "article" && of("p5").name === "page", JSON.stringify(groups.map((g) => g.name)));
+    const kind = (paths, signature = []) => tpl.templateKind({ urls: paths.map(u), patterns: paths.map((p) => tpl.urlShape(u(p))), signature });
+    check("kinds: category pages, dated posts, a product page and a page of many posts", kind(["/category/news/"]) === "category" && kind(["/2026/11/20/x/"]) === "article" && kind(["/products/x"]) === "detail" && kind(["/insights"], ["has:article:many"]) === "listing", [kind(["/category/news/"]), kind(["/2026/11/20/x/"]), kind(["/products/x"]), kind(["/insights"], ["has:article:many"])].join(" "));
     const sizes = tpl.proposeSizes(groups, of("p1").id);
     check("small is just the page given", sizes.small.length === 1 && sizes.small[0].page === "p1");
-    check("medium adds 2-3 key pages, listing and detail first", sizes.medium.length >= 3 && sizes.medium.length <= 4 && sizes.medium[1].kind === "listing" && sizes.medium[2].kind === "detail");
+    check("medium adds 2-3 key pages, articles and listings first", sizes.medium.length >= 3 && sizes.medium.length <= 4 && sizes.medium[1].kind === "article" && sizes.medium[2].kind === "listing", JSON.stringify(sizes.medium));
     check("large is one page per template, up to 8", sizes.large.length === groups.length && sizes.large.length <= 8);
     const many = Array.from({ length: 11 }, (_, i) => ({ id: `t${i}`, kind: "page", name: `page-${i}`, pages: [`q${i}`], representative: `q${i}` }));
     check("large stops at 8 templates", tpl.proposeSizes(many, "t0").large.length === 8);
     const pool = { nav: [u("/journal"), u("/about")], footer: [], sitemap: [u("/journal/c")], body: [] };
-    const pp = new Map([[u("/journal"), "/journal"], [u("/about"), "/about"], [u("/journal/c"), "/journal/:slug"]]);
-    check("discovery picks an unseen pattern before a second page of a seen one", disc.nextPick(pool, { "/journal": 1 }, pp) === u("/about"));
+    const pp = new Map([[u("/journal"), "/*"], [u("/about"), "/*"], [u("/journal/c"), "/journal/*"]]);
+    check("discovery picks an unseen shape before a second page of a seen one", disc.nextPick(pool, { "/*": 1 }, pp) === u("/journal/c"));
     check("discovery waits about 1 s between pages and reads up to about 12", disc.DEFAULT_DELAY_MS === 1000 && disc.DEFAULT_MAX_PAGES === 12);
+    // Discovery's picking loop, without a browser: what it would read from a pool of links.
+    const simulate = (pool0, max = 12) => {
+      const pool = structuredClone(pool0);
+      const read = [u("/")];
+      for (let turn = 0; read.length < max; turn++) {
+        const shapes = tpl.patternsFor([...read, ...Object.values(pool).flat()]);
+        const visited = {};
+        for (const x of read) visited[shapes.get(x)] = (visited[shapes.get(x)] || 0) + 1;
+        const next = disc.nextPick(pool, visited, shapes, turn) ?? disc.nextPick(pool, visited, shapes, turn, { relaxed: true });
+        if (!next) break;
+        for (const k of Object.keys(pool)) pool[k] = pool[k].filter((x) => x !== next);
+        read.push(next);
+      }
+      return read.map((x) => new URL(x).pathname);
+    };
+    // A news site: a nav of 30 categories and their archive pages, articles only in the body.
+    const cats = ["news", "politics", "schools", "transit", "housing", "food", "arts", "sports", "weather", "health"];
+    const newsPool = {
+      nav: [...cats.flatMap((c) => [u(`/category/${c}/`), u(`/category/${c}/north/`), u(`/category/${c}/south/`)]), u("/about/"), u("/events/")].filter((x) => tpl.visitable(x, u("/"))),
+      body: Array.from({ length: 10 }, (_, i) => u(`/2026/11/${10 + i}/story-${i}/`)),
+      footer: [u("/about/"), u("/contact/"), u("/donate/"), u("/privacy-policy/")],
+      sitemap: [],
+    };
+    const newsRead = simulate(newsPool);
+    const byShape = (list) => list.reduce((m, p) => ((m[tpl.urlShape(u(p))] = (m[tpl.urlShape(u(p))] || 0) + 1), m), {});
+    const ns = byShape(newsRead);
+    check("discovery on a news-shaped site reads articles, not only categories", ns["/:yyyy/*"] >= 1 && ns["/category/*"] <= 2, JSON.stringify(newsRead));
+    // An agency site: every page top-level. Once each shape is at its cap, more top-level pages.
+    const agencyPool = { nav: ["services", "work", "insights", "careers", "about", "culture", "team", "contact", "partners", "results", "press", "events", "faq"].map((p) => u(`/${p}`)), body: [], footer: [], sitemap: [] };
+    const agencyRead = simulate(agencyPool);
+    check("discovery on an all-top-level site still reads about 12 pages", agencyRead.length === 12, JSON.stringify(agencyRead));
+    // Pages of one layout under different top-level URLs make one template, not one each.
+    const layout = ["blocks:4", "div+>section>h2", "section>div+>div", "div+>div>div", "section>p>a", "has:h1:1"];
+    const agencyPages = agencyRead.slice(1).map((p, i) => ({ id: `a${i}`, url: u(p), pattern: tpl.urlShape(u(p)), signature: [...layout, `own-${i}`, `own-${i}-b`] }));
+    const ag = tpl.groupTemplates(agencyPages);
+    check("pages of one layout under top-level URLs share a template", ag.length === 1, JSON.stringify(ag.map((t) => t.pages)));
   }
 
   // ---- challenge pages ----------------------------------------------------------------------
@@ -238,6 +282,151 @@ async function unit() {
     fresh();
     writeFileSync(join(dir, "index.html"), readFileSync(join(dir, "index.html"), "utf8").replace("Lorem ipsum", "Stripe-like stripes, striped"));
     check("scanner matches whole words, not parts of words", scan.scanFolder(dir, { ...brand, terms: ["stripe"] }).filter((f) => f.kind === "brand").length === 1);
+  }
+
+  // ---- the scanner, from the real runs ------------------------------------------------------
+  {
+    check("scanner: an about:blank or data: frame adds no empty host", JSON.stringify(scan.sourceHosts("", ["about:blank", "data:image/png;base64,AAAA", "https:///x", "https://cdn.example-assets.net/a.png"])) === JSON.stringify(["cdn.example-assets.net"]), JSON.stringify(scan.sourceHosts("", ["about:blank"])));
+    const game = scan.brandTerms({ host: "www.ironvalegames.com", titles: ["Ironvale Games", "Thornreach | Ironvale Games"], siteNames: ["Ironvale Games"] });
+    check("scanner: the brand's distinctive word alone, without the business word", game.includes("ironvale") && !game.includes("games") && game.includes("ironvale games"), JSON.stringify(game));
+    const studio = scan.brandTerms({ host: "openfieldstudio.com", titles: ["Open Field Studio"], siteNames: ["Open Field Studio"] });
+    check("scanner: ordinary words of a brand name are not brand words alone", !studio.includes("open") && !studio.includes("field") && !studio.includes("studio") && studio.includes("open field studio"), JSON.stringify(studio));
+    const corpus = ["Thornreach II is out now", "From the makers of Ashfall, Brindlemoor and Thornreach", "Games News Store About Careers", "Ald. Wenzel Marrock faces two challengers in Quillhaven", "Read more about our games"];
+    const proper = scan.properNames(corpus);
+    check("scanner: proper names come from titles, headings and text", ["Thornreach", "Ashfall", "Brindlemoor", "Marrock", "Quillhaven", "Wenzel"].every((n) => proper.includes(n)), JSON.stringify(proper));
+    check("scanner: common, navigation and short words are not names", !["Games", "News", "Store", "About", "Careers", "Read", "From", "Ald"].some((n) => proper.includes(n)), JSON.stringify(proper));
+    const sourceText = ["Our newsroom covers every neighborhood of the lakefront city with patience and care, every single day of the year."];
+    const ctx = { terms: game, hosts: [], names: ["hdr-shell__inner", "stroke-width", "pg-hero"], props: ["iv-ink-700", "primary"].filter((p) => scan.distinctiveNames([p], game).length), properNames: proper, sourceText, sourceCss: [], sourceHtml: [] };
+    const dir = join(tmp, "scan2");
+    const fresh = () => {
+      rmSync(dir, { recursive: true, force: true });
+      mkdirSync(join(dir, "assets"), { recursive: true });
+      writeFileSync(join(dir, "index.html"), `<!doctype html><html><head><title>Home</title><link rel="stylesheet" href="styles.css"></head><body><header class="site-header" data-dc-section="header"><img src="assets/logo-mark.svg" alt="Logo" width="120" height="32"></header><main class="hero"><h1>${dc.filler(60)}</h1><p>${dc.filler(200)}</p><svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" stroke-width="2" stroke="currentColor" fill="none"/></svg></main></body></html>\n`);
+      writeFileSync(join(dir, "styles.css"), ":root { --color-text: #222; --primary: #b3261e; }\n.site-header { padding: 16px 48px; stroke-width: 2; }\n.hero { color: var(--color-text); }\n");
+      writeFileSync(join(dir, "NOTES.md"), "# Notes\n\nTokens approved. The header uses Inter, swapped in by the user. Built with React and Vite; the hero card grid has three columns.\n");
+      copyFileSync(join(SCRIPTS, "templates", "logo-mark.svg"), join(dir, "assets", "logo-mark.svg"));
+    };
+    fresh();
+    const clean = scan.scanFolder(dir, ctx);
+    check("scanner: a clean clone passes, with stroke-width, a generic custom property and tool names", clean.length === 0, JSON.stringify(clean));
+    fresh();
+    appendFileSync(join(dir, "NOTES.md"), "The hero is like the Ironvale one.\n");
+    check("scanner: finds the brand's word alone", scan.scanFolder(dir, ctx).some((f) => f.kind === "brand" && f.match === "ironvale"));
+    fresh();
+    writeFileSync(join(dir, "index.html"), readFileSync(join(dir, "index.html"), "utf8").replace("<h1>", "<h1>Thornreach "));
+    let f = scan.scanFolder(dir, ctx);
+    check("scanner: finds a proper name from the source's text in the copy", f.some((x) => x.kind === "proper-name" && x.match === "Thornreach" && x.file === "index.html"), JSON.stringify(f));
+    fresh();
+    writeFileSync(join(dir, "index.html"), readFileSync(join(dir, "index.html"), "utf8").replace('alt="Logo"', 'alt="Brindlemoor key art"'));
+    check("scanner: finds a proper name in alt text", scan.scanFolder(dir, ctx).some((x) => x.kind === "proper-name" && x.match === "Brindlemoor"));
+    fresh();
+    appendFileSync(join(dir, "styles.css"), ".card { font-family: Quillhaven, serif; }\n");
+    check("scanner: a word in CSS is not prose", !scan.scanFolder(dir, ctx).some((x) => x.kind === "proper-name"));
+    fresh();
+    writeFileSync(join(dir, "index.html"), readFileSync(join(dir, "index.html"), "utf8").replace(/<p>[^<]*<\/p>/, "<p>We cover every neighborhood of the lakefront city with patience.</p>"));
+    f = scan.scanFolder(dir, ctx);
+    check("scanner: finds six words in a row of the source's copy", f.some((x) => x.kind === "text-copy" && x.file === "index.html"), JSON.stringify(f));
+    fresh();
+    writeFileSync(join(dir, "index.html"), readFileSync(join(dir, "index.html"), "utf8").replace(/<p>[^<]*<\/p>/, "<p>Read more of the stories of the day.</p>"));
+    check("scanner: common short phrases are not copied copy", !scan.scanFolder(dir, ctx).some((x) => x.kind === "text-copy"));
+    fresh();
+    writeFileSync(join(dir, "index.html"), readFileSync(join(dir, "index.html"), "utf8").replace('class="hero"', 'class="hero pg-hero"'));
+    check("scanner: finds a source class name in a class attribute", scan.scanFolder(dir, ctx).some((x) => x.kind === "source-name" && x.match === "pg-hero"));
+    fresh();
+    appendFileSync(join(dir, "styles.css"), ".hdr-shell__inner > a { color: red; }\n");
+    check("scanner: finds a source class name in a selector", scan.scanFolder(dir, ctx).some((x) => x.kind === "source-name" && x.match === "hdr-shell__inner"));
+    fresh();
+    appendFileSync(join(dir, "NOTES.md"), "The source wraps its header in hdr-shell__inner; ours is .site-header.\n");
+    appendFileSync(join(dir, "styles.css"), "/* the pg-hero band, rebuilt */\n.x { content: 'pg-hero'; }\n");
+    check("scanner: a source class name in prose, a comment or a string value is not code", !scan.scanFolder(dir, ctx).some((x) => x.kind === "source-name"), JSON.stringify(scan.scanFolder(dir, ctx)));
+    fresh();
+    appendFileSync(join(dir, "styles.css"), ".hero { background: var(--iv-ink-700); }\n");
+    f = scan.scanFolder(dir, ctx);
+    check("scanner: finds the source's custom property, as a custom property", f.some((x) => x.kind === "source-prop" && x.match === "--iv-ink-700") && !f.some((x) => x.kind === "source-name"), JSON.stringify(f));
+    fresh();
+    writeFileSync(join(dir, "index.html"), readFileSync(join(dir, "index.html"), "utf8").replace('class="hero"', 'class="hero iv-ink-700"'));
+    check("scanner: a custom property's name used as a class is not a class name of the source", !scan.scanFolder(dir, ctx).some((x) => x.kind === "source-name"));
+    const jsx = join(dir, "Hero.jsx");
+    fresh();
+    writeFileSync(jsx, "import './hero.css';\nexport function Hero() {\n  return <section className=\"hero pg-hero\" data-dc-section=\"hero\"><h1>{title}</h1></section>;\n}\n");
+    check("scanner: finds a source class name in a component's className", scan.scanFolder(dir, ctx).some((x) => x.kind === "source-name" && x.file === "Hero.jsx"));
+    fresh();
+    writeFileSync(jsx, "export function Hero() {\n  const items = [1, 2, 3];\n  return <section className=\"hero\"><p>Thornreach</p></section>;\n}\n");
+    check("scanner: finds a proper name in a component's text", scan.scanFolder(dir, ctx).some((x) => x.kind === "proper-name" && x.file === "Hero.jsx"));
+    fresh();
+    check("scanner: an old brand.json with an empty host flags nothing", scan.scanFolder(dir, { ...ctx, hosts: ["", "www."] }).length === 0);
+
+    // The seal: what the scripts wrote into reference/ can't change unseen.
+    const seal = await lib("seal.mjs");
+    const out = join(tmp, "sealed");
+    rmSync(out, { recursive: true, force: true });
+    mkdirSync(join(out, "reference", "pages", "home"), { recursive: true });
+    const done = seal.startSeal(out);
+    writeFileSync(join(out, "reference", "brand.json"), '{"terms":["ironvale"]}');
+    writeFileSync(join(out, "reference", "pages", "home", "text.txt"), "source text");
+    writeFileSync(join(out, "reference", "session.json"), "{}");
+    done();
+    check("seal: what the scripts wrote verifies", seal.verify(out).length === 0, JSON.stringify(seal.verify(out)));
+    mkdirSync(join(out, "reference", "scratch"), { recursive: true });
+    writeFileSync(join(out, "reference", "scratch", "peek.png"), "x");
+    writeFileSync(join(out, "reference", "session.json"), '{"pages":[]}');
+    check("seal: scratch/ and session.json are free", seal.verify(out).length === 0, JSON.stringify(seal.verify(out)));
+    writeFileSync(join(out, "reference", "brand.json"), '{"terms":[]}');
+    writeFileSync(join(out, "reference", "crop.png"), "x");
+    rmSync(join(out, "reference", "pages", "home", "text.txt"));
+    const broken = seal.verify(out).map((x) => `${x.file} ${x.problem.split(" ")[0]}`).sort();
+    check("seal: an edit, an added file and a deleted file are reported", JSON.stringify(broken) === JSON.stringify(["reference/brand.json changed", "reference/crop.png added", "reference/pages/home/text.txt deleted"]), JSON.stringify(broken));
+  }
+
+  // ---- PNG helpers, slices, section names ----------------------------------------------------
+  {
+    const a = png.blank(10, 30, [255, 0, 0, 255]), b = png.blank(10, 20, [0, 0, 255, 255]);
+    const st = png.stack([a, b]);
+    check("PNG: tiles stack into one image", st.height === 50 && st.data[(29 * 10) * 4] === 255 && st.data[(30 * 10) * 4 + 2] === 255);
+    check("PNG: the average color of a rectangle", png.averageColor(st, 0, 20, 10, 20) === "#800080", png.averageColor(st, 0, 20, 10, 20));
+    const page = png.blank(100, 2000, [255, 255, 255, 255]);
+    for (let y = 0; y < 300; y++) for (let x = 0; x < 100; x++) page.data.set([(x * 7) % 256, 40, 90, 255], (y * 100 + x) * 4);
+    for (let y = 1500; y < 2000; y++) for (let x = 0; x < 100; x++) page.data.set([(x * 3) % 256, 200, 10, 255], (y * 100 + x) * 4);
+    const runs = png.blankRuns(page, { minHeight: 600 });
+    check("PNG: a long flat stretch is found as blank", runs.length === 1 && runs[0].y === 300 && runs[0].h === 1200 && runs[0].color === "#ffffff", JSON.stringify(runs));
+    check("PNG: shrink and side by side", png.shrink(st, 0.5).height === 25 && png.besides([a, b], 4).width === 24);
+    const chk = await lib("check.mjs");
+    const tallA = png.blank(50, 1800, [255, 255, 255, 255]), tallB = png.blank(50, 1800, [255, 255, 255, 255]);
+    for (let y = 1250; y < 1700; y++) for (let x = 0; x < 50; x++) tallB.data.set([0, 0, 0, 255], (y * 50 + x) * 4);
+    const ch = chk.chunkScores(tallA, tallB, 50);
+    const worst = [...ch].sort((p, q) => p.score - q.score)[0];
+    check("check: a tall section is scored per slice, and the worst slice is where it differs", ch.length === 3 && worst.y === 1200 && ch[0].score === 100, JSON.stringify(ch));
+
+    const reg = [{ name: "footer", sig: new Set(["root:div+", "^>a", "^>p", "div+>a"]) }, { name: "section-4", sig: new Set(["root:div", "^>span"]) }, { name: "section-2", sig: new Set(["root:section", "^>article", "article>h3"]) }];
+    const map = ext.matchSectionNames(
+      [{ name: "header" }, { name: "section-2" }, { name: "section-5" }, { name: "footer" }],
+      { header: ["root:header", "^>a"], "section-2": ["root:div", "^>p", "p>a"], "section-5": ["root:div+", "^>a", "^>p", "div+>a"], footer: ["root:div", "^>span"] },
+      reg,
+    );
+    check("extract: sections take the names they have on other pages", map["section-5"] === "footer" && map.footer === "section-4" && map.header === "header", JSON.stringify(map));
+    check("extract: a different section never takes a name used elsewhere", map["section-2"] !== "section-2" && /^section-\d+$/.test(map["section-2"]), JSON.stringify(map));
+  }
+
+  // ---- token draft quality ------------------------------------------------------------------
+  {
+    const st = (colors, families = { "Georgia, serif": { chars: 1000, body: 1000, w400: 900, w700: 100 } }) => ({ colors, pairs: {}, fontSizes: { 16: { chars: 900, body: 900 }, 0: { chars: 0 } }, lineHeights: {}, families, weights: { 400: 10, 700: 2 }, spacing: {}, radii: {}, shadows: {}, borderWidths: {}, rootBg: "rgb(255, 255, 255)" });
+    const chosen = st({ "rgb(34, 34, 34)": { text: 900, bgLum: 900 }, "rgb(107, 107, 107)": { text: 200, bgLum: 200 }, "rgb(255, 255, 255)": { text: 300, bgLum: 300 * 0.02, bg: 10, bgArea: 9e6 }, "rgb(27, 27, 27)": { bg: 3, bgArea: 1e5 } }, { "Georgia, serif": { chars: 1000, body: 1000, w400: 900, w700: 100 }, '"Helvetica Neue", Arial, sans-serif': { chars: 300, body: 300, w600: 300 }, '"Material Icons"': { chars: 40, body: 40 } });
+    const other = st({ "rgb(34, 34, 34)": { text: 500 }, "rgb(123, 45, 210)": { text: 400, link: 4 } });
+    const t = tok.buildTokens([{ id: "p1", stats: chosen }], { scopePages: [{ id: "p1", stats: chosen }, { id: "p2", stats: other }, { id: "p3", stats: other }] });
+    const by = (n) => t.colors.find((c) => c.name === n);
+    check("tokens: values come from the chosen pages only", !t.colors.some((c) => c.value === "#7b2dd2"), JSON.stringify(t.colors.map((c) => c.value)));
+    check("tokens: the other sampled pages decide global or per page", by("--color-text")?.scope === "global" && by("--color-text-muted")?.scope === "page", JSON.stringify(t.colors.map((c) => [c.name, c.scope])));
+    check("tokens: white text on dark bands is inverse, never muted", by("--color-text-inverse")?.value === "#ffffff" && by("--color-text-muted")?.value === "#6b6b6b", JSON.stringify(t.colors.map((c) => [c.name, c.value])));
+    const many = {};
+    for (let i = 0; i < 30; i++) many[`rgb(${20 + i * 7}, ${200 - i * 5}, ${(i * 37) % 255})`] = { text: 10 + i };
+    const t2 = tok.buildTokens([{ id: "p1", stats: st({ "rgb(34, 34, 34)": { text: 900 }, ...many }) }]);
+    check("tokens: no extra-N names; colors past the caps are listed as left out", !t2.colors.some((c) => /extra/.test(c.name)) && t2.dropped.filter((d) => d.kind === "color").length >= 10, JSON.stringify(t2.colors.map((c) => c.name)));
+    check("tokens: an icon font is left out, every other family named by its class", !t.families.some((f) => /Material/.test(f.family)) && t.families.find((f) => f.family === "Helvetica Neue")?.name === "--font-sans", JSON.stringify(t.families.map((f) => [f.name, f.family])));
+    check("tokens: each family carries the weights it is set in", JSON.stringify(t.families.find((f) => f.name === "--font-body")?.weights) === "[400,700]");
+    check("tokens: a 0px font size is not a size", !t.fontSizes.some((f) => f.px === 0));
+    check("fonts: a swap stays within the class", fonts.classify("Kessler Slab", { onGoogle: false }).use === "Roboto Slab" && fonts.classify("Brandface Mono", { onGoogle: false }).use === "JetBrains Mono" && fonts.classify("Brandface Display", { onGoogle: false }).use === "Oswald", fonts.classify("Kessler Slab", { onGoogle: false }).use);
+    check("fonts: icon fonts are recognized", fonts.isIconFont("Font Awesome 6 Free") && fonts.isIconFont("Material Symbols Outlined") && !fonts.isIconFont("Inter"));
+    check("fonts: the stylesheet loads the weights in use", fonts.googleCssUrl([{ family: "Source Serif 4", weights: [400, 600] }]) === "https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600&display=swap");
   }
 
   // ---- fonts, measurements, style guide, server paths, CLI bits -------------------------------
@@ -323,6 +512,29 @@ function files() {
   const used = [...new Set([...skillFiles.matchAll(/(?:dc\.mjs|`dc) ([a-z][\w-]*)/g)].map((m) => m[1]))];
   const unknown = used.filter((c) => !new RegExp(`^  ${c}\\b`, "m").test(help));
   check("skill: every dc.mjs command it uses exists", used.length >= 8 && unknown.length === 0, unknown.join(" "));
+  check("skill: tells the agent never to put the command in a variable or chain commands", /never put it in a shell variable/i.test(skill) && /never join commands/i.test(skill));
+  check("skill: never edit reference/, never modify the plugin, scratch in reference/scratch/", /never edit, add or delete anything in it/i.test(skill) && /never modify the plugin/i.test(skill) && /reference\/scratch\//.test(skill));
+  const fill = spawnSync(process.execPath, [join(SCRIPTS, "dc.mjs"), "filler", "12", "60"], { encoding: "utf8" }).stdout.trim().split("\n");
+  check("filler takes several lengths, one line each", fill.length === 2 && fill[1].length > fill[0].length, JSON.stringify(fill));
+  // A waiver: only the user's, only for kinds that can be wrong, recorded without the match.
+  {
+    const o = join(tmp, "allow");
+    mkdirSync(join(o, "reference"), { recursive: true });
+    writeFileSync(join(o, "reference", "session.json"), '{"url":"https://x.example/","pages":[]}');
+    writeFileSync(join(o, "reference", "brand.json"), '{"terms":["ironvale"],"hosts":[],"names":[],"properNames":["Thornreach"]}');
+    writeFileSync(join(o, "index.html"), "<p>Thornreach</p>\n");
+    const dcCli = (...a) => spawnSync(process.execPath, [join(SCRIPTS, "dc.mjs"), ...a], { encoding: "utf8" });
+    check("allow: a brand name can't be waived", dcCli("allow", o, "--kind", "brand", "--match", "ironvale", "--reason", "x").status === 2);
+    const w = dcCli("allow", o, "--kind", "proper-name", "--match", "Thornreach", "--reason", "the user's own product name");
+    check("allow: waives one match", w.status === 0, w.stderr + w.stdout);
+    const sc = dcCli("scan", o);
+    check("allow: the waived match no longer fails the scan", sc.status === 0, sc.stdout);
+    const notes = readFileSync(join(o, "NOTES.md"), "utf8");
+    check("allow: NOTES.md records the waiver, not the match", /## Scanner exceptions/.test(notes) && !/Thornreach/.test(notes), notes);
+    writeFileSync(join(o, "reference", "allow.json"), "[]");
+    const edited = dcCli("scan", o);
+    check("allow: editing the waivers by hand is caught", edited.status === 1 && /reference\/allow\.json/.test(edited.stdout), edited.stdout);
+  }
   const pkg = readJson(join(PLUGIN, "scripts", "deps", "package.json"));
   const lock = readJson(join(PLUGIN, "scripts", "deps", "package-lock.json"));
   const deps = Object.entries(pkg.dependencies);
@@ -365,14 +577,25 @@ function fixtureServers() {
     res.writeHead(200, { "content-type": type });
     res.end(body);
   });
-  return new Promise((ok) => {
-    cross.listen(0, "127.0.0.1", () => {
-      crossOrigin = `http://127.0.0.1:${cross.address().port}`;
-      main.listen(0, "127.0.0.1", () => {
-        origin = `http://127.0.0.1:${main.address().port}`;
-        ok({ origin, log, close: () => { main.close(); cross.close(); } });
-      });
+  // The news- and agency-shaped sites, each on an origin of its own.
+  const made = (gen, name) =>
+    createServer(async (req, res) => {
+      const path = new URL(req.url, "http://x").pathname;
+      log.push({ t: Date.now(), site: name, method: req.method, path, headers: req.headers });
+      const r = (await import(pathToFileURL(join(PLUGIN, "tests", "fixtures.mjs")).href))[gen](path);
+      if (!r) {
+        res.writeHead(404, { "content-type": "text/html" });
+        return res.end("");
+      }
+      res.writeHead(200, { "content-type": r.type });
+      res.end(r.body);
     });
+  const news = made("newsSite", "news"), agency = made("agencySite", "agency");
+  const listen = (srv) => new Promise((ok) => srv.listen(0, "127.0.0.1", () => ok(`http://127.0.0.1:${srv.address().port}`)));
+  return Promise.all([listen(cross), listen(main), listen(news), listen(agency)]).then(([c, m, n, a]) => {
+    crossOrigin = c;
+    origin = m;
+    return { origin, news: n, agency: a, log, close: () => [main, cross, news, agency].forEach((x) => { x.close(); x.closeAllConnections?.(); }) };
   });
 }
 
@@ -426,77 +649,94 @@ async function browserCases() {
   const fx = await fixtureServers();
   const out = join(tmp, "out");
   try {
-    let r = await dcRun(["init", out, "--url", `${fx.origin}/`]);
-    check("init makes the output folder", r.status === 0 && existsSync(join(out, "reference", "session.json")), r.stderr + r.stdout);
-    check("init: the output's .gitignore leaves out reference/", /^reference\/$/m.test(readFileSync(join(out, ".gitignore"), "utf8")));
-    r = await dcRun(["init", join(tmp, "out-busy-check"), "--url", "ftp://x"]);
-    check("init refuses a URL that isn't http(s)", r.status === 2);
+    if (!part || part === "site") await siteCases(fx, png, st, out);
+    if (!part || part === "news") await newsCases(fx, png);
+    if (!part || part === "agency") await agencyCases(fx, png);
+  } finally {
+    await dcRun(["serve", out, "--stop"]);
+    await dcRun(["dev", join(tmp, "news"), "--stop"]);
+    fx.close();
+  }
+}
 
-    r = await dcRun(["discover", out, "--delay", "300"]);
-    check("discover runs", r.status === 0, r.stderr + r.stdout);
-    const d = readJson(join(out, "reference", "discovery.json"));
-    const kinds = d.templates.map((t) => t.name).sort();
-    check("discover: finds the home, listing, detail and page templates", JSON.stringify(kinds) === JSON.stringify(["detail", "home", "listing", "page"]), JSON.stringify(d.templates.map((t) => [t.name, t.patterns, t.pages])));
-    check("discover: the three posts share the detail template", d.templates.find((t) => t.name === "detail")?.pages.length === 3, JSON.stringify(d.pages.map((p) => [p.url, p.pattern, p.template])));
-    check("discover: stops at the challenge page and records it", d.problems.some((p) => p.url.endsWith("/pricing.html") && p.challenge && p.kind === "cloudflare"), JSON.stringify(d.problems));
-    const docs = fx.log.filter((x) => x.headers["sec-fetch-dest"] === "document");
-    check("discover: never requests logout or a PDF", !fx.log.some((x) => /logout|brochure/.test(x.path)));
-    check("discover: requests the sitemap and not robots.txt", fx.log.some((x) => x.path === "/sitemap.xml") && !fx.log.some((x) => x.path === "/robots.txt"));
-    const ua = docs[0]?.headers["user-agent"] || "";
-    check("browser: sends a Chrome user agent without Headless", /Chrome\/\d+\.0\.0\.0 Safari/.test(ua) && !/headless/i.test(ua), ua);
-    check("browser: client hints name Google Chrome, not HeadlessChrome", /Google Chrome/.test(docs[0]?.headers["sec-ch-ua"] || "") && !/Headless/i.test(docs[0]?.headers["sec-ch-ua"] || ""), docs[0]?.headers["sec-ch-ua"]);
-    check("browser: sends a normal Accept-Language", /^[a-z]{2}(-[A-Z]{2})?(,[a-z]{2};q=0\.9)?$/.test(docs[0]?.headers["accept-language"] || ""), docs[0]?.headers["accept-language"]);
-    const discoverDocs = docs.slice(0, 7);
-    const gaps = discoverDocs.slice(1).map((x, i) => x.t - discoverDocs[i].t);
-    check("discover: pauses between pages", gaps.length >= 5 && gaps.every((g) => g >= 280), JSON.stringify(gaps));
+// The Quillfeather fixture: the whole run, from init to finish.
+async function siteCases(fx, png, st, out) {
+  const dc = await import(pathToFileURL(join(SCRIPTS, "dc.mjs")).href);
+  let r = await dcRun(["init", out, "--url", `${fx.origin}/`]);
+  check("init makes the output folder", r.status === 0 && existsSync(join(out, "reference", "session.json")), r.stderr + r.stdout);
+  check("init: the output's .gitignore leaves out reference/", /^reference\/$/m.test(readFileSync(join(out, ".gitignore"), "utf8")));
+  r = await dcRun(["init", join(tmp, "out-busy-check"), "--url", "ftp://x"]);
+  check("init refuses a URL that isn't http(s)", r.status === 2);
 
-    r = await dcRun(["choose", out, "--size", "medium"]);
-    const s = readJson(join(out, "reference", "session.json"));
-    check("choose medium: the page given plus the listing, detail and page", r.status === 0 && JSON.stringify(s.pages.map((p) => p.id)) === JSON.stringify(["home", "listing", "detail", "page"]) && s.pages[0].clonePath === "index.html", r.stderr + JSON.stringify(s.pages));
+  r = await dcRun(["discover", out, "--delay", "300"]);
+  check("discover runs", r.status === 0, r.stderr + r.stdout);
+  const d = readJson(join(out, "reference", "discovery.json"));
+  const kinds = d.templates.map((t) => t.name).sort();
+  check("discover: finds the home, listing, article and page templates", JSON.stringify(kinds) === JSON.stringify(["article", "home", "listing", "page"]), JSON.stringify(d.templates.map((t) => [t.name, t.patterns, t.pages])));
+  check("discover: reads two posts, which share the article template", d.templates.find((t) => t.name === "article")?.pages.length === 2, JSON.stringify(d.pages.map((p) => [p.url, p.pattern, p.template])));
+  check("discover: stops at the challenge page and records it", d.problems.some((p) => p.url.endsWith("/pricing.html") && p.challenge && p.kind === "cloudflare"), JSON.stringify(d.problems));
+  const docs = fx.log.filter((x) => x.headers["sec-fetch-dest"] === "document");
+  check("discover: never requests logout or a PDF", !fx.log.some((x) => /logout|brochure/.test(x.path)));
+  check("discover: requests the sitemap and not robots.txt", fx.log.some((x) => x.path === "/sitemap.xml") && !fx.log.some((x) => x.path === "/robots.txt"));
+  const ua = docs[0]?.headers["user-agent"] || "";
+  check("browser: sends a Chrome user agent without Headless", /Chrome\/\d+\.0\.0\.0 Safari/.test(ua) && !/headless/i.test(ua), ua);
+  check("browser: client hints name Google Chrome, not HeadlessChrome", /Google Chrome/.test(docs[0]?.headers["sec-ch-ua"] || "") && !/Headless/i.test(docs[0]?.headers["sec-ch-ua"] || ""), docs[0]?.headers["sec-ch-ua"]);
+  check("browser: sends a normal Accept-Language", /^[a-z]{2}(-[A-Z]{2})?(,[a-z]{2};q=0\.9)?$/.test(docs[0]?.headers["accept-language"] || ""), docs[0]?.headers["accept-language"]);
+  const discoverDocs = docs.slice(0, 7);
+  const gaps = discoverDocs.slice(1).map((x, i) => x.t - discoverDocs[i].t);
+  check("discover: pauses between pages", gaps.length >= 5 && gaps.every((g) => g >= 280), JSON.stringify(gaps));
 
-    r = await dcRun(["extract", out, "--page", "home", "--delay", "300"]);
-    check("extract runs", r.status === 0, r.stderr + r.stdout);
-    const x = readJson(join(out, "reference", "pages", "home", "extract.json"));
-    const names = x.widths[1440].sections.map((q) => q.name);
-    check("extract: splits the page into header, hero, sections and footer", JSON.stringify(names) === JSON.stringify(["header", "hero", "section-2", "section-3", "section-4", "section-5", "footer"]), JSON.stringify(names));
-    for (const w of [1440, 390]) {
-      const img = png.decode(readFileSync(join(out, "reference", "pages", "home", String(w), "page.png")));
-      check(`extract: a full-page screenshot at ${w}px`, img.width === w && img.height > 1000, `${img.width}x${img.height}`);
-      check(`extract: a crop per section at ${w}px`, x.widths[w].sections.filter((q) => !q.hidden).every((q) => existsSync(join(out, "reference", "pages", "home", String(w), "sections", `${q.name}.png`))));
-      check(`extract: the cookie banner is hidden at ${w}px`, x.widths[w].hidden.some((h) => h.reason === "overlay" || h.reason === "consent"), JSON.stringify(x.widths[w].hidden));
-      const block = x.widths[w].sections.find((q) => q.name === "section-3").box;
-      const [rr, gg, bb] = pixel(img, Math.round(w / 2), block.y + Math.round(block.h / 2));
-      check(`extract: a fading block is captured at its end state at ${w}px`, rr > 200 && gg < 120 && bb < 60, `${rr},${gg},${bb}`);
-    }
-    check("extract: never clicks the cookie banner's accept button", !fx.log.some((q) => q.path === "/accepted"));
-    check("extract: scrolls so a lazy image loads", fx.log.some((q) => q.path === "/img/lazy-photo.svg"));
-    const lazy = x.widths[1440].sections.find((q) => q.name === "section-5");
-    check("extract: the lazy image, once loaded, is a band of its own", lazy?.box.h === 360, JSON.stringify(lazy?.box));
-    check("extract: records what no section covers", Array.isArray(x.widths[1440].uncovered));
-    check("extract: reads custom properties from a cross-origin stylesheet", x.css.crossOrigin.length === 1 && Boolean(x.css.props["--qf-ink"]), JSON.stringify(x.css.unreadable));
-    const btn = x.states.find((q) => q.kind === "button" && q.hover?.backgroundColor);
-    check("extract: reads a button's hover style by hovering", btn?.hover.backgroundColor === "rgb(54, 79, 199)", JSON.stringify(x.states.map((q) => [q.kind, q.hover, q.focus])));
-    check("extract: reads a link's focus style by focusing", x.states.some((q) => q.kind === "link" && q.focus?.outlineStyle === "solid"), JSON.stringify(x.states.map((q) => q.focus)));
-    check("extract: outlines say what a section holds, without its text", x.widths[1440].outlines.hero.items.some((i) => i.kind === "h1" && i.chars > 20) && !JSON.stringify(x.widths[1440].outlines).includes("Notebooks"));
-    const brand = readJson(join(out, "reference", "brand.json"));
-    check("extract: brand terms and distinctive names for the scanner", brand.terms.includes("quillfeather") && brand.names.includes("qf-masthead__mark") && brand.names.includes("qf-ink"), JSON.stringify({ terms: brand.terms, names: brand.names.slice(0, 20) }));
+  r = await dcRun(["choose", out, "--size", "medium"]);
+  const s = readJson(join(out, "reference", "session.json"));
+  check("choose medium: the page given plus the article, listing and page", r.status === 0 && JSON.stringify(s.pages.map((p) => p.id)) === JSON.stringify(["home", "article", "listing", "page"]) && s.pages[0].clonePath === "index.html", r.stderr + JSON.stringify(s.pages));
+  check("choose: each page keeps its template's kind", s.pages.every((p) => p.kind && p.id.startsWith(p.kind)));
 
-    r = await dcRun(["tokens", out, "--offline"]);
-    check("tokens runs", r.status === 0, r.stderr + r.stdout);
-    const t = readJson(join(out, "reference", "tokens.json")).tokens;
-    const tc = (n) => t.colors.find((c) => c.name === n);
-    check("tokens: body text #333333, with #343434 merged in", tc("--color-text")?.value === "#333333" && tc("--color-text").merged.includes("#343434"), JSON.stringify(t.colors.slice(0, 6)));
-    check("tokens: the accent is the button color, its hover named too", tc("--color-accent")?.value === "#3b5bdb" && tc("--color-accent-hover")?.value === "#364fc7");
-    check("tokens: 12px and 13px merge into one size", t.fontSizes.filter((f) => f.px === 12 || f.px === 13).length === 1, JSON.stringify(t.fontSizes.map((f) => f.px)));
-    const tokensCss = readFileSync(join(out, "tokens.css"), "utf8");
-    check("tokens: tokens.css holds no brand or source names", !/quill|qf-/i.test(tokensCss), tokensCss);
+  r = await dcRun(["extract", out, "--page", "home", "--delay", "300"]);
+  check("extract runs", r.status === 0, r.stderr + r.stdout);
+  const x = readJson(join(out, "reference", "pages", "home", "extract.json"));
+  const names = x.widths[1440].sections.map((q) => q.name);
+  check("extract: splits the page into header, hero, sections and footer", JSON.stringify(names) === JSON.stringify(["header", "hero", "section-2", "section-3", "section-4", "section-5", "footer"]), JSON.stringify(names));
+  for (const w of [1440, 390]) {
+    const img = png.decode(readFileSync(join(out, "reference", "pages", "home", String(w), "page.png")));
+    check(`extract: a full-page screenshot at ${w}px`, img.width === w && img.height > 1000, `${img.width}x${img.height}`);
+    check(`extract: a crop per section at ${w}px`, x.widths[w].sections.filter((q) => !q.hidden).every((q) => existsSync(join(out, "reference", "pages", "home", String(w), "sections", `${q.name}.png`))));
+    check(`extract: the cookie banner is hidden at ${w}px`, x.widths[w].hidden.some((h) => h.reason === "overlay" || h.reason === "consent"), JSON.stringify(x.widths[w].hidden));
+    const block = x.widths[w].sections.find((q) => q.name === "section-3").box;
+    const [rr, gg, bb] = pixel(img, Math.round(w / 2), block.y + Math.round(block.h / 2));
+    check(`extract: a fading block is captured at its end state at ${w}px`, rr > 200 && gg < 120 && bb < 60, `${rr},${gg},${bb}`);
+  }
+  check("extract: never clicks the cookie banner's accept button", !fx.log.some((q) => q.path === "/accepted"));
+  check("extract: scrolls so a lazy image loads", fx.log.some((q) => q.path === "/img/lazy-photo.svg"));
+  const lazy = x.widths[1440].sections.find((q) => q.name === "section-5");
+  check("extract: the lazy image, once loaded, is a band of its own", lazy?.box.h === 360, JSON.stringify(lazy?.box));
+  check("extract: records what no section covers", Array.isArray(x.widths[1440].uncovered));
+  check("extract: reads custom properties from a cross-origin stylesheet", x.css.crossOrigin.length === 1 && Boolean(x.css.props["--qf-ink"]), JSON.stringify(x.css.unreadable));
+  const btn = x.states.find((q) => q.kind === "button" && q.hover?.backgroundColor);
+  check("extract: reads a button's hover style by hovering", btn?.hover.backgroundColor === "rgb(54, 79, 199)", JSON.stringify(x.states.map((q) => [q.kind, q.hover, q.focus])));
+  check("extract: reads a link's focus style by focusing", x.states.some((q) => q.kind === "link" && q.focus?.outlineStyle === "solid"), JSON.stringify(x.states.map((q) => q.focus)));
+  check("extract: outlines say what a section holds, without its text", x.widths[1440].outlines.hero.items.some((i) => i.kind === "h1" && i.chars > 20) && !JSON.stringify(x.widths[1440].outlines).includes("Notebooks"));
+  const brand = readJson(join(out, "reference", "brand.json"));
+  check("extract: brand terms and distinctive names for the scanner", brand.terms.includes("quillfeather") && brand.names.includes("qf-masthead__mark"), JSON.stringify({ terms: brand.terms, names: brand.names.slice(0, 20) }));
+  check("extract: custom properties are kept apart from class names", brand.props.includes("qf-ink") && !brand.names.includes("qf-ink") && !brand.names.some((n) => n.startsWith("__dc")), JSON.stringify({ props: brand.props, names: brand.names }));
+  check("extract: the page's text is kept for the copied-text check", readFileSync(join(out, "reference", "pages", "home", "text.txt"), "utf8").length > 100);
+  check("extract: each image's average color, for its placeholder", x.widths[1440].outlines["section-5"].items.some((i) => i.kind === "image" && /^#[0-9a-f]{6}$/.test(i.avg)), JSON.stringify(x.widths[1440].outlines["section-5"]));
 
-    r = await dcRun(["styleguide", out]);
-    check("styleguide writes style-guide.html", r.status === 0 && existsSync(join(out, "style-guide.html")), r.stderr);
+  r = await dcRun(["tokens", out, "--offline"]);
+  check("tokens runs", r.status === 0, r.stderr + r.stdout);
+  const t = readJson(join(out, "reference", "tokens.json")).tokens;
+  const tc = (n) => t.colors.find((c) => c.name === n);
+  check("tokens: body text #333333, with #343434 merged in", tc("--color-text")?.value === "#333333" && tc("--color-text").merged.includes("#343434"), JSON.stringify(t.colors.slice(0, 6)));
+  check("tokens: the accent is the button color, its hover named too", tc("--color-accent")?.value === "#3b5bdb" && tc("--color-accent-hover")?.value === "#364fc7");
+  check("tokens: 12px and 13px merge into one size", t.fontSizes.filter((f) => f.px === 12 || f.px === 13).length === 1, JSON.stringify(t.fontSizes.map((f) => f.px)));
+  const tokensCss = readFileSync(join(out, "tokens.css"), "utf8");
+  check("tokens: tokens.css holds no brand or source names", !/quill|qf-/i.test(tokensCss), tokensCss);
 
-    // A clean clone: fresh markup, measured values, placeholders.
-    const sec = (n, tag, inner, cls) => `<${tag} data-dc-section="${n}" class="${cls}">${inner}</${tag}>`;
-    const cleanHtml = `<!doctype html>
+  r = await dcRun(["styleguide", out]);
+  check("styleguide writes style-guide.html", r.status === 0 && existsSync(join(out, "style-guide.html")), r.stderr);
+
+  // A clean clone: fresh markup, measured values, placeholders.
+  const sec = (n, tag, inner, cls) => `<${tag} data-dc-section="${n}" class="${cls}">${inner}</${tag}>`;
+  const cleanHtml = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Home</title>
 <link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="styles.css"></head><body>
 ${sec("header", "header", '<img src="assets/logo-mark.svg" alt="Logo" width="120" height="32"><nav><a href="#">Lorem</a><a href="#">Ipsum</a><a href="#">Dolor</a><a href="#">Sit</a></nav>', "top")}
@@ -510,7 +750,7 @@ ${sec("section-5", "div", "", "photo")}
 ${sec("footer", "footer", `<p>${dc.filler(40)}</p>`, "bottom")}
 </body></html>
 `;
-    const cleanCss = `body { margin: 0; font-family: var(--font-body); color: var(--color-text); }
+  const cleanCss = `body { margin: 0; font-family: var(--font-body); color: var(--color-text); }
 .top { display: flex; justify-content: space-between; align-items: center; padding: 16px 48px; border-bottom: 1px solid var(--color-border); }
 .top nav a { margin-left: 24px; color: var(--color-text); }
 .intro { padding: 96px 48px; background: var(--color-surface); }
@@ -523,118 +763,247 @@ ${sec("footer", "footer", `<p>${dc.filler(40)}</p>`, "bottom")}
 .bottom { padding: 48px; background: #111111; color: #cccccc; }
 @media (max-width: 700px) { .top, .intro, .tiles { padding-left: 16px; padding-right: 16px; } .tiles { grid-template-columns: 1fr; } }
 `;
-    writeFileSync(join(out, "index.html"), cleanHtml);
-    writeFileSync(join(out, "styles.css"), cleanCss);
-    r = await dcRun(["check", out, "--page", "home"]);
-    check("check: a clean clone passes the scan", r.status === 0 && /brand and code scan: clean/.test(r.stdout), r.stderr + r.stdout);
-    const c1 = readJson(join(out, "reference", "checks", "home.json"));
-    const scores = Object.values(c1.widths[1440].sections).map((q) => q.score);
-    check("check: a score for every section at both widths", [1440, 390].every((w) => names.every((n) => typeof c1.widths[w].sections[n]?.score === "number" || c1.widths[w].sections[n]?.hidden)), JSON.stringify(c1.widths[390]?.sections));
-    check("check: scores are percentages", scores.every((v) => v >= 0 && v <= 100));
-    check("check: the block built to measure scores high", c1.widths[1440].sections["section-3"].score >= 95, JSON.stringify(c1.widths[1440].sections["section-3"]));
-    check("check: compares measured values and says what differs", Array.isArray(c1.widths[1440].sections.hero.differences) && c1.widths[1440].sections.hero.differences.length > 0);
-    check("check: writes the diff images", existsSync(c1.widths[1440].sections.hero.files.diff));
-    r = await dcRun(["check", out, "--page", "home", "--section", "nope"]);
-    check("check: refuses a section the original doesn't have", r.status === 1 && /no section "nope"/.test(r.stderr));
+  // Half built: the page score covers the built sections and says so; the rest are "not built yet".
+  writeFileSync(join(out, "styles.css"), cleanCss);
+  writeFileSync(join(out, "index.html"), cleanHtml.replace(/<main>[\s\S]*<\/main>/, "<main></main>").replace(/<footer[\s\S]*<\/footer>/, ""));
+  r = await dcRun(["check", out, "--page", "home", "--width", "1440"]);
+  let part = readJson(join(out, "reference", "checks", "home.json")).widths[1440];
+  check("check: a half-built page is scored over the sections built, and says so", part.page.built === 1 && part.page.total === 7 && typeof part.page.score === "number" && /over the 1 of 7 sections built/.test(r.stdout), r.stdout);
+  check("check: an unbuilt section says not built yet", part.sections.hero?.unbuilt === true && /hero: not built yet/.test(r.stdout), r.stdout);
+  r = await dcRun(["skip", out, "--page", "home", "--section", "section-5", "--reason", "the user chose to leave the photo band out"]);
+  check("skip: records the section and the reason", r.status === 0 && /section-5: the user chose to leave the photo band out/.test(readFileSync(join(out, "NOTES.md"), "utf8")), r.stderr + r.stdout);
+  r = await dcRun(["check", out, "--page", "home", "--width", "1440"]);
+  part = readJson(join(out, "reference", "checks", "home.json")).widths[1440];
+  check("check: a skipped section is left out of the page", part.sections["section-5"]?.skipped === true && part.page.total === 6, JSON.stringify(part.page));
+  r = await dcRun(["skip", out, "--page", "home", "--section", "section-5", "--undo"]);
+  rmSync(join(out, "NOTES.md"));
+  writeFileSync(join(out, "index.html"), cleanHtml);
+  r = await dcRun(["check", out, "--page", "home"]);
+  check("check: a clean clone passes the scan", r.status === 0 && /brand and code scan: clean/.test(r.stdout), r.stderr + r.stdout);
+  const c1 = readJson(join(out, "reference", "checks", "home.json"));
+  const scores = Object.values(c1.widths[1440].sections).map((q) => q.score);
+  check("check: a score for every section at both widths", [1440, 390].every((w) => names.every((n) => typeof c1.widths[w].sections[n]?.score === "number" || c1.widths[w].sections[n]?.hidden)), JSON.stringify(c1.widths[390]?.sections));
+  check("check: scores are percentages", scores.every((v) => v >= 0 && v <= 100));
+  check("check: the block built to measure scores high", c1.widths[1440].sections["section-3"].score >= 95, JSON.stringify(c1.widths[1440].sections["section-3"]));
+  check("check: compares measured values and says what differs", Array.isArray(c1.widths[1440].sections.hero.differences) && c1.widths[1440].sections.hero.differences.length > 0);
+  check("check: writes the diff images", existsSync(c1.widths[1440].sections.hero.files.diff));
+  const comp = png.decode(readFileSync(c1.widths[1440].sections.hero.files.compare));
+  check("check: one picture per section, original | clone | diff", comp.width >= 1200 && comp.width <= 1800, `${comp.width}x${comp.height}`);
+  check("check: the whole page is fully built", c1.widths[1440].page.built === c1.widths[1440].page.total);
 
-    // A copied clone: the source's own markup and CSS. It looks right, and the scan must say no.
-    const copied = readFileSync(join(FIX, "site", "index.html"), "utf8").replaceAll("__CROSS__", "").replace('<header class="qf-masthead"', '<header data-dc-section="header" class="qf-masthead"').replace('<section class="qf-hero"', '<section data-dc-section="hero" class="qf-hero"');
-    writeFileSync(join(out, "index.html"), copied);
-    copyFileSync(join(FIX, "site", "site.css"), join(out, "site.css"));
-    writeFileSync(join(out, "index.html"), copied.replace('href="/site.css"', 'href="site.css"'));
-    r = await dcRun(["check", out, "--page", "home", "--width", "1440"]);
-    const c2 = readJson(join(out, "reference", "checks", "home.json"));
-    check("check: a copied hero scores higher than a rebuilt one", c2.widths[1440].sections.hero.score > c1.widths[1440].sections.hero.score && c2.widths[1440].sections.hero.score >= 95, `${c1.widths[1440].sections.hero.score} -> ${c2.widths[1440].sections.hero.score}`);
-    check("check: the scan fails a copied clone", r.status === 1, r.stdout);
-    for (const kind of ["brand", "source-name", "css-copy", "markup-copy"]) check(`check: the scan finds ${kind} in a copied clone`, c2.findings.some((f) => f.kind === kind), JSON.stringify(c2.findings.slice(0, 6)));
-    rmSync(join(out, "site.css"));
-    writeFileSync(join(out, "index.html"), cleanHtml);
+  // The builder's tools: what was measured, colors, live measurements and pictures.
+  r = await dcRun(["info", out, "--page", "home", "--section", "hero", "--width", "1440"]);
+  check("info: prints a section's measurements and its picture", r.status === 0 && /hero at 1440px/.test(r.stdout) && /picture: .*hero\.png/.test(r.stdout) && /h1: \d+ chars/.test(r.stdout), r.stderr + r.stdout);
+  r = await dcRun(["pixel", out, "--page", "home", "--at", "720,5", "--row", "40"]);
+  check("pixel: a color at a point and the runs along a row", r.status === 0 && /at 720,5: #[0-9a-f]{6}/.test(r.stdout) && /row 40, \d+ runs: 0-/.test(r.stdout), r.stderr + r.stdout);
+  r = await dcRun(["measure", out, "--page", "home", "--section", "hero", "--selector", "h1", "--width", "1440"]);
+  check("measure: reads an element of the live original", r.status === 0 && /h1 \d+,\d+ \d+x\d+; 48px\/[\d.]+px 700 Georgia/.test(r.stdout), r.stderr + r.stdout);
+  r = await dcRun(["measure", out, "--page", "home", "--of", "clone", "--section", "hero", "--selector", "h1"]);
+  check("measure: reads the clone the same way", r.status === 0 && /h1 \d+,\d+/.test(r.stdout), r.stderr + r.stdout);
+  r = await dcRun(["shot", out, "--page", "home", "--section", "hero"]);
+  const shotFile = r.stdout.match(/: (\/.*\.png)/)?.[1];
+  check("shot: a picture of one section, both sides, in reference/scratch/", r.status === 0 && shotFile && shotFile.includes(join("reference", "scratch")) && existsSync(shotFile), r.stderr + r.stdout);
+  r = await dcRun(["scan", out]);
+  check("scan: the scripts' own writes to reference/ pass the seal", r.status === 0, r.stdout);
+  writeFileSync(join(out, "reference", "pages", "home", "peek.png"), "x");
+  const brandFile = join(out, "reference", "brand.json");
+  const brandText = readFileSync(brandFile, "utf8");
+  writeFileSync(brandFile, brandText.replace('"quillfeather"', '"other"'));
+  r = await dcRun(["scan", out]);
+  check("scan: a file added to reference/ and an edit of brand.json are caught", r.status === 1 && /reference\/pages\/home\/peek\.png/.test(r.stdout) && /reference\/brand\.json/.test(r.stdout), r.stdout);
+  rmSync(join(out, "reference", "pages", "home", "peek.png"));
+  writeFileSync(brandFile, brandText);
+  r = await dcRun(["check", out, "--page", "home", "--section", "nope"]);
+  check("check: refuses a section the original doesn't have", r.status === 1 && /no section "nope"/.test(r.stderr));
 
-    // The compare page.
-    r = await dcRun(["serve", out, "--detach"]);
-    const m = r.stdout.match(/compare page: (http:\/\/127\.0\.0\.1:\d+)\/__dc\//);
-    if (check("serve starts the compare page", r.status === 0 && Boolean(m), r.stderr + r.stdout)) {
-      const base = m[1];
-      const get = async (p) => {
-        const res = await fetch(base + p);
-        return { status: res.status, type: res.headers.get("content-type"), text: res.headers.get("content-type")?.startsWith("image") ? "" : await res.text() };
-      };
-      const ui = await get("/__dc/");
-      check("compare page: the UI has the controls", ui.status === 200 && ["Side by side", "Overlay", "opacity", "1440", "390", "Section"].every((w) => ui.text.includes(w)));
-      const stt = JSON.parse((await get("/__dc/api/state")).text);
-      check("compare page: state lists pages, sections, screenshots and scores", stt.pages[0].id === "home" && stt.pages[0].widths[1440].sections.length === 7 && stt.pages[0].widths[1440].check?.sections?.hero && stt.sameOrigin === true);
-      const shotRes = await get(stt.pages[0].widths[390].shot);
-      check("compare page: serves the original's screenshot", shotRes.status === 200 && shotRes.type === "image/png");
-      check("compare page: serves the live clone at /", (await get("/")).text.includes('data-dc-section="hero"'));
-      check("compare page: never serves reference/", (await get("/reference/session.json")).status === 404);
-      // The compare page itself, in Chrome: it draws both panes, switches modes and widths,
-      // picks a section and shows its score, with no script errors.
-      {
-        const { launch } = await lib("browser.mjs");
-        const b = await launch({ deps: st.deps.dir });
-        try {
-          const ctx = await b.contextFor(1440);
-          const page = await ctx.newPage();
-          const errors = [];
-          page.on("pageerror", (e) => errors.push(String(e)));
-          page.on("console", (m) => m.type() === "error" && !/Failed to load resource/.test(m.text()) && errors.push(m.text()));
-          page.on("response", (r) => r.status() >= 400 && !r.url().endsWith("/favicon.ico") && errors.push(`${r.status()} ${r.url()}`));
-          await page.goto(`${base}/__dc/`, { waitUntil: "load" });
-          await page.waitForSelector("#stage iframe", { timeout: 10000 });
-          await page.waitForFunction(() => document.querySelectorAll("#stage img").length === 1, null, { timeout: 10000 });
-          const side = await page.evaluate(() => document.querySelectorAll("#stage iframe").length);
-          await page.click('#modes button[data-m="overlay"]');
-          const overlay = await page.evaluate(() => ({ visible: !document.getElementById("opacityWrap").hidden, frames: document.querySelectorAll("#stage iframe").length, imgs: document.querySelectorAll("#stage img").length }));
-          await page.fill("#opacity", "80");
-          await page.dispatchEvent("#opacity", "input");
-          const opacity = await page.evaluate(() => document.querySelector("#stage img").style.opacity);
-          await page.click('#widths button[data-w="390"]');
-          const narrow = await page.evaluate(() => Number(document.querySelector("#stage iframe").width));
-          await page.selectOption("#section", "hero");
-          await page.waitForTimeout(300);
-          const scored = await page.evaluate(() => document.getElementById("score").textContent);
-          check("compare page: side by side shows the screenshot and the live clone", side === 1);
-          check("compare page: overlay puts the original over the clone with an opacity slider", overlay.visible && overlay.frames === 1 && overlay.imgs === 1 && opacity === "0.8", JSON.stringify({ overlay, opacity }));
-          check("compare page: the width toggle frames the clone at 390", narrow === 390, String(narrow));
-          check("compare page: picking a section shows its score", /\d+(\.\d)?%/.test(scored), scored);
-          check("compare page: no script errors", errors.length === 0, errors.join("\n"));
-          await ctx.close();
-        } finally {
-          await b.browser.close();
-        }
+  // A copied clone: the source's own markup and CSS. It looks right, and the scan must say no.
+  const copied = readFileSync(join(FIX, "site", "index.html"), "utf8").replaceAll("__CROSS__", "").replace('<header class="qf-masthead"', '<header data-dc-section="header" class="qf-masthead"').replace('<section class="qf-hero"', '<section data-dc-section="hero" class="qf-hero"');
+  writeFileSync(join(out, "index.html"), copied);
+  copyFileSync(join(FIX, "site", "site.css"), join(out, "site.css"));
+  writeFileSync(join(out, "index.html"), copied.replace('href="/site.css"', 'href="site.css"'));
+  r = await dcRun(["check", out, "--page", "home", "--width", "1440"]);
+  const c2 = readJson(join(out, "reference", "checks", "home.json"));
+  check("check: a copied hero scores higher than a rebuilt one", c2.widths[1440].sections.hero.score > c1.widths[1440].sections.hero.score && c2.widths[1440].sections.hero.score >= 95, `${c1.widths[1440].sections.hero.score} -> ${c2.widths[1440].sections.hero.score}`);
+  check("check: the scan fails a copied clone", r.status === 1, r.stdout);
+  for (const kind of ["brand", "source-name", "css-copy", "markup-copy"]) check(`check: the scan finds ${kind} in a copied clone`, c2.findings.some((f) => f.kind === kind), JSON.stringify(c2.findings.slice(0, 6)));
+  rmSync(join(out, "site.css"));
+  writeFileSync(join(out, "index.html"), cleanHtml);
+
+  // The compare page.
+  r = await dcRun(["serve", out, "--detach"]);
+  const m = r.stdout.match(/compare page: (http:\/\/127\.0\.0\.1:\d+)\/__dc\//);
+  if (check("serve starts the compare page", r.status === 0 && Boolean(m), r.stderr + r.stdout)) {
+    const base = m[1];
+    const get = async (p) => {
+      const res = await fetch(base + p);
+      return { status: res.status, type: res.headers.get("content-type"), text: res.headers.get("content-type")?.startsWith("image") ? "" : await res.text() };
+    };
+    const ui = await get("/__dc/");
+    check("compare page: the UI has the controls", ui.status === 200 && ["Side by side", "Overlay", "opacity", "1440", "390", "Section"].every((w) => ui.text.includes(w)));
+    const stt = JSON.parse((await get("/__dc/api/state")).text);
+    check("compare page: state lists pages, sections, screenshots and scores", stt.pages[0].id === "home" && stt.pages[0].widths[1440].sections.length === 7 && stt.pages[0].widths[1440].check?.sections?.hero && stt.sameOrigin === true);
+    const shotRes = await get(stt.pages[0].widths[390].shot);
+    check("compare page: serves the original's screenshot", shotRes.status === 200 && shotRes.type === "image/png");
+    check("compare page: serves the live clone at /", (await get("/")).text.includes('data-dc-section="hero"'));
+    check("compare page: never serves reference/", (await get("/reference/session.json")).status === 404);
+    check("compare page: no 404 for a favicon", (await get("/favicon.ico")).status === 204);
+    const unbuilt = await get("/listing.html");
+    check("compare page: a chosen page not built yet says so", unbuilt.status === 200 && /not built yet/.test(unbuilt.text), unbuilt.text);
+    // The compare page itself, in Chrome: it draws both panes, switches modes and widths,
+    // picks a section and shows its score, with no script errors.
+    {
+      const { launch } = await lib("browser.mjs");
+      const b = await launch({ deps: st.deps.dir });
+      try {
+        const ctx = await b.contextFor(1440);
+        const page = await ctx.newPage();
+        const errors = [];
+        page.on("pageerror", (e) => errors.push(String(e)));
+        page.on("console", (m) => m.type() === "error" && !/Failed to load resource/.test(m.text()) && errors.push(m.text()));
+        page.on("response", (r) => r.status() >= 400 && errors.push(`${r.status()} ${r.url()}`));
+        await page.goto(`${base}/__dc/`, { waitUntil: "load" });
+        await page.waitForSelector("#stage iframe", { timeout: 10000 });
+        await page.waitForFunction(() => document.querySelectorAll("#stage img").length === 1, null, { timeout: 10000 });
+        const side = await page.evaluate(() => document.querySelectorAll("#stage iframe").length);
+        await page.click('#modes button[data-m="overlay"]');
+        const overlay = await page.evaluate(() => ({ visible: !document.getElementById("opacityWrap").hidden, frames: document.querySelectorAll("#stage iframe").length, imgs: document.querySelectorAll("#stage img").length }));
+        await page.fill("#opacity", "80");
+        await page.dispatchEvent("#opacity", "input");
+        const opacity = await page.evaluate(() => document.querySelector("#stage img").style.opacity);
+        await page.click('#widths button[data-w="390"]');
+        const narrow = await page.evaluate(() => Number(document.querySelector("#stage iframe").width));
+        await page.selectOption("#section", "hero");
+        await page.waitForTimeout(300);
+        const scored = await page.evaluate(() => document.getElementById("score").textContent);
+        check("compare page: side by side shows the screenshot and the live clone", side === 1);
+        check("compare page: overlay puts the original over the clone with an opacity slider", overlay.visible && overlay.frames === 1 && overlay.imgs === 1 && opacity === "0.8", JSON.stringify({ overlay, opacity }));
+        check("compare page: the width toggle frames the clone at 390", narrow === 390, String(narrow));
+        check("compare page: picking a section shows its score", /\d+(\.\d)?%/.test(scored), scored);
+        check("compare page: no script errors", errors.length === 0, errors.join("\n"));
+        await ctx.close();
+      } finally {
+        await b.browser.close();
       }
-      const waiting = sse(`${base}/__dc/events`, "event: change", 5000);
-      await new Promise((r2) => setTimeout(r2, 300));
-      const later = new Date(Date.now() + 2000);
-      writeFileSync(join(out, "styles.css"), cleanCss + "\n/* edited */\n");
-      utimesSync(join(out, "styles.css"), later, later);
-      check("compare page: tells the page to refresh when the clone changes", await waiting);
-      r = await dcRun(["serve", out, "--detach"]);
-      check("serve: a second start reuses the running server", /already running/.test(r.stdout));
-      r = await dcRun(["serve", out, "--stop"]);
-      await new Promise((r2) => setTimeout(r2, 300));
-      const gone = await fetch(base + "/__dc/").then(() => false, () => true);
-      check("serve --stop stops it", r.status === 0 && gone);
     }
-
-    // The end of a run.
-    r = await dcRun(["finish", out]);
-    check("finish: refuses while NOTES.md and the style guide's components are missing", r.status === 1 && /NOTES\.md is missing/.test(r.stdout) && /no components/.test(r.stdout), r.stdout);
-    writeFileSync(join(out, "NOTES.md"), "# Notes\n\nApproved: tokens; header, hero, sections 2-4 and footer at 1440 and 390.\n");
-    const guide = readFileSync(join(out, "style-guide.html"), "utf8")
-      .replace("<!-- Each button and link style: live, plus a copy held in its hover and its focus state. -->", '<div class="sg-states"><a class="button" href="#">Lorem ipsum</a><a href="#">Dolor sit</a></div>')
-      .replace("<!-- Every component found, with placeholder images, logo and copy. -->", '<div class="tile"></div>');
-    writeFileSync(join(out, "style-guide.html"), guide);
-    r = await dcRun(["finish", out]);
-    check("finish: refuses while a chosen page was never self-checked", r.status === 1 && /listing was never self-checked/.test(r.stdout), r.stdout);
-    await dcRun(["choose", out, "--size", "small"]);
-    await dcRun(["check", out, "--page", "home"]);
-    r = await dcRun(["finish", out]);
-    check("finish: passes a finished clean build and says reference/ can be deleted", r.status === 0 && /delete it when you're done/.test(r.stdout), r.stdout);
-  } finally {
-    await dcRun(["serve", out, "--stop"]);
-    fx.close();
+    const waiting = sse(`${base}/__dc/events`, "event: change", 5000);
+    await new Promise((r2) => setTimeout(r2, 300));
+    const later = new Date(Date.now() + 2000);
+    writeFileSync(join(out, "styles.css"), cleanCss + "\n/* edited */\n");
+    utimesSync(join(out, "styles.css"), later, later);
+    check("compare page: tells the page to refresh when the clone changes", await waiting);
+    r = await dcRun(["serve", out, "--detach"]);
+    check("serve: a second start reuses the running server", /already running/.test(r.stdout));
+    r = await dcRun(["serve", out, "--stop"]);
+    await new Promise((r2) => setTimeout(r2, 300));
+    const gone = await fetch(base + "/__dc/").then(() => false, () => true);
+    check("serve --stop stops it", r.status === 0 && gone);
   }
+
+  // The end of a run.
+  r = await dcRun(["finish", out]);
+  check("finish: refuses while NOTES.md and the style guide's components are missing", r.status === 1 && /NOTES\.md is missing/.test(r.stdout) && /no components/.test(r.stdout), r.stdout);
+  writeFileSync(join(out, "NOTES.md"), "# Notes\n\nApproved: tokens; header, hero, sections 2-4 and footer at 1440 and 390.\n");
+  const guide = readFileSync(join(out, "style-guide.html"), "utf8")
+    .replace("<!-- Each button and link style: live, plus a copy held in its hover and its focus state. -->", '<div class="sg-states"><a class="button" href="#">Lorem ipsum</a><a href="#">Dolor sit</a></div>')
+    .replace("<!-- Every component found, with placeholder images, logo and copy. -->", '<div class="tile"></div>');
+  writeFileSync(join(out, "style-guide.html"), guide);
+  r = await dcRun(["finish", out]);
+  check("finish: refuses while a chosen page was never self-checked", r.status === 1 && /listing was never self-checked/.test(r.stdout), r.stdout);
+  await dcRun(["choose", out, "--size", "small"]);
+  await dcRun(["check", out, "--page", "home"]);
+  r = await dcRun(["finish", out]);
+  check("finish: passes a finished clean build and says reference/ can be deleted", r.status === 0 && /delete it when you're done/.test(r.stdout), r.stdout);
+
+}
+
+// The news-shaped site: template diversity, ads, a blank embed, an off-canvas menu, the footer.
+async function newsCases(fx, png) {
+  const out = join(tmp, "news");
+  let r = await dcRun(["init", out, "--url", `${fx.news}/`]);
+  r = await dcRun(["discover", out, "--delay", "50"]);
+  check("news: discover runs", r.status === 0, r.stderr + r.stdout);
+  const d = readJson(join(out, "reference", "discovery.json"));
+  const kinds = d.templates.map((t) => t.kind);
+  check("news: discovery reaches the article and category templates", kinds.includes("article") && kinds.includes("category") && kinds.includes("home"), JSON.stringify(d.templates.map((t) => [t.name, t.patterns, t.pages.length])));
+  const shapes = {};
+  for (const p of d.pages) shapes[p.pattern] = (shapes[p.pattern] || 0) + 1;
+  check("news: at most two pages of a section or of dated posts, and no archive page 2", shapes["/category/*"] <= 2 && shapes["/:yyyy/*"] <= 2 && !d.pages.some((p) => /\/page\/\d/.test(p.url)), JSON.stringify(shapes));
+  const art = d.pages.find((p) => p.pattern === "/:yyyy/*");
+  r = await dcRun(["choose", out, "--pages", `p1,${art.id}`]);
+  const sess = readJson(join(out, "reference", "session.json"));
+  check("news: pages chosen by id keep their kind and get named by it", JSON.stringify(sess.pages.map((p) => [p.id, p.kind])) === JSON.stringify([["home", "home"], ["article", "article"]]), JSON.stringify(sess.pages));
+  r = await dcRun(["extract", out, "--delay", "50"]);
+  check("news: extract runs", r.status === 0, r.stderr + r.stdout);
+  const home = readJson(join(out, "reference", "pages", "home", "extract.json"));
+  const article = readJson(join(out, "reference", "pages", "article", "extract.json"));
+  check("news: ad slots are hidden and recorded as ads", home.widths[1440].hidden.some((h) => h.reason === "ad") && article.widths[1440].hidden.some((h) => h.reason === "ad"), JSON.stringify(article.widths[1440].hidden));
+  check("news: the embed that never loaded is flagged as a blank stretch", article.widths[1440].blanks?.some((b) => b.embed && b.h >= 600) && /BLANK: .*embedded frame/.test(r.stdout), JSON.stringify(article.widths[1440].blanks));
+  const headerAt390 = home.widths[390].profiles.header;
+  check("news: links of an off-canvas menu are not measured at 390", headerAt390.counts.link === 0, JSON.stringify(headerAt390.counts));
+  const foot = (x) => x.widths[1440].sections.find((q) => q.name === "footer");
+  const footName = (x) => x.widths[1440].outlines.footer?.items.filter((i) => i.kind === "paragraph").length;
+  check("news: the band of links is the footer, not the tag line after it or a quote's footer", foot(home) && foot(article) && home.widths[1440].profiles.footer.counts.link >= 10 && article.widths[1440].profiles.footer.counts.link >= 10, JSON.stringify(home.widths[1440].sections.map((q) => q.name)) + JSON.stringify(article.widths[1440].sections.map((q) => q.name)));
+  const last = (x) => x.widths[1440].sections.at(-1).name;
+  check("news: a section shared by two pages has one name on both", last(home) === last(article) && footName(home) === footName(article), `${last(home)} ${last(article)}`);
+  const probed = new Set(home.states.map((q) => q.section));
+  check("news: hover and focus are read across the page, not only the header's many links", probed.has("footer") && home.states.length > 16, JSON.stringify([...probed]));
+  const brand = readJson(join(out, "reference", "brand.json"));
+  check("news: an about:blank ad frame adds no empty host", !brand.hosts.includes("") && !brand.hosts.some((h) => !h.includes(".")), JSON.stringify(brand.hosts));
+  r = await dcRun(["tokens", out, "--offline"]);
+  const t = readJson(join(out, "reference", "tokens.json")).tokens;
+  const tc = (n) => t.colors.find((c) => c.name === n)?.value;
+  check("news: white text on the dark bands is inverse, never muted", tc("--color-text-inverse") === "#ffffff" && tc("--color-text-muted") !== "#ffffff", JSON.stringify(t.colors.map((c) => [c.name, c.value])));
+  check("news: no extra-N tokens, no icon font, no hidden 0px size", !t.colors.some((c) => /extra/.test(c.name)) && !t.families.some((f) => /material/i.test(f.family)) && !t.fontSizes.some((f) => f.px < 4), JSON.stringify(t.families));
+  const sampledOnly = d.pages.some((p) => new URL(p.url).pathname === "/about") || d.pages.some((p) => /\/(events|donate|contact|privacy-policy)$/.test(new URL(p.url).pathname));
+  check("news: token values come only from the chosen pages", sampledOnly && !JSON.stringify(t).includes("#7b2dd2"), JSON.stringify(d.pages.map((p) => p.url)));
+  check("news: the second family is named by its class", t.families.some((f) => f.name === "--font-sans" && f.family === "Helvetica Neue"), JSON.stringify(t.families.map((f) => f.name)));
+
+  // A dev server on a free port, started and stopped by the CLI: a stand-in "vite" binary.
+  writeFileSync(join(out, "package.json"), '{ "private": true, "devDependencies": { "vite": "0.0.0" } }\n');
+  mkdirSync(join(out, "node_modules", ".bin"), { recursive: true });
+  const fakeVite = join(out, "node_modules", ".bin", "vite");
+  writeFileSync(fakeVite, `#!${process.execPath}\nconst a = process.argv; const port = Number(a[a.indexOf("--port") + 1]);\nrequire("http").createServer((q, r) => { r.writeHead(200, { "content-type": "text/html" }); r.end("<p>dev " + a.slice(2).join(" ") + "</p>"); }).listen(port, "127.0.0.1");\n`);
+  chmodSync(fakeVite, 0o755);
+  r = await dcRun(["dev", out]);
+  const devUrl = readJson(join(out, "reference", "session.json")).cloneUrl;
+  const answered = devUrl ? await fetch(devUrl).then((x) => x.text(), () => "") : "";
+  check("dev: starts the stack's dev server on a free port and points the checks at it", r.status === 0 && /^http:\/\/127\.0\.0\.1:\d+\/$/.test(devUrl || "") && answered.includes(`--port ${new URL(devUrl || "http://x:1").port} --strictPort`), r.stderr + r.stdout + answered);
+  r = await dcRun(["dev", out, "--stop"]);
+  const after = devUrl ? await fetch(devUrl).then(() => "up", () => "down") : "down";
+  check("dev --stop stops it and serves the folder again", r.status === 0 && after === "down" && readJson(join(out, "reference", "session.json")).cloneUrl === null, after);
+  rmSync(join(out, "node_modules"), { recursive: true, force: true });
+  rmSync(join(out, "package.json"));
+  writeFileSync(join(out, "package.json"), '{ "private": true }\n');
+  r = await dcRun(["dev", out]);
+  check("dev: refuses a stack it doesn't know rather than run a command it is handed", r.status === 2 && /--free-port/.test(r.stderr), r.stderr);
+  rmSync(join(out, "package.json"));
+}
+
+// The agency-shaped site: top-level pages of one layout, and a home page whose white content
+// wrapper holds 14 bands and runs past 16,000 px at 390.
+async function agencyCases(fx, png) {
+  const out = join(tmp, "agency");
+  let r = await dcRun(["init", out, "--url", `${fx.agency}/`]);
+  r = await dcRun(["discover", out, "--delay", "50"]);
+  const d = readJson(join(out, "reference", "discovery.json"));
+  const of = (path) => d.templates.find((t) => t.pages.includes(d.pages.find((p) => new URL(p.url).pathname === path)?.id));
+  check("agency: top-level pages of one layout share a template; the form and the post list don't", d.pages.length >= 10 && d.templates.length <= 4 && of("/services") === of("/careers") && of("/contact") !== of("/services") && of("/insights")?.kind === "listing", JSON.stringify(d.templates.map((t) => [t.name, t.pages.length])));
+  r = await dcRun(["choose", out, "--size", "small"]);
+  r = await dcRun(["extract", out, "--delay", "50"]);
+  check("agency: extract runs", r.status === 0, r.stderr + r.stdout);
+  const x = readJson(join(out, "reference", "pages", "home", "extract.json"));
+  const names = x.widths[1440].sections.map((q) => q.name);
+  check("agency: a styled wrapper far taller than the window opens into its bands", names.length >= 16 && names[0] === "header" && names.at(-1) === "footer", JSON.stringify(names));
+  check("agency: the reCAPTCHA badge is hidden like an overlay", x.widths[1440].hidden.some((h) => h.reason === "badge"), JSON.stringify(x.widths[1440].hidden));
+  const shot = x.widths[390].shot;
+  const img = png.decode(readFileSync(join(out, "reference", "pages", "home", "390", "page.png")));
+  const { AGENCY_BAND_COLORS } = await import(pathToFileURL(join(PLUGIN, "tests", "fixtures.mjs")).href);
+  const bands = x.widths[390].sections.filter((q) => /^(hero|section-\d+)$/.test(q.name));
+  const wrong = bands.filter((q, i) => {
+    const [rr, gg, bb] = pixel(img, 4, q.box.y + 30);
+    return "#" + [rr, gg, bb].map((v) => v.toString(16).padStart(2, "0")).join("") !== AGENCY_BAND_COLORS[i];
+  });
+  check("agency: a page over 16,000 px is captured whole, in stitched tiles", shot.pageHeight > 16000 && img.height === shot.pageHeight && !shot.truncated && bands.length === 14 && wrong.length === 0, JSON.stringify({ shot, h: img.height, wrong: wrong.map((q) => q.name) }));
 }
 
 if (mode !== "browser") {

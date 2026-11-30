@@ -44,12 +44,23 @@ export function sendFile(res, file, extraHeaders = {}) {
   createReadStream(file).pipe(res);
 }
 
+// A browser asks every site for /favicon.ico; a clone without one gets an empty answer, not
+// a 404 in the console.
+function noFavicon(res) {
+  res.writeHead(204, { "cache-control": "no-store" });
+  res.end();
+}
+
+const NOT_BUILT = (id) => `<!doctype html><meta charset="utf-8"><title>Not built yet</title><body style="margin:0;display:grid;place-items:center;height:100vh;font:15px system-ui,sans-serif;color:#6b7280;background:#f4f5f7"><p>The ${id.replace(/[<>&"]/g, "")} page is not built yet.</p>`;
+
 // Serves root as a static site, for the self-check. Resolves to { url, close }.
 export function staticServer(root, { port = 0 } = {}) {
   root = resolve(root);
   const server = createServer((req, res) => {
-    const file = fileFor(root, new URL(req.url, "http://x").pathname);
+    const p = new URL(req.url, "http://x").pathname;
+    const file = fileFor(root, p);
     if (!file) {
+      if (p === "/favicon.ico") return noFavicon(res);
       res.writeHead(404, { "content-type": "text/plain" });
       return res.end("not found");
     }
@@ -93,7 +104,7 @@ export function state(out, s) {
         ? {
             shot: existsSync(P.shot(pg.id, w)) ? `/__dc/shot/${encodeURIComponent(pg.id)}/${w}.png` : null,
             height: d.shot?.height ?? null,
-            sections: (d.sections || []).map((x) => ({ name: x.name, y: x.box?.y ?? null, h: x.box?.h ?? null, hidden: Boolean(x.hidden) })),
+            sections: (d.sections || []).map((x) => ({ name: x.name, y: x.box?.y ?? null, h: x.box?.h ?? null, hidden: Boolean(x.hidden), skipped: Boolean(s.skipped?.[pg.id]?.[x.name]) })),
             check: check.widths?.[w] ?? null,
           }
         : null;
@@ -150,6 +161,13 @@ export function compareServer(out, s, { port = 0, devUrl } = {}) {
     }
     const file = fileFor(root, p);
     if (!file) {
+      if (p === "/favicon.ico") return noFavicon(res);
+      // A chosen page with no file yet: say so, rather than a 404 in the frame.
+      const want = (s.pages || []).find((pg) => "/" + String(pg.clonePath || "").replace(/^\//, "").replace(/\.html?$/, "").replace(/^index$/, "") === p.replace(/\.html?$/, "").replace(/\/index$/, "/"));
+      if (want) {
+        res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
+        return res.end(NOT_BUILT(want.id));
+      }
       res.writeHead(404, { "content-type": "text/plain" });
       return res.end("not found");
     }

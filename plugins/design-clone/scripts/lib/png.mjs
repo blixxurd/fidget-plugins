@@ -176,3 +176,93 @@ export function crop(img, x, y, w, h) {
   }
   return { width: cw, height: ch, data };
 }
+
+// Images of one width stacked top to bottom: the tiles of a page too tall for one capture.
+export function stack(images) {
+  const width = images[0]?.width ?? 0;
+  const height = images.reduce((s, i) => s + i.height, 0);
+  const data = new Uint8Array(width * height * 4);
+  let y = 0;
+  for (const img of images) {
+    if (img.width !== width) throw new Error("stack: tiles differ in width");
+    data.set(img.data.subarray(0, img.width * img.height * 4), y * width * 4);
+    y += img.height;
+  }
+  return { width, height, data };
+}
+
+// A smaller copy, each new pixel the average of the pixels it covers.
+export function shrink(img, scale) {
+  if (scale >= 1) return img;
+  const w = Math.max(1, Math.round(img.width * scale)), h = Math.max(1, Math.round(img.height * scale));
+  const data = new Uint8Array(w * h * 4);
+  for (let y = 0; y < h; y++) {
+    const y0 = Math.floor(y / scale), y1 = Math.min(img.height, Math.max(y0 + 1, Math.floor((y + 1) / scale)));
+    for (let x = 0; x < w; x++) {
+      const x0 = Math.floor(x / scale), x1 = Math.min(img.width, Math.max(x0 + 1, Math.floor((x + 1) / scale)));
+      const sum = [0, 0, 0, 0];
+      let n = 0;
+      for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) {
+        const o = (yy * img.width + xx) * 4;
+        for (let k = 0; k < 4; k++) sum[k] += img.data[o + k];
+        n++;
+      }
+      data.set(sum.map((v) => Math.round(v / n)), (y * w + x) * 4);
+    }
+  }
+  return { width: w, height: h, data };
+}
+
+// Images side by side on a grey ground, with a gap between them.
+export function besides(images, gap = 12) {
+  const width = images.reduce((s, i) => s + i.width, 0) + gap * (images.length - 1);
+  const height = Math.max(...images.map((i) => i.height));
+  const out = blank(width, height, [128, 128, 128, 255]);
+  let x = 0;
+  for (const img of images) {
+    for (let row = 0; row < img.height; row++) out.data.set(img.data.subarray(row * img.width * 4, (row + 1) * img.width * 4), (row * width + x) * 4);
+    x += img.width + gap;
+  }
+  return out;
+}
+
+// The average color of a rectangle, as "#rrggbb", or null when it lies outside the image.
+export function averageColor(img, x, y, w, h) {
+  const c = crop(img, x, y, w, h);
+  const n = c.width * c.height;
+  if (!n) return null;
+  const sum = [0, 0, 0];
+  for (let i = 0; i < c.data.length; i += 4) for (let k = 0; k < 3; k++) sum[k] += c.data[i + k];
+  return "#" + sum.map((v) => Math.round(v / n).toString(16).padStart(2, "0")).join("");
+}
+
+// Stretches of rows, at least minHeight tall, where every pixel is within `tolerance` of one
+// color: a blank part of the page, such as an embed that never loaded.
+export function blankRuns(img, { minHeight = 600, tolerance = 6, step = 4 } = {}) {
+  const runs = [];
+  let start = -1, color = null;
+  const flat = (y) => {
+    const o = y * img.width * 4;
+    const r = img.data[o], g = img.data[o + 1], b = img.data[o + 2];
+    for (let x = 0; x < img.width; x += step) {
+      const p = o + x * 4;
+      if (Math.abs(img.data[p] - r) > tolerance || Math.abs(img.data[p + 1] - g) > tolerance || Math.abs(img.data[p + 2] - b) > tolerance) return null;
+    }
+    return [r, g, b];
+  };
+  const close = (end) => {
+    if (start >= 0 && end - start >= minHeight) runs.push({ y: start, h: end - start, color: "#" + color.map((v) => v.toString(16).padStart(2, "0")).join("") });
+    start = -1;
+  };
+  for (let y = 0; y < img.height; y++) {
+    const c = flat(y);
+    if (c && start >= 0 && Math.abs(c[0] - color[0]) + Math.abs(c[1] - color[1]) + Math.abs(c[2] - color[2]) <= tolerance * 3) continue;
+    close(y);
+    if (c) {
+      start = y;
+      color = c;
+    }
+  }
+  close(img.height);
+  return runs;
+}

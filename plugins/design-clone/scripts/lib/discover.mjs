@@ -48,15 +48,29 @@ async function sitemapUrls(ctx, origin, pause) {
   return { urls: out.slice(0, MAX_SITEMAP_URLS), notes };
 }
 
-// The next page to visit: a URL pattern not seen yet before a second page of one already seen,
-// and within that, nav links before footer links before the sitemap before links in the body.
-export function nextPick(pool, visitedPatterns, patterns) {
-  for (let pass = 0; pass < 4; pass++) {
-    for (const tier of ["nav", "footer", "sitemap", "body"]) {
-      for (const url of pool[tier]) {
-        const p = patterns.get(url);
-        if ((visitedPatterns[p] || 0) === pass) return url;
-      }
+// How many pages of one URL shape to read: two show whether its pages share a template; the
+// top-level pages (/about, /careers, /pricing) are more varied, so three of those.
+export const PER_SHAPE = 2;
+export const PER_TOP_LEVEL = 3;
+const capOf = (shape) => (/^(\/[a-z]{2}([-_][a-z]{2})?)?\/\*$/.test(shape) ? PER_TOP_LEVEL : PER_SHAPE);
+const TIERS = ["nav", "body", "footer", "sitemap"];
+
+// The next page to visit: a URL shape read least so far, never past its cap. Within that, the
+// link sources take turns (nav, body, footer, sitemap), so a nav of a hundred links can't
+// crowd out the articles linked from the page itself. turn: which source goes first.
+// relaxed: every shape is at its cap and pages are left to read. Top-level pages (/careers,
+// /insights) can each be a template of their own, so more of them are read; other shapes stay
+// capped.
+export function nextPick(pool, visited, shapes, turn = 0, { relaxed = false } = {}) {
+  const level = (url) => visited[shapes.get(url)] || 0;
+  const cap = (shape) => (relaxed && capOf(shape) === PER_TOP_LEVEL ? Infinity : capOf(shape));
+  const open = (url) => level(url) < cap(shapes.get(url));
+  const top = relaxed ? Math.max(PER_TOP_LEVEL, ...Object.values(visited)) + 1 : PER_TOP_LEVEL;
+  for (let lv = 0; lv < top; lv++) {
+    for (let k = 0; k < TIERS.length; k++) {
+      const tier = TIERS[(turn + k) % TIERS.length];
+      const url = (pool[tier] || []).find((u) => open(u) && level(u) === lv);
+      if (url) return url;
     }
   }
   return null;
@@ -110,13 +124,14 @@ export async function discover(out, { max = DEFAULT_MAX_PAGES, delay = DEFAULT_D
     log(`discover: read ${start}`);
     const sm = await sitemapUrls(ctx, new URL(start).origin, pause);
     addLinks("sitemap", sm.urls, start);
+    let turn = 0;
     while (sampled.length + problems.length < max) {
-      // Patterns are worked out again each time: a new sibling can turn /blog/a into /blog/:slug.
       const tried = [start, ...sampled.map((x) => x.url), ...problems.map((x) => x.url)];
       const patterns = patternsFor([...tried, ...Object.values(pool).flat()]);
       const visitedPatterns = {};
       for (const u of tried) visitedPatterns[patterns.get(u)] = (visitedPatterns[patterns.get(u)] || 0) + 1;
-      const url = nextPick(pool, visitedPatterns, patterns);
+      const url = nextPick(pool, visitedPatterns, patterns, turn) ?? nextPick(pool, visitedPatterns, patterns, turn, { relaxed: true });
+      turn++;
       if (!url) break;
       for (const tier of Object.keys(pool)) pool[tier] = pool[tier].filter((u) => u !== url);
       await pause();
@@ -137,7 +152,7 @@ export async function discover(out, { max = DEFAULT_MAX_PAGES, delay = DEFAULT_D
     }
     const finalPatterns = patternsFor(sampled.map((x) => x.url));
     const pages = sampled.map((x) => ({ ...x, pattern: finalPatterns.get(x.url) }));
-    const templates = nameTemplates(groupTemplates(pages));
+    const templates = nameTemplates(groupTemplates(pages), pages.map((p) => p.url).concat(Object.values(pool).flat())).map(({ signature, ...t }) => t);
     for (const t of templates) for (const id of t.pages) pages.find((p) => p.id === id).template = t.id;
     const sizes = proposeSizes(templates, templates[0]?.id);
     // Header and footer that look the same on most pages are global components.

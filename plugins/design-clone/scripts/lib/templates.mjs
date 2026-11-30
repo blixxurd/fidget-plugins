@@ -4,7 +4,10 @@
 const TRACKING = /^(utm_|fbclid$|gclid$|mc_cid$|mc_eid$|ref$|_hs)/i;
 const SKIP_EXT = /\.(pdf|zip|gz|dmg|exe|jpg|jpeg|png|gif|webp|avif|svg|ico|mp4|webm|mov|mp3|wav|xml|json|rss|atom|txt|csv|woff2?|ttf|otf|css|js)$/i;
 // Pages with side effects or behind a login: never visited.
-const SKIP_PATH = /(^|\/)(log-?out|sign-?out|log-?in|sign-?in|sign-?up|register|account|my-account|cart|basket|checkout|wp-admin|wp-login|admin|auth|oauth|unsubscribe|password|wishlist|search)(\/|$|\?|\.)/i;
+const SKIP_PATH = /(^|\/)(log-?out|sign-?out|log-?in|sign-?in|sign-?up|register|account|my-account|cart|basket|checkout|wp-admin|wp-login|admin|auth|oauth|unsubscribe|password|wishlist|search|feed|amp)(\/|$|\?|\.)/i;
+// The second and later pages of an archive add nothing a first page doesn't show.
+const PAGINATION = /(^|\/)(page|p)\/\d+\/?$/i;
+const PAGE_PARAM = /^(page|paged|p|pg|offset|start)$/i;
 
 export const hostKey = (host) => String(host).toLowerCase().replace(/^www\./, "");
 
@@ -47,8 +50,25 @@ export function onStart(url, start) {
 // A page worth visiting: same site, an HTML page, nothing with side effects.
 export function visitable(url, start) {
   if (!url || !sameSite(url, start)) return false;
-  const { pathname } = new URL(url);
-  return !SKIP_EXT.test(pathname) && !SKIP_PATH.test(pathname);
+  const u = new URL(url);
+  if ([...u.searchParams.keys()].some((k) => PAGE_PARAM.test(k))) return false;
+  return !SKIP_EXT.test(u.pathname) && !SKIP_PATH.test(u.pathname) && !PAGINATION.test(u.pathname);
+}
+
+// The shape of a URL, for sampling and grouping: what kind of address it is, not which one.
+//   /                                 -> /
+//   /about, /elections, /careers      -> /*            (top-level pages)
+//   /category/a, /category/a/b        -> /category/*   (everything under one section)
+//   /2026/11/20/some-story            -> /:yyyy/*      (dated posts)
+//   /en-us/products/x                 -> /en-us/products/*  (a locale prefix is kept)
+const LOCALE = /^[a-z]{2}([-_][a-z]{2})?$/i;
+export function urlShape(url) {
+  const segs = new URL(url).pathname.split("/").filter(Boolean).map((x) => x.replace(/\.html?$/i, "").toLowerCase());
+  const prefix = segs.length > 1 && LOCALE.test(segs[0]) ? `/${segs.shift()}` : "";
+  if (!segs.length) return prefix + "/";
+  if (/^(19|20)\d\d$/.test(segs[0])) return `${prefix}/:yyyy/*`;
+  if (segs.length === 1) return `${prefix}/*`;
+  return `${prefix}/${segs[0]}/*`;
 }
 
 function segmentKind(seg) {
@@ -68,9 +88,14 @@ export function urlPattern(url) {
   return "/" + segs.map((s, i) => (i === 0 && segs.length > 1 ? s.toLowerCase() : segmentKind(s))).join("/");
 }
 
-// Patterns for a set of URLs: as urlPattern, and a last segment that varies among pages
-// under the same parent becomes :slug, so /blog/a and /blog/b share /blog/:slug.
+// Shapes for a set of URLs (see urlShape), as a Map.
 export function patternsFor(urls) {
+  return new Map(urls.map((u) => [u, urlShape(u)]));
+}
+
+// The older, finer patterns: a last segment that varies among pages under the same parent
+// becomes :slug. Kept for reading old discovery files.
+export function finePatternsFor(urls) {
   const parts = urls.map((u) => new URL(u).pathname.split("/").filter(Boolean).map((s) => s.replace(/\.html?$/i, "")));
   const siblings = {};
   for (const segs of parts) {
@@ -101,8 +126,8 @@ export function jaccard(a, b) {
   return both / (A.size + B.size - both);
 }
 
-export const SAME_PATTERN_SIMILARITY = 0.55;
-export const OTHER_PATTERN_SIMILARITY = 0.8;
+export const SAME_PATTERN_SIMILARITY = 0.5;
+export const OTHER_PATTERN_SIMILARITY = 0.75;
 
 // Pages share a template when their structure is alike: a little alike will do when their
 // URLs follow one pattern, and very alike is needed when they don't.
@@ -120,41 +145,59 @@ export function groupTemplates(pages) {
     if (best) {
       best.t.pages.push(p.id);
       best.t.patterns.add(p.pattern);
+      if (p.url) best.t.urls.push(p.url);
     } else {
-      templates.push({ id: `t${templates.length + 1}`, sig, patterns: new Set([p.pattern]), pages: [p.id], representative: p.id });
+      templates.push({ id: `t${templates.length + 1}`, sig, patterns: new Set([p.pattern]), pages: [p.id], urls: p.url ? [p.url] : [], representative: p.id, signature: p.signature || [] });
     }
   }
   return templates.map(({ sig, patterns, ...t }) => ({ ...t, patterns: [...patterns] }));
 }
 
-// home, listing, detail or page: a generic word for what a template is, never its URL.
-export function templateKind(template, allPatterns) {
-  const ps = template.patterns;
-  if (ps.includes("/")) return "home";
-  if (ps.some((p) => /:(slug|id|date)/.test(p)) || template.pages.length > 1 && ps.length === 1 && ps[0].split("/").length > 2) return "detail";
-  if (ps.some((p) => allPatterns.some((q) => q !== p && q.startsWith(p + "/")))) return "listing";
+// What a template is, in a generic word, never its URL: home, article, category, listing,
+// detail or page.
+const CATEGORY_SEG = /^(category|categories|tag|tags|topic|topics|section|sections|collections?|author|authors|archive|archives|series|neighborhoods?|regions?)$/;
+const ARTICLE_SEG = /^(blog|blogs|news|post|posts|article|articles|stories|story|journal|insights?|press|updates|resources|guides?|podcasts?|episodes?|webinars?|events?|case-studies|work)$/;
+export function templateKind(template, allUrls = []) {
+  const urls = template.urls || [];
+  const shapes = template.patterns;
+  if (shapes.some((p) => p === "/" || /^\/[a-z]{2}([-_][a-z]{2})?\/$/.test(p))) return "home";
+  const firstSegs = urls.map((u) => new URL(u).pathname.split("/").filter(Boolean)[0]?.toLowerCase() || "");
+  const depth = Math.max(0, ...urls.map((u) => new URL(u).pathname.split("/").filter(Boolean).length));
+  const sig = new Set(template.signature || []);
+  if (firstSegs.some((x) => CATEGORY_SEG.test(x))) return "category";
+  if (shapes.some((p) => p.includes(":yyyy"))) return "article";
+  const articleLike = sig.has("has:article:1") || sig.has("has:time:1") || [...sig].some((x) => /^has:time:/.test(x)) && sig.has("has:h1:1");
+  // A page other pages sit under (/blog when /blog/a exists) lists them.
+  const parent = urls.some((u) => {
+    const path = new URL(u).pathname.replace(/\/$/, "");
+    return path && allUrls.some((o) => o !== u && new URL(o).pathname.startsWith(path + "/"));
+  });
+  if (parent && depth <= 1) return "listing";
+  // A page of many posts lists them, wherever it sits.
+  if (sig.has("has:article:many") || sig.has("has:time:many")) return "listing";
+  if (depth >= 2 && (articleLike || firstSegs.some((x) => ARTICLE_SEG.test(x)))) return "article";
+  if (depth >= 2) return "detail";
   return "page";
 }
 
-// Page ids are generic too (home, listing, detail, page, page-2, ...), since they show up in
-// the clone's file names and notes.
-export function nameTemplates(templates) {
-  const all = templates.flatMap((t) => t.patterns);
+// Page ids are generic too (home, article, category, listing, page, page-2, ...), since they
+// show up in the clone's file names and notes.
+export function nameTemplates(templates, allUrls = []) {
   const used = {};
   return templates.map((t) => {
-    const kind = templateKind(t, all);
+    const kind = templateKind(t, allUrls);
     used[kind] = (used[kind] || 0) + 1;
     return { ...t, kind, name: used[kind] === 1 ? kind : `${kind}-${used[kind]}` };
   });
 }
 
-// small: the page given. medium: that page plus 2-3 key pages of other kinds, listing and
-// detail first. large: one page per template, up to 8.
+// small: the page given. medium: that page plus 2-3 key pages of other kinds, articles and
+// listings first. large: one page per template, up to 8.
 export function proposeSizes(templates, startTemplateId) {
   const start = templates.find((t) => t.id === startTemplateId) ?? templates[0];
   if (!start) return { small: [], medium: [], large: [] };
   const others = templates.filter((t) => t !== start);
-  const rank = { listing: 0, detail: 1, page: 2, home: 3 };
+  const rank = { article: 0, category: 1, listing: 1, detail: 2, page: 3, home: 4 };
   const key = [...others].sort((a, b) => (rank[a.kind] ?? 9) - (rank[b.kind] ?? 9) || b.pages.length - a.pages.length);
   const pick = (ts) => ts.map((t) => ({ template: t.id, name: t.name, kind: t.kind, page: t.representative }));
   return {

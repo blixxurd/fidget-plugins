@@ -1,6 +1,8 @@
 #!/usr/bin/env node
-// design-clone's command line. The clone skill runs every step through it:
-//   node dc.mjs <command> [output folder] [options]
+// design-clone's command line. The clone skill runs every step through it, and nothing else:
+//   node /full/path/to/dc.mjs <command> [output folder] [options]
+// written out in full each time, never through a shell variable (zsh doesn't split one into
+// words, so `$D extract` runs a program named "node /full/path/..." and fails with 127).
 // `node dc.mjs help` lists the commands. Exit codes: 0 done; 1 failed, or the scan found
 // something; 2 bad usage; 3 stopped at a challenge, CAPTCHA or error page; 4 needs the user's
 // decision first (no Chrome: ask before downloading Chromium).
@@ -10,11 +12,15 @@ import { fileURLToPath } from "node:url";
 import { DISK_MB, DOWNLOAD_MB, depsHome, depsStatus, installChromium, installDeps } from "./lib/deps.mjs";
 import { findChrome, loadPlaywright } from "./lib/browser.mjs";
 import { REF, UsageError, clonePathFor, loadSession, paths, readJson, saveSession, suggestOut, writeJson } from "./lib/session.mjs";
+import { startSeal } from "./lib/seal.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CLI = fileURLToPath(import.meta.url);
 
 const HELP = `design-clone: rebuild a site's look, visually only.
+
+usage: node ${CLI} <command> [output folder] [options]
+(write the whole line every time; never put the command in a shell variable)
 
   setup [--data DIR] [--install] [--chromium]   check Chrome and the npm packages; install them
   suggest-out [--in DIR]                        the next free ./clone-N/ folder name
@@ -28,8 +34,20 @@ const HELP = `design-clone: rebuild a site's look, visually only.
   scan OUT                                      the brand and code scan on its own
   serve OUT [--detach|--stop] [--port N] [--dev-url URL]      the localhost compare page
   config OUT [--clone-url URL|none] [--path ID=PATH]          where the clone's pages are served
-  filler CHARS                                  neutral placeholder text of about that length
-  finish OUT                                    final scan and checks; stops the compare server`;
+  dev OUT [--stop] [--free-port]                the clone's Vite/Astro/Next dev server, on a free port
+  filler CHARS [CHARS ...]                      neutral placeholder text of about that length
+
+measuring, while building (pictures go to reference/scratch/):
+  info OUT [--page ID] [--section NAME] [--width W]           what extraction recorded
+  pixel OUT [--page ID] [--width W] [--of original|clone] --at X,Y | --row Y | --col X
+  measure OUT [--page ID] [--width W] [--of original|clone] [--section NAME] [--selector CSS]
+  shot OUT [--page ID] [--width W] [--of both|original|clone] --section NAME | --selector CSS | --region X,Y,W,H
+
+decisions the user made:
+  skip OUT --page ID --section NAME --reason TEXT [--undo]    leave a section out, on record
+  allow OUT --kind KIND --match TEXT --reason TEXT            waive one scanner false positive
+
+  finish OUT                                    final scan and checks; stops the servers`;
 
 function parse(argv) {
   const pos = [], opts = {};
@@ -45,6 +63,8 @@ function parse(argv) {
   }
   return { pos, opts };
 }
+
+const str = (v) => (v === true || v === undefined ? undefined : String(v));
 
 const need = (v, what) => {
   if (!v || v === true) throw new UsageError(`missing ${what}`);
@@ -129,10 +149,14 @@ function choose(out, { size, pages }) {
       const p = d.pages.find((x) => x.id === id);
       if (!p) throw new UsageError(`no sampled page ${id}`);
       const t = d.templates.find((x) => x.id === p.template);
-      return { template: t.id, name: t.name, page: p.id };
+      return { template: t.id, name: t.name, kind: t.kind, page: p.id };
     });
-    const names = picks.map((p) => p.name);
-    picks.forEach((p, i) => { if (names.indexOf(p.name) !== i) p.name = `${p.name}-${i + 1}`; });
+    // Two pages of one template: article, article-2.
+    const seen = {};
+    for (const p of picks) {
+      seen[p.name] = (seen[p.name] || 0) + 1;
+      if (seen[p.name] > 1) p.name = `${p.name}-${seen[p.name]}`;
+    }
   } else {
     if (!["small", "medium", "large"].includes(size)) throw new UsageError("--size must be small, medium or large");
     picks = d.sizes[size];
@@ -159,6 +183,65 @@ function config(out, opts) {
   return s;
 }
 
+// ---- skip and allow -------------------------------------------------------------------------
+
+// A line under a heading of NOTES.md, made if it isn't there.
+function noteLine(out, heading, line) {
+  const file = join(paths(out).root, "NOTES.md");
+  let text = existsSync(file) ? readFileSync(file, "utf8") : "# Notes\n";
+  if (text.includes(line)) return;
+  const h = `## ${heading}`;
+  if (!text.includes(h)) text = text.replace(/\s*$/, "\n\n") + `${h}\n`;
+  const at = text.indexOf(h) + h.length;
+  const next = text.indexOf("\n## ", at);
+  const end = next < 0 ? text.length : next;
+  const body = text.slice(at, end).replace(/\s*$/, "");
+  text = text.slice(0, at) + (body ? `${body}\n` : "\n\n") + `- ${line}\n` + (next < 0 ? "" : "\n" + text.slice(next + 1));
+  writeFileSync(file, text);
+}
+
+function skip(out, { page, section, reason, undo }) {
+  const s = loadSession(out);
+  const pg = s.pages.find((p) => p.id === page) ?? (page && page !== true ? null : s.pages[0]);
+  if (!pg) throw new UsageError(`no chosen page ${page}`);
+  need(section, "--section");
+  const ext = readJson(paths(out).extract(pg.id));
+  if (ext && !ext.widths?.[1440]?.sections.some((x) => x.name === section)) throw new UsageError(`${pg.id} has no section ${section}`);
+  s.skipped ??= {};
+  s.skipped[pg.id] ??= {};
+  if (undo) {
+    delete s.skipped[pg.id][section];
+    saveSession(out, s);
+    return `${pg.id} ${section}: no longer skipped (take its line out of NOTES.md)`;
+  }
+  need(reason, "--reason");
+  s.skipped[pg.id][section] = { reason: String(reason), at: new Date().toISOString() };
+  saveSession(out, s);
+  noteLine(out, "Sections left out", `${pg.id} page, ${section}: ${reason}`);
+  return `${pg.id} ${section}: skipped; check and finish leave it out, and NOTES.md says why`;
+}
+
+async function allow(out, { kind, match, reason }) {
+  const { ALLOWABLE } = await import("./lib/scan.mjs");
+  const { startSeal } = await import("./lib/seal.mjs");
+  need(kind, "--kind");
+  need(match, "--match");
+  need(reason, "--reason");
+  if (!ALLOWABLE.has(kind)) throw new UsageError(`--kind ${kind} can't be waived; only ${[...ALLOWABLE].join(", ")} can. A brand name or the source's domain must come out of the clone.`);
+  const P = paths(out);
+  const file = join(P.ref, "allow.json");
+  const seal = startSeal(out);
+  const list = readJson(file, []);
+  const m = String(match).replace(/^--/, "");
+  if (!list.some((a) => a.kind === kind && a.match.toLowerCase() === m.toLowerCase())) list.push({ kind, match: m, reason: String(reason), at: new Date().toISOString() });
+  writeJson(file, list);
+  seal();
+  // NOTES.md records that an exception was made and why, but not the match itself, which may
+  // be the source's own words.
+  noteLine(out, "Scanner exceptions", `a ${kind} finding was waived by the user: ${reason}`);
+  return `waived ${kind} "${m}"; recorded in NOTES.md`;
+}
+
 // ---- filler and finish ------------------------------------------------------------------------
 
 const WORDS = "lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ut enim ad minim veniam quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur".split(" ");
@@ -178,10 +261,11 @@ export function filler(n) {
 }
 
 async function finish(out) {
-  const { scan } = await import("./lib/check.mjs");
+  const { scan, pageLine } = await import("./lib/check.mjs");
   const { formatFindings } = await import("./lib/scan.mjs");
   const { styleGuideProblems } = await import("./lib/styleguide.mjs");
   const { stop } = await import("./lib/serve.mjs");
+  const { stopDev } = await import("./lib/dev.mjs");
   const s = loadSession(out);
   const P = paths(out);
   const problems = [];
@@ -196,15 +280,22 @@ async function finish(out) {
       problems.push(`${pg.id} was never self-checked`);
       continue;
     }
+    const skipped = s.skipped?.[pg.id] || {};
     for (const [w, e] of Object.entries(c.widths || {})) {
-      const secs = Object.entries(e.sections || {}).map(([n, x]) => (x.hidden ? `${n} hidden` : x.missing ? `${n} MISSING` : `${n} ${x.score}%`));
-      lines.push(`  ${pg.id} ${w}px: page ${e.page.score}%; ${secs.join(", ")}`);
-      for (const [n, x] of Object.entries(e.sections || {})) if (x.missing) problems.push(`${pg.id} ${w}px: section ${n} is missing from the clone`);
+      const secs = Object.entries(e.sections || {}).map(([n, x]) => (skipped[n] || x.skipped ? `${n} skipped` : x.hidden ? `${n} hidden` : x.unbuilt ? `${n} NOT BUILT` : x.missing ? `${n} MISSING` : `${n} ${x.score}%`));
+      lines.push(`  ${pg.id} ${w}px: ${e.page.score === undefined ? `page ${e.page.raw ?? "?"}%` : pageLine(e)}; ${secs.join(", ")}`);
+      for (const [n, x] of Object.entries(e.sections || {})) {
+        if (skipped[n] || x.skipped) continue;
+        if (x.unbuilt) problems.push(`${pg.id} ${w}px: section ${n} is not built; build it, or ask the user and run skip`);
+        else if (x.missing) problems.push(`${pg.id} ${w}px: section ${n} is hidden in the clone but shown in the original`);
+      }
     }
+    for (const n of Object.keys(skipped)) if (!/Sections left out/.test(existsSync(join(P.root, "NOTES.md")) ? readFileSync(join(P.root, "NOTES.md"), "utf8") : "")) problems.push(`NOTES.md does not record the skipped section ${n}`);
   }
   lines.push(formatFindings(findings));
   for (const p of problems) lines.push(`problem: ${p}`);
   if (await stop(out)) lines.push("compare server stopped");
+  if (await stopDev(out)) lines.push("dev server stopped");
   lines.push(`reference/ holds the source's address, screenshots and measurements. It is git-ignored and is not part of the clone; delete it when you're done: rm -rf ${join(P.root, REF)}`);
   return { ok: !findings.length && !problems.length, text: lines.join("\n") };
 }
@@ -226,7 +317,9 @@ async function main() {
       console.log(suggestOut(opts.in && opts.in !== true ? opts.in : "."));
       return 0;
     case "init": {
+      const seal = startSeal(needOut());
       const r = init(needOut(), opts);
+      if (r.created) seal();
       if (r.setup && !r.setup.ready) {
         console.log(JSON.stringify(r.setup, null, 2));
         return r.setup.needsDecision ? 4 : 1;
@@ -236,7 +329,9 @@ async function main() {
     }
     case "discover": {
       const { discover, summarize, DEFAULT_MAX_PAGES, DEFAULT_DELAY_MS } = await import("./lib/discover.mjs");
+      const seal = startSeal(needOut());
       const d = await discover(needOut(), { max: Number(opts.max) || DEFAULT_MAX_PAGES, delay: opts.delay !== undefined ? Number(opts.delay) : DEFAULT_DELAY_MS });
+      seal();
       console.log(summarize(d));
       return d.ok ? 0 : 3;
     }
@@ -253,7 +348,10 @@ async function main() {
     }
     case "tokens": {
       const { runTokens, summarize } = await import("./lib/tokens-run.mjs");
-      console.log(summarize(await runTokens(needOut(), { offline: Boolean(opts.offline) })));
+      const seal = startSeal(needOut());
+      const r = await runTokens(needOut(), { offline: Boolean(opts.offline) });
+      seal();
+      console.log(summarize(r));
       return 0;
     }
     case "styleguide": {
@@ -306,8 +404,51 @@ async function main() {
       return 0;
     }
     case "filler":
-      console.log(filler(need(pos[0], "a number of characters")));
+      need(pos[0], "a number of characters");
+      for (const n of pos) console.log(filler(n));
       return 0;
+    case "info": {
+      const { info } = await import("./lib/tools.mjs");
+      console.log(info(needOut(), { page: str(opts.page), section: str(opts.section), width: str(opts.width) }));
+      return 0;
+    }
+    case "pixel": {
+      const { pixel } = await import("./lib/tools.mjs");
+      console.log(pixel(needOut(), { page: str(opts.page), width: str(opts.width), of: str(opts.of) || "original", at: str(opts.at), row: str(opts.row), col: str(opts.col) }));
+      return 0;
+    }
+    case "measure": {
+      const { measure } = await import("./lib/tools.mjs");
+      const r = await measure(needOut(), { page: str(opts.page), width: str(opts.width), of: str(opts.of) || "original", section: str(opts.section), selector: str(opts.selector), limit: str(opts.limit) });
+      console.log(r.text);
+      return r.code;
+    }
+    case "shot": {
+      const { shot } = await import("./lib/tools.mjs");
+      const r = await shot(needOut(), { page: str(opts.page), width: str(opts.width), of: str(opts.of) || "both", section: str(opts.section), selector: str(opts.selector), region: str(opts.region), scale: str(opts.scale) });
+      console.log(r.text);
+      return r.code;
+    }
+    case "skip":
+      console.log(skip(needOut(), { page: str(opts.page), section: str(opts.section), reason: str(opts.reason), undo: Boolean(opts.undo) }));
+      return 0;
+    case "allow":
+      console.log(await allow(needOut(), { kind: str(opts.kind), match: str(opts.match), reason: str(opts.reason) }));
+      return 0;
+    case "dev": {
+      const dev = await import("./lib/dev.mjs");
+      if (opts.stop) {
+        console.log((await dev.stopDev(needOut())) ? "dev server stopped; the clone is served from the folder again" : "no dev server running");
+        return 0;
+      }
+      if (opts["free-port"]) {
+        console.log(await dev.freePort());
+        return 0;
+      }
+      const r = await dev.startDev(needOut());
+      console.log(`dev server: ${r.url}${r.reused ? " (already running)" : ""}; check and the compare page use it. Log: ${paths(out).devLog}`);
+      return 0;
+    }
     case "finish": {
       const r = await finish(needOut());
       console.log(r.text);

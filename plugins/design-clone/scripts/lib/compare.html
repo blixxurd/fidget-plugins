@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Compare</title>
+<link rel="icon" href="data:,">
 <style>
   :root { --bar: #16181d; --bar-text: #e8eaef; --muted: #9aa1ad; --line: #2c3038; --accent: #5b8cff; --bg: #e9ebef; --hl: rgb(91 140 255 / 0.18); --hl-line: #5b8cff; }
   * { box-sizing: border-box; }
@@ -86,7 +87,8 @@
 
   function sections() {
     const w = atWidth();
-    $("section").innerHTML = `<option value="">Whole page</option>` + (w?.sections || []).map((s) => `<option value="${s.name}"${s.hidden ? " disabled" : ""}>${s.name}${s.hidden ? " (hidden at this width)" : ""}</option>`).join("");
+    const note = (s) => (s.hidden ? " (hidden at this width)" : s.skipped ? " (skipped)" : w?.check?.sections?.[s.name]?.unbuilt ? " (not built yet)" : "");
+    $("section").innerHTML = `<option value="">Whole page</option>` + (w?.sections || []).map((s) => `<option value="${s.name}"${s.hidden ? " disabled" : ""}>${s.name}${note(s)}</option>`).join("");
     if (![...$("section").options].some((o) => o.value === ui.section && !o.disabled)) ui.section = "";
     $("section").value = ui.section;
   }
@@ -220,7 +222,14 @@
     const check = atWidth()?.check;
     const sec = ui.section ? check?.sections?.[ui.section] : null;
     const src = ui.section ? sec : check?.page;
-    $("score").innerHTML = !check ? "not self-checked yet" : !src ? "this section is not in the last check" : src.missing ? "missing from the clone" : `match <b>${src.score}%</b> · coarse ${src.coarse}%`;
+    const pageScore = (p) => (p.score === null || p.score === undefined ? "nothing built yet" : `match <b>${p.score}%</b>${p.built < p.total ? ` · ${p.built} of ${p.total} sections built` : ""}`);
+    $("score").innerHTML = !check ? "not self-checked yet"
+      : !src ? "this section is not in the last check"
+      : src.skipped ? `skipped: ${String(src.reason).replace(/[&<>]/g, "")}`
+      : src.unbuilt ? "not built yet"
+      : src.missing ? "hidden in the clone"
+      : ui.section ? `match <b>${src.score}%</b> · coarse ${src.coarse}%`
+      : pageScore(src);
     const diffs = ui.section ? sec?.differences || [] : Object.entries(check?.sections || {}).flatMap(([n, x]) => (x.differences || []).slice(0, 3).map((d) => `${n}: ${d}`));
     $("diffs").innerHTML = diffs.map((d) => `<li>${d.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c])}</li>`).join("");
   }

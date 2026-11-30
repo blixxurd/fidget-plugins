@@ -1,16 +1,56 @@
 // Extraction: each chosen page at 1440 and 390 px. A full-page screenshot and one crop per
-// section; each section's measurements and a brand-free outline of its content; the hover and
-// focus styles of links and buttons; the CSS custom properties and @font-face rules, fetching
-// the cross-origin stylesheets the page can't read itself. All of it goes to reference/.
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+// section; each section's measurements and a brand-free outline of its content, with each
+// image's average color; the hover and focus styles of links and buttons; blank stretches
+// (an embed that never loaded); the CSS custom properties and @font-face rules, fetching the
+// cross-origin stylesheets the page can't read itself; the page's visible text and the names
+// it uses, for the scanner. All of it goes to reference/, sealed (seal.mjs).
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { WIDTHS, call, launch, open, settle, shoot, states } from "./browser.mjs";
-import { crop, decode, encode } from "./png.mjs";
-import { distinctiveNames, sourceHosts } from "./scan.mjs";
+import { averageColor, blankRuns, crop, decode, encode } from "./png.mjs";
+import { brandTerms, distinctiveNames, properNames, sourceHosts } from "./scan.mjs";
+import { startSeal } from "./seal.mjs";
 import { DEFAULT_DELAY_MS } from "./discover.mjs";
+import { jaccard } from "./templates.mjs";
 import { loadSession, paths, readJson, writeJson } from "./session.mjs";
 
+export const SAME_SECTION_SIMILARITY = 0.6;
+const SEMANTIC = new Set(["header", "footer", "nav", "hero"]);
+
+// Names for this page's sections that match the sections already named on other pages: the
+// footer is "footer" everywhere, a shared band keeps one name. Greedy, most similar first.
+// sections: [{ name }], sigs: { name: [shingle] }, registry: [{ name, sig: Set }]
+export function matchSectionNames(sections, sigs, registry) {
+  const pairs = [];
+  for (const sec of sections) {
+    const sig = new Set(sigs[sec.name] || []);
+    for (const r of registry) {
+      const sim = jaccard(sig, r.sig);
+      if (sim >= SAME_SECTION_SIMILARITY) pairs.push({ from: sec.name, to: r.name, sim });
+    }
+  }
+  pairs.sort((a, b) => b.sim - a.sim);
+  const map = {}, taken = new Set();
+  for (const p of pairs) {
+    if (p.from in map || taken.has(p.to)) continue;
+    map[p.from] = p.to;
+    taken.add(p.to);
+  }
+  // A section that matched nothing keeps its name, unless that name now belongs to another
+  // section here or, for a numbered name, to a different section elsewhere.
+  const used = new Set([...registry.map((r) => r.name), ...Object.values(map)]);
+  let n = Math.max(0, ...[...used, ...sections.map((x) => x.name)].map((x) => Number(x.match(/^section-(\d+)$/)?.[1] || 0)));
+  for (const sec of sections) {
+    if (sec.name in map) continue;
+    const clash = taken.has(sec.name) || (!SEMANTIC.has(sec.name) && used.has(sec.name));
+    map[sec.name] = clash ? `section-${++n}` : sec.name;
+    taken.add(map[sec.name]);
+  }
+  return map;
+}
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const VIEWPORT = { 1440: 900, 390: 844 };
 const MAX_CSS_BYTES = 3_000_000;
 
 // Custom properties and @font-face rules in CSS text, for stylesheets the CSSOM can't read.
@@ -70,6 +110,16 @@ export async function extract(out, { only, delay = DEFAULT_DELAY_MS, log = conso
   const results = [];
   const assetUrls = [];
   const names = [];
+  const props = [];
+  const corpus = [];
+  const seal = startSeal(out);
+  // Sections named on pages not extracted in this run, to keep their names.
+  const registry = [];
+  for (const pg of s.pages) {
+    if (only && pg.id === only || !only) continue;
+    const old = readJson(P.extract(pg.id));
+    for (const [name, sig] of Object.entries(old?.widths?.[1440]?.sigs || {})) registry.push({ name, sig: new Set(sig), page: pg.id });
+  }
   try {
     for (const pg of s.pages.filter((p) => !only || p.id === only)) {
       const record = { id: pg.id, url: pg.url, at: new Date().toISOString(), widths: {} };
@@ -89,7 +139,13 @@ export async function extract(out, { only, delay = DEFAULT_DELAY_MS, log = conso
           const w = { hidden };
           if (width === 1440) {
             sections1440 = await call(page, "findSections");
-            w.sections = sections1440.map(({ name, box, tag }) => ({ name, box, tag, hidden: false }));
+            const sigs = await call(page, "sectionSigs");
+            const rename = matchSectionNames(sections1440, sigs, registry.filter((r) => r.page !== pg.id));
+            await call(page, "renameSections", rename);
+            sections1440 = sections1440.map((x) => ({ ...x, name: rename[x.name] ?? x.name }));
+            w.sigs = Object.fromEntries(Object.entries(sigs).map(([k, v]) => [rename[k] ?? k, v]));
+            w.sections = sections1440.map(({ name, box, tag, path }) => ({ name, box, tag, path, hidden: false }));
+            for (const [name, sig] of Object.entries(w.sigs)) registry.push({ name, sig: new Set(sig), page: pg.id });
           } else {
             w.sections = await call(page, "resolveSections", sections1440);
           }
@@ -110,6 +166,15 @@ export async function extract(out, { only, delay = DEFAULT_DELAY_MS, log = conso
             if (!sec.box) continue;
             writeFileSync(P.sectionShot(pg.id, width, sec.name), encode(crop(img, 0, sec.box.y, width, sec.box.h)));
           }
+          // Each image's average color, for its placeholder's fill.
+          for (const o of Object.values(w.outlines)) for (const it of o?.items || []) if (it.box) it.avg = averageColor(img, it.box.x, it.box.y, it.box.w, it.box.h);
+          // Blank stretches: an embed that never loaded, or empty space to ask about.
+          const frames = (await call(page, "frames").catch(() => [])).filter((f) => f.visible && f.box);
+          w.blanks = blankRuns(img, { minHeight: Math.max(500, Math.round(VIEWPORT[width] * 0.6)) }).map((run) => ({
+            ...run,
+            section: w.sections.find((x) => x.box && run.y >= x.box.y && run.y < x.box.y + x.box.h)?.name ?? null,
+            embed: frames.some((f) => f.box.y < run.y + run.h && f.box.y + f.box.h > run.y),
+          }));
           if (width === 1440) {
             record.states = await states(page);
             const css = await call(page, "cssFacts");
@@ -131,7 +196,13 @@ export async function extract(out, { only, delay = DEFAULT_DELAY_MS, log = conso
             }
             const facts = await call(page, "facts");
             assetUrls.push(...facts.assets, ...css.sheets);
-            names.push(...facts.classes, ...facts.ids, ...Object.keys(record.css.props).map((p) => p.replace(/^--/, "")));
+            names.push(...facts.classes, ...facts.ids);
+            props.push(...Object.keys(record.css.props).map((p) => p.replace(/^--/, "")));
+            const text = await call(page, "visibleText");
+            writeFileSync(P.sourceText(pg.id), text);
+            corpus.push(text, ...(facts.nameSources || []));
+            record.title = facts.title;
+            record.siteName = facts.siteName;
           }
           record.widths[width] = w;
         } finally {
@@ -154,18 +225,32 @@ export async function extract(out, { only, delay = DEFAULT_DELAY_MS, log = conso
     const f = readJson(P.sampled(p.id), {});
     sampledNames.push(...(f.classes || []), ...(f.ids || []));
     assetUrls.push(...(f.assets || []));
+    corpus.push(f.text || "", ...(f.nameSources || []));
+  }
+  // Text of chosen pages extracted in an earlier run.
+  for (const pg of s.pages) {
+    if (results.some((r) => r.id === pg.id) || !existsSync(P.sourceText(pg.id))) continue;
+    corpus.push(readFileSync(P.sourceText(pg.id), "utf8"));
   }
   const old = readJson(P.brand, {});
   const host = new URL(s.url).hostname;
   const allNames = [...new Set([...(old.allNames || []), ...names, ...sampledNames])];
+  const allProps = [...new Set([...(old.allProps || []), ...props])];
+  const titles = [...(discovery.pages || []).map((p) => p.title), ...results.map((r) => r.title)].filter(Boolean);
+  const siteNames = [...(discovery.pages || []).map((p) => p.siteName), ...results.map((r) => r.siteName)].filter(Boolean);
+  const terms = [...new Set([...(discovery.brandTerms || []), ...brandTerms({ host, titles, siteNames })])];
   writeJson(P.brand, {
     host,
-    terms: discovery.brandTerms || old.terms || [],
+    terms,
     hosts: sourceHosts(host, [...assetUrls, ...(old.assetUrls || [])]),
-    names: distinctiveNames(allNames, discovery.brandTerms || []),
+    names: distinctiveNames(allNames, terms),
+    props: distinctiveNames(allProps, terms),
+    properNames: properNames(corpus),
     allNames,
+    allProps,
     assetUrls: [...new Set([...(old.assetUrls || []), ...assetUrls])].slice(0, 5000),
   });
+  seal();
   return results;
 }
 
@@ -181,6 +266,7 @@ export function summarize(results) {
       const secs = d.sections.map((x) => (x.hidden ? `${x.name} (hidden)` : `${x.name} ${x.box.h}px`)).join(", ");
       lines.push(`  ${w}px: ${secs}${d.shot.truncated ? ` [screenshot cut at ${d.shot.height}px of ${d.shot.pageHeight}px]` : ""}`);
       if (d.hidden.length) lines.push(`    hidden for screenshots: ${d.hidden.map((h) => `${h.reason} ${h.box.w}x${h.box.h}`).join(", ")}`);
+      for (const b of d.blanks || []) lines.push(`    BLANK: ${b.h}px of flat ${b.color} at y ${b.y}${b.section ? ` in ${b.section}` : ""}${b.embed ? ", where an embedded frame sits: it may not have loaded" : ""}. Ask the user how to treat it.`);
       if (d.uncovered.length) lines.push(`    not in any section: ${d.uncovered.map((g) => `y ${g.y}-${g.y + g.h}`).join(", ")}`);
     }
     const st = (r.states || []).filter((x) => x.hover && Object.keys(x.hover).length || x.focus && Object.keys(x.focus).length);
