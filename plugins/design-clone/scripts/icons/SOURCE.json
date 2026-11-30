@@ -1,0 +1,37 @@
+{
+  "package": "simple-icons",
+  "version": "16.38.0",
+  "published": "2026-11-15",
+  "license": "CC0-1.0 (LICENSE.md, copied from that release)",
+  "source": "https://cdn.jsdelivr.net/npm/simple-icons@16.38.0/icons/{slug}.svg",
+  "fetched": "2026-11-30",
+  "changes": "Each file keeps the release's single path and title, with fill=\"currentColor\" on the root so the measured color applies.",
+  "trademarks": "The icons are CC0, but the brands' marks remain their owners' trademarks.",
+  "icons": {
+    "facebook": "facebook",
+    "x": "x",
+    "instagram": "instagram",
+    "youtube": "youtube",
+    "tiktok": "tiktok",
+    "bluesky": "bluesky",
+    "threads": "threads",
+    "reddit": "reddit",
+    "whatsapp": "whatsapp",
+    "messenger": "messenger",
+    "pinterest": "pinterest",
+    "discord": "discord",
+    "twitch": "twitch",
+    "mastodon": "mastodon",
+    "spotify": "spotify",
+    "apple-podcasts": "applepodcasts",
+    "github": "github",
+    "rss": "rss"
+  },
+  "missing": {
+    "linkedin": "not in this release (taken out of Simple Icons); uses link.svg"
+  },
+  "ours": {
+    "email.svg": "a generic envelope, drawn for this plugin",
+    "link.svg": "a generic share glyph, the fallback for any platform without an icon here, drawn for this plugin"
+  }
+}

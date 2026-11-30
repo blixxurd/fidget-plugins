@@ -1,0 +1,20 @@
+[
+  { "file": "cloudflare-managed.html", "status": 403, "headers": { "server": "cloudflare", "cf-mitigated": "challenge" }, "challenge": true, "kind": "cloudflare" },
+  { "file": "cloudflare-managed.html", "status": 403, "headers": {}, "challenge": true, "kind": "cloudflare", "note": "the markup alone is enough" },
+  { "file": "cloudflare-block.html", "status": 403, "headers": { "server": "cloudflare" }, "challenge": true, "kind": "cloudflare" },
+  { "file": "google-sorry.html", "status": 429, "headers": {}, "challenge": true, "kind": "google-sorry" },
+  { "file": "recaptcha-gate.html", "status": 200, "headers": {}, "challenge": true, "kind": "recaptcha" },
+  { "file": "hcaptcha-gate.html", "status": 200, "headers": {}, "challenge": true, "kind": "hcaptcha" },
+  { "file": "turnstile-gate.html", "status": 200, "headers": {}, "challenge": true, "kind": "turnstile" },
+  { "file": "datadome.html", "status": 403, "headers": { "server": "DataDome" }, "challenge": true, "kind": "datadome" },
+  { "file": "perimeterx.html", "status": 403, "headers": {}, "challenge": true, "kind": "perimeterx" },
+  { "file": "akamai.html", "status": 403, "headers": { "server": "AkamaiGHost" }, "challenge": true, "kind": "akamai" },
+  { "file": "imperva.html", "status": 200, "headers": {}, "challenge": true, "kind": "imperva" },
+  { "file": "generic-503.html", "status": 503, "headers": {}, "challenge": true, "kind": "generic" },
+  { "file": "rate-limit.html", "status": 429, "headers": {}, "challenge": true, "kind": "rate-limit" },
+  { "file": "ok-article-mentions-captcha.html", "status": 200, "headers": {}, "challenge": false },
+  { "file": "ok-recaptcha-v3.html", "status": 200, "headers": {}, "challenge": false },
+  { "file": "ok-invisible-widget.html", "status": 200, "headers": {}, "challenge": false },
+  { "file": "ok-cloudflare-normal.html", "status": 200, "headers": { "server": "cloudflare", "cf-ray": "8f0e-IAD" }, "challenge": false },
+  { "file": "ok-not-found.html", "status": 404, "headers": { "server": "cloudflare" }, "challenge": false, "stop": true, "kind": "http-error" }
+]

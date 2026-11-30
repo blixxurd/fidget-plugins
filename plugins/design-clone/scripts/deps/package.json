@@ -1,0 +1,8 @@
+{
+  "name": "design-clone-deps",
+  "private": true,
+  "description": "The packages design-clone's scripts load. Installed into the plugin's data directory, not here.",
+  "dependencies": {
+    "playwright-core": "1.65.1"
+  }
+}
