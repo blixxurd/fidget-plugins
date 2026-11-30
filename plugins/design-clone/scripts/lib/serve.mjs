@@ -10,7 +10,7 @@ import { createReadStream, existsSync, openSync, readFileSync, readdirSync, real
 import { createServer } from "node:http";
 import { dirname, extname, isAbsolute, join, normalize, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { localUrl, paths, readJson, writeJson } from "./session.mjs";
+import { PAGE_ID, localUrl, paths, readJson, writeJson } from "./session.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const TYPES = {
@@ -189,7 +189,7 @@ export function compareServer(out, first, { port = 0, devUrl, idleMs = IDLE_MS, 
     const shot = p.match(/^\/__dc\/shot\/([^/]+)\/(1440|390)\.png$/);
     if (shot) {
       const id = decodeURIComponent(shot[1]);
-      if ((s.pages || []).some((pg) => pg.id === id) && existsSync(P.shot(id, shot[2]))) return sendFile(res, P.shot(id, shot[2]));
+      if (PAGE_ID.test(id) && (s.pages || []).some((pg) => pg.id === id) && existsSync(P.shot(id, shot[2]))) return sendFile(res, P.shot(id, shot[2]));
     }
     if (p.startsWith("/__dc/")) {
       res.writeHead(404);

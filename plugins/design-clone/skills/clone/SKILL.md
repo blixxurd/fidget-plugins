@@ -2,7 +2,7 @@
 name: clone
 description: Rebuilds a website's look and feel, visually only, on its own after one question. Reads the site's pages, groups them by template, names its design tokens, then builds the chosen pages section by section with placeholder images, logo and copy and the plugin's own standard social icons, self-checking each section against the original at 1440 and 390 px until it meets a set bar. Ends with one review on a localhost compare page and a style guide.
 when_to_use: Use when someone gives a URL and wants a page, site, landing page, theme or component to look like it, as in "clone the design of", "copy the look of", "make our site look like", "recreate this layout", "match the style of" or "build a page in the style of" that site, or wants a site's design tokens or style guide extracted. Not for copying a site's content or code, scraping, or getting past logins, paywalls or bot checks.
-argument-hint: "[url] [small|medium|large] [html|react|next|astro|…] [./folder]"
+argument-hint: "[url] [small|medium|large] [html|react|next|astro|…] [./clone-name]"
 allowed-tools:
   - Edit(clone-*/**)
   - Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/dc.mjs" help)

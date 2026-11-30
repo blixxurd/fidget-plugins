@@ -9,12 +9,13 @@ import { dirname, join } from "node:path";
 import { WIDTHS, call, launch, open, settle, shoot } from "./browser.mjs";
 import { compare } from "./diff.mjs";
 import { unseenLine } from "./extract.mjs";
-import { sourcePageUrl } from "./net.mjs";
+import { sealedPages, sourcePageUrl } from "./net.mjs";
 import { besides, crop, decode, encode, shrink } from "./png.mjs";
 import { staticServer } from "./serve.mjs";
 import { UsageError, loadSession, paths, readJson, localPath, localUrl } from "./session.mjs";
 
-function pageOf(s, id) {
+function pageOf(out, s, id) {
+  sealedPages(out, s);
   const pg = (s.pages || []).find((p) => p.id === id) ?? (id ? null : s.pages?.[0]);
   if (!pg) throw new UsageError(`no chosen page "${id}"; chosen: ${(s.pages || []).map((p) => p.id).join(", ")}`);
   return pg;
@@ -37,7 +38,7 @@ export const stateLook = (o) => (o?.suspect ? `suspect (${o.suspect}), build no 
 export function info(out, { page: pageId, section, width } = {}) {
   const s = loadSession(out);
   const P = paths(out);
-  const pg = pageOf(s, pageId);
+  const pg = pageOf(out, s, pageId);
   const ext = readJson(P.extract(pg.id));
   if (!ext) throw new UsageError(`no extraction for ${pg.id}; run extract first`);
   if (ext.problem) return `${pg.id}: extraction stopped: ${ext.problem.reason}`;
@@ -148,7 +149,7 @@ function runs(img, { row, col, tolerance = 8 }) {
 
 export function pixel(out, { page: pageId, width, of = "original", at, row, col } = {}) {
   const s = loadSession(out);
-  const pg = pageOf(s, pageId);
+  const pg = pageOf(out, s, pageId);
   const w = widthOf(width);
   const img = imageFor(out, pg, w, of);
   const lines = [];
@@ -217,7 +218,7 @@ async function live(out, pg, w, of, fn) {
 
 export async function measure(out, { page: pageId, width, of = "original", section, selector, limit } = {}) {
   const s = loadSession(out);
-  const pg = pageOf(s, pageId);
+  const pg = pageOf(out, s, pageId);
   const w = widthOf(width);
   if (!["original", "clone"].includes(of)) throw new UsageError("--of must be original or clone");
   const r = await live(out, pg, w, of, (page, attr) => call(page, "measureEls", { attr, name: section, selector, limit: Number(limit) || 60 }));
@@ -244,7 +245,7 @@ const slug = (x) => String(x).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(
 export async function shot(out, { page: pageId, width, of = "both", section, selector, region, scale } = {}) {
   const s = loadSession(out);
   const P = paths(out);
-  const pg = pageOf(s, pageId);
+  const pg = pageOf(out, s, pageId);
   const w = widthOf(width);
   if (!["original", "clone", "both"].includes(of)) throw new UsageError("--of must be original, clone or both");
   if (!section && !region && !selector) throw new UsageError("shot needs --section NAME, --selector CSS or --region X,Y,W,H");

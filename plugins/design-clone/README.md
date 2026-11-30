@@ -29,7 +29,7 @@ downloading Playwright's Chromium (about 170 MB). The React stack adds pinned Vi
 
 ```
 /design-clone:clone https://example.com
-/design-clone:clone https://example.com/pricing medium react ./pricing-clone
+/design-clone:clone https://example.com/pricing medium react ./clone-pricing
 ```
 
 It also starts on its own when you ask Claude to make a page or site look like a given URL.
@@ -148,10 +148,11 @@ but builds less closely. On a subscription the same run counts against your usag
   whose addresses are public: never a file on your machine, localhost, your local network or
   a cloud metadata address, and the page addresses it uses are sealed in `reference/`, so an
   edit to the run's files can't point it elsewhere. Requests a page makes to such addresses
-  are blocked too.
+  are blocked too, and pages can't install service workers.
 - **It runs no code from your project.** Its packages live outside your working directory,
   and the React stack's dev server never loads a config, package or CSS preprocessor from the
-  clone (write plain CSS; only React and React DOM can be imported).
+  clone (write plain CSS; only React and React DOM can be imported), and never serves or
+  bundles anything from `reference/`.
 - **It presents as an ordinary desktop Chrome user.**
   - Your installed Chrome, with a normal Chrome user agent, a real window size, and your
     locale, time zone and language.

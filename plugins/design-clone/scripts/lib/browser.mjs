@@ -78,7 +78,8 @@ export async function launch(s) {
   const { locale, timezone } = userLocale();
   const ua = buildUserAgent(browser.version());
   // A context for the source is guarded (net.mjs guardContext): nothing it loads may reach this
-  // machine or the local network. Only the clone's own context, on 127.0.0.1, is not.
+  // machine or the local network. Only the clone's own context, on 127.0.0.1, is not. Service
+  // workers are blocked in every context: their requests would bypass the guard's routing.
   const contextFor = async (width, { clone = false } = {}) => {
     const ctx = await browser.newContext({
       viewport: { width, height: VIEWPORT_HEIGHT[width] ?? 900 },
@@ -87,6 +88,7 @@ export async function launch(s) {
       locale,
       timezoneId: timezone,
       extraHTTPHeaders: { "Accept-Language": acceptLanguage(locale) },
+      serviceWorkers: "block",
     });
     if (!clone) await guardContext(ctx);
     return ctx;

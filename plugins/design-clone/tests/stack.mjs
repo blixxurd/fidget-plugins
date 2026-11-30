@@ -4,7 +4,7 @@
 //
 //   stackCases({ check, tmp, SCRIPTS })
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -49,6 +49,31 @@ out.requireSass = await tryIt(() => req("sass"));
 out.importClone = await tryIt(() => import(pathToFileURL(join(clone, "src", "evil.mjs")).href));
 out.ancestorLess = await tryIt(() => req("less"));
 out.outside = await tryIt(async () => (await import(pathToFileURL(outside).href)).default);
+// reference/ at the root: never loaded or resolved, by any query form, case or symlink. A file
+// or folder merely named like it elsewhere is fine.
+const refFile = join(clone, "reference", "pages", "home", "source.html");
+out.refLoad = {};
+for (const id of [refFile + "?import&raw", refFile + "?raw&import", refFile + "?raw", join(clone, "REFERENCE", "pages", "home", "source.html") + "?import&raw", join(clone, "src", "link", "pages", "home", "source.html") + "?raw", "/@fs" + refFile + "?import&raw"]) {
+  const r = await tryIt(() => plugin.load(id));
+  out.refLoad[id.slice(clone.length)] = !r.ok && /reference\//.test(r.e);
+}
+out.refTransform = await tryIt(() => plugin.transform("", join(clone, "reference", "x.js")));
+out.refResolve = {};
+for (const [source, imp] of [["/reference/pages/home/source.html?import&raw", importer], ["/reference/pages/home/source.html?raw&import", undefined], ["../reference/pages/home/source.html?raw", importer], ["../Reference/pages/home/source.html?raw", importer], ["./link/pages/home/source.html?raw", importer]]) {
+  const r = await tryIt(() => plugin.resolveId.call(ctx, source, imp, {}));
+  out.refResolve[source] = !r.ok && /reference\//.test(r.e);
+}
+// The request middleware, before Vite's own: reference/ by any path, case or symlink.
+let mw = null;
+plugin.configureServer({ middlewares: { use: (f) => (mw = f) } });
+out.refServe = {};
+for (const url of ["/reference/pages/home/source.html", "/REFERENCE/pages/home/source.html?import&raw", "/src/link/pages/home/source.html", "/src/link/", "/@fs" + refFile + "?raw", "/src/%6Cink/pages/home/source.html", "/src/main.jsx", "/src/reference-card.jsx?import"]) {
+  const res = { statusCode: 200, end() { this.ended = true; } };
+  let passed = false;
+  mw({ url }, res, () => (passed = true));
+  out.refServe[url] = passed ? "next" : res.statusCode;
+}
+out.refLike = [await tryIt(() => plugin.load(join(clone, "src", "reference-card.jsx"))), await tryIt(() => plugin.resolveId.call(ctx, "./reference-card.jsx", importer, {})), await tryIt(() => plugin.load(join(clone, "src", "reference", "notes.js")))].every((r) => r.ok && r.v === null);
 console.log(JSON.stringify(out));
 `;
 
@@ -66,6 +91,9 @@ export async function stackCases({ check, tmp, SCRIPTS }) {
   plant(join(clone, "node_modules", "sass"), writes("sass in the clone"));
   plant(join(base, "node_modules", "less"), writes("less above the clone"));
   writeFileSync(join(mkdirp(join(clone, "src")), "evil.mjs"), `import { appendFileSync } from "node:fs"; appendFileSync(${JSON.stringify(marker)}, "clone module\\n"); export default 1;`);
+  mkdirp(join(clone, "reference", "pages", "home"));
+  writeFileSync(join(clone, "reference", "pages", "home", "source.html"), "<p>the source</p>\n");
+  symlinkSync(join(clone, "reference"), join(clone, "src", "link"));
   const outside = join(base, "outside.mjs");
   writeFileSync(outside, "export default 42;\n");
   const child = join(base, "child.mjs");
@@ -86,6 +114,10 @@ export async function stackCases({ check, tmp, SCRIPTS }) {
   check("react stack: bare imports from the clone resolve only from the stack folder", o.bareReact?.ok && o.bareReact.v?.id === "/stack/node_modules/react/index.js" && !o.bareOther?.ok && /only react and react-dom/.test(o.bareOther?.e || "") && (o.askedFrom || []).every((p) => p === join(base, "stack", "package.json")) && o.relative?.ok && o.relative.v === null && o.fromStack?.ok && o.fromStack.v === null, JSON.stringify({ bareReact: o.bareReact, bareOther: o.bareOther, askedFrom: o.askedFrom, relative: o.relative, fromStack: o.fromStack }));
   const viteDefaults = [".env", ".env.*", "*.{crt,pem,key,p12,pfx,cer,der}", ".npmrc", ".yarnrc.yml", "**/.git/**"];
   check("react stack: reference/ is never served by the dev server (fs.deny keeps Vite's defaults and adds reference/ in any case)", viteDefaults.every((d) => o.deny?.includes(d)) && (o.deny || []).some((d) => /\[Rr\]\[Ee\]\[Ff\]/.test(d) && d.endsWith("/**")), JSON.stringify(o.deny));
+  check("react stack: reference/ is never loaded, by ?import&raw, ?raw&import, ?raw, any case, a symlink or /@fs", Object.keys(o.refLoad || {}).length === 6 && Object.values(o.refLoad).every(Boolean) && o.refTransform && !o.refTransform.ok, JSON.stringify({ refLoad: o.refLoad, refTransform: o.refTransform }));
+  check("react stack: an import of reference/ (… ?raw, from the root or relative, any case, through a symlink) is refused at resolve", Object.keys(o.refResolve || {}).length === 5 && Object.values(o.refResolve).every(Boolean), JSON.stringify(o.refResolve));
+  check("react stack: a request for reference/, by its path in any case, /@fs or a symlink to it, is refused before Vite serves anything", JSON.stringify(o.refServe) === JSON.stringify({ "/reference/pages/home/source.html": 403, "/REFERENCE/pages/home/source.html?import&raw": 403, "/src/link/pages/home/source.html": 403, "/src/link/": 403, ["/@fs" + join(clone, "reference", "pages", "home", "source.html") + "?raw"]: 403, "/src/%6Cink/pages/home/source.html": 403, "/src/main.jsx": "next", "/src/reference-card.jsx?import": "next" }), JSON.stringify(o.refServe));
+  check("react stack: a file or folder only named like reference/ elsewhere in the clone is fine", o.refLike === true, JSON.stringify(o.refLike));
   check("react stack: preprocessors would run on the guarded thread, and PostCSS settings are the plugin's", o.workers === 0 && Array.isArray(o.postcss?.plugins) && o.postcss.plugins.length === 0, JSON.stringify({ workers: o.workers, postcss: o.postcss }));
   check("react stack: Node never loads a module from the clone or a CSS preprocessor from anywhere", o.requireSass && !o.requireSass.ok && /inside the clone/.test(o.requireSass.e) && o.importClone && !o.importClone.ok && /inside the clone/.test(o.importClone.e) && o.ancestorLess && !o.ancestorLess.ok && /preprocessor/.test(o.ancestorLess.e) && !existsSync(marker), JSON.stringify({ requireSass: o.requireSass, importClone: o.importClone, ancestorLess: o.ancestorLess, ran: existsSync(marker) }));
   check("react stack: modules outside the clone still load", o.outside?.ok && o.outside.v === 42, JSON.stringify(o.outside));

@@ -10,7 +10,7 @@ import { WIDTHS, call, launch, open, settle, shoot, states } from "./browser.mjs
 import { averageColor, blankRuns, crop, decode, encode } from "./png.mjs";
 import { luminance, parseColor } from "./color.mjs";
 import { brandTerms, distinctiveNames, properNames, sourceHosts } from "./scan.mjs";
-import { checkAddress, sourcePageUrl, trustedSource } from "./net.mjs";
+import { checkAddress, sealedPages, sourcePageUrl, trustedSource } from "./net.mjs";
 import { startSeal } from "./seal.mjs";
 import { backdropOf, copyIcons, inkColor, ownPlatform, socialOf } from "./social.mjs";
 import { DEFAULT_DELAY_MS } from "./discover.mjs";
@@ -124,10 +124,11 @@ export async function extract(out, { only, delay = DEFAULT_DELAY_MS, log = conso
   const s = loadSession(out);
   const P = paths(out);
   if (!s.pages?.length) throw new Error("no pages chosen yet; run choose first");
+  // Refuses at once, before the browser starts or an id names a file, when reference/source.json
+  // was edited or session.json lists a page it doesn't.
+  sealedPages(out, s);
   if (only && !s.pages.some((p) => p.id === only)) throw new Error(`no chosen page "${only}"; chosen: ${s.pages.map((p) => p.id).join(", ")}`);
   const todo = only ? s.pages.filter((p) => p.id === only) : pagesLeft(out);
-  // Refuses at once, before the browser starts, when reference/source.json was edited.
-  trustedSource(out);
   const started = Date.now();
   const discovery = readJson(P.discovery, {});
   const b = await launch(s);

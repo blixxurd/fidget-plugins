@@ -134,6 +134,15 @@ const BREAKS = [
   ["a slug or an e-mail shows a name in lower case", "scan.mjs", "if (NOT_PROSE.test(token)) continue;", "", "", "a name in a slug or an e-mail is still a name"],
   ["a place word is a name alone", "scan.mjs", "if (heads.has(w) || !a || a.heads.size < 2) out.set(w, n);", "if (heads.has(w) || !a || a.heads.size < 99) out.set(w, n);", "", "place words go as phrases"],
   ["a brand's short forms are not brand terms", "scan.mjs", "if (w.length < 3) continue;", "continue;", "", "a brand's short forms and joined forms are brand terms"],
+  // The final review: reference/ through the dev server's module pipeline and middleware.
+  ["the dev server knows reference/ by no name", "../stacks/react/vite.config.mjs", "rel.split(sep)[0].toLowerCase() === \"reference\"", "rel.split(sep)[0].toLowerCase() === \"no-such-folder\"", "", "reference/ is never loaded, by ?import&raw, ?raw&import"],
+  ["the dev server loads a reference/ file asked for with ?import&raw or ?raw&import", "../stacks/react/vite.config.mjs", "    if (inReference(id)) throw", "    if (false) throw", "", "reference/ is never loaded, by ?import&raw, ?raw&import"],
+  ["the dev server resolves an import of reference/ … ?raw", "../stacks/react/vite.config.mjs", "if (candidates(source, importer).some(inReference)) throw", "if (false) throw", "", "an import of reference/"],
+  ["the dev server serves reference/ through a symlink", "../stacks/react/vite.config.mjs", "if (inReference(file)) {", "if (false) {", "", "a request for reference/, by its path in any case"],
+  ["a page can register a service worker", "browser.mjs", 'serviceWorkers: "block",', 'serviceWorkers: "allow",', "", "a page can't register a service worker", "browser", "site"],
+  ["any page id becomes a path", "session.mjs", "if (typeof id !== \"string\" || id.length > 64 || !PAGE_ID.test(id)) throw", "if (false) throw", "", "a page id becomes a path only as the scripts make them"],
+  ["session.json's pages are trusted as they stand", "net.mjs", "if (!ids.has(pg?.id)) throw", "if (false) throw", "", "a page session.json lists but the sealed source.json doesn't"],
+  ["the tools take a page source.json doesn't list", "tools.mjs", "function pageOf(out, s, id) {\n  sealedPages(out, s);", "function pageOf(out, s, id) {", "", "a page session.json lists but the sealed source.json doesn't"],
 ].map(([what, file, from, to, append, mustFail, mode = "unit", part = null]) => ({ what, file, from, to, append, mustFail, mode, part }));
 
 const root = mkdtempSync(join(tmpdir(), "dc-break-"));

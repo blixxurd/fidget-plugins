@@ -14,12 +14,13 @@
 //   4. bare imports from the clone's own files resolve only from the stack folder, so a clone
 //      can use react and react-dom and nothing it installed itself.
 // The clone's files are only transformed and sent to the browser, where they run inside
-// Chrome. reference/ (the source's screenshots and text) is never served.
+// Chrome. reference/ (the source's screenshots and text) is never served: server.fs.deny for
+// plain file requests, and the plugin's hooks for the module pipeline.
 //
 // Nothing here imports vite, so the tests can load this file without the stack installed.
 import { realpathSync } from "node:fs";
 import module from "node:module";
-import { isAbsolute, join, relative, resolve, sep } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = process.env.DC_ROOT;
@@ -32,9 +33,10 @@ export const PREPROCESSOR_FILE = /\.(?:scss|sass|less|styl|stylus|sss)(?:[?#].*)
 // A preprocessor package Vite would load in Node.
 export const PREPROCESSOR_PACKAGE = /[\\/]node_modules[\\/](?:sass|sass-embedded|less|stylus|sugarss)(?:[\\/]|$)/i;
 
+// The real path, symlinks resolved and, on a disk that ignores case, in the disk's own case.
 const real = (p) => {
   try {
-    return realpathSync(p);
+    return realpathSync.native(p);
   } catch {
     return resolve(p);
   }
@@ -101,11 +103,55 @@ if (guard.kind === "none") throw new Error("design-clone: this Node has no modul
 
 const isBare = (s) => !/^(?:[./\\]|[a-z][a-z0-9+.-]*:|\0|\/@|virtual:)/i.test(s) && !isAbsolute(s);
 
+// reference/ at the clone's root, in any case, after symlinks: never resolved or loaded, by
+// any URL form (?raw, ?import&raw, ?raw&import, ?url, ?inline) or import. server.fs.deny
+// alone doesn't cover the module pipeline, which serves "/reference/…?import&raw".
+const inReference = (file) => {
+  const p = String(file).split(/[?#]/)[0].replace(/^\0/, "").replace(/^\/@fs(?=\/)/, "");
+  if (!isAbsolute(p)) return false;
+  return [p, real(p)].some((f) => roots.some((r) => {
+    const rel = relative(r, f);
+    return !rel.startsWith("..") && !isAbsolute(rel) && rel.split(sep)[0].toLowerCase() === "reference";
+  }));
+};
+// Where a source could point: a path from the root ("/reference/…"), an absolute file, or a
+// path relative to the file importing it.
+const candidates = (source, importer) => {
+  const s = String(source).split(/[?#]/)[0].replace(/^\0/, "").replace(/^\/@fs(?=\/)/, "");
+  const out = [];
+  if (isAbsolute(s)) out.push(s, join(root, s));
+  else if (/^\.{1,2}[\\/]/.test(s) && importer) {
+    const from = String(importer).split(/[?#]/)[0].replace(/^\0/, "");
+    if (isAbsolute(from)) out.push(resolve(dirname(from), s));
+  }
+  return out;
+};
+const REFERENCE = "is in reference/, the source's screenshots and text, which a clone never uses";
+
 export const guardPlugin = {
   name: "design-clone:guard",
   enforce: "pre",
+  // Before Vite's own middleware: a request whose path is in reference/, by its name in any
+  // case or through a symlink to it ("/src/link/pages/home/source.html"), is refused whatever
+  // serves it, the module pipeline, the HTML middleware or the static files.
+  configureServer(server) {
+    server.middlewares.use((req, res, next) => {
+      let path = "";
+      try {
+        path = decodeURIComponent(String(req.url || "").split(/[?#]/)[0]);
+      } catch {}
+      const file = path.startsWith("/@fs/") ? path.slice(4) : join(root, path);
+      if (inReference(file)) {
+        res.statusCode = 403;
+        res.end(`design-clone: ${path} ${REFERENCE}`);
+        return;
+      }
+      next();
+    });
+  },
   async resolveId(source, importer, options) {
     if (PREPROCESSOR_FILE.test(source)) throw new Error(`design-clone: "${source}" is a preprocessor file (.scss, .sass, .less, .styl, .sss); write plain CSS instead`);
+    if (candidates(source, importer).some(inReference)) throw new Error(`design-clone: "${source}" ${REFERENCE}`);
     if (!importer || !isBare(source)) return null;
     const from = importer.split("?")[0];
     if (!isAbsolute(from) || !insideClone(from)) return null;
@@ -115,10 +161,12 @@ export const guardPlugin = {
   },
   load(id) {
     if (PREPROCESSOR_FILE.test(id)) throw new Error(`design-clone: ${id} is a preprocessor file; write plain CSS instead`);
+    if (inReference(id)) throw new Error(`design-clone: ${id} ${REFERENCE}`);
     return null;
   },
   transform(_code, id) {
     if (PREPROCESSOR_FILE.test(id)) throw new Error(`design-clone: ${id} is a preprocessor file; write plain CSS instead`);
+    if (inReference(id)) throw new Error(`design-clone: ${id} ${REFERENCE}`);
     return null;
   },
 };

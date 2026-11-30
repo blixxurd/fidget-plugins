@@ -544,6 +544,28 @@ async function unit() {
     writeFileSync(join(edir, "reference", "source.json"), JSON.stringify({ url: "https://example.com/", pages: [{ id: "home", url: "https://example.com/../../etc" }] }));
     try { net.sourcePageUrl(edir, "home"); err = ""; } catch (e) { err = e.message; }
     check("address: page addresses come only from source.json as the scripts sealed it", before === "https://example.com/" && /not as the scripts wrote it/.test(err), err);
+    // Page ids name files under reference/: a path is built only from an id as the scripts make
+    // them, and a page session.json lists but the sealed source.json doesn't is refused first.
+    {
+      const pdir = join(tmp, "page-ids");
+      ses.writeJson(join(pdir, "reference", "source.json"), { url: "https://example.com/", pages: [{ id: "home", url: "https://example.com/" }] });
+      sealLib.startSeal(pdir)();
+      const P = ses.paths(pdir);
+      const bad = ["../../escape", "..", "home/../../x", "Home", "", "a b", "home.json", null];
+      const refused = bad.filter((id) => ["extract", "checks", "page", "sampled"].every((k) => { try { P[k](id, 1440); return false; } catch (e) { return e instanceof ses.UsageError; } }));
+      const fine = ["home", "article-2", "p3"].every((id) => P.shot(id, 1440) === join(P.ref, "pages", id, "1440", "page.png") && P.checkSection(id, 390, "hero", "diff") === join(P.ref, "checks", id, "390", "hero.diff.png"));
+      check("session: a page id becomes a path only as the scripts make them (no dots, slashes or capitals)", refused.length === bad.length && fine, JSON.stringify(refused));
+      const [tools, chk] = [await lib("tools.mjs"), await lib("check.mjs")];
+      const outcomes = {};
+      for (const id of ["../../escape", "evil"]) {
+        ses.writeJson(P.session, { url: "https://example.com/", pages: [{ id: "home", url: "https://example.com/", clonePath: "index.html" }, { id, url: "https://example.com/", clonePath: "x.html" }] });
+        const tries = { info: () => tools.info(pdir, { page: id }), shot: () => tools.shot(pdir, { page: id, of: "clone", region: "0,0,10,10" }), check: () => chk.check(pdir, { page: id }), extract: () => ext.extract(pdir, { only: id, log: () => {} }), infoHome: () => tools.info(pdir, { page: "home" }) };
+        for (const [k, f] of Object.entries(tries)) {
+          try { await f(); outcomes[`${id} ${k}`] = "ran"; } catch (e) { outcomes[`${id} ${k}`] = /not among the chosen pages in reference\/source\.json/.test(e.message) ? "refused" : e.message.slice(0, 80); }
+        }
+      }
+      check("session: a page session.json lists but the sealed source.json doesn't is refused by info, shot, check and extract before its id is a path", Object.values(outcomes).length === 10 && Object.values(outcomes).every((v) => v === "refused") && !existsSync(join(tmp, "escape")) && !existsSync(join(pdir, "escape")), JSON.stringify(outcomes));
+    }
     // open() refuses before it navigates.
     const br = await lib("browser.mjs");
     let navigated = false;
@@ -1085,6 +1107,11 @@ function fixtureServers() {
       res.writeHead(200, { "content-type": "text/html" });
       return res.end('<!doctype html><title>One moment</title><body><p>One moment.</p><script>if (!document.cookie.includes("passed=1")) { document.cookie = "passed=1; path=/"; location.reload(); } else { document.body.innerHTML = "<h1>Welcome</h1><p>" + "content ".repeat(200) + "</p>"; }</script>');
     }
+    // A service worker a page would register, were the browser to let it.
+    if (path === "/sw.js") {
+      res.writeHead(200, { "content-type": "text/javascript" });
+      return res.end("self.addEventListener('fetch', () => {});\n");
+    }
     // Redirects the scripts must never follow: to a private address, and to another site.
     if (path === "/to-private.html") {
       res.writeHead(302, { location: "http://10.255.255.1/admin" });
@@ -1288,6 +1315,10 @@ async function siteCases(fx, png, st, out) {
       check("address: a redirect to another site stops the page", !toOther.ok && toOther.problem.kind === "off-site", JSON.stringify(toOther.problem));
       const direct = await br.open(page, "http://169.254.169.254/latest/meta-data/");
       check("address: a metadata address is never opened, even with loopback allowed for the tests", !direct.ok && direct.problem.kind === "private-address", JSON.stringify(direct.problem));
+      // A service worker's requests would bypass the guard's routing, so none may register.
+      await br.open(page, `${fx.origin}/icons.html`);
+      const sw = await page.evaluate(() => (navigator.serviceWorker ? navigator.serviceWorker.register("/sw.js").then((r) => (r ? "registered" : "blocked"), (e) => `failed: ${e.message}`) : "no service workers")).catch((e) => `error: ${e.message}`);
+      check("address: a page can't register a service worker", sw === "blocked" || sw === "no service workers", sw);
     } finally {
       await b.browser.close();
     }

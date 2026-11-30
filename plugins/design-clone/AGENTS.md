@@ -44,6 +44,10 @@ pre-approvals into the user's feedback turns. Every step goes through one Node c
       source address only if it is http(s) on the source's own site and every address its
       name resolves to is public (`net.mjs`); the source's address and the chosen pages are
       read only from the sealed `reference/source.json`, never from `session.json`;
+    - a page id from `session.json` becomes a path only when it is one the sealed
+      `source.json` lists (`net.mjs` `sealedPages`, called by info, measure, pixel, shot,
+      check and extract) and has the form the scripts make (`session.mjs` `pageId`:
+      lowercase letters, digits and dashes, which `paths()` checks for every page path);
     - a recorded pid is killed only after checking the process is ours (`serve.mjs`
       `commandOf`);
     - what the scripts wrote into `reference/` is sealed by the hash of what they wrote, not
@@ -130,7 +134,11 @@ pre-approvals into the user's feedback turns. Every step goes through one Node c
     - a `design-clone:guard` pre plugin refuses preprocessor files at resolveId, load and
       transform, and resolves bare imports from clone files only from the stack folder (only
       react and react-dom exist there);
-    - `server.fs.deny` is Vite's defaults plus `reference/` in any case.
+    - `reference/` is never served, in any case or through a symlink to it: the guard plugin
+      refuses it at resolveId (an import from the root or relative, `… ?raw` included), load
+      and transform, whatever the query (`?import&raw`, `?raw&import`), and a middleware
+      ahead of Vite's own answers 403 to any request whose path lands in it; `server.fs.deny`
+      (Vite's defaults plus `reference/` in any case) stays as a second wall.
     Other frameworks run the clone's code in Node, so the scripts never start them: the agent
     does, with the user's approval right after the one question, and `dev --port N` records it.
   - `social.mjs` and `scripts/icons/`: social links by host (and share buttons that open an
@@ -144,7 +152,8 @@ pre-approvals into the user's feedback turns. Every step goes through one Node c
     the address checked before and after loading, each redirect step checked as it starts
     (Playwright's routing never sees redirects), and a route on every source context that
     aborts requests to literal private addresses and localhost names and checks documents
-    (the page, iframes) by DNS. The clone's own context is not guarded.
+    (the page, iframes) by DNS. The clone's own context is not guarded. Every context
+    blocks service workers, whose requests would go around the route.
   - `deps.mjs`: where the npm packages go (`design-clone-packages/`, `design-clone-react/`,
     names no project would have), the trust rule's folder checks, and the install guard: a
     folder is replaced only when it is empty or carries the plugin's marker or package name.
@@ -209,7 +218,9 @@ pre-approvals into the user's feedback turns. Every step goes through one Node c
      `where`; labelled scores, the layout mask (photos, not icons) and icon colors; the
      brightness under text on a picture; suspect hover colors and their `info` wording;
      unseen rows; brand short forms, a one-word domain cut into words, names in slugs and
-     e-mails, place words kept as phrases.
+     e-mails, place words kept as phrases; page ids (only the scripts' form becomes a path,
+     and a page `session.json` lists that the sealed `source.json` doesn't is refused by
+     info, shot, check and extract).
    - **The skill's own files**: description length, the paths it names, the commands it uses,
      the pinned deps.
    - **Browser cases** against the fixture site, in Chrome:
@@ -234,13 +245,16 @@ pre-approvals into the user's feedback turns. Every step goes through one Node c
        land), `next` and `review`; `info`, `pixel`, `measure`, `shot`, `skip` and `allow`;
      - a script challenge that reloads itself (stopped, cookies dropped); `open()` refusing
        file: and data: addresses, private and off-site redirects and the metadata address;
+       no service worker registered;
        extraction over two calls, sealed; social links recorded without their addresses or
        SVG; a packages home planted in the session never loaded;
      - the logo placeholder filling a wordmark box and a square one, in Chrome;
      - the react dev server from a stand-in data folder, never a vite or config planted in
        the clone, never with a `node_modules` in the clone, and never killing a process that
        isn't ours; the react stack's Vite settings (`tests/stack.mjs`, in child processes:
-       the module guard, preprocessors refused, `reference/` denied);
+       the module guard, preprocessors refused, `reference/` refused at resolve, load,
+       transform and request by `?import&raw`, `?raw&import`, any case, `/@fs` or a symlink,
+       and denied);
      - the compare server over HTTP and SSE, and the compare page itself in Chrome;
      - finish.
 
@@ -267,7 +281,9 @@ pre-approvals into the user's feedback turns. Every step goes through one Node c
    unreported or a looping animation left out of sight, a re-check with nothing changed
    counted as a round, a pop-up dialog, its dimming layer or a closeable bar left showing, a
    name read as lower case from a slug, a place word taken alone, and a brand's short forms
-   missed. Browser ones need Chrome.
+   missed; and from the final review: `reference/` reached through the dev server's module
+   pipeline or a symlink, a service worker allowed, and a page id from `session.json` used
+   as a path unchecked. Browser ones need Chrome.
 
 A full check takes the best part of an hour with Chrome: a few minutes for `tests/run.mjs`,
 the rest for the break-tests, whose browser cases each run one fixture (`--part

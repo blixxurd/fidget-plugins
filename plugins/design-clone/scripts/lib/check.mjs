@@ -10,6 +10,7 @@ import { compareProfiles, swapMap } from "./measure.mjs";
 import { besides, crop, decode, encode, shrink } from "./png.mjs";
 import { formatFindings, scanFolder, textShingles } from "./scan.mjs";
 import { ICON_DIR, PLATFORMS, PLATFORM_WORDS } from "./social.mjs";
+import { sealedPages } from "./net.mjs";
 import { verify } from "./seal.mjs";
 import { staticServer } from "./serve.mjs";
 import { loadSession, paths, readJson, saveSession, withLock, writeJson, localPath, localUrl } from "./session.mjs";
@@ -138,6 +139,7 @@ function composite(a, c, d, { maxWidth = 1800, maxHeight = 2400 } = {}) {
 export async function check(out, { page: pageId, section, width } = {}) {
   const s = loadSession(out);
   const P = paths(out);
+  sealedPages(out, s);
   const pg = (s.pages || []).find((p) => p.id === pageId) ?? (pageId ? null : s.pages?.[0]);
   if (!pg) throw new Error(`no chosen page "${pageId}"; chosen: ${(s.pages || []).map((p) => p.id).join(", ")}`);
   const ext = readJson(P.extract(pg.id));

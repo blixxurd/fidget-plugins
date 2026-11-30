@@ -7,6 +7,15 @@ import { dirname, join, resolve } from "node:path";
 
 export const REF = "reference";
 
+// A page id as the scripts make them (home, article-2, p3). Ids name folders and files under
+// reference/, and session.json is the agent's to edit, so anything else, such as "../x", is
+// refused before it becomes a path.
+export const PAGE_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export function pageId(id) {
+  if (typeof id !== "string" || id.length > 64 || !PAGE_ID.test(id)) throw new UsageError(`page id ${JSON.stringify(id)} is not one the scripts made (lowercase letters, digits and dashes); run choose`);
+  return id;
+}
+
 export function paths(out) {
   const root = resolve(out);
   const ref = join(root, REF);
@@ -15,23 +24,23 @@ export function paths(out) {
     ref,
     session: join(ref, "session.json"),
     discovery: join(ref, "discovery.json"),
-    sampled: (id) => join(ref, "discovery", `${id}.json`),
+    sampled: (id) => join(ref, "discovery", `${pageId(id)}.json`),
     brand: join(ref, "brand.json"),
     tokens: join(ref, "tokens.json"),
     fonts: join(ref, "fonts.json"),
-    page: (id) => join(ref, "pages", id),
-    extract: (id) => join(ref, "pages", id, "extract.json"),
-    shot: (id, w) => join(ref, "pages", id, String(w), "page.png"),
-    sectionShot: (id, w, name) => join(ref, "pages", id, String(w), "sections", `${name}.png`),
-    sourceHtml: (id) => join(ref, "pages", id, "source.html"),
-    sourceText: (id) => join(ref, "pages", id, "text.txt"),
+    page: (id) => join(ref, "pages", pageId(id)),
+    extract: (id) => join(ref, "pages", pageId(id), "extract.json"),
+    shot: (id, w) => join(ref, "pages", pageId(id), String(w), "page.png"),
+    sectionShot: (id, w, name) => join(ref, "pages", pageId(id), String(w), "sections", `${name}.png`),
+    sourceHtml: (id) => join(ref, "pages", pageId(id), "source.html"),
+    sourceText: (id) => join(ref, "pages", pageId(id), "text.txt"),
     scratch: join(ref, "scratch"),
     dev: join(ref, "dev.json"),
     devLog: join(ref, "dev.log"),
-    sourceCss: (id) => join(ref, "pages", id, "css"),
-    checks: (id) => join(ref, "checks", `${id}.json`),
-    checkShot: (id, w) => join(ref, "checks", id, String(w), "clone.png"),
-    checkSection: (id, w, name, kind) => join(ref, "checks", id, String(w), `${name}.${kind}.png`),
+    sourceCss: (id) => join(ref, "pages", pageId(id), "css"),
+    checks: (id) => join(ref, "checks", `${pageId(id)}.json`),
+    checkShot: (id, w) => join(ref, "checks", pageId(id), String(w), "clone.png"),
+    checkSection: (id, w, name, kind) => join(ref, "checks", pageId(id), String(w), `${name}.${kind}.png`),
     server: join(ref, "server.json"),
     serverLog: join(ref, "server.log"),
   };

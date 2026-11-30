@@ -149,6 +149,14 @@ export function trustedSource(out) {
   return src;
 }
 
+// The chosen pages as session.json lists them, each checked against the sealed source.json
+// before its id names a file: session.json is the agent's to edit, source.json is not.
+export function sealedPages(out, s) {
+  const ids = new Set((trustedSource(out).pages || []).map((p) => p.id));
+  for (const pg of s.pages || []) if (!ids.has(pg?.id)) throw new SealError(`page ${JSON.stringify(pg?.id)} in session.json is not among the chosen pages in reference/source.json; run choose`);
+  return s.pages || [];
+}
+
 // The source address of a chosen page, by id.
 export function sourcePageUrl(out, id) {
   const p = (trustedSource(out).pages || []).find((x) => x.id === id);
