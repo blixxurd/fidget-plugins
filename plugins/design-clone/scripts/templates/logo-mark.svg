@@ -1,6 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 32" width="120" height="32" role="img" aria-label="Logo placeholder" style="color:#8a8f98">
-  <rect x="0" y="0" width="32" height="32" rx="8" fill="currentColor" opacity="0.9"/>
-  <circle cx="16" cy="16" r="7" fill="none" stroke="#fff" stroke-width="3"/>
-  <rect x="42" y="9" width="70" height="6" rx="3" fill="currentColor" opacity="0.75"/>
-  <rect x="42" y="19" width="46" height="5" rx="2.5" fill="currentColor" opacity="0.45"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" role="img" aria-label="Logo placeholder" style="color:#8a8f98">
+  <!-- No viewBox and no fixed size on the root (a browser would stretch that to the box), so it
+       fills whatever box it is given: the mark is a square the box's height at the left, and
+       the bar runs from beside it to the right edge. A square or round box shows the mark
+       alone. Give it a width and a height. -->
+  <svg width="100%" height="100%" viewBox="0 0 32 32" preserveAspectRatio="xMinYMid meet" overflow="visible">
+    <rect x="0" y="0" width="32" height="32" rx="8" fill="currentColor" opacity="0.9"/>
+    <circle cx="16" cy="16" r="7" fill="none" stroke="#fff" stroke-width="3"/>
+    <rect x="42" y="11" width="100000" height="10" rx="5" fill="currentColor" opacity="0.6"/>
+  </svg>
 </svg>

@@ -222,13 +222,13 @@
     const check = atWidth()?.check;
     const sec = ui.section ? check?.sections?.[ui.section] : null;
     const src = ui.section ? sec : check?.page;
-    const pageScore = (p) => (p.score === null || p.score === undefined ? "nothing built yet" : `match <b>${p.score}%</b>${p.built < p.total ? ` · ${p.built} of ${p.total} sections built` : ""}`);
+    const pageScore = (p) => (p.score === null || p.score === undefined ? "nothing built yet" : `layout <b>${p.score}%</b>${p.built < p.total ? ` · ${p.built} of ${p.total} sections built` : ""}`);
     $("score").innerHTML = !check ? "not self-checked yet"
       : !src ? "this section is not in the last check"
       : src.skipped ? `skipped: ${String(src.reason).replace(/[&<>]/g, "")}`
       : src.unbuilt ? "not built yet"
       : src.missing ? "hidden in the clone"
-      : ui.section ? `match <b>${src.score}%</b> · coarse ${src.coarse}%`
+      : ui.section ? `layout <b>${src.layout ?? src.coarse}%</b>${src.pass ? " · passes" : ""} · pixels ${src.score}%`
       : pageScore(src);
     const diffs = ui.section ? sec?.differences || [] : Object.entries(check?.sections || {}).flatMap(([n, x]) => (x.differences || []).slice(0, 3).map((d) => `${n}: ${d}`));
     $("diffs").innerHTML = diffs.map((d) => `<li>${d.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c])}</li>`).join("");

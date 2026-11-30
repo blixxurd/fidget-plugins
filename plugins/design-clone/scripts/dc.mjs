@@ -14,12 +14,13 @@
 // without making sure it is ours. Commands that install or download on request (setup), or
 // that record the user's own decisions (allow, config), are left for the user to approve.
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { DISK_MB, DOWNLOAD_MB, REACT_DISK_MB, depsHome, depsStatus, installChromium, installDeps } from "./lib/deps.mjs";
+import { DISK_MB, DOWNLOAD_MB, REACT_DISK_MB, depsHome, depsStatus, homeDir, installChromium, installDeps, useData } from "./lib/deps.mjs";
 import { findChrome, loadPlaywright } from "./lib/browser.mjs";
-import { REF, UsageError, clonePathFor, loadSession, localPath, localUrl, paths, readJson, saveSession, suggestOut, writeJson } from "./lib/session.mjs";
-import { startSeal } from "./lib/seal.mjs";
+import { REF, UsageError, clonePathFor, loadSession, localPath, localUrl, paths, readJson, saveSession, suggestOut, updateSession, writeFile, writeJson } from "./lib/session.mjs";
+import { SealError, sealedJson, startSeal } from "./lib/seal.mjs";
+import { checkAddress, sameSite, trustedSource } from "./lib/net.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CLI = fileURLToPath(import.meta.url);
@@ -28,6 +29,9 @@ const HELP = `design-clone: rebuild a site's look, visually only.
 
 usage: node "${CLI}" <command> [output folder] [options]
 (write the whole line every time, path in quotes; never put the command in a shell variable)
+every command takes --data DIR: the folder the npm packages live in (the skill passes the
+plugin's data folder; without it, $DESIGN_CLONE_DEPS or ~/.cache/design-clone), never one
+under the working directory
 
 the run, in order:
   suggest-out [--in DIR]                        the next free ./clone-N/ folder name
@@ -56,6 +60,7 @@ while building (pictures go to reference/scratch/):
   filler [OUT] CHARS [CHARS ...]                neutral placeholder text of about that length
   skip OUT --page ID --section NAME --reason TEXT [--undo]    leave a section out, on record
   scan OUT                                      the brand and code scan on its own
+  where OUT TEXT                                where a scan finding's word appears in the source
   serve OUT [--detach|--stop] [--port N]        the localhost compare page
 
 the user's own (never run by the skill on its own):
@@ -133,7 +138,7 @@ export function normalizeStack(stack) {
   return s.replace(/[^a-z0-9.+-]+/g, "-").slice(0, 40) || "html";
 }
 
-function init(out, { url, stack = "html", data, size }) {
+async function init(out, { url, stack = "html", data, size }) {
   url = need(url, "--url");
   stack = normalizeStack(stack);
   if (size !== undefined && !["small", "medium", "large"].includes(size)) throw new UsageError("--size must be small, medium or large");
@@ -147,9 +152,13 @@ function init(out, { url, stack = "html", data, size }) {
   const P = paths(out);
   const old = readJson(P.session);
   if (old) {
-    if (old.url !== u.toString()) throw new UsageError(`${out} already holds a clone of another page; choose another folder`);
+    // The folder's source is the sealed one, whatever session.json says.
+    if (trustedSource(out).url !== u.toString()) throw new UsageError(`${out} already holds a clone of another page; choose another folder`);
     return { resumed: true, session: old };
   }
+  // Only a site on the public web: never this machine, the local network or a metadata address.
+  const where = await checkAddress(u.toString());
+  if (!where.ok) throw new UsageError(`the URL can't be read: ${where.reason}`);
   if (existsSync(P.root) && readdirSync(P.root).filter((f) => f !== ".DS_Store").length) throw new UsageError(`${out} already holds files; choose an empty or new folder`);
   const st = setup({ data, install: true, out });
   if (!st.ready) return { setup: st };
@@ -163,15 +172,20 @@ function init(out, { url, stack = "html", data, size }) {
   copyFileSync(join(HERE, "templates", "logo-mark.svg"), join(P.root, "assets", "logo-mark.svg"));
   const gi = join(P.root, ".gitignore");
   if (!existsSync(gi) || !/^\/?reference\/?$/m.test(readFileSync(gi, "utf8"))) appendFileSync(gi, "# The source's address, screenshots and measurements. Not part of the clone.\nreference/\n");
-  writeFileSync(join(P.ref, "README.md"), "This folder holds the source page's address, its screenshots and the measurements taken from it.\nIt is not part of the clone, git ignores it, and it can be deleted once the clone is done.\n");
-  const session = { version: 1, url: u.toString(), host: u.hostname, stack, plan: { size: size || "small" }, deps: st.deps.dir, browser: { channel: st.browser.channel }, widths: [1440, 390], createdAt: new Date().toISOString(), cloneUrl: null, pages: [] };
+  writeFile(join(P.ref, "README.md"), "This folder holds the source page's address, its screenshots and the measurements taken from it.\nIt is not part of the clone, git ignores it, and it can be deleted once the clone is done.\n");
+  const session = { version: 1, url: u.toString(), host: u.hostname, stack, plan: { size: size || "small" }, browser: { channel: st.browser.channel }, widths: [1440, 390], createdAt: new Date().toISOString(), cloneUrl: null, pages: [] };
   saveSession(out, session);
+  // The address every command opens, sealed: session.json is for display only.
+  writeJson(join(P.ref, "source.json"), { url: u.toString(), pages: [] });
   return { created: true, session, setup: st };
 }
 
 function choose(out, { size, pages }) {
   const s = loadSession(out);
-  const d = readJson(paths(out).discovery);
+  if (!existsSync(paths(out).discovery)) throw new UsageError("no discovery yet; run discover first");
+  // The pages come from discovery as the scripts wrote it, and go into the sealed source file.
+  const d = sealedJson(out, "discovery.json");
+  const src = trustedSource(out);
   if (!d?.sizes) throw new UsageError("no discovery yet; run discover first");
   let picks;
   if (pages && pages !== true) {
@@ -195,9 +209,11 @@ function choose(out, { size, pages }) {
   s.size = pages ? "custom" : size;
   s.pages = picks.map((x, i) => {
     const p = d.pages.find((y) => y.id === x.page);
+    if (!sameSite(p.url, src.url)) throw new UsageError(`sampled page ${p.id} (${p.url}) is not on the source's site`);
     return { id: x.name, kind: x.kind, template: x.template, sampled: p.id, url: p.url, clonePath: clonePathFor(x.name, i === 0, s.stack) };
   });
   saveSession(out, s);
+  writeJson(join(paths(out).ref, "source.json"), { url: src.url, pages: s.pages.map((p) => ({ id: p.id, url: p.url })) });
   return s.pages;
 }
 
@@ -246,16 +262,16 @@ function skip(out, { page, section, reason, undo }) {
   need(section, "--section");
   const ext = readJson(paths(out).extract(pg.id));
   if (ext && !ext.widths?.[1440]?.sections.some((x) => x.name === section)) throw new UsageError(`${pg.id} has no section ${section}`);
-  s.skipped ??= {};
-  s.skipped[pg.id] ??= {};
   if (undo) {
-    delete s.skipped[pg.id][section];
-    saveSession(out, s);
+    updateSession(out, (f) => void delete f.skipped?.[pg.id]?.[section]);
     return `${pg.id} ${section}: no longer skipped (take its line out of NOTES.md)`;
   }
   need(reason, "--reason");
-  s.skipped[pg.id][section] = { reason: String(reason), at: new Date().toISOString() };
-  saveSession(out, s);
+  updateSession(out, (f) => {
+    f.skipped ??= {};
+    f.skipped[pg.id] ??= {};
+    f.skipped[pg.id][section] = { reason: String(reason), at: new Date().toISOString() };
+  });
   noteLine(out, "Sections left out", `${pg.id} page, ${section}: ${reason}`);
   return `${pg.id} ${section}: skipped; check and finish leave it out, and NOTES.md says why`;
 }
@@ -325,8 +341,8 @@ async function finish(out) {
     }
     const skipped = s.skipped?.[pg.id] || {};
     for (const [w, e] of Object.entries(c.widths || {})) {
-      const secs = Object.entries(e.sections || {}).map(([n, x]) => (skipped[n] || x.skipped ? `${n} skipped` : x.hidden ? `${n} hidden` : x.unbuilt ? `${n} NOT BUILT` : x.missing ? `${n} MISSING` : `${n} ${x.score}%`));
-      lines.push(`  ${pg.id} ${w}px: ${e.page.score === undefined ? `page ${e.page.raw ?? "?"}%` : pageLine(e)}; ${secs.join(", ")}`);
+      const secs = Object.entries(e.sections || {}).map(([n, x]) => (skipped[n] || x.skipped ? `${n} skipped` : x.hidden ? `${n} hidden` : x.unbuilt ? `${n} NOT BUILT` : x.missing ? `${n} MISSING` : `${n} layout ${x.layout ?? x.coarse ?? x.score}%${x.pass ? "" : " (below the bar)"}`));
+      lines.push(`  ${pg.id} ${w}px: ${e.page.score === undefined ? `whole page: pixels ${e.page.raw ?? "?"}%` : pageLine(e)}; sections: ${secs.join(", ")}`);
       for (const [n, x] of Object.entries(e.sections || {})) {
         if (skipped[n] || x.skipped) continue;
         if (x.unbuilt) problems.push(`${pg.id} ${w}px: section ${n} is not built; build it, or ask the user and run skip`);
@@ -341,9 +357,7 @@ async function finish(out) {
   if (await stopDev(out)) lines.push("dev server stopped");
   const ok = !findings.length && !problems.length;
   if (ok) {
-    const fresh = loadSession(out);
-    fresh.finishedAt = new Date().toISOString();
-    saveSession(out, fresh);
+    updateSession(out, (f) => void (f.finishedAt = new Date().toISOString()));
   }
   lines.push(`reference/ holds the source's address, screenshots and measurements. It is git-ignored and is not part of the clone; delete it when you're done: rm -rf ${shellQuote(join(P.root, REF))}`);
   return { ok, text: lines.join("\n") };
@@ -364,6 +378,9 @@ async function main() {
   const [cmd, ...rest] = process.argv.slice(2);
   const { pos, opts } = parse(rest);
   const out = pos[0];
+  // Every command takes --data: where the packages live is worked out afresh each time, never
+  // read from the session (deps.mjs depsHome).
+  useData(str(opts.data));
   const needOut = () => need(out, "the output folder");
   switch (cmd) {
     case "setup": {
@@ -378,7 +395,7 @@ async function main() {
       const seal = startSeal(needOut());
       let r;
       try {
-        r = init(needOut(), { url: str(opts.url), stack: str(opts.stack), data: str(opts.data), size: str(opts.size) });
+        r = await init(needOut(), { url: str(opts.url), stack: str(opts.stack), data: str(opts.data), size: str(opts.size) });
       } finally {
         if (existsSync(paths(needOut()).session)) seal();
       }
@@ -386,7 +403,9 @@ async function main() {
         console.log(JSON.stringify(r.setup, null, 2));
         return r.setup.needsDecision ? 4 : 1;
       }
-      console.log(r.resumed ? `init: ${out} already holds this clone; carrying on` : `init: made ${resolve(out)} (stack ${r.session.stack}); packages in ${r.session.deps}; browser ${r.session.browser.channel}`);
+      console.log(r.resumed ? `init: ${out} already holds this clone; carrying on` : `init: made ${resolve(out)} (stack ${r.session.stack}); packages in ${homeDir(out)}; browser ${r.session.browser.channel}`);
+      // The skill pre-approves edits only in clone-* folders directly in the working directory.
+      if (!/^clone-[^/\\]+$/i.test(relative(process.cwd(), resolve(out)))) console.log(`note: ${out} is not a clone-* folder directly in the working directory, so every file edit in it will ask for permission`);
       return 0;
     }
     case "discover": {
@@ -402,7 +421,13 @@ async function main() {
       return d.ok ? 0 : 3;
     }
     case "choose": {
-      const picked = choose(needOut(), opts);
+      const seal = startSeal(needOut());
+      let picked;
+      try {
+        picked = choose(needOut(), opts);
+      } finally {
+        seal();
+      }
       console.log(`chosen: ${picked.map((p) => `${p.id} -> ${p.clonePath} (${p.url})`).join("; ")}`);
       return 0;
     }
@@ -438,6 +463,12 @@ async function main() {
       const r = await check(needOut(), { page: opts.page !== true ? opts.page : undefined, section: opts.section !== true ? opts.section : undefined, width: opts.width !== true ? opts.width : undefined });
       console.log(summarize(r, { section: opts.section }));
       return r.findings.length ? 1 : 0;
+    }
+    case "where": {
+      const { where } = await import("./lib/where.mjs");
+      const r = where(needOut(), pos.slice(1).join(" "));
+      console.log(r.lines.join("\n"));
+      return 0;
     }
     case "scan": {
       const { scan } = await import("./lib/check.mjs");
@@ -576,6 +607,10 @@ if (process.argv[1] && real(process.argv[1]) === real(CLI)) {
       if (e instanceof UsageError) {
         console.error(`dc: ${e.message}\n\n${HELP}`);
         process.exit(2);
+      }
+      if (e instanceof SealError) {
+        console.error(`dc: ${e.message}`);
+        process.exit(1);
       }
       console.error(`dc: ${e.stack || e.message}`);
       process.exit(1);

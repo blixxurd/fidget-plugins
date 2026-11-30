@@ -3,14 +3,17 @@
 // browser version (without "Headless"), a real window size, the user's locale and time zone,
 // and a normal Accept-Language header. Nothing more: no stealth plugins, no fingerprint
 // spoofing, no hiding of automation flags.
-import { existsSync, writeFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { homedir, platform } from "node:os";
 import { join } from "node:path";
 import { install } from "./inpage.mjs";
 import { pageProblem } from "./challenge.mjs";
+import { checkAddress, guardContext, sameSite } from "./net.mjs";
 import { decode, encode, stack } from "./png.mjs";
-import { setDir, trustedHome } from "./deps.mjs";
+import { suspectLook } from "./color.mjs";
+import { homeDir, setDir } from "./deps.mjs";
+import { writeFile } from "./session.mjs";
 
 export const WIDTHS = [1440, 390];
 export const VIEWPORT_HEIGHT = { 1440: 900, 390: 844 };
@@ -64,17 +67,20 @@ export function userLocale() {
   return { locale, timezone: o.timeZone || "UTC" };
 }
 
-// The session names the packages' home and the browser, but the session file sits in the
-// output folder, where the agent may write: the home is used only when it lies outside every
-// such folder, and Chrome is looked up afresh at its fixed install paths, never read from it.
+// The session file sits in the output folder, where the agent may write, so nothing that
+// decides what code runs is read from it: the packages' home is worked out afresh (--data, the
+// environment, the cache; deps.mjs depsHome) and Chrome is looked up at its fixed install
+// paths.
 export async function launch(s) {
-  const { chromium } = loadPlaywright(trustedHome(s.deps, s.out));
+  const { chromium } = loadPlaywright(homeDir(s.out));
   const chrome = s.browser?.channel === "chromium" ? null : findChrome();
   const browser = await chromium.launch(chrome ? { executablePath: chrome, headless: true } : { headless: true });
   const { locale, timezone } = userLocale();
   const ua = buildUserAgent(browser.version());
-  const contextFor = (width) =>
-    browser.newContext({
+  // A context for the source is guarded (net.mjs guardContext): nothing it loads may reach this
+  // machine or the local network. Only the clone's own context, on 127.0.0.1, is not.
+  const contextFor = async (width, { clone = false } = {}) => {
+    const ctx = await browser.newContext({
       viewport: { width, height: VIEWPORT_HEIGHT[width] ?? 900 },
       deviceScaleFactor: 1,
       userAgent: ua,
@@ -82,6 +88,9 @@ export async function launch(s) {
       timezoneId: timezone,
       extraHTTPHeaders: { "Accept-Language": acceptLanguage(locale) },
     });
+    if (!clone) await guardContext(ctx);
+    return ctx;
+  };
   return { browser, contextFor, ua, locale, timezone, version: browser.version() };
 }
 
@@ -99,9 +108,25 @@ export async function call(page, name, arg) {
 // for every later page (waiting it out). A page that reloads itself before it has loaded is
 // such a script check too, whatever its status. On a stop the tab goes to about:blank and the
 // cookies are dropped.
+//
+// Only public http(s) addresses are opened (net.mjs checkAddress), and a page that ends up on
+// another site, or on an address that isn't public, stops too.
 export async function open(page, url, { timeout = 45000 } = {}) {
   let response = null;
   let reloads = 0;
+  if (!/^https?:\/\//i.test(String(url))) return { ok: false, problem: { stop: true, kind: "bad-url", reason: `only http and https addresses are opened, not ${String(url).slice(0, 60)}` }, finalUrl: url };
+  const before = await checkAddress(url);
+  if (!before.ok) return { ok: false, problem: { stop: true, kind: "private-address", reason: before.reason }, finalUrl: url };
+  const blockedSince = page.context().__dcBlocked?.length ?? 0;
+  const left = async () => {
+    // A redirect step, of the page or a frame in it, that went to an address that isn't public.
+    const followed = (page.context().__dcBlocked || []).slice(blockedSince).find((b) => b.followed);
+    if (followed) return { stop: true, kind: "private-address", reason: `it leads to ${followed.url.slice(0, 80)}: ${followed.reason}` };
+    const now = page.url();
+    if (!sameSite(now, url)) return { stop: true, kind: "off-site", reason: `it leads to another site (${now.slice(0, 80)}); not read` };
+    const there = await checkAddress(now);
+    return there.ok ? null : { stop: true, kind: "private-address", reason: there.reason };
+  };
   // A new request for the same document in the main frame: a reload, not a same-page
   // history change.
   const onNav = (req) => {
@@ -116,8 +141,12 @@ export async function open(page, url, { timeout = 45000 } = {}) {
   try {
     response = await page.goto(url, { waitUntil: "commit", timeout });
   } catch (e) {
+    const blocked = (page.context().__dcBlocked || []).slice(blockedSince).find((b) => b.document);
+    if (blocked) return stop({ stop: true, kind: "private-address", reason: `it leads to ${blocked.url.slice(0, 80)}: ${blocked.reason}` });
     return stop({ stop: true, kind: "load-error", reason: `the page did not load: ${e.message.split("\n")[0]}` });
   }
+  const away = await left();
+  if (away) return stop(away);
   page.on("request", onNav);
   const status = response?.status();
   const headers = response ? await response.allHeaders().catch(() => response.headers()) : {};
@@ -136,6 +165,8 @@ export async function open(page, url, { timeout = 45000 } = {}) {
   const problem = pageProblem({ status, headers, html, title, text, frames });
   if (problem.stop) return stop(problem);
   if (reloads) return stop({ stop: true, challenge: true, kind: "script-check", reason: "the page reloaded itself while loading, the way a script challenge does" });
+  const moved = await left();
+  if (moved) return stop(moved);
   return { ok: true, status, headers, html, title, problem, finalUrl: page.url() };
 }
 
@@ -181,7 +212,7 @@ export async function shoot(page, path) {
   const width = page.viewportSize().width;
   const target = Math.min(height, Math.floor(MAX_SHOT_PIXELS / width));
   if (target <= SHOT_TILE) {
-    await page.screenshot({ path, fullPage: true, animations: "disabled", caret: "hide" });
+    writeFile(path, await page.screenshot({ fullPage: true, animations: "disabled", caret: "hide" }));
     return { truncated: false, height, pageHeight: height };
   }
   const tiles = [];
@@ -189,7 +220,7 @@ export async function shoot(page, path) {
     const h = Math.min(SHOT_TILE, target - y);
     tiles.push(decode(await page.screenshot({ clip: { x: 0, y, width, height: h }, fullPage: true, animations: "disabled", caret: "hide" })));
   }
-  writeFileSync(path, encode(stack(tiles)));
+  writeFile(path, encode(stack(tiles)));
   return { truncated: height > target, height: target, pageHeight: height, tiles: tiles.length };
 }
 
@@ -213,7 +244,12 @@ export async function states(page) {
       focus = diff(p.base, await call(page, "readState", p.ref));
       await call(page, "blurAll");
     }
-    out.push({ kind: p.kind, section: p.section, chars: p.chars, base: p.base, hover, focus });
+    // A look that would hide its own text or icon is marked suspect, with why.
+    for (const change of [hover, focus]) {
+      const why = suspectLook(p.base, change, { backdrop: p.backdrop, chars: p.chars });
+      if (why) change.suspect = why;
+    }
+    out.push({ kind: p.kind, section: p.section, chars: p.chars, base: p.base, backdrop: p.backdrop ?? null, hover, focus });
   }
   await page.evaluate(() => window.scrollTo(0, 0));
   return out;

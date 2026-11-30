@@ -68,6 +68,72 @@ const BREAKS = [
   ["a strip thinner than a block scores as a match", "diff.mjs", "filled[i] = n * 2 >= area ? 1 : 0;", "filled[i] = n * 2 >= size * size ? 1 : 0;", "", "a strip thinner than a block is still compared"],
   ["the standard social icons are not exempt", "check.mjs", ...wrap("exemptions", "b", "exemptionsReal(b); return { words: [], markup: [] };"), "a clone using the standard icons and platform names scans clean"],
   ["a section counts as passed on pixels alone", "check.mjs", "  return (x.layout ?? x.coarse) >= PASS.layout && Math.abs", "  return true || Math.abs", "", "the bar is layout 90%"],
+  // The react stack's Vite settings (the path is from scripts/lib/).
+  ["the react stack lets preprocessor files through", "../stacks/react/vite.config.mjs", "export const PREPROCESSOR_FILE = /\\.(?:scss|sass|less|styl|stylus|sss)(?:[?#].*)?$/i;", "export const PREPROCESSOR_FILE = /^$/;", "", "react stack: refuses preprocessor files"],
+  ["the react stack installs no module guard", "../stacks/react/vite.config.mjs", "export const guard = (() => {", 'export const guard = (() => { return (globalThis.__designCloneGuard = { kind: "registerHooks" });', "", "react stack: Node never loads a module from the clone"],
+  ["the react stack resolves bare imports from anywhere", "../stacks/react/vite.config.mjs", '    const r = await this.resolve(source, join(stack, "package.json"), { ...options, skipSelf: true });', "    return null; const r = null;", "", "react stack: bare imports from the clone resolve only from the stack folder"],
+  ["the react dev server serves reference/", "../stacks/react/vite.config.mjs", ', "**/[Rr][Ee][Ff][Ee][Rr][Ee][Nn][Cc][Ee]/**"];', "];", "", "react stack: reference/ is never served by the dev server"],
+  ["the react dev server starts with a node_modules folder in the clone", "dev.mjs", 'if (existsSync(join(P.root, "node_modules"))) throw new UsageError(', "if (false) throw new UsageError(", "", "dev: refuses to start when the clone has a node_modules folder", "browser", "news"],
+  // Round four: packages' home, installs, progress, icons, seal, scanner.
+  ["an install replaces a folder the plugin didn't make", "deps.mjs", "function replaceable(dir, set) {", "function replaceable(dir, set) { return true;", "", "never replaces a folder the plugin didn't make"],
+  ["packages go into a folder named packages/", "deps.mjs", 'folder: "design-clone-packages"', 'folder: "packages"', "", "packages go into folders no project would have"],
+  ["a packages home under the working directory is used", "deps.mjs", "  if (agentWritable(pick.dir, out)) throw new UsageError(", "  if (false) throw new UsageError(", "", "a packages folder anywhere under the working directory is refused"],
+  ["the packages home is read from the session", "browser.mjs", "loadPlaywright(homeDir(s.out))", "loadPlaywright(s.deps || homeDir(s.out))", "", "a packages home planted in the session is never loaded", "browser", "site"],
+  ["a section unbuilt after the last round stays open", "progress.mjs", 'state = rounds >= PASS.rounds ? "moved on" : rounds ? "in progress" : "unbuilt";', 'state = rounds ? "in progress" : "unbuilt";', "", "a section still unbuilt after the last round is moved on from"],
+  ["a platform's own site gets its own icon", "social.mjs", "platform !== own && PLATFORMS[platform]?.icon", "PLATFORMS[platform]?.icon", "", "a clone of a platform's own site gets the generic icon"],
+  ["a platform's own icon is exempt on its own site", "check.mjs", 'x.endsWith(".svg") && !isOwn(x.replace(/\\.svg$/, ""))', 'x.endsWith(".svg")', "", "the source's own platform icon is not exempt either"],
+  ["the seal hashes the disk when it closes", "seal.mjs", "      if (wrote) seal[rel] = wrote;\n      else if (first) seal[rel] = hashOf(full);", "      seal[rel] = hashOf(full);", "", "an edit made while a command runs is never sealed"],
+  ["a sealed file is read without checking it", "seal.mjs", "  if (!seal[rel] || hashOf(full) !== seal[rel]) throw", "  if (false) throw", "", "a sealed file that was edited is refused"],
+  ["a stopped command leaves its seal open", "seal.mjs", '    for (const sig of ["SIGTERM", "SIGINT"]) process.once(sig, onSignal);', "", "", "a command stopped by SIGTERM seals what it wrote"],
+  ["declarations under renamed selectors pass", "scan.mjs", "      if (!hits.length && bareWindows.size) {", "      if (false) {", "", "copied CSS is found under renamed selectors"],
+  ["the plugin's token names used as classes are flagged", "scan.mjs", " && !OWN_TOKEN.test(n)));", "));", "", "utility and plugin token names used as classes are not the source's"],
+  ["a font swap counts as a difference", "measure.mjs", " || swaps.get(famKey(orig)) === famKey(clone);", ";", "", "a clone set in the font swap matches the original font it stands for"],
+  // Which addresses may be opened, and where they come from.
+  ["open() opens any scheme", "browser.mjs", '  if (!/^https?:\\/\\//i.test(String(url))) return { ok: false, problem: { stop: true, kind: "bad-url"', '  if (false) return { ok: false, problem: { stop: true, kind: "bad-url"', "", "open() refuses a non-http(s) or private address without navigating"],
+  ["every address passes the check", "net.mjs", "export async function checkAddress(", "async function checkAddressReal(", "\nexport async function checkAddress(u, o) { await checkAddressReal(u, o); return { ok: true, addresses: [] }; }\n", "every loopback, private, link-local, reserved and non-http address is refused"],
+  ["source.json is read without its seal", "net.mjs", 'const src = sealedJson(out, "source.json");', 'const src = JSON.parse(readFileSync(join(out, "reference", "source.json"), "utf8"));', '\nimport { readFileSync } from "node:fs";\nimport { join } from "node:path";\n', "page addresses come only from source.json as the scripts sealed it"],
+  ["a chosen page may be on another site", "net.mjs", "  for (const p of src.pages || []) if (!sameSite(p.url, src.url)) throw", "  for (const p of src.pages || []) if (false) throw", "", "the sealed source never lists a page of another site"],
+  ["extraction opens the session's addresses", "extract.mjs", "const url = sourcePageUrl(out, pg.id);", "const url = pg.url;", "", "an address written into session.json is never opened", "browser", "site"],
+  ["discovery has no time budget", "discover.mjs", "if (readThisRun && Date.now() - started > budgetMs) {", "if (false) {", "", "out of time, it stops starting pages", "browser", "site"],
+  // One page's own markup never takes a whole command down: names come from the markup, and a
+  // page the reading code fails on is left out with a note.
+  ["an element's id is read as a property", "inpage.mjs", 'const idOf = (el) => attrOf(el, "id");', "const idOf = (el) => el.id;", "", "reads names from the markup, past a form control named id", "browser", "site"],
+  ["one page's failure ends discovery", "discover.mjs", "log(`discover: ${problems[problems.length - 1].reason}`);", "throw e;", "", "discover: a page that breaks the reading code is left out", "browser", "site"],
+  ["one page's failure ends extraction", "extract.mjs", 'stopped = { stop: true, kind: "read-error", reason:', 'throw e; stopped = { stop: true, kind: "read-error", reason:', "", "extract: a page that breaks the reading code is left out", "browser", "site"],
+  // Text on a picture: how light its background is comes off the screenshot.
+  ["text on a picture is taken as on its computed background", "inpage.mjs", "if (imageBehind(el)) {", "if (false) {", "", "kept for the screenshot, not taken as on white", "browser", "site"],
+  ["extraction never reads the picture under text", "extract.mjs", "backdropLight(w.stats, img);", "", "", "extract reads the brightness under text on a picture", "browser", "news"],
+  // Social glyphs: their own box and color, not the link's.
+  ["an unpainted shape stands for a social glyph", "inpage.mjs", "if (fill === null && stroke === null) continue;", "", "", "an SVG glyph's box and fill are its own", "browser", "news"],
+  ["the link's size stands for the glyph's", "social.mjs", "glyph: { w: iconBox.w, h: iconBox.h },", "glyph: { w: l.box.w, h: l.box.h },", "", "dc info shows the glyph and the link apart", "browser", "news"],
+  ["a glyph's color off the screenshot is its pixels' average", "social.mjs", "return top && top.n >= 4 ? hex(top.sum.map((v) => v / top.n)) : null;", "const all = [...counts.values()], n = all.reduce((s, e) => s + e.n, 0);\n  return n >= 4 ? hex([0, 1, 2].map((c) => all.reduce((s, e) => s + e.sum[c], 0) / n)) : null;", "", "a glyph's box and color off the screenshot"],
+  // Scores, icons and the logo placeholder.
+  ["the whole-page score is not labelled", "check.mjs", "return `whole page: ${score}", "return `whole page ${p.score}%", "", "the whole-page line leads with the layout score"],
+  ["icons are masked out of the layout score", "check.mjs", "(it.kind === \"image\" || it.kind === \"video\")).map(", "(it.kind === \"image\" || it.kind === \"video\" || it.kind === \"icon\")).map(", "", "icons are not"],
+  ["an icon's color is its box's average", "extract.mjs", "return back ? inkColor(img, box, back) : null;", "return back ? averageColor(img, box.x, box.y, box.w, box.h) : null;", "", "an icon's color is its glyph's"],
+  ["the logo placeholder has a fixed size", "../templates/logo-mark.svg", "width=\"100%\" height=\"100%\" role=\"img\"", "width=\"120\" height=\"32\" role=\"img\"", "", "the mark alone, not stretched", "browser", "site"],
+  // A page's note names the page, so a failure is never put on another one.
+  ["discovery's note doesn't name the page", "discover.mjs", "reason: `reading ${landed} failed (", "reason: `reading the page failed (", "", "discover: the note names the page's address", "browser", "site"],
+  ["extraction's note doesn't name the page", "extract.mjs", "reason: `reading ${pg.id} (${url}) at ${width} px failed (", "reason: `reading the page failed (", "", "the note names the page, its address and the width", "browser", "site"],
+  // Hover and focus looks that would hide their own text or icon; an icon's own hover color.
+  ["a look that hides its own icon passes", "color.mjs", "if (ratio < 1.5) return", "if (false) return", "", "a look whose text or icon would vanish"],
+  ["dc info prints a suspect look's colors", "tools.mjs", "(o?.suspect ? `suspect (${o.suspect}), build no change` : ", "(", "", "a suspect look reads 'suspect, build no change'"],
+  ["the link's color stands for its glyph's hover", "social.mjs", '  if ("iconColor" in (st.base || {}) || l.iconKind === "img" || l.iconKind === "css") {', "  if (false) {", "", "an SVG's own hover fill is the glyph's hover color", "browser", "site"],
+  ["hover never reads an icon's own color", "inpage.mjs", 'if ((g.kind === "svg" || g.kind === "font") && g.color) out.iconColor = g.color;', "", "", "an SVG's own hover fill is the glyph's hover color", "browser", "site"],
+  // Rows of images the screenshot shows blank; looping animations shown in place.
+  ["one image makes an unseen row", "extract.mjs", "if (g.items.length < 2) continue;", "", "", "a row of images or SVGs on a flat stretch of the screenshot is unseen"],
+  ["unseen rows go unreported", "extract.mjs", 'w.unseen = unseenRows(img, w.sections, await call(page, "sectionMedia", { attr: "data-dc-ref" }));', "w.unseen = [];", "", "a row of images the screenshot shows blank is flagged", "browser", "news"],
+  ["a looping animation runs out of sight", "inpage.mjs", "if (a.effect?.getTiming?.().iterations === Infinity) a.cancel();", "", "", "a looping marquee is shown in place", "browser", "news"],
+  ["small images and SVGs are photos, not icons", "inpage.mjs", "if (d.tagName !== \"VIDEO\" && !logo && iconSized(r)) items.push", "if (false) items.push", "", "a 24px image and a 20px inline SVG are icons", "browser", "site"],
+  ["a wordmark linking home is not the logo", "inpage.mjs", "/^\\/(index\\.\\w+)?$/.test(u.pathname)) return true;", "/^\\/(index\\.\\w+)?$/.test(u.pathname)) {}", "", "an inline wordmark linking home is the logo", "browser", "site"],
+  // The news run: rounds by change, pop-ups, and the short name and names in slugs.
+  ["a re-check with nothing changed counts as a round", "check.mjs", "result.unchanged = n > 0 &&", "result.unchanged = false &&", "", "a re-check with nothing changed is not a new round", "browser", "site"],
+  ["a dialog without aria-modal is left showing", "inpage.mjs", "\"[aria-modal=true], dialog[open], [role=dialog], [role=alertdialog]\"", "\"[aria-modal=true], dialog[open]\"", "", "a promo dialog, its dimming layer and a closeable bar are hidden", "browser", "news"],
+  ["a closeable bar at the window's edge is left showing", "inpage.mjs", "else if (edgeBar) hide(el, \"bar\");", "else if (false) hide(el, \"bar\");", "", "a promo dialog, its dimming layer and a closeable bar are hidden", "browser", "news"],
+  ["a dimming layer that isn't fixed is left showing", "inpage.mjs", "if (cover >= 0.9 && translucent(cs.backgroundColor)) hide(el, \"overlay\");", "if (false) hide(el, \"overlay\");", "", "a promo dialog, its dimming layer and a closeable bar are hidden", "browser", "news"],
+  ["a slug or an e-mail shows a name in lower case", "scan.mjs", "if (NOT_PROSE.test(token)) continue;", "", "", "a name in a slug or an e-mail is still a name"],
+  ["a place word is a name alone", "scan.mjs", "if (heads.has(w) || !a || a.heads.size < 2) out.set(w, n);", "if (heads.has(w) || !a || a.heads.size < 99) out.set(w, n);", "", "place words go as phrases"],
+  ["a brand's short forms are not brand terms", "scan.mjs", "if (w.length < 3) continue;", "continue;", "", "a brand's short forms and joined forms are brand terms"],
 ].map(([what, file, from, to, append, mustFail, mode = "unit", part = null]) => ({ what, file, from, to, append, mustFail, mode, part }));
 
 const root = mkdtempSync(join(tmpdir(), "dc-break-"));

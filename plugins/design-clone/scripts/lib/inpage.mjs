@@ -11,6 +11,18 @@ export function install() {
   const H = () => window.innerHeight;
   const SKIP = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE", "LINK", "META", "HEAD", "TITLE", "BR", "WBR", "SOURCE", "TRACK", "PARAM"]);
   const TRANSPARENT = /^(transparent|rgba\(0, 0, 0, 0\)|rgb\(0 0 0 \/ 0\))$/;
+  // An element's id and class as written in the markup. Never el.id or el.className: a form
+  // control named "id" or "className" shadows them on its form, and on SVG className is an
+  // object, not a string.
+  const attrOf = (el, name) => {
+    try {
+      return Element.prototype.getAttribute.call(el, name) || "";
+    } catch {
+      return "";
+    }
+  };
+  const idOf = (el) => attrOf(el, "id");
+  const classesOf = (el) => attrOf(el, "class").split(/\s+/).filter(Boolean);
 
   // Whether an element clips its content (overflow other than visible), cached for the pass.
   const clipCache = new WeakMap();
@@ -158,6 +170,37 @@ export function install() {
     }
     return under;
   }
+  // Whether a text sits on a picture rather than a flat color: a background image or gradient
+  // on it or an ancestor, or an image, video or canvas laid under its middle, below the
+  // nearest opaque flat background. Its computed background then says nothing about how light
+  // it is; the Node side reads that off the screenshot instead.
+  const layerCache = new Map();
+  function layerOf(a) {
+    let f = layerCache.get(a);
+    if (!f) {
+      const cs = getComputedStyle(a);
+      const c = rgba(ownBg(cs));
+      const media = [...a.querySelectorAll("img, video, canvas")].slice(0, 60).filter((m) => {
+        const ms = getComputedStyle(m);
+        return ms.visibility !== "hidden" && Number(ms.opacity) > 0.2;
+      }).map((m) => ({ m, r: m.getBoundingClientRect() })).filter((x) => x.r.width >= 40 && x.r.height >= 20);
+      f = { picture: /url\(|gradient\(/i.test(cs.backgroundImage || ""), opaque: Boolean(c && c.a >= 0.99), media };
+      layerCache.set(a, f);
+    }
+    return f;
+  }
+  function imageBehind(el) {
+    const r = el.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    for (let a = el, i = 0; a && a !== document.documentElement && i < 25; a = a.parentElement, i++) {
+      const f = layerOf(a);
+      if (f.picture) return true;
+      if (a !== el && f.media.some(({ m, r: mr }) => !el.contains(m) && !m.contains(el) && cx >= mr.left && cx <= mr.right && cy >= mr.top && cy <= mr.bottom)) return true;
+      if (f.opaque) return false;
+    }
+    return false;
+  }
+
   // Relative luminance (WCAG) of an sRGB color: 0 for black, 1 for white.
   function luminance(c) {
     if (!c) return 1;
@@ -184,8 +227,13 @@ export function install() {
       if (chars) {
         const c = bump(s.colors, cs.color, "text", chars);
         // How light the background under this text is, summed per character, so a color used
-        // mostly on dark bands can be told from one used on the page itself.
-        c.bgLum = (c.bgLum || 0) + luminance(effectiveBg(el)) * chars;
+        // mostly on dark bands can be told from one used on the page itself. Text on a
+        // picture is left to the screenshot: a few of its boxes are kept, and the Node side
+        // (extract.mjs backdropLight) adds their brightness for all of it.
+        if (imageBehind(el)) {
+          c.bgPendingChars = (c.bgPendingChars || 0) + chars;
+          if ((c.bgSamples ??= []).length < 40) c.bgSamples.push({ ...absBox(el), chars, fallback: luminance(effectiveBg(el)) });
+        } else c.bgLum = (c.bgLum || 0) + luminance(effectiveBg(el)) * chars;
         if (link) c.link = (c.link || 0) + 1;
         if (heading) c.heading = (c.heading || 0) + 1;
         const size = String(Math.round(px(cs.fontSize) * 10) / 10);
@@ -439,6 +487,24 @@ export function install() {
     };
   }
 
+  // Icon-sized: up to 64 px each way, and not a speck (a spacer or a tracking pixel).
+  const iconSized = (r) => Math.max(r.width, r.height) <= 64 && Math.min(r.width, r.height) >= 6;
+  // A logo: in the header, nav, footer or a banner, no taller than 120 px, and either inside a
+  // link to the home page or called a logo or brand in its own or a near ancestor's id, class
+  // or alt text.
+  function logoish(d, r) {
+    if (r.height > 120 || !d.closest("header, nav, footer, [role=banner]")) return false;
+    const a = d.closest("a[href]");
+    if (a) {
+      try {
+        const u = new URL(attrOf(a, "href"), location.href);
+        if (u.origin === location.origin && /^\/(index\.\w+)?$/.test(u.pathname)) return true;
+      } catch {}
+    }
+    for (let x = d, i = 0; x && i < 4; x = x.parentElement, i++) if (/logo|brand/i.test(`${idOf(x)} ${attrOf(x, "class")} ${attrOf(x, "alt")} ${attrOf(x, "aria-label")}`)) return true;
+    return false;
+  }
+
   // A brand-free description of a section's content, to build it from: what kind of block,
   // how long its text runs, how big its images are. No text is copied.
   function outline({ attr, name }) {
@@ -455,10 +521,17 @@ export function install() {
       else if (d.tagName === "P" && text) items.push({ kind: "paragraph", chars: text.length });
       else if (isButtonLike(d, dcs)) items.push({ kind: "button", chars: text.length, w: Math.round(r.width), h: Math.round(r.height) });
       else if (/^(UL|OL)$/.test(d.tagName)) items.push({ kind: "list", items: d.querySelectorAll(":scope > li").length });
-      else if (/^(IMG|PICTURE|VIDEO|CANVAS)$/.test(d.tagName) || (/url\(/.test(dcs.backgroundImage) && r.width * r.height >= 2500)) {
+      else if (/^(IMG|PICTURE|VIDEO|CANVAS|svg)$/.test(d.tagName) || (/url\(/.test(dcs.backgroundImage) && (r.width * r.height >= 2500 || (iconSized(r) && !text)))) {
         if (d.tagName === "IMG" && d.closest("picture")) continue;
-        items.push({ kind: d.tagName === "VIDEO" ? "video" : "image", w: Math.round(r.width), h: Math.round(r.height), box: absBox(d), logo: Boolean(d.closest("header, nav, footer, [role=banner]") && r.height <= 120) });
-      } else if (d.tagName === "svg" && r.width >= 32 && r.height >= 32) items.push({ kind: "graphic", w: Math.round(r.width), h: Math.round(r.height) });
+        const logo = logoish(d, r);
+        const size = { w: Math.round(r.width), h: Math.round(r.height), box: absBox(d) };
+        // An icon: an image or SVG up to 64 px that isn't the logo. Its placeholder is a glyph
+        // in its color, so it stays in the layout score; a photo's is a flat box.
+        if (d.tagName !== "VIDEO" && !logo && iconSized(r)) items.push({ kind: "icon", ...size });
+        else if (d.tagName === "svg") {
+          if (logo || (r.width >= 32 && r.height >= 32)) items.push({ kind: "graphic", ...size, logo });
+        } else if (Math.min(r.width, r.height) >= 6) items.push({ kind: d.tagName === "VIDEO" ? "video" : "image", ...size, logo });
+      }
       else if (/^(INPUT|SELECT|TEXTAREA)$/.test(d.tagName) && d.type !== "hidden") items.push({ kind: "field", type: d.type || d.tagName.toLowerCase(), w: Math.round(r.width) });
     }
     // The widest row of side-by-side children: cards, columns, logos.
@@ -486,32 +559,111 @@ export function install() {
     const lookKey = (a, cs) => [isButtonLike(a, cs) ? "button" : "link", cs.color, cs.backgroundColor, cs.borderTopColor, cs.borderTopWidth, cs.borderTopLeftRadius, cs.fontSize, cs.fontWeight, cs.paddingTop, cs.paddingLeft, cs.textDecorationLine].join("|");
     const probed = new Map();
     for (const p of document.querySelectorAll("[data-dc-probe]")) probed.set(lookKey(p, getComputedStyle(p)), p.getAttribute("data-dc-probe"));
-    const paint = (v) => (v && v !== "none" && !TRANSPARENT.test(v) && !/^url\(/.test(v) ? v : null);
     const out = [];
     for (const a of el.querySelectorAll("a[href]")) {
       if (out.length >= 40 || !visible(a)) continue;
       const r = a.getBoundingClientRect();
       if (r.width < 8 || r.height < 8 || r.width > 96 || r.height > 96) continue;
       const cs = getComputedStyle(a);
-      const shape = [...a.querySelectorAll("svg path, svg circle, svg rect, svg polygon, svg ellipse, svg use")].find((s) => s.getBoundingClientRect().width > 0);
-      const img = a.querySelector("img");
-      let color = cs.color;
-      if (shape) {
-        const scs = getComputedStyle(shape);
-        color = paint(scs.fill) || paint(scs.stroke) || cs.color;
-      } else if (img) color = null;
-      const glyph = (shape?.closest("svg") || img || a).getBoundingClientRect();
+      const g = glyphIn(a);
       out.push({
         href: a.href,
+        // The link's box, and the glyph's own: null when the link draws it some way the page
+        // doesn't show (a pseudo-element), and the Node side finds it in the screenshot.
         box: absBox(a),
-        icon: { w: Math.round(glyph.width), h: Math.round(glyph.height) },
-        color,
+        iconBox: g.el ? absBox(g.el) : null,
+        iconKind: g.kind,
+        // The glyph's color, when its style says it for sure; otherwise null, and the Node side
+        // reads it off the screenshot.
+        color: g.color,
         bg: ownBg(cs),
         radius: ownBg(cs) ? cs.borderTopLeftRadius : null,
         probe: probed.get(lookKey(a, cs)) || null,
       });
     }
     return out;
+  }
+
+  // Each section's images, SVGs, videos and canvases with their boxes, shown or not (moved
+  // aside, see-through, never loaded), so the Node side can find a row of them the screenshot
+  // shows blank: a carousel, a lazy row, an animation that never ran. Ones hidden on purpose
+  // (visibility, a closed menu) and the overlays hidden for screenshots are left out.
+  function sectionMedia({ attr }) {
+    const out = {};
+    for (const sec of document.querySelectorAll(`[${attr}]`)) {
+      const list = [];
+      for (const m of sec.querySelectorAll("img, svg, video, canvas")) {
+        if (list.length >= 200) break;
+        if (m.localName === "svg" && m.parentElement?.closest("svg")) continue;
+        if (m.closest("[data-dc-hidden]")) continue;
+        if (m.checkVisibility && !m.checkVisibility({ visibilityProperty: true })) continue;
+        const r = m.getBoundingClientRect();
+        if (r.width < 16 || r.height < 12) continue;
+        list.push({ kind: m.localName === "img" ? "image" : m.localName, ...absBox(m) });
+      }
+      if (list.length) out[attrOf(sec, attr)] = list;
+    }
+    return out;
+  }
+
+  // The glyph a link shows and its color: an inline SVG (the fill, or stroke, of its largest
+  // painted shape, currentColor resolved), an <img> or an element painted with a CSS image or
+  // mask (their color comes from the screenshot), or an icon-font character (its text color).
+  // A filter, blend mode or opacity between the glyph and the link changes what is painted,
+  // so the color is then left to the screenshot too.
+  const NOT_DRAWN = new Set(["defs", "clippath", "mask", "symbol", "pattern", "marker", "lineargradient", "radialgradient", "filter"]);
+  function glyphIn(a) {
+    const sized = (e) => {
+      const r = e.getBoundingClientRect();
+      return r.width >= 4 && r.height >= 4 && visible(e);
+    };
+    const painted = (v, cs) => {
+      if (!v || v === "none" || TRANSPARENT.test(v) || /^url\(/.test(v)) return null;
+      return /currentcolor/i.test(v) ? cs.color : v;
+    };
+    const altered = (e) => {
+      for (let x = e; x && x !== a.parentElement; x = x.parentElement) {
+        const xs = getComputedStyle(x);
+        if ((xs.filter && xs.filter !== "none") || (xs.mixBlendMode && xs.mixBlendMode !== "normal") || Number(xs.opacity) < 0.98) return true;
+      }
+      return false;
+    };
+    const svg = [...a.querySelectorAll("svg")].find(sized);
+    if (svg) {
+      let best = null;
+      for (const s of svg.querySelectorAll("path, circle, rect, polygon, polyline, ellipse, line, text, use")) {
+        let hidden = false;
+        for (let x = s.parentElement; x && x !== svg; x = x.parentElement) if (NOT_DRAWN.has((x.localName || "").toLowerCase())) hidden = true;
+        if (hidden) continue;
+        const sr = s.getBoundingClientRect();
+        const area = sr.width * sr.height;
+        if (!area) continue;
+        const scs = getComputedStyle(s);
+        if (scs.display === "none" || scs.visibility === "hidden" || Number(scs.opacity) < 0.05) continue;
+        // A <use> draws a shape kept elsewhere, in colors its style may not say: unsure.
+        const fill = s.localName === "use" ? undefined : Number(scs.fillOpacity) > 0.05 ? painted(scs.fill, scs) : null;
+        const stroke = s.localName === "use" ? undefined : parseFloat(scs.strokeWidth) >= 1 && Number(scs.strokeOpacity) > 0.05 ? painted(scs.stroke, scs) : null;
+        if (fill === null && stroke === null) continue;
+        if (!best || area > best.area) best = { area, color: fill ?? stroke ?? null };
+      }
+      return { el: svg, kind: "svg", color: best?.color && !altered(svg) && Number(getComputedStyle(svg).opacity) >= 0.98 ? best.color : null };
+    }
+    const img = [...a.querySelectorAll("img")].find(sized);
+    if (img) return { el: img, kind: "img", color: null };
+    const urlOf = (cs) => /url\(/.test(`${cs.backgroundImage} ${cs.maskImage || ""} ${cs.webkitMaskImage || ""}`);
+    for (const e of a.querySelectorAll("*")) if (sized(e) && urlOf(getComputedStyle(e))) return { el: e, kind: "css", color: null };
+    // An icon font: an element whose only content is a ::before character.
+    const pseudo = (e) => {
+      const c = getComputedStyle(e, "::before").content;
+      return c && c !== "none" && c !== "normal" && c !== '""';
+    };
+    for (const e of a.querySelectorAll("*")) {
+      if (sized(e) && !e.textContent.trim() && pseudo(e)) return { el: e, kind: "font", color: altered(e) ? null : getComputedStyle(e, "::before").color };
+    }
+    if (!a.textContent.trim() && pseudo(a)) return { el: null, kind: "font", color: altered(a) ? null : getComputedStyle(a, "::before").color };
+    // Letters only (an "f" or "in" set as text): the link's own text color.
+    if (a.textContent.trim()) return { el: null, kind: "text", color: altered(a) ? null : getComputedStyle(a).color };
+    return { el: null, kind: null, color: null };
   }
 
   // ---- page facts for discovery ---------------------------------------------------------------
@@ -556,8 +708,9 @@ export function install() {
     const classes = new Set(), ids = new Set(), assets = new Set();
     for (const el of document.querySelectorAll("*")) {
       // Never the names this code adds itself.
-      if (el.id && !el.id.startsWith("__dc")) ids.add(el.id);
-      for (const c of el.classList || []) if (!c.startsWith("__dc")) classes.add(c);
+      const id = idOf(el);
+      if (id && !id.startsWith("__dc")) ids.add(id);
+      for (const c of classesOf(el)) if (!c.startsWith("__dc")) classes.add(c);
       for (const attr of ["src", "href", "poster", "data-src"]) {
         const v = el.getAttribute?.(attr);
         if (v && !/^(#|mailto:|tel:|javascript:|data:)/.test(v)) {
@@ -649,7 +802,7 @@ export function install() {
   const AD_WORDS = new Set(["ad", "ads", "advert", "adverts", "advertisement", "advertisements", "advertising", "adslot", "adunit", "adbox", "adcontainer", "adwrapper", "adzone", "adspace", "adsense", "adsbygoogle", "dfp", "taboola", "outbrain", "sponsorad", "googlead", "googleads"]);
   const AD_ID = /^(div-gpt-ad|gpt-ad|google_ads|dfp-|ad-slot|adslot|ad_unit|aswift_)/i;
   const AD_LABEL = /^(advertisement|advertisements|ad|ads|sponsored|sponsored content|anzeige|publicit[eé]|publicidad|pubblicit[aà])$/i;
-  const tokensOf = (el) => `${el.id || ""} ${typeof el.className === "string" ? el.className : el.getAttribute?.("class") || ""}`.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  const tokensOf = (el) => `${idOf(el)} ${attrOf(el, "class")}`.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
   function frameHost(f) {
     try {
       return new URL(f.src, location.href).hostname;
@@ -665,9 +818,9 @@ export function install() {
   }
   function isAd(el) {
     if (el === document.body || el === document.documentElement) return false;
-    if (el.tagName === "IFRAME") return AD_HOST.test(frameHost(el)) || /^(google_ads_iframe|aswift_)/i.test(el.id || "");
+    if (el.tagName === "IFRAME") return AD_HOST.test(frameHost(el)) || /^(google_ads_iframe|aswift_)/i.test(idOf(el));
     if (el.matches("ins.adsbygoogle, [data-ad-slot], [data-ad-unit], [data-adunit], [data-ad-client], [data-google-query-id], [aria-label='Advertisement' i], [data-ad]")) return !holdsContent(el);
-    if (AD_ID.test(el.id || "")) return !holdsContent(el);
+    if (AD_ID.test(idOf(el))) return !holdsContent(el);
     const t = tokensOf(el);
     if (t.some((w) => AD_WORDS.has(w)) || t.join("").match(/^(sponsorad|googlead)/)) return !holdsContent(el);
     if (el.children.length <= 1 && (el.textContent || "").length < 40 && AD_LABEL.test((el.innerText || "").trim()) && el.getBoundingClientRect().height < 48) return true;
@@ -682,6 +835,25 @@ export function install() {
       box = p;
     }
     return box;
+  }
+
+  // Holds a visible close control: a button or link that says close, dismiss, no thanks or
+  // shows a cross, by its text, label, title, id or class. Never clicked.
+  const CLOSE_TEXT = /^(×|✕|✖|╳|x|close|dismiss|no,? thanks|not now)$/i;
+  function closable(el) {
+    for (const b of [...el.querySelectorAll("button, [role=button], a, [aria-label], [class*=close i], [class*=dismiss i]")].slice(0, 200)) {
+      if (!visible(b)) continue;
+      if (CLOSE_TEXT.test((b.innerText || b.textContent || "").trim()) || /close|dismiss/i.test(`${attrOf(b, "aria-label")} ${attrOf(b, "title")} ${idOf(b)} ${attrOf(b, "class")}`)) return true;
+    }
+    return false;
+  }
+  // A see-through but painted color: a dimming layer.
+  function translucent(color) {
+    const m = /rgba?\(([^)]+)\)/.exec(color || "");
+    if (!m) return false;
+    const parts = m[1].split(/[\s,/]+/).filter(Boolean);
+    const a = parts.length > 3 ? parseFloat(parts[3]) : 1;
+    return a >= 0.2 && a < 1;
   }
 
   function describe(el) {
@@ -709,18 +881,29 @@ export function install() {
       if (el.closest("[data-dc-hidden]")) continue;
       const cs = getComputedStyle(el);
       const fixed = cs.position === "fixed" || cs.position === "sticky";
-      const dialog = el.matches("[aria-modal=true], dialog[open]");
-      if (!fixed && !dialog) continue;
+      const dialog = el.matches("[aria-modal=true], dialog[open], [role=dialog], [role=alertdialog]");
+      // A backdrop laid over the whole page without being fixed: a translucent layer straight
+      // under the body, as big as the window or more.
+      const layer = cs.position === "absolute" && el.parentElement === document.body;
+      if (!fixed && !dialog && !layer) continue;
       if (!visible(el)) continue;
       const r = el.getBoundingClientRect();
-      const label = `${el.id} ${typeof el.className === "string" ? el.className : ""} ${el.getAttribute("aria-label") || ""} ${el.getAttribute("role") || ""}`;
+      const label = `${idOf(el)} ${attrOf(el, "class")} ${attrOf(el, "aria-label")} ${attrOf(el, "role")}`;
       const text = (el.innerText || "").slice(0, 600);
-      const headerLike = el.matches("header, nav, [role=banner], [role=navigation]") || (r.top <= 2 && r.height <= 200 && el.querySelector("nav, a[href]"));
+      const navLike = el.matches("header, nav, [role=banner], [role=navigation]") || Boolean(el.querySelector("nav, [role=navigation]"));
+      const headerLike = navLike || (r.top <= 2 && r.height <= 200 && el.querySelector("a[href]"));
       const cover = (r.width * Math.min(r.height, H())) / (W() * H());
-      if (OVERLAY.test(label) && !headerLike) hide(el, "overlay");
+      // A bar along the top or bottom of the window that can be closed or holds an ad: a promo
+      // or sticky ad bar, not the site's header.
+      const edgeBar = fixed && !navLike && (r.top <= 2 || r.bottom >= H() - 2) && r.height <= Math.max(200, H() * 0.25) && (closable(el) || [...el.querySelectorAll("*")].slice(0, 400).some(isAd));
+      if (layer && !dialog) {
+        if (cover >= 0.9 && translucent(cs.backgroundColor)) hide(el, "overlay");
+      } else if (OVERLAY.test(label) && !headerLike) hide(el, "overlay");
       else if (dialog) hide(el, "dialog");
       else if (fixed && cs.position === "fixed" && !headerLike && /cookie|consent|privacy|accept all|we use/i.test(text)) hide(el, "consent");
-      else if (cs.position === "fixed" && !headerLike && cover >= 0.35) hide(el, "overlay");
+      else if (edgeBar) hide(el, "bar");
+      else if (cs.position === "fixed" && !headerLike && cover >= 0.3) hide(el, "overlay");
+      else if (cs.position === "sticky" && !headerLike && cover >= 0.3 && closable(el)) hide(el, "overlay");
       else if (cs.position === "fixed" && el.tagName === "IFRAME" && r.right >= W() - 4 && r.bottom >= H() - 4 && r.width <= 480) hide(el, "chat");
       else if (fixed && !headerLike && r.height <= 320 && el.querySelector("iframe") && !el.querySelector("nav, h1, h2")) hide(el, "floating");
     }
@@ -740,10 +923,18 @@ export function install() {
     return hidden;
   }
 
-  // Animations and transitions finish at once, so a screenshot shows the resting state.
+  // Animations and transitions finish at once, so a screenshot shows the resting state. A
+  // looping one (a marquee, a ticker) is dropped first, so what it moves sits where the page
+  // puts it: run once at no length, a marquee that fills forwards would end its loop moved
+  // out of sight.
   function stillMotion() {
     let style = document.getElementById("__dc-motion");
     if (!style) {
+      for (const a of document.getAnimations?.() || []) {
+        try {
+          if (a.effect?.getTiming?.().iterations === Infinity) a.cancel();
+        } catch {}
+      }
       style = document.createElement("style");
       style.id = "__dc-motion";
       document.documentElement.appendChild(style);
@@ -781,7 +972,14 @@ export function install() {
     return picked.map(({ el, kind, section }, i) => {
       const ref = `p${i}`;
       el.setAttribute("data-dc-probe", ref);
-      return { ref, kind, section, chars: (el.innerText || el.value || "").trim().length, base: readState(ref) };
+      // The painted color behind it (null over a picture), to tell a look that hides its own
+      // content.
+      let backdrop = null;
+      if (!imageBehind(el)) {
+        const b = effectiveBg(el.parentElement || el);
+        backdrop = `rgb(${Math.round(b.r)}, ${Math.round(b.g)}, ${Math.round(b.b)})`;
+      }
+      return { ref, kind, section, chars: (el.innerText || el.value || "").trim().length, base: readState(ref), backdrop };
     });
   }
 
@@ -794,6 +992,10 @@ export function install() {
     out.fontSize = cs.fontSize;
     out.padding = `${cs.paddingTop} ${cs.paddingRight} ${cs.paddingBottom} ${cs.paddingLeft}`;
     out.radius = cs.borderTopLeftRadius;
+    // An icon's own color (an SVG's fill, an icon font's), which need not follow the link's:
+    // a link whose color turns white while its SVG keeps its fill.
+    const g = glyphIn(el);
+    if ((g.kind === "svg" || g.kind === "font") && g.color) out.iconColor = g.color;
     return out;
   }
 
@@ -881,6 +1083,6 @@ export function install() {
     return el && visible(el) ? absBox(el) : null;
   }
 
-  window.__dc = { stats, findSections, resolveSections, cloneSections, sectionSigs, renameSections, profile, outline, iconLinks, facts, cssFacts, hideOverlays, stillMotion, probes, readState, probeBox, focusProbe, blurAll, frames, visibleText, nameSources, measureEls, boxOf };
+  window.__dc = { stats, findSections, resolveSections, cloneSections, sectionSigs, renameSections, profile, outline, iconLinks, sectionMedia, facts, cssFacts, hideOverlays, stillMotion, probes, readState, probeBox, focusProbe, blurAll, frames, visibleText, nameSources, measureEls, boxOf };
   return true;
 }

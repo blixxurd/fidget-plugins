@@ -1,7 +1,8 @@
 // The output folder's layout. Deliverables sit at its top; everything that names or shows the
 // source (its URL, screenshots, extraction data) lives in reference/, which the folder's own
 // .gitignore leaves out and which can be deleted once the clone is done.
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 
 export const REF = "reference";
@@ -44,9 +45,21 @@ export function readJson(p, fallback = null) {
   }
 }
 
-export function writeJson(p, v) {
+// What this process wrote, by full path, as the sha256 of the bytes it wrote. The seal takes
+// its hashes from here, never from the disk afterwards, so an edit made by anything else while
+// a command runs is never sealed as the command's own.
+const WRITTEN = new Map();
+export const writtenHash = (p) => WRITTEN.get(resolve(p));
+
+export function writeFile(p, data) {
   mkdirSync(dirname(p), { recursive: true });
-  writeFileSync(p, JSON.stringify(v, null, 2) + "\n");
+  const bytes = typeof data === "string" ? Buffer.from(data) : data;
+  writeFileSync(p, bytes);
+  WRITTEN.set(resolve(p), createHash("sha256").update(bytes).digest("hex"));
+}
+
+export function writeJson(p, v) {
+  writeFile(p, JSON.stringify(v, null, 2) + "\n");
 }
 
 export function loadSession(out) {
@@ -58,8 +71,51 @@ export function loadSession(out) {
   return s;
 }
 
+// Written whole or not at all: to a file of its own, then renamed over the old one, so a
+// command reading it never sees half a session.
 export function saveSession(out, s) {
-  writeJson(paths(out).session, s);
+  const p = paths(out).session;
+  const tmp = `${p}.${process.pid}.tmp`;
+  mkdirSync(dirname(p), { recursive: true });
+  writeFileSync(tmp, JSON.stringify(s, null, 2) + "\n");
+  renameSync(tmp, p);
+}
+
+// One command at a time inside fn, for a read-modify-write of the session or of a page's
+// checks: the model runs checks in parallel, and each records its round and its sections. A
+// lock file made with O_EXCL beside the session; one older than a minute is a crashed
+// command's and is taken over.
+export function withLock(out, fn) {
+  const lock = paths(out).session + ".lock";
+  const until = Date.now() + 60000;
+  for (;;) {
+    try {
+      closeSync(openSync(lock, "wx"));
+      break;
+    } catch (e) {
+      if (e.code !== "EEXIST") throw e;
+      try {
+        if (Date.now() - statSync(lock).mtimeMs > 60000) rmSync(lock, { force: true });
+      } catch {}
+      if (Date.now() > until) throw new Error(`${lock} stayed locked for a minute; another dc command is still writing`);
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25);
+    }
+  }
+  try {
+    return fn();
+  } finally {
+    rmSync(lock, { force: true });
+  }
+}
+
+// The session, changed under the lock: fn gets the current one and changes it in place.
+export function updateSession(out, fn) {
+  return withLock(out, () => {
+    const s = loadSession(out);
+    const r = fn(s);
+    saveSession(out, s);
+    return r;
+  });
 }
 
 export class UsageError extends Error {}

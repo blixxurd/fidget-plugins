@@ -1,17 +1,18 @@
 // Where the npm packages live and how they get there. The plugin's persistent data directory
 // (${CLAUDE_PLUGIN_DATA}, kept across plugin updates) when the skill passes one; otherwise
 // $DESIGN_CLONE_DEPS, otherwise a cache folder. Inside it the packages go into folders of
-// their own ("packages" for the browser driver, "stacks/react" for Vite and React), so a
-// folder that already holds something else is never overwritten. Each set is pinned by a
+// their own ("design-clone-packages" for the browser driver, "design-clone-react" for Vite and
+// React), and a folder the plugin didn't make is never replaced. Each set is pinned by a
 // lockfile the plugin ships and installed with npm ci, lifecycle scripts off, into a fresh
 // folder that is then renamed into place: two first runs at once can't leave a half install.
 //
-// Nothing here is ever taken from the output folder. The skill pre-approves file edits there,
-// so code loaded from it would be code the agent wrote; see trustedHome().
+// Nothing here is ever taken from a folder the agent may write to, or from the session file:
+// code loaded from there could be code the agent wrote. See agentWritable() and depsHome().
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { basename, dirname, join, relative, resolve, sep } from "node:path";
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { UsageError } from "./session.mjs";
 import { fileURLToPath } from "node:url";
 
 const SCRIPTS = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -39,40 +40,53 @@ const inside = (p, dir) => {
   return r === "" || (!r.startsWith("..") && !r.startsWith(sep) && !/^[a-z]:/i.test(r));
 };
 
-// Folders the agent may write to without asking: the output folder, and any folder at the
-// top of the working directory with "clone" in its name (the skill pre-approves edits there).
-// Code is never loaded from them.
+// Directories whose edits always ask, even in acceptEdits mode or with an allow rule (Claude
+// Code's protected paths), so a folder under one of them can hold packages even inside the
+// working directory.
+const PROTECTED = new Set([".claude", ".git"]);
+
+// Folders the agent may be able to write to without asking: the output folder, and anything
+// under the working directory (in acceptEdits mode every edit there is accepted, and the skill
+// pre-approves edits in clone-* folders), except under a protected directory. Code is never
+// loaded from them.
 export function agentWritable(p, out) {
   if (out && inside(p, out)) return true;
   const r = relative(real(process.cwd()), real(p));
-  if (r.startsWith("..") || r.startsWith(sep)) return false;
-  return /clone/i.test(r.split(sep)[0] || "");
+  if (r === "") return true;
+  if (r.startsWith("..") || isAbsolute(r)) return false;
+  const segs = r.split(sep);
+  return !segs.some((x, k) => PROTECTED.has(x) && !(x === ".claude" && segs[k + 1] === "worktrees"));
 }
 
-// A data directory the skill passed, unless it is an unfilled ${...} placeholder (the skill
-// was copied out of its plugin) or a folder the agent can write to.
-export function depsHome(data, out) {
-  if (data && !/\$\{/.test(data) && String(data).trim()) {
-    const dir = resolve(String(data));
-    if (agentWritable(dir, out)) throw new Error(`--data ${dir} is inside a folder the clone writes to; packages the scripts run must live outside it`);
-    return { dir, kind: "plugin data directory" };
-  }
-  if (process.env.DESIGN_CLONE_DEPS) return { dir: resolve(process.env.DESIGN_CLONE_DEPS), kind: "DESIGN_CLONE_DEPS" };
-  const base = process.env.XDG_CACHE_HOME || join(homedir(), ".cache");
-  return { dir: join(base, "design-clone"), kind: "cache folder" };
-}
-
-// The home recorded in a session, if it can be trusted: outside every folder the agent may
-// write to. Otherwise the default home, as if none had been recorded.
-export function trustedHome(recorded, out) {
-  if (recorded && !agentWritable(recorded, out)) return resolve(recorded);
-  return depsHome(null, out).dir;
-}
-
-const SETS = {
-  packages: { shipped: SHIPPED, folder: "packages" },
-  react: { shipped: join(STACKS, "react"), folder: join("stacks", "react") },
+// The packages' home, worked out afresh by every command and never read from the session,
+// which anything may edit: the --data folder (the skill passes ${CLAUDE_PLUGIN_DATA}, which is
+// not in the environment of Bash commands, so it has to be passed each time), else
+// $DESIGN_CLONE_DEPS, else a cache folder. An unfilled ${...} placeholder (the skill copied
+// out of its plugin) counts as no --data. Whichever it is must lie outside every folder the
+// agent may write to.
+let DATA = null;
+export const useData = (data) => {
+  DATA = data ?? null;
 };
+
+export function depsHome(data = DATA, out) {
+  let pick;
+  if (data && !/\$\{/.test(data) && String(data).trim()) pick = { dir: resolve(String(data)), kind: "plugin data directory", flag: "--data" };
+  else if (process.env.DESIGN_CLONE_DEPS) pick = { dir: resolve(process.env.DESIGN_CLONE_DEPS), kind: "DESIGN_CLONE_DEPS", flag: "DESIGN_CLONE_DEPS" };
+  else pick = { dir: join(process.env.XDG_CACHE_HOME || join(homedir(), ".cache"), "design-clone"), kind: "cache folder", flag: "the cache folder" };
+  if (agentWritable(pick.dir, out)) throw new UsageError(`${pick.flag} ${pick.dir} is inside the working directory or the output folder, where files may be written without asking; the packages the scripts run must live outside it (pass --data with a folder elsewhere)`);
+  return { dir: pick.dir, kind: pick.kind };
+}
+
+export const homeDir = (out) => depsHome(DATA, out).dir;
+
+// Folder names no project would have, so a home that is some project's folder is never
+// touched outside them; and inside them the plugin replaces only what it put there.
+const SETS = {
+  packages: { shipped: SHIPPED, folder: "design-clone-packages" },
+  react: { shipped: join(STACKS, "react"), folder: "design-clone-react" },
+};
+const MARKER = ".design-clone-install";
 const pinned = (set) => JSON.parse(readFileSync(join(SETS[set].shipped, "package.json"), "utf8"));
 export const setDir = (home, set = "packages") => join(home, SETS[set].folder);
 
@@ -91,28 +105,44 @@ export function depsStatus(home, set = "packages") {
   return { dir, installed: missing.length === 0, missing, packages: want };
 }
 
-export function installDeps(home, set = "packages") {
-  const final = setDir(home, set);
-  const own = pinned(set).name;
-  const pj = join(final, "package.json");
-  if (existsSync(pj)) {
-    let name = null;
-    try {
-      name = JSON.parse(readFileSync(pj, "utf8")).name;
-    } catch {}
-    if (name !== own) return { ok: false, message: `${final} holds another project's package.json; refusing to install over it` };
+// May the plugin replace this folder? Only when it is empty or is one of its own installs.
+function replaceable(dir, set) {
+  let names;
+  try {
+    names = readdirSync(dir).filter((n) => n !== ".DS_Store");
+  } catch {
+    return false;
   }
+  if (!names.length || names.includes(MARKER)) return true;
+  try {
+    return JSON.parse(readFileSync(join(dir, "package.json"), "utf8")).name === pinned(set).name;
+  } catch {
+    return false;
+  }
+}
+
+const npmCi = (cwd) => {
+  const npm = process.platform === "win32" ? "npm.cmd" : "npm";
+  return spawnSync(npm, ["ci", "--ignore-scripts", "--no-audit", "--no-fund", "--loglevel=error"], { cwd, encoding: "utf8", shell: process.platform === "win32" });
+};
+
+export function installDeps(home, set = "packages", { run = npmCi } = {}) {
+  const final = setDir(home, set);
+  if (existsSync(final) && !replaceable(final, set)) return { ok: false, message: `${final} holds files the plugin didn't put there; refusing to replace it` };
   mkdirSync(dirname(final), { recursive: true });
   const tmp = mkdtempSync(join(dirname(final), ".install-"));
   try {
     for (const f of ["package.json", "package-lock.json"]) copyFileSync(join(SETS[set].shipped, f), join(tmp, f));
-    const npm = process.platform === "win32" ? "npm.cmd" : "npm";
-    const r = spawnSync(npm, ["ci", "--ignore-scripts", "--no-audit", "--no-fund", "--loglevel=error"], { cwd: tmp, encoding: "utf8", shell: process.platform === "win32" });
+    const r = run(tmp);
     if (r.error) return { ok: false, message: `could not run npm: ${r.error.message}` };
     if (r.status !== 0) return { ok: false, message: (r.stderr || r.stdout || "npm ci failed").trim().split("\n").slice(-5).join("\n") };
+    writeFileSync(join(tmp, MARKER), "Installed by the design-clone plugin from its pinned lockfile. The plugin may replace this folder.\n");
     // Another run may have finished first; its install is as good as this one.
     if (depsStatus(home, set).installed) return { ok: true };
-    if (existsSync(final)) rmSync(final, { recursive: true, force: true });
+    if (existsSync(final)) {
+      if (!replaceable(final, set)) return { ok: false, message: `${final} holds files the plugin didn't put there; refusing to replace it` };
+      rmSync(final, { recursive: true, force: true });
+    }
     try {
       renameSync(tmp, final);
     } catch (e) {

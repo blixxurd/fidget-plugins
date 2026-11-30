@@ -249,3 +249,33 @@ export function contrast(c1, c2) {
   const [l1, l2] = [luminance(c1), luminance(c2)].sort((x, y) => y - x);
   return (l1 + 0.05) / (l2 + 0.05);
 }
+
+// A measured hover or focus look that would hide its own content: it changes a color, and then
+// its text (when it has any) or its icon's glyph has less than 1.5:1 contrast against what is
+// behind it (its own background laid over the nearest painted one). Usually half the look was
+// read: the link turns white over a circle a pseudo-element draws, which no reading sees. A
+// link with no text and no icon color of its own is taken by its color, as a clone's
+// currentColor icon would be. Returns why, or null.
+export function suspectLook(base, change, { backdrop = null, chars = 0 } = {}) {
+  if (!change || !["color", "backgroundColor", "iconColor"].some((k) => k in change)) return null;
+  const now = (k) => (k in change ? change[k] : base?.[k]);
+  const under = parseColor(backdrop);
+  const own = parseColor(now("backgroundColor"));
+  let bg = under;
+  if (own && own.a > 0.01) {
+    if (under) bg = { r: own.r * own.a + under.r * (1 - own.a), g: own.g * own.a + under.g * (1 - own.a), b: own.b * own.a + under.b * (1 - own.a), a: 1 };
+    else bg = own.a >= 0.99 ? own : null;
+  }
+  if (!bg) return null;
+  const fgs = [];
+  if (chars > 0) fgs.push(now("color"));
+  if (base && "iconColor" in base) fgs.push(now("iconColor"));
+  else if (!chars) fgs.push(now("color"));
+  for (const f of fgs) {
+    const c = parseColor(f);
+    if (!c || c.a < 0.5) continue;
+    const ratio = contrast(c, bg);
+    if (ratio < 1.5) return `${f} on ${formatColor({ r: Math.round(bg.r), g: Math.round(bg.g), b: Math.round(bg.b), a: 1 })}, ${ratio.toFixed(2)}:1`;
+  }
+  return null;
+}

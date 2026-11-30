@@ -6,6 +6,10 @@ import { call, launch, open, settle } from "./browser.mjs";
 import { brandTerms } from "./scan.mjs";
 import { groupTemplates, nameTemplates, normalizeUrl, onStart, patternsFor, proposeSizes, sameSite, visitable } from "./templates.mjs";
 import { loadSession, paths, saveSession, writeJson } from "./session.mjs";
+import { existsSync, rmSync } from "node:fs";
+import { join } from "node:path";
+import { trustedSource } from "./net.mjs";
+import { sealedJson } from "./seal.mjs";
 
 export const DEFAULT_MAX_PAGES = 12;
 export const DEFAULT_DELAY_MS = 1000;
@@ -78,9 +82,20 @@ export function nextPick(pool, visited, shapes, turn = 0, { relaxed = false } = 
   return null;
 }
 
-export async function discover(out, { max = DEFAULT_MAX_PAGES, delay = DEFAULT_DELAY_MS, log = console.log } = {}) {
+// One run reads pages for at most this long, so a command stays well inside the 10-minute
+// limit on a command; the next run carries on from reference/discover-progress.json.
+export const DISCOVER_BUDGET_MS = 240000;
+const PROGRESS = "discover-progress.json";
+
+export async function discover(out, { max = DEFAULT_MAX_PAGES, delay = DEFAULT_DELAY_MS, log = console.log, budgetMs = DISCOVER_BUDGET_MS } = {}) {
   const s = loadSession(out);
   const P = paths(out);
+  // The address comes from the sealed source file, never from the session; so does a run cut
+  // short by the time budget.
+  const source = trustedSource(out).url;
+  const saved = existsSync(join(P.ref, PROGRESS)) ? sealedJson(out, PROGRESS) : null;
+  const started = Date.now();
+  let readThisRun = 0;
   const b = await launch(s);
   let last = 0;
   const pause = async () => {
@@ -90,10 +105,14 @@ export async function discover(out, { max = DEFAULT_MAX_PAGES, delay = DEFAULT_D
   };
   const ctx = await b.contextFor(1440);
   const page = await ctx.newPage();
-  const sampled = [];
-  const problems = [];
-  const seen = new Set();
-  const pool = { nav: [], footer: [], sitemap: [], body: [] };
+  const sampled = saved?.sampled || [];
+  const problems = saved?.problems || [];
+  const seen = new Set(saved?.seen || []);
+  const pool = saved?.pool || { nav: [], footer: [], sitemap: [], body: [] };
+  let start = saved?.start;
+  let sm = saved?.sm;
+  let turn = saved?.turn || 0;
+  const save = () => writeJson(join(P.ref, PROGRESS), { source, start, sampled, problems, seen: [...seen], pool, turn, sm });
   const addLinks = (tier, list, start) => {
     for (const raw of list) {
       const u = onStart(normalizeUrl(raw), start);
@@ -103,15 +122,6 @@ export async function discover(out, { max = DEFAULT_MAX_PAGES, delay = DEFAULT_D
     }
   };
   try {
-    await pause();
-    const first = await open(page, s.url);
-    if (!first.ok) {
-      writeJson(P.discovery, { at: new Date().toISOString(), start: s.url, startProblem: first.problem, pages: [], templates: [], sizes: null, problems: [{ url: s.url, ...first.problem }] });
-      return { ok: false, startProblem: first.problem };
-    }
-    const start = normalizeUrl(first.finalUrl || s.url);
-    seen.add(start);
-    seen.add(normalizeUrl(s.url));
     const visit = async (url, res) => {
       await settle(page);
       const facts = await call(page, "facts");
@@ -121,17 +131,41 @@ export async function discover(out, { max = DEFAULT_MAX_PAGES, delay = DEFAULT_D
       addLinks("nav", facts.links.nav, start);
       addLinks("footer", facts.links.footer, start);
       addLinks("body", facts.links.body, start);
+      readThisRun++;
     };
-    await visit(start, first);
-    log(`discover: read ${start}`);
-    const sm = await sitemapUrls(page, new URL(start).origin, pause);
-    for (const p of sm.problems) {
-      problems.push(p);
-      log(`discover: stopped at ${p.url}: ${p.reason}`);
+    if (!saved) {
+      await pause();
+      const first = await open(page, source);
+      if (!first.ok) {
+        writeJson(P.discovery, { at: new Date().toISOString(), start: source, startProblem: first.problem, pages: [], templates: [], sizes: null, problems: [{ url: source, ...first.problem }] });
+        return { ok: false, startProblem: first.problem };
+      }
+      start = normalizeUrl(first.finalUrl || source);
+      seen.add(start);
+      seen.add(normalizeUrl(source));
+      try {
+        await visit(start, first);
+      } catch (e) {
+        const problem = { stop: true, kind: "read-error", reason: `reading ${start} failed (${String(e.message || e).split("\n")[0].slice(0, 160)})` };
+        writeJson(P.discovery, { at: new Date().toISOString(), start: source, startProblem: problem, pages: [], templates: [], sizes: null, problems: [{ url: source, ...problem }] });
+        return { ok: false, startProblem: problem };
+      }
+      log(`discover: read ${start}`);
+      const found = await sitemapUrls(page, new URL(start).origin, pause);
+      for (const p of found.problems) {
+        problems.push(p);
+        log(`discover: stopped at ${p.url}: ${p.reason}`);
+      }
+      addLinks("sitemap", found.urls, start);
+      sm = { urls: found.urls.length, notes: found.notes };
+      save();
     }
-    addLinks("sitemap", sm.urls, start);
-    let turn = 0;
     while (sampled.length + problems.length < max) {
+      // Where this run got to, for the next one if this one is cut short; and out of time, stop.
+      save();
+      if (readThisRun && Date.now() - started > budgetMs) {
+        return { ok: true, partial: true, read: sampled.length, left: max - sampled.length - problems.length };
+      }
       const tried = [start, ...sampled.map((x) => x.url), ...problems.map((x) => x.url)];
       const patterns = patternsFor([...tried, ...Object.values(pool).flat()]);
       const visitedPatterns = {};
@@ -159,7 +193,15 @@ export async function discover(out, { max = DEFAULT_MAX_PAGES, delay = DEFAULT_D
         continue;
       }
       seen.add(landed);
-      await visit(landed, res);
+      // A page whose own markup breaks the reading code is left out with a note; the others
+      // still count.
+      try {
+        await visit(landed, res);
+      } catch (e) {
+        problems.push({ url, stop: true, kind: "read-error", reason: `reading ${landed} failed (${String(e.message || e).split("\n")[0].slice(0, 160)}); left out` });
+        log(`discover: ${problems[problems.length - 1].reason}`);
+        continue;
+      }
       log(`discover: read ${url}`);
     }
     const finalPatterns = patternsFor(sampled.map((x) => x.url));
@@ -183,10 +225,11 @@ export async function discover(out, { max = DEFAULT_MAX_PAGES, delay = DEFAULT_D
       globals,
       brandTerms: terms,
       problems,
-      sitemap: { urls: sm.urls.length, notes: sm.notes },
+      sitemap: { urls: sm.urls, notes: sm.notes },
       browser: { version: b.version, userAgent: b.ua, locale: b.locale, timezone: b.timezone },
     };
     writeJson(P.discovery, result);
+    rmSync(join(P.ref, PROGRESS), { force: true });
     s.discoveredAt = result.at;
     saveSession(out, s);
     return { ok: true, ...result };
@@ -197,6 +240,7 @@ export async function discover(out, { max = DEFAULT_MAX_PAGES, delay = DEFAULT_D
 
 export function summarize(d) {
   if (!d.ok) return `discover: the page given can't be used: ${d.startProblem.reason}.\nStop here and tell the user; offer another page of the site, or stopping.`;
+  if (d.partial) return `discover: ${d.read} page${d.read === 1 ? "" : "s"} read so far, up to ${d.left} more: run discover again to carry on`;
   const lines = [`discover: ${d.pages.length} pages read, ${d.templates.length} templates`];
   for (const t of d.templates) {
     const urls = t.pages.map((id) => d.pages.find((p) => p.id === id)?.url);

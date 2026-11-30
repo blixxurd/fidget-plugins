@@ -4,9 +4,11 @@ description: Continues a design-clone run in a later turn, when the user gives f
 when_to_use: Only inside a design-clone run, at the start of a turn where the user answers the clone's review with changes they want, or asks to finish. Not for starting a clone; that is the clone skill.
 argument-hint: "[output folder] [what to change]"
 allowed-tools:
-  - Edit(*clone*/**)
+  - Edit(clone-*/**)
   - Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/dc.mjs" help)
+  - Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/dc.mjs" help *)
   - Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/dc.mjs" guide)
+  - Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/dc.mjs" guide *)
   - Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/dc.mjs" suggest-out *)
   - Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/dc.mjs" init *)
   - Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/dc.mjs" discover *)
@@ -18,6 +20,7 @@ allowed-tools:
   - Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/dc.mjs" serve *)
   - Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/dc.mjs" check *)
   - Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/dc.mjs" scan *)
+  - Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/dc.mjs" where *)
   - Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/dc.mjs" info *)
   - Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/dc.mjs" pixel *)
   - Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/dc.mjs" measure *)
@@ -28,7 +31,9 @@ allowed-tools:
   - Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/dc.mjs" review *)
   - Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/dc.mjs" finish *)
   - Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/dc.mjs help)
+  - Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/dc.mjs help *)
   - Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/dc.mjs guide)
+  - Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/dc.mjs guide *)
   - Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/dc.mjs suggest-out *)
   - Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/dc.mjs init *)
   - Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/dc.mjs discover *)
@@ -40,6 +45,7 @@ allowed-tools:
   - Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/dc.mjs serve *)
   - Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/dc.mjs check *)
   - Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/dc.mjs scan *)
+  - Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/dc.mjs where *)
   - Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/dc.mjs info *)
   - Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/dc.mjs pixel *)
   - Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/dc.mjs measure *)
@@ -56,8 +62,13 @@ allowed-tools:
 The feedback: $ARGUMENTS
 
 Carry on the design-clone run in the output folder named above, under the clone skill's rules,
-which are still in this conversation: all of its hard rules hold, `dc` is the same full
-command line, and you ask nothing more unless the feedback leaves something open.
+which are still in this conversation: all of its hard rules hold, and you ask nothing more
+unless the feedback leaves something open. `dc <command> …` is the same full command line,
+run as its own Bash call:
+
+```
+node "${CLAUDE_PLUGIN_ROOT}/scripts/dc.mjs" <command> <out> [options] --data "${CLAUDE_PLUGIN_DATA}"
+```
 
 1. If you have lost track of the run, `dc next <out>` says where it stands. If the compare page
    is down, `dc serve <out> --detach`; for the react stack, `dc dev <out>`.

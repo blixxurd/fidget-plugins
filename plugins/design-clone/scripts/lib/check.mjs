@@ -6,13 +6,14 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { dirname, join } from "node:path";
 import { VIEWPORT_HEIGHT, WIDTHS, call, launch, settle, shoot } from "./browser.mjs";
 import { compare } from "./diff.mjs";
-import { compareProfiles } from "./measure.mjs";
+import { compareProfiles, swapMap } from "./measure.mjs";
 import { besides, crop, decode, encode, shrink } from "./png.mjs";
 import { formatFindings, scanFolder, textShingles } from "./scan.mjs";
-import { ICON_DIR, PLATFORM_WORDS } from "./social.mjs";
+import { ICON_DIR, PLATFORMS, PLATFORM_WORDS } from "./social.mjs";
 import { verify } from "./seal.mjs";
 import { staticServer } from "./serve.mjs";
-import { loadSession, paths, readJson, saveSession, writeJson, localPath, localUrl } from "./session.mjs";
+import { loadSession, paths, readJson, saveSession, withLock, writeJson, localPath, localUrl } from "./session.mjs";
+import { createHash } from "node:crypto";
 
 // What the scanner needs: brand.json plus the source's text, CSS and HTML, read from every
 // page folder in reference/pages/ (not only the pages chosen now: choosing again after an
@@ -44,9 +45,13 @@ export function brandFor(out) {
 // platform's own site) is not exempt.
 export function exemptions(brand = {}) {
   const own = new Set((brand.terms || []).map((t) => t.replace(/\s+/g, "")));
+  const isOwn = (key) => {
+    const p = PLATFORMS[key];
+    return own.has(key) || Boolean(p && (own.has(p.name.toLowerCase().replace(/\s+/g, "")) || p.hosts.some((h) => own.has(h.split(".")[0]))));
+  };
   const markup = [];
   if (existsSync(ICON_DIR)) {
-    for (const f of readdirSync(ICON_DIR).filter((x) => x.endsWith(".svg"))) {
+    for (const f of readdirSync(ICON_DIR).filter((x) => x.endsWith(".svg") && !isOwn(x.replace(/\.svg$/, "")))) {
       for (const m of readFileSync(join(ICON_DIR, f), "utf8").matchAll(/\sd="([^"]+)"/g)) markup.push(m[1]);
     }
   }
@@ -71,10 +76,11 @@ export function scan(out) {
 
 // When a section is done: the bar the self-check holds each section to before the run moves
 // on. All four, at both widths:
-//   layout      at least 90% of 8x8 blocks match, with the original's images masked out of
-//               both sides. Blocks forgive anti-aliasing, one-pixel shifts and glyph shapes, so
-//               placeholder text of the right size and color in the right place passes; the
-//               images are masked because their placeholders are flat boxes by design.
+//   layout      at least 90% of 8x8 blocks match, with the original's photos and videos
+//               masked out of both sides. Blocks forgive anti-aliasing, one-pixel shifts and
+//               glyph shapes, so placeholder text of the right size and color in the right place
+//               passes; photos are masked because their placeholders are flat boxes by design.
+//               Icons are not: their glyph placeholders should line up.
 //   height      within 3% of the original, or 16 px for a short section.
 //   differences at most 2 measured differences left (type styles, radii, counts).
 //   rounds      after 4 checks of a section the run moves on whatever the score, and the
@@ -97,6 +103,11 @@ function maskImages(img, rects) {
   }
   return out;
 }
+
+// The boxes masked out of the layout score: the original's photos and videos, whose
+// placeholders are flat boxes by design. Icons are not masked: their placeholder is a glyph of
+// the same size and color, which should line up.
+export const maskRects = (items, top) => (items || []).filter((it) => it.box && (it.kind === "image" || it.kind === "video")).map((it) => ({ x: it.box.x, y: it.box.y - top, w: it.box.w, h: it.box.h }));
 
 // Sections taller than this many windows also get a score per slice, so a long section shows
 // where it is off without cropping it by hand.
@@ -143,11 +154,15 @@ export async function check(out, { page: pageId, section, width } = {}) {
   const b = await launch(s);
   const prev = readJson(P.checks(pg.id), {});
   const result = { at: new Date().toISOString(), page: pg.id, url: pg.clonePath, section: section || null, widths: { ...(prev.widths || {}) } };
+  // The font swaps the token run made: a section set in the swap matches its original.
+  const swaps = swapMap(readJson(P.fonts, []));
+  // What the clone drew for the section asked for, per width: a round counts only when it changed.
+  const looks = {};
   try {
     for (const w of WIDTHS.filter((x) => !width || x === Number(width))) {
       const orig = ext.widths?.[w];
       if (!orig) continue;
-      const ctx = await b.contextFor(w);
+      const ctx = await b.contextFor(w, { clone: true });
       const page = await ctx.newPage();
       try {
         const res = await page.goto(url, { waitUntil: "load", timeout: 30000 }).catch((e) => ({ error: e }));
@@ -162,6 +177,7 @@ export async function check(out, { page: pageId, section, width } = {}) {
         const whole = compare(origImg, cloneImg, { image: false });
         const entry = { at: result.at, page: { raw: whole.score, coarse: whole.coarse, heightDelta: whole.heightDelta }, cloneHeight: shot.pageHeight, sections: { ...(result.widths[w]?.sections || {}) }, extra: [] };
         const wanted = orig.sections.filter((x) => !section || x.name === section);
+        if (section) looks[w] = "not drawn";
         if (section && !wanted.length) throw new Error(`the original has no section "${section}"; it has: ${orig.sections.map((x) => x.name).join(", ")}`);
         for (const sec of wanted) {
           const twin = cloneSecs.find((c) => c.name === sec.name);
@@ -191,8 +207,9 @@ export async function check(out, { page: pageId, section, width } = {}) {
             entry.sections[sec.name] = { missing: true, differences: [`the clone's section starts at y ${twin.box.y}, below the ${cloneImg.height}px of the clone that was captured`] };
             continue;
           }
+          if (section) looks[w] = createHash("sha256").update(`${c.width}x${c.height}`).update(c.data).digest("hex");
           const d = compare(a, c);
-          const rects = (ext.widths[w].outlines?.[sec.name]?.items || []).filter((it) => it.box && (it.kind === "image" || it.kind === "video")).map((it) => ({ x: it.box.x, y: it.box.y - sec.box.y, w: it.box.w, h: it.box.h }));
+          const rects = maskRects(ext.widths[w].outlines?.[sec.name]?.items, sec.box.y);
           const layout = rects.length ? compare(maskImages(a, rects), maskImages(c, rects), { image: false }).coarse : d.coarse;
           const files = { compare: P.checkSection(pg.id, w, sec.name, "compare"), clone: P.checkSection(pg.id, w, sec.name, "clone"), diff: P.checkSection(pg.id, w, sec.name, "diff"), original: P.sectionShot(pg.id, w, sec.name) };
           writeFileSync(files.clone, encode(c));
@@ -212,18 +229,11 @@ export async function check(out, { page: pageId, section, width } = {}) {
             }
           }
           const profile = await call(page, "profile", { attr: "data-dc-section", name: sec.name });
-          x.differences = compareProfiles(orig.profiles?.[sec.name], profile);
+          x.differences = compareProfiles(orig.profiles?.[sec.name], profile, { swaps });
           x.pass = passes(x, sec.box.h);
           entry.sections[sec.name] = x;
         }
-        // The page's score is the built sections' scores weighed by their size; sections not
-        // built yet are left out, and the count says how much of the page it covers.
-        const all = orig.sections.filter((x) => !x.hidden && !skipped[x.name]);
-        const built = all.filter((x) => entry.sections[x.name]?.score !== undefined);
-        const area = built.reduce((t, x) => t + entry.sections[x.name].area, 0);
-        entry.page.score = area ? Math.round((built.reduce((t, x) => t + entry.sections[x.name].score * entry.sections[x.name].area, 0) / area) * 10) / 10 : null;
-        entry.page.built = built.length;
-        entry.page.total = all.length;
+        aggregate(entry, orig, skipped);
         entry.extra = cloneSecs.filter((c) => !orig.sections.some((o) => o.name === c.name)).map((c) => c.name);
         result.widths[w] = entry;
       } finally {
@@ -235,26 +245,64 @@ export async function check(out, { page: pageId, section, width } = {}) {
     if (server) await server.close();
   }
   result.findings = scan(out);
-  // Rounds of the self-check, per section, so the run knows when to move on. Kept in the
-  // session, so they survive an interrupted or compacted run.
-  if (section) {
-    const fresh = loadSession(out);
-    fresh.rounds ??= {};
-    fresh.rounds[pg.id] ??= {};
-    fresh.rounds[pg.id][section] = (fresh.rounds[pg.id][section] || 0) + 1;
-    saveSession(out, fresh);
-    result.round = fresh.rounds[pg.id][section];
-  }
-  writeJson(P.checks(pg.id), result);
+  // Checks run in parallel, so the page's results and the session change under the lock: a
+  // section check keeps the other sections as the latest check of each left them.
+  withLock(out, () => {
+    if (section) {
+      const latest = readJson(P.checks(pg.id), {});
+      for (const [w, entry] of Object.entries(result.widths)) {
+        if (entry.at !== result.at) {
+          if (latest.widths?.[w]) result.widths[w] = latest.widths[w];
+          continue;
+        }
+        entry.sections = { ...(latest.widths?.[w]?.sections || {}), [section]: entry.sections[section] };
+        aggregate(entry, ext.widths[w], skipped);
+      }
+      // Rounds of the self-check, per section, so the run knows when to move on, kept in the
+      // session so they survive an interrupted or compacted run. A round is a change: a check
+      // of a section the clone draws exactly as at its last check doesn't count.
+      const fresh = loadSession(out);
+      fresh.rounds ??= {};
+      fresh.rounds[pg.id] ??= {};
+      fresh.looks ??= {};
+      fresh.looks[pg.id] ??= {};
+      const before = fresh.looks[pg.id][section] || {};
+      const n = fresh.rounds[pg.id][section] || 0;
+      result.unchanged = n > 0 && Object.keys(looks).length > 0 && Object.entries(looks).every(([w, h]) => before[w] === h);
+      if (!result.unchanged) {
+        fresh.rounds[pg.id][section] = n + 1;
+        fresh.looks[pg.id][section] = { ...before, ...looks };
+        saveSession(out, fresh);
+      }
+      result.round = fresh.rounds[pg.id][section];
+    }
+    writeJson(P.checks(pg.id), result);
+  });
   return result;
+}
+
+// The page's score is the built sections' layout scores (the score the bar and the review use)
+// weighed by their size, with the pixel scores alongside; sections not built yet are left out,
+// and the count says how much of the page it covers.
+function aggregate(entry, orig, skipped) {
+  const all = orig.sections.filter((x) => !x.hidden && !skipped[x.name]);
+  const built = all.filter((x) => entry.sections[x.name]?.score !== undefined);
+  const area = built.reduce((t, x) => t + entry.sections[x.name].area, 0);
+  const weigh = (f) => (area ? Math.round((built.reduce((t, x) => t + f(entry.sections[x.name]) * entry.sections[x.name].area, 0) / area) * 10) / 10 : null);
+  entry.page.score = weigh((x) => x.layout ?? x.coarse ?? x.score);
+  entry.page.pixels = weigh((x) => x.score);
+  entry.page.built = built.length;
+  entry.page.total = all.length;
 }
 
 const signed = (n) => `${n > 0 ? "+" : ""}${n}`;
 
 export function pageLine(e) {
   const p = e.page;
-  const score = p.score === null || p.score === undefined ? "nothing built yet" : `${p.score}%${p.built < p.total ? ` over the ${p.built} of ${p.total} sections built` : ""}`;
-  return `whole page ${score}${p.heightDelta ? `, height ${signed(p.heightDelta)}px` : ""}`;
+  // Layout first, always labelled: it is the score the bar uses. The pixel match is beside it,
+  // named, so nobody reads one for the other.
+  const score = p.score === null || p.score === undefined ? "nothing built yet" : `layout ${p.score}%${p.pixels !== undefined && p.pixels !== null ? `, pixels ${p.pixels}%` : ""}${p.built < p.total ? ` over the ${p.built} of ${p.total} sections built` : ""}`;
+  return `whole page: ${score}${p.heightDelta ? `, height ${signed(p.heightDelta)}px` : ""}`;
 }
 
 export function summarize(r, { section } = {}) {
@@ -270,7 +318,7 @@ export function summarize(r, { section } = {}) {
       else if (x.unbuilt) lines.push(`    ${name}: not built yet`);
       else if (x.missing) lines.push(`    ${name}: MISSING, ${x.differences.join("; ")}`);
       else {
-        lines.push(`    ${name}: ${x.pass ? "PASS" : "not yet"}, layout ${x.layout ?? x.coarse}% (pixels ${x.score}%)${x.heightDelta ? `, ${signed(x.heightDelta)}px tall` : ""}, ${x.differences.length} measured difference${x.differences.length === 1 ? "" : "s"}`);
+        lines.push(`    ${name}: ${x.pass ? "PASS" : "not yet"}, layout ${x.layout ?? x.coarse}%, pixels ${x.score}%${x.heightDelta ? `, ${signed(x.heightDelta)}px tall` : ""}, ${x.differences.length} measured difference${x.differences.length === 1 ? "" : "s"}`);
         if (x.chunks) {
           const worst = [...x.chunks].sort((p, q) => p.score - q.score).slice(0, 3);
           lines.push(`      by slice: ${x.chunks.map((k) => `${k.y}:${k.score}%`).join(" ")}; worst at y ${worst.map((k) => k.y).join(", ")}`);
@@ -287,6 +335,7 @@ export function summarize(r, { section } = {}) {
   if (r.round && section) {
     const done = Object.values(r.widths).filter((e) => e.at === r.at).every((e) => e.sections[section]?.pass || e.sections[section]?.skipped || e.sections[section]?.hidden);
     if (done) lines.push(`  ${section} passes at every width checked (round ${r.round}): move on to the next section.`);
+    else if (r.unchanged && r.round < PASS.rounds) lines.push(`  unchanged since the last check: the clone draws ${section} exactly as before, so this is still round ${r.round} of ${PASS.rounds}. Only a change to the build makes a new round; change it, then check again.`);
     else if (r.round >= PASS.rounds) lines.push(`  round ${r.round} of ${PASS.rounds}: move on to the next section; the review will list what still differs.`);
     else lines.push(`  round ${r.round} of ${PASS.rounds}: not yet at the bar (layout ${PASS.layout}%+, height within ${Math.round(PASS.heightPct * 100)}% or ${PASS.heightPx}px, at most ${PASS.differences} measured differences). Fix what the picture and the differences show, then check again.`);
   }

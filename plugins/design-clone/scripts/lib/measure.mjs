@@ -22,18 +22,25 @@ function mainStyles(texts = []) {
   return [...texts].sort((a, b) => (b.chars || 0) - (a.chars || 0)).filter((t, i) => i < 8 && (t.chars || 0) / total >= 0.02);
 }
 
-function styleDistance(a, b) {
+// Font families compared by name, loosely ("proxima-nova" is "Proxima Nova"), and through
+// the token run's swaps (fonts.json: a paid or unknown family and the free one used for it),
+// so a clone set in the swap matches the original it stands for.
+const famKey = (f) => String(f || "").replace(/["']/g, "").replace(/[\s_-]+/g, " ").trim().toLowerCase();
+export const swapMap = (fonts = []) => new Map((Array.isArray(fonts) ? fonts : []).filter((f) => f?.source && f?.use).map((f) => [famKey(f.source), famKey(f.use)]));
+export const sameFamily = (orig, clone, swaps = new Map()) => famKey(orig) === famKey(clone) || swaps.get(famKey(orig)) === famKey(clone);
+
+function styleDistance(a, b, swaps) {
   const x = parseColor(a.color), y = parseColor(b.color);
-  return Math.abs(a.size - b.size) * 2 + Math.abs((a.weight || 400) - (b.weight || 400)) / 50 + (x && y ? deltaE(x, y) / 2 : 5) + (a.family?.toLowerCase() === b.family?.toLowerCase() ? 0 : 1);
+  return Math.abs(a.size - b.size) * 2 + Math.abs((a.weight || 400) - (b.weight || 400)) / 50 + (x && y ? deltaE(x, y) / 2 : 5) + (sameFamily(a.family, b.family, swaps) ? 0 : 1);
 }
 
-// compareProfiles(original, clone) -> [sentence...]
+// compareProfiles(original, clone, { swaps }) -> [sentence...]
 // A pill or circle is one look however it is written: 50%, 999px and the tokens' 9999px all
 // round the whole side.
 const fullRadius = (v) => (/%$/.test(String(v)) ? parseFloat(v) >= 50 : parseFloat(v) >= 999);
 export const sameRadius = (a, b) => near(parseFloat(a), parseFloat(b), 1) && /%$/.test(String(a)) === /%$/.test(String(b)) || fullRadius(a) && fullRadius(b);
 
-export function compareProfiles(orig, clone) {
+export function compareProfiles(orig, clone, { swaps = new Map() } = {}) {
   if (!orig) return ["no measurements of the original for this section"];
   if (!clone) return ["the clone has no section with this name"];
   const out = [];
@@ -50,10 +57,10 @@ export function compareProfiles(orig, clone) {
     const exact = cloneStyles.find((c) => near(c.size, t.size, SIZE_TOLERANCE) && (c.weight || 400) === (t.weight || 400) && colorClose(c.color, t.color));
     if (exact) {
       if (t.lineHeight && exact.lineHeight && !near(exact.lineHeight, t.lineHeight, 2)) out.push(`${t.tag || "text"} ${styleLabel(t)}: line height ${exact.lineHeight}px, original ${t.lineHeight}px`);
-      if (t.family && exact.family && t.family.toLowerCase() !== exact.family.toLowerCase()) out.push(`${t.tag || "text"} ${t.size}px: font ${exact.family}, original ${t.family}`);
+      if (t.family && exact.family && !sameFamily(t.family, exact.family, swaps)) out.push(`${t.tag || "text"} ${t.size}px: font ${exact.family}, original ${t.family}`);
       continue;
     }
-    const closest = [...cloneStyles].sort((a, b) => styleDistance(t, a) - styleDistance(t, b))[0];
+    const closest = [...cloneStyles].sort((a, b) => styleDistance(t, a, swaps) - styleDistance(t, b, swaps))[0];
     out.push(`${t.tag || "text"} ${styleLabel(t)} has no match in the clone${closest ? `; closest is ${styleLabel(closest)}` : ""}`);
   }
   for (const kind of ["radii", "shadows"]) {

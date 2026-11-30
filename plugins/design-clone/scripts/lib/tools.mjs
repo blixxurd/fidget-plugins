@@ -8,6 +8,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { WIDTHS, call, launch, open, settle, shoot } from "./browser.mjs";
 import { compare } from "./diff.mjs";
+import { unseenLine } from "./extract.mjs";
+import { sourcePageUrl } from "./net.mjs";
 import { besides, crop, decode, encode, shrink } from "./png.mjs";
 import { staticServer } from "./serve.mjs";
 import { UsageError, loadSession, paths, readJson, localPath, localUrl } from "./session.mjs";
@@ -28,6 +30,10 @@ const hex = (d, o) => "#" + [d[o], d[o + 1], d[o + 2]].map((v) => v.toString(16)
 
 // ---- info -------------------------------------------------------------------------------------
 
+// A measured hover or focus look as info prints it; one that would hide its own text or icon
+// (extraction marks it suspect) is not to be built.
+export const stateLook = (o) => (o?.suspect ? `suspect (${o.suspect}), build no change` : Object.entries(o || {}).map(([k, v]) => `${k} ${v}`).join("; ") || "no change");
+
 export function info(out, { page: pageId, section, width } = {}) {
   const s = loadSession(out);
   const P = paths(out);
@@ -46,7 +52,8 @@ export function info(out, { page: pageId, section, width } = {}) {
       lines.push(`  ${w}px: page ${d.shot?.pageHeight ?? "?"}px tall${d.shot?.truncated ? ` (captured to ${d.shot.height}px)` : ""}`);
       for (const x of d.sections) lines.push(`    ${x.name}: ${x.hidden ? "hidden at this width" : `y ${x.box.y}, ${x.box.w}x${x.box.h}`}${skipped[x.name] ? ` (skipped: ${skipped[x.name].reason})` : ""}`);
       for (const g of d.uncovered || []) lines.push(`    (no section covers y ${g.y} to ${g.y + g.h})`);
-      for (const b of d.blanks || []) lines.push(`    BLANK ${b.h}px of flat ${b.color} at y ${b.y}${b.section ? ` in ${b.section}` : ""}${b.embed ? " (an embedded frame sits there)" : ""}`);
+      for (const b of d.blanks || []) lines.push(`    BLANK ${b.h}px of flat ${b.color} at y ${b.y}${b.section ? ` in ${b.section}` : ""}${b.embed ? " (an embedded frame sits there)" : ""}${b.media ? ` (the page has ${b.media} images or SVGs there the screenshot doesn't show)` : ""}`);
+      for (const u of d.unseen || []) lines.push(`    ${unseenLine(u)}`);
       if (d.hidden?.length) lines.push(`    hidden for screenshots: ${d.hidden.map((h) => `${h.reason} ${h.box.w}x${h.box.h} at y ${h.box.y}`).join(", ")}`);
     }
     const st = ext.states || [];
@@ -70,26 +77,34 @@ export function info(out, { page: pageId, section, width } = {}) {
     if (pr?.radii && Object.keys(pr.radii).length) lines.push(`  radii: ${Object.entries(pr.radii).map(([k, n]) => `${k} x${n}`).join(", ")}`);
     if (pr?.shadows && Object.keys(pr.shadows).length) lines.push(`  shadows: ${Object.keys(pr.shadows).join(" | ")}`);
     if (ol?.row) lines.push(`  widest row: ${ol.row.count} across, ${ol.row.itemWidth}px each, gap ${ol.row.gap}px, ${ol.row.rows} row(s)`);
-    for (const it of (ol?.items || []).slice(0, 40)) {
+    for (const u of (d.unseen || []).filter((x) => x.section === section)) lines.push(`  ${unseenLine(u)}`);
+    // A social link's own glyph is listed with the link below, not as an icon here.
+    const links = (d.social?.[section] || []).map((l) => l.box).filter(Boolean);
+    const inLink = (b) => links.some((l) => b.x >= l.x - 1 && b.y >= l.y - 1 && b.x + b.w <= l.x + l.w + 1 && b.y + b.h <= l.y + l.h + 1);
+    const items = (ol?.items || []).filter((it) => !(it.kind === "icon" && it.box && inLink(it.box)));
+    const logo = (it) => (it.logo ? ` (logo: assets/logo-mark.svg at ${it.w}x${it.h})` : "");
+    for (const it of items.slice(0, 40)) {
       const where = it.box ? ` at ${it.box.x},${it.box.y}` : "";
-      if (it.kind === "image" || it.kind === "video") lines.push(`  ${it.kind} ${it.w}x${it.h}${where}${it.avg ? `, average ${it.avg}` : ""}${it.logo ? " (logo)" : ""}`);
+      if (it.kind === "image" || it.kind === "video") lines.push(`  ${it.kind} ${it.w}x${it.h}${where}${it.avg ? `, average ${it.avg}` : ""}${logo(it)}`);
+      else if (it.kind === "icon") lines.push(`  icon ${it.w}x${it.h}${where}, ${it.color ? `glyph color ${it.color}: a generic glyph that size and color` : "didn't show in the screenshot: leave its space empty"}`);
       else if (it.kind === "list") lines.push(`  list of ${it.items}`);
       else if (it.kind === "field") lines.push(`  field ${it.type} ${it.w}px wide`);
-      else if (it.kind === "graphic") lines.push(`  graphic ${it.w}x${it.h}`);
+      else if (it.kind === "graphic") lines.push(`  graphic ${it.w}x${it.h}${where}${logo(it)}`);
       else lines.push(`  ${it.kind}: ${it.chars} chars${it.size ? `, ${it.size}px` : ""}${it.w ? `, ${it.w}x${it.h}` : ""}`);
     }
-    if ((ol?.items || []).length > 40) lines.push(`  and ${ol.items.length - 40} more items`);
+    if (items.length > 40) lines.push(`  and ${items.length - 40} more items`);
     // Social links: the plugin's standard icon at the measured size and color, linking to "#".
     for (const l of d.social?.[section] || []) {
-      const fmt = (o) => Object.entries(o || {}).map(([k, v]) => `${k} ${v}`).join("; ");
-      const look = l.hover === null ? (w === 1440 ? "hover not measured" : "hover as at 1440") : `hover ${fmt(l.hover) || "no change"}; focus ${fmt(l.focus) || "no change"}`;
-      lines.push(`  social ${l.name}: icon ${l.glyph.w}x${l.glyph.h} in a ${l.box.w}x${l.box.h} link at ${l.box.x},${l.box.y}, color ${l.color ?? "?"}${l.bg ? `, on ${l.bg}${l.radius && l.radius !== "0px" ? ` radius ${l.radius}` : ""}` : ""}; ${look}. Use ${l.icon} with href="#"${l.standard ? "" : " (no standard icon for this platform: the generic one)"}`);
+      const look = l.hover === null ? (w === 1440 ? "hover not measured" : "hover as at 1440") : `hover ${stateLook(l.hover)}; focus ${stateLook(l.focus)}`;
+      // The glyph and the link apart: the icon's own box and color, then the link's box and
+      // background around it.
+      const from = { style: " (its style)", screenshot: " (off the screenshot)" }[l.colorFrom] || "";
+      lines.push(`  social ${l.name}: icon ${l.glyph.w}x${l.glyph.h}${l.iconBox ? ` at ${l.iconBox.x},${l.iconBox.y}` : ""}, icon color ${l.color ?? "?"}${from}; link ${l.box.w}x${l.box.h} at ${l.box.x},${l.box.y}${l.bg ? `, background ${l.bg}${l.radius && l.radius !== "0px" ? ` radius ${l.radius}` : ""}` : ", no background"}; ${look}. Use ${l.icon} with href="#"${l.standard ? "" : " (no standard icon for this platform: the generic one)"}`);
     }
     if (w === 1440) {
       const st = (ext.states || []).filter((x) => x.section === section);
       for (const x of st) {
-        const fmt = (o) => Object.entries(o || {}).map(([k, v]) => `${k} ${v}`).join("; ");
-        lines.push(`  ${x.kind} (${x.chars} chars): hover ${fmt(x.hover) || "no change"}; focus ${fmt(x.focus) || "no change"}`);
+        lines.push(`  ${x.kind} (${x.chars} chars): hover ${stateLook(x.hover)}; focus ${stateLook(x.focus)}`);
       }
       if (!st.length) lines.push("  no hover or focus measured in this section: build none");
     }
@@ -172,7 +187,7 @@ async function live(out, pg, w, of, fn) {
   const b = await launch(s);
   let server = null;
   try {
-    const ctx = await b.contextFor(w);
+    const ctx = await b.contextFor(w, { clone: of === "clone" });
     const page = await ctx.newPage();
     if (of === "clone") {
       // Only ever this machine.
@@ -188,7 +203,8 @@ async function live(out, pg, w, of, fn) {
       return await fn(page, "data-dc-section");
     }
     const ext = readJson(P.extract(pg.id));
-    const res = await open(page, pg.url);
+    // The address comes from the sealed source file, never from the session.
+    const res = await open(page, sourcePageUrl(out, pg.id));
     if (!res.ok) return { stopped: res.problem };
     await settle(page);
     await call(page, "resolveSections", (ext?.widths?.[1440]?.sections || []).filter((x) => x.path));

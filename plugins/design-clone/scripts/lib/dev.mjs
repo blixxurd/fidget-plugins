@@ -5,8 +5,10 @@
 // nothing Node runs may come from there: Vite and React are the pinned packages in the
 // plugin's data directory (installed from the plugin's own lockfile, scripts off), and Vite
 // starts with the plugin's own settings file (--config), so it never loads a vite.config,
-// PostCSS setup, plugin or package from the clone. The clone's files are only transformed and
-// sent to the browser, where they run inside Chrome. It listens on 127.0.0.1, on a free port,
+// PostCSS setup, plugin or package from the clone; that file also guards Node against loading
+// any module from the clone or any CSS preprocessor (see its header), and a clone holding a
+// node_modules folder doesn't start. The clone's files are only transformed and sent to the
+// browser, where they run inside Chrome. It listens on 127.0.0.1, on a free port,
 // in its own process group so it outlives the command, logged to reference/dev.log and
 // recorded in reference/dev.json and as the session's clone address.
 //
@@ -18,7 +20,7 @@ import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync } from "node:fs";
 import { createServer } from "node:net";
 import { dirname, join } from "node:path";
-import { REACT_DISK_MB, STACKS, depsStatus, installDeps, setDir, trustedHome } from "./deps.mjs";
+import { REACT_DISK_MB, STACKS, depsStatus, homeDir, installDeps, setDir } from "./deps.mjs";
 import { commandOf } from "./serve.mjs";
 import { UsageError, loadSession, localUrl, paths, readJson, saveSession, writeJson } from "./session.mjs";
 
@@ -90,7 +92,10 @@ export async function startDev(out, { timeoutMs = 90000, install = true } = {}) 
   const s = loadSession(out);
   const P = paths(out);
   if (!isReact(s.stack)) throw new UsageError(`dev starts the react stack's server only. For ${s.stack}, start its dev server yourself (the user approves that) on the port \`dev OUT --free-port\` prints, then run \`dev OUT --port <port>\``);
-  const home = trustedHome(s.deps, out);
+  // Vite looks for some packages in the clone before its own; the plugin's config refuses
+  // them, and a clone with packages of its own doesn't start at all.
+  if (existsSync(join(P.root, "node_modules"))) throw new UsageError(`${join(P.root, "node_modules")} exists. The react stack runs only the plugin's own pinned React and Vite, and nothing in a clone is installed with npm: delete that folder, then run dev again`);
+  const home = homeDir(out);
   const old = readJson(P.dev);
   if (old && !old.stoppedAt && isOurVite(old, home) && (await responds(old.url))) {
     if (s.cloneUrl !== old.url) {
@@ -109,15 +114,17 @@ export async function startDev(out, { timeoutMs = 90000, install = true } = {}) 
   const made = scaffold(P.root);
   const port = await freePort();
   const vite = join(st.dir, "node_modules", "vite", "bin", "vite.js");
-  const args = [vite, "--config", REACT_CONFIG, "--host", "127.0.0.1", "--port", String(port), "--strictPort"];
-  const envDir = join(home, "stacks", "empty-env");
+  // --configLoader native: Vite imports the plugin's config as it is, with no bundled copy
+  // written next to it.
+  const args = [vite, "--config", REACT_CONFIG, "--configLoader", "native", "--host", "127.0.0.1", "--port", String(port), "--strictPort"];
+  const envDir = join(home, "design-clone-vite", "empty-env");
   mkdirSync(envDir, { recursive: true });
   const log = openSync(P.devLog, "a");
   const child = spawn(process.execPath, args, {
     cwd: P.root,
     detached: true,
     stdio: ["ignore", log, log],
-    env: { ...process.env, DC_ROOT: P.root, DC_STACK: st.dir, DC_CACHE: join(home, "stacks", "cache", createHash("sha256").update(P.root).digest("hex").slice(0, 16)), DC_ENV_DIR: envDir, BROWSER: "none", NODE_OPTIONS: "" },
+    env: { ...process.env, DC_ROOT: P.root, DC_STACK: st.dir, DC_CACHE: join(home, "design-clone-vite", "cache", createHash("sha256").update(P.root).digest("hex").slice(0, 16)), DC_ENV_DIR: envDir, BROWSER: "none", NODE_OPTIONS: "" },
   });
   child.unref();
   const url = `http://127.0.0.1:${port}/`;
@@ -162,7 +169,7 @@ export async function stopDev(out) {
   const old = readJson(P.dev);
   if (!old || old.stoppedAt) return false;
   const s = loadSession(out);
-  if (old.kind === "react" && isOurVite(old, trustedHome(s.deps, out))) {
+  if (old.kind === "react" && isOurVite(old, homeDir(out))) {
     for (const sig of ["SIGTERM", "SIGKILL"]) {
       if (!alive(old.pid)) break;
       try { process.kill(-old.pid, sig); } catch {

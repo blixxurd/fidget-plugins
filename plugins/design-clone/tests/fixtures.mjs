@@ -49,15 +49,21 @@ body { margin: 0; font: 17px/1.6 Georgia, serif; color: #222222; background: #ff
 .video-embed iframe { width: 100%; height: 640px; border: 0; display: block; background: #ffffff; }
 .hidden-label { font-size: 0; }
 .icon { font-family: "Material Icons"; font-size: 24px; }
-.donate { padding: 56px 40px; background: #0e3b43; color: #ffffff; }
+.donate { padding: 56px 40px; background: linear-gradient(#0e3b43, #0b2f36) #0e3b43; color: #ffffff; }
 .donate p { max-width: 640px; color: #ffffff; }
+.donate .marquee { overflow: hidden; margin-top: 28px; }
+.donate .track { display: flex; gap: 24px; animation: drift 30s linear infinite both; }
+@keyframes drift { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+.donate .partners { display: flex; gap: 24px; margin-top: 28px; }
 .donate .ask { display: inline-block; padding: 12px 22px; background: #f2c94c; color: #111111; font-weight: 700; text-decoration: none; }
 .links { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 24px; padding: 48px 40px; background: #1b1b1b; color: #ffffff; }
 .links a { color: #ffffff; font: 14px/1.5 "Helvetica Neue", Arial, sans-serif; }
 .links .fine { grid-column: 1 / -1; color: #ffffff; font-size: 13px; }
 .social { grid-column: 1 / -1; display: flex; gap: 12px; }
 .links .social a { display: inline-flex; width: 32px; height: 32px; align-items: center; justify-content: center; border-radius: 50%; background: #333333; color: #f2c94c; }
+.links .social a.red { background: #cc0a0a; }
 .links .social a:hover { background: #b3261e; }
+.social .masked { display: block; width: 18px; height: 18px; background: #ffffff; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='2' y='2' width='20' height='20'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='2' y='2' width='20' height='20'/%3E%3C/svg%3E") center / contain no-repeat; }
 .social svg, .social img { width: 18px; height: 18px; fill: currentColor; }
 .tagline { padding: 18px 40px; background: #b3261e; color: #ffffff; font: 600 14px/1.4 "Helvetica Neue", Arial, sans-serif; }
 .purple { color: rgb(123, 45, 210); padding: 40px; }
@@ -88,7 +94,7 @@ export const NEWS_SOCIAL_PATH = "M12 2" + Array.from({ length: 40 }, (_, k) => `
 function newsSocial() {
   const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
   const h = NEWS_SOCIAL_HANDLE;
-  return `<div class="social"><a href="https://www.facebook.com/${h}" aria-label="facebook">${svg(NEWS_SOCIAL_PATH)}</a><a href="https://twitter.com/${h}" aria-label="x">${svg("M3 3h4l14 18h-4z")}</a><a href="https://instagram.com/${h}/" aria-label="instagram"><img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='3' width='18' height='18' rx='5' fill='%23f2c94c'/%3E%3C/svg%3E"></a><a href="https://www.linkedin.com/company/${h}" aria-label="linkedin">${svg("M4 4h16v16H4z")}</a><a href="https://vk.com/${h}" aria-label="vk">${svg("M2 6h20v12H2z")}</a><a href="mailto:tips@${h}.example" aria-label="email">${svg("M2 5h20v14H2z")}</a></div>`;
+  return `<div class="social"><a href="https://www.facebook.com/${h}" aria-label="facebook">${svg(NEWS_SOCIAL_PATH)}</a><a href="https://twitter.com/${h}" aria-label="x">${svg("M3 3h4l14 18h-4z")}</a><a href="https://instagram.com/${h}/" aria-label="instagram"><img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='3' width='18' height='18' rx='5' fill='%23f2c94c'/%3E%3C/svg%3E"></a><a class="red" href="https://www.linkedin.com/company/${h}" aria-label="linkedin"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" d="M0 0h24v24H0z"/><path fill="#ffffff" d="M4 4h16v16H4z"/></svg></a><a href="https://vk.com/${h}" aria-label="vk"><span class="masked"></span></a><a href="mailto:tips@${h}.example" aria-label="email">${svg("M2 5h20v14H2z")}</a></div>`;
 }
 
 function newsBottom() {
@@ -100,14 +106,28 @@ function newsPage(title, body) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)} | Lakeview Ledger</title><meta property="og:site_name" content="Lakeview Ledger"><link rel="stylesheet" href="/news.css"></head><body>${newsHeader()}${body}${newsBottom()}</body></html>`;
 }
 
+// Two rows of supporters' logos: a marquee whose loop, run once at no length, would end with
+// it moved out of sight; and a lazy row whose images are still the blank placeholder.
+function newsLogoRows() {
+  const logo = `<svg width="96" height="32" viewBox="0 0 96 32" aria-hidden="true"><rect width="96" height="32" rx="4" fill="#f2c94c"/></svg>`;
+  const blank = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+  return `<div class="marquee"><div class="track">${logo.repeat(4)}</div></div><div class="partners">${Array.from({ length: 3 }, (_, k) => `<img src="${blank}" data-src="/partners/${k + 1}.png" width="120" height="40" alt="">`).join("")}</div>`;
+}
+
 function newsHome() {
   const river = ARTICLES.map((href, i) => `<article><h3><a href="${href}">${text(8, i)}</a></h3><p>${text(22, i + 2)}</p></article>`).join("");
-  return newsPage("Home", `<main><section class="lede"><div class="big"></div><div><h2><a href="${ARTICLES[0]}" style="color:#111111">${text(10, 1)}</a></h2><p>${text(40, 4)}</p></div></section><div class="ad-slot"><span class="ad-label">Advertisement</span><ins class="adsbygoogle" style="display:block;width:300px;height:230px;background:#dddddd" data-ad-slot="123"></ins></div><section class="river">${river}</section><section class="donate"><h2>${text(5, 2)}</h2><p>${text(30, 6)}</p><a class="ask" href="/donate/">${text(2, 1)}</a></section></main>`);
+  return newsPage("Home", `<main><section class="lede"><div class="big"></div><div><h2><a href="${ARTICLES[0]}" style="color:#111111">${text(10, 1)}</a></h2><p>${text(40, 4)}</p></div></section><div class="ad-slot"><span class="ad-label">Advertisement</span><ins class="adsbygoogle" style="display:block;width:300px;height:230px;background:#dddddd" data-ad-slot="123"></ins></div><section class="river">${river}</section><section class="donate"><h2>${text(5, 2)}</h2><p>${text(30, 6)}</p><a class="ask" href="/donate/">${text(2, 1)}</a>${newsLogoRows()}</section></main>`);
+}
+
+// What the scripts must hide on an article and never click: a promo dialog over a dimming
+// layer that isn't fixed, and a bar fixed to the bottom of the window with a close cross.
+function newsPromo() {
+  return `<div class="promo-dim" style="position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(10,10,10,0.65);z-index:40"></div><div class="promo-box" role="dialog" aria-labelledby="promo-title" style="position:absolute;top:120px;left:50%;transform:translateX(-50%);width:520px;max-width:90vw;background:#ffffff;padding:32px;z-index:41;border-radius:8px"><button class="promo-x" type="button" aria-label="Close" style="float:right">×</button><h2 id="promo-title">${text(5, 3)}</h2><p>${text(24, 2)}</p><a href="/donate/">${text(2, 4)}</a></div><div class="bottom-unit" style="position:fixed;left:0;right:0;bottom:0;height:72px;background:#1d2a44;color:#ffffff;display:flex;align-items:center;justify-content:center;gap:16px;z-index:30"><span>${text(6, 1)}</span><a href="/newsletters/" style="color:#ffffff">${text(2, 2)}</a><button type="button" style="background:none;border:0;color:#ffffff;font-size:20px">×</button></div>`;
 }
 
 function newsArticle(i) {
   const paras = (n, from) => Array.from({ length: n }, (_, k) => `<p>${text(55, i + k + from)}</p>`).join("");
-  return newsPage(`Story ${i}`, `<main><article class="story"><h1>${text(11, i)}</h1><time datetime="2026-11-${10 + i}">November ${10 + i}, 2026</time><span class="hidden-label">${text(6, 9)}</span>${paras(2, 0)}<div id="div-gpt-ad-1700000000-0" class="ad-slot"><span class="ad-label">Advertisement</span><iframe id="google_ads_iframe_1" src="about:blank" width="300" height="230" style="border:0;background:#cccccc"></iframe></div>${paras(4, 2)}<blockquote><p>${text(24, i + 3)}</p><footer>${text(3, 2)}</footer></blockquote><div class="video-embed"><iframe src="/embed/missing-video" title="video"></iframe></div><p>${text(50, i + 8)}</p><p><a href="${ARTICLES[(i + 1) % ARTICLES.length]}">${text(6, 1)}</a></p></article></main>`);
+  return newsPage(`Story ${i}`, `<main><article class="story"><h1>${text(11, i)}</h1><time datetime="2026-11-${10 + i}">November ${10 + i}, 2026</time><span class="hidden-label">${text(6, 9)}</span>${paras(2, 0)}<div id="div-gpt-ad-1700000000-0" class="ad-slot"><span class="ad-label">Advertisement</span><iframe id="google_ads_iframe_1" src="about:blank" width="300" height="230" style="border:0;background:#cccccc"></iframe></div>${paras(4, 2)}<blockquote><p>${text(24, i + 3)}</p><footer>${text(3, 2)}</footer></blockquote><div class="video-embed"><iframe src="/embed/missing-video" title="video"></iframe></div><p>${text(50, i + 8)}</p><p><a href="${ARTICLES[(i + 1) % ARTICLES.length]}">${text(6, 1)}</a></p></article></main>`).replace("</body>", `${newsPromo()}</body>`);
 }
 
 function newsCategory(name) {

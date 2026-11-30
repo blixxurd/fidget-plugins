@@ -13,12 +13,22 @@ measuring question.
   - each text style (size, line height, weight, family, color, kind, characters);
   - radii, shadows, and counts of images, buttons, headings, links and inputs;
   - what it holds, in order: headings with their level and size, paragraphs with their
-    character counts, buttons, lists, inputs, and images with their size, position and
-    average color; the widest row of side-by-side items, with count, width and gap;
+    character counts, buttons, lists, inputs, images with their size, position and
+    average color, and icons (an image or SVG up to 64 px) with their size, position and
+    glyph color; the widest row of side-by-side items, with count, width and gap;
+  - any `UNSEEN` row: images or SVGs the page has where the screenshot shows one flat color
+    (a carousel, lazy loading, an animation that never ran). Build a row of placeholder
+    boxes of the sizes it gives there, and list it in the review;
   - the hover and focus looks measured on its links and buttons. Build exactly these, and
-    none where it says none were measured.
+    none where it says none were measured. A look applies only to the element it was
+    measured on (`info` gives its kind and text length): one probe stands for elements that
+    look alike at rest, but their hovers may differ, so a red hover measured on one utility
+    link is that link's, not every link's beside it. A look marked `suspect, build no change`
+    would leave its own text or icon nearly invisible on what is behind it (under 1.5:1),
+    which the reading can't trust: build no hover there.
   `dc info <out> --page <id>` lists every section with its box, the stretches no section
-  covers (usually margins: build them as spacing), blank stretches, and what was hidden.
+  covers (usually margins: build them as spacing), blank stretches (and any unseen rows in
+  them), and what was hidden.
 - **Screenshots**: the section picture `info` names, at each width. Look at them with Read.
 - **`reference/tokens.json`**: what each token merged, and the colors left out with what they
   were used for. `reference/fonts.json` holds the font plan.
@@ -61,11 +71,15 @@ text. The scanner compares the clone against them and flags copied stretches.
 - **Images**: a box of the measured size or aspect ratio, filled flat with the average color
   `info` gives for it, so the layout reads the same. No real photos, icons or illustrations
   from the source.
-- **Logo**: `assets/logo-mark.svg`, scaled to the original logo's bounding box (its width and
-  height). It is a neutral mark: never shape it after the brand, and never mirror the brand's
-  letter count, word shape or silhouette (no five bars for a five-letter name). Use it as
-  `<img src="assets/logo-mark.svg" width="…" height="…" alt="">`, which works from disk and
-  shows it grey. To recolor it, paste the SVG inline and delete the `style` attribute on its
+- **Logo**: `assets/logo-mark.svg` at the original logo's box, its width and height, for
+  every logo on the page: the header's, the footer's, a round badge. It fills any box: in a
+  wide, wordmark-shaped box it is a square mark the box's height with one bar running to the
+  right edge; in a square box it is the mark alone (for a round logo, add
+  `border-radius: 50%`). It is a neutral mark: never shape it after the brand, never mirror
+  the brand's letter count, word shape or silhouette (no five bars for a five-letter name),
+  and never draw a logo or a blank shape of your own instead. Use it as
+  `<img src="assets/logo-mark.svg" width="…" height="…" alt="">`, always with both sizes,
+  which works from disk and shows it grey. To recolor it, paste the SVG inline and delete the `style` attribute on its
   root, so `currentColor` follows your CSS `color`. Never load it with `fetch()`: that fails
   when the page is opened from disk. Where the original sets its name in text, use a neutral
   word such as "Logo".
@@ -73,21 +87,26 @@ text. The scanner compares the clone against them and flags copied stretches.
   Match each outline item's character count, so lines wrap the same way. Use short neutral
   labels for buttons, nav and tags ("Lorem", "Ipsum").
 - **Social icons**: real icons, from the plugin's own standard set, never the site's. `dc info`
-  lists each social link with its platform, box and icon size, color, background, radius and
-  measured hover and focus, and names the file extraction copied into `assets/social/`
+  lists each social link with its platform; the icon's own box and color (from its style, or
+  off the screenshot when the style can't say); the link's box, background and radius around
+  it; and its measured hover and focus, the icon's own color change among them, and names the file extraction copied into `assets/social/`
   (`facebook.svg`, `x.svg`, …; a platform the set lacks gets `link.svg`, email gets
   `email.svg`). Use that file at the measured size and color (inline it to color it with
   `currentColor`, as with the logo), inside `<a href="#">`. Never the site's own SVG or its
   account address.
-- **Other icons**: simple generic shapes (circle, square, chevron) at the same size and color.
+- **Other icons**: every `icon` that `info` lists (an image or inline SVG up to 64 px) is a
+  simple generic glyph (a circle, square or chevron, as inline SVG) at its measured size,
+  drawn in its glyph color, on a transparent ground. Never a flat box of the average color:
+  icons count in the layout score.
 
 ## The self-check loop
 
 1. `dc check <out> --page <id> --section <name>` serves the clone and screenshots it at 1440
    and 390. For each width it prints:
-   - PASS or "not yet", the layout score (8x8 blocks, with the original's images masked out of
-     both sides, so placeholders don't count against you), the pixel score, the height
-     difference and the number of measured differences;
+   - PASS or "not yet", the layout score (8x8 blocks, with the original's photos and videos
+     masked out of both sides, so their flat placeholders don't count against you; icons are
+     not masked), the pixel score, the height difference and the number of measured
+     differences. The layout score is the one the bar uses;
    - for a section taller than about one and a half screens, a score per 600 px slice, with
      the worst slices named and pictured;
    - the measured differences in sentences: background, padding, text styles with no match,
@@ -99,7 +118,10 @@ text. The scanner compares the clone against them and flags copied stretches.
 2. **The bar.** A section passes when, at both widths, the layout score is at least 90%, its
    height is within 3% of the original's (or 16 px for a short one), and at most 2 measured
    differences are left. After 4 rounds the check tells you to move on whatever the score;
-   the review lists what still differs. Don't spend more rounds than that on one section.
+   the review lists what still differs. Don't spend more rounds than that on one section. A
+   round is a change to what the clone draws for the section: checking again with nothing
+   changed says "unchanged since the last check" and doesn't count. Checks of different
+   sections may run at the same time.
 3. Look at the compare picture each round; for a tall section, look at the worst slices. Red
    is a changed pixel, and orange is area only one side has. Don't crop screenshots yourself:
    `dc shot` makes any other view you need.
@@ -133,10 +155,11 @@ source class name in it. `dc skip` and `dc allow` add their own lines.
   plugin) where the folder has none, and starts Vite on a free port from the plugin's own
   pinned packages and settings, pointing `check` and the compare page at it. `App.jsx` picks
   each page's component by the address: `/` is the first page, `/<id>` the others. Import
-  `tokens.css` from `index.html` (the starter does). Only React and React DOM are there: don't
-  add packages, and don't rely on a `vite.config.js` or PostCSS setup of your own, since the
-  scripts' server never reads them. If a later turn finds it down, run `dc dev <out>` again;
-  `dc finish` stops it.
+  `tokens.css` from `index.html` (the starter does). Only React and React DOM can be imported:
+  don't add packages or a `node_modules` folder (`dc dev` refuses to start with one), write
+  plain `.css` (Sass, Less, Stylus and SugarSS files are refused), and don't rely on a
+  `vite.config.js` or PostCSS setup of your own, since the scripts' server never reads them.
+  If a later turn finds it down, run `dc dev <out>` again; `dc finish` stops it.
 - **Another framework** (Next.js, Astro, SvelteKit, Vue, Svelte, …). These run the clone's
   code in Node, so the scripts never start them, and their setup happens right after the one
   question, while the user is there to approve it:

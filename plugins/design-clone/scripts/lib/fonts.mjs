@@ -1,6 +1,7 @@
 // Font licensing, as far as it can be told from outside: a family is kept when it is a
 // system font, on Google Fonts or openly licensed; a paid one is swapped for the nearest
-// free family, and every swap goes to the user for approval.
+// free family of the same class (an unknown one too), and the run names every swap to the
+// user in chat at the review, never in a file.
 
 export const SYSTEM = new Set([
   "-apple-system", "blinkmacsystemfont", "system-ui", "ui-sans-serif", "ui-serif", "ui-monospace", "ui-rounded",

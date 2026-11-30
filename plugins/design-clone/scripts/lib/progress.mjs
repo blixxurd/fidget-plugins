@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { PASS, pageLine } from "./check.mjs";
 import { pagesLeft } from "./extract.mjs";
 import { formatFindings } from "./scan.mjs";
-import { loadSession, paths, readJson, saveSession } from "./session.mjs";
+import { loadSession, paths, readJson, updateSession } from "./session.mjs";
 
 // Each chosen page's sections and where each one stands: pass, moved on (out of rounds),
 // skipped, hidden, unbuilt, or still being worked on.
@@ -27,7 +27,7 @@ export function sectionStates(out) {
       let state;
       if (skipped) state = "skipped";
       else if (Object.values(per).length && Object.values(per).every((x) => x?.hidden)) state = "hidden";
-      else if (!shown.length || shown.some((x) => x.unbuilt)) state = rounds ? "in progress" : "unbuilt";
+      else if (!shown.length || shown.some((x) => x.unbuilt)) state = rounds >= PASS.rounds ? "moved on" : rounds ? "in progress" : "unbuilt";
       else if (shown.every((x) => x.pass)) state = "pass";
       else if (rounds >= PASS.rounds) state = "moved on";
       else state = "in progress";
@@ -83,7 +83,7 @@ export async function review(out) {
       continue;
     }
     if (ext.problem) {
-      lines.push(`  ${pg.id}: STOPPED at the source, ${ext.problem.reason}; not built`);
+      lines.push(ext.problem.kind === "read-error" ? `  ${pg.id}: NOT READ, ${ext.problem.reason}; not built. Tell the user: the scripts failed on this page` : `  ${pg.id}: STOPPED at the source, ${ext.problem.reason}; not built`);
       continue;
     }
     const c = readJson(P.checks(pg.id), {});
@@ -94,7 +94,7 @@ export async function review(out) {
         const x = r.per[w];
         return !x ? "-" : x.hidden ? "hidden" : x.skipped ? "skipped" : x.unbuilt ? "unbuilt" : x.missing ? "MISSING" : `${x.layout ?? x.coarse}%`;
       }).join(" / ");
-      const label = { pass: "pass", "moved on": `below the bar after ${r.rounds} rounds`, skipped: `skipped: ${r.skipped?.reason}`, hidden: "hidden at both widths", unbuilt: "NOT BUILT", "in progress": "not finished" }[r.state];
+      const label = { pass: "pass", "moved on": Object.values(r.per).some((x) => x?.unbuilt) ? `NOT BUILT after ${r.rounds} rounds` : `below the bar after ${r.rounds} rounds`, skipped: `skipped: ${r.skipped?.reason}`, hidden: "hidden at both widths", unbuilt: "NOT BUILT", "in progress": "not finished" }[r.state];
       lines.push(`    ${r.section}: ${scores}, ${label}`);
       if (r.state !== "pass" && r.state !== "skipped" && r.state !== "hidden") {
         for (const [w, x] of Object.entries(r.per)) for (const d of (x?.differences || []).slice(0, 4)) lines.push(`      ${w}px: ${d}`);
@@ -125,6 +125,10 @@ export async function review(out) {
         any = true;
         lines.push(`  ${pg.id} ${w}px: ${b.h}px blank at y ${b.y}${b.section ? ` in ${b.section}` : ""}${b.embed ? " (an embed that didn't load)" : ""}: a plain box of that size`);
       }
+      for (const u of d.unseen || []) {
+        any = true;
+        lines.push(`  ${pg.id} ${w}px: a row of ${u.count} pictures in ${u.section} that the screenshot never showed (a carousel or lazy loading): placeholder boxes`);
+      }
       const generic = Object.values(d.social || {}).flat().filter((l) => l.standard === false);
       if (generic.length) {
         any = true;
@@ -142,8 +146,7 @@ export async function review(out) {
   if (findings.length) lines.push("  Fix the real ones. List any you think are wrong for the user with the command that would waive each: dc allow <out> --kind <kind> --match \"<match>\" --reason \"<why>\". Only the user decides; a brand name, the domain or a link into reference/ can't be waived.");
   const notes = join(P.root, "NOTES.md");
   if (existsSync(notes) && /## Run log/.test(readFileSync(notes, "utf8"))) lines.push("", "NOTES.md has the run log: the decisions made along the way.");
-  const fresh = loadSession(out);
-  fresh.reviewedAt = new Date().toISOString();
-  saveSession(out, fresh);
+  lines.push("", "Changes: send them as /design-clone:revise <what to change>, which needs no permission. A plain message works too, but Claude Code then asks once to allow the revise skill (\"don't ask again\" remembers it, or add Skill(design-clone:revise) to the allow rules in settings).");
+  updateSession(out, (f) => void (f.reviewedAt = new Date().toISOString()));
   return lines.join("\n");
 }

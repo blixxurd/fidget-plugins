@@ -57,6 +57,7 @@ animate blur sr x y col inset
 // made of these is a utility class ("justify-between", "object-cover"), and a brand that is one
 // of them ("gap", "box", "linear") can't be looked for in CSS, where every clone writes it.
 export const CSS_WORDS = new Set(`
+in out balance pretty stable step words manual mandatory proximity geometric precision crisp edges pixelated down
 align items content self justify place gap row column columns order grow shrink basis flex grid
 template area areas auto fr span dense subgrid masonry inline block flow root contents table list
 item caption cell cells absolute relative fixed sticky static inset top right bottom left center start
@@ -181,7 +182,50 @@ export function brandTerms({ host = "", titles = [], siteNames = [] } = {}) {
       addWords(part);
     }
   }
+  // A domain written as one word, cut into words when no name gave them: "cornerhousekelvale"
+  // -> "corner house kelvale".
+  if (main && ![...terms].some((t) => t.includes(" ") && t.replace(/ /g, "") === main.replace(/-/g, ""))) {
+    const cut = segment(main.replace(/-/g, ""));
+    if (cut.length >= 2) add(cut.join(" "));
+  }
+  // The short forms of a longer name, which titles and copy use too: "Lantern Row" and
+  // "LanternRow" of "Lantern Row Ledger". Every run of two or more of its words with one that
+  // isn't a business or filler word, spaced and joined.
+  for (const t of [...terms]) {
+    const w = t.split(" ");
+    if (w.length < 3) continue;
+    for (let i = 0; i < w.length; i++) {
+      for (let j = i + 2; j <= w.length; j++) {
+        if (i === 0 && j === w.length) continue;
+        const sub = w.slice(i, j);
+        if (FUNCTION_WORDS.has(sub[0]) || FUNCTION_WORDS.has(sub.at(-1)) || sub.every((x) => BRAND_GENERIC.has(x) || STOP_TERMS.has(x) || FUNCTION_WORDS.has(x))) continue;
+        add(sub.join(" "));
+      }
+    }
+  }
   return [...terms];
+}
+
+// A run of letters cut into words from the common-word list, with at most one unknown piece:
+// "cornerhousekelvale" -> ["corner", "house", "kelvale"]. Each known word costs 1 (3 for a
+// three-letter one, which turns up inside everything); an unknown piece 2 plus a third of its
+// length, so a long unknown name beats a string of short words. No cut is better than a poor one.
+function segment(s) {
+  const n = s.length;
+  const best = Array.from({ length: n + 1 }, () => null);
+  best[0] = { cost: 0, unknown: 0, pieces: [] };
+  for (let i = 0; i < n; i++) {
+    if (!best[i]) continue;
+    for (let j = i + 1; j <= n; j++) {
+      const piece = s.slice(i, j);
+      const known = piece.length >= 3 && isCommon(piece);
+      const cost = best[i].cost + (known ? (piece.length === 3 ? 3 : 1) : 2 + piece.length / 3);
+      const next = { cost, unknown: best[i].unknown + (known ? 0 : 1), pieces: [...best[i].pieces, piece] };
+      if (!best[j] || cost < best[j].cost) best[j] = next;
+    }
+  }
+  const b = best[n];
+  return b && b.pieces.length >= 2 && b.unknown <= 1 ? b.pieces : [s];
 }
 
 // Of the source's class names and ids, the ones that would show copying if they turned up in
@@ -239,23 +283,52 @@ const TOOL_WORDS = new Set([
   ...[...Object.values(CLASS_ALTERNATIVE), ...Object.values(PAID_ALTERNATIVES), ...SYSTEM, ...OPEN].flatMap((f) => f.toLowerCase().split(/\s+/)),
 ]);
 
+// A word is taken as written in lower case only from prose: never from an address, a slug, an
+// e-mail, a handle or a file name ("author-dalia-venhorst", "dalia@…" say nothing).
+const NOT_PROSE = /[/@_#=]|\w[.-]\w/;
+// Runs of capitalized words: "Kettle Square", "Wenzel Marrock".
+const CAP_RUN = /[A-Z\u00C0-\u00DE][a-z\u00DF-\u024F][A-Za-z\u00C0-\u024F'’]*(?:[ \u00A0]+[A-Z\u00C0-\u00DE][a-z\u00DF-\u024F][A-Za-z\u00C0-\u024F'’]*)*/g;
+const bare = (w) => w.replace(/['’]s$/, "").replace(/['’]$/, "");
+
 export function properNames(texts, { limit = 4000 } = {}) {
   const lower = new Set();
   const capital = new Map();
+  // Words seen leading a run (or alone), and for each word seen only after another, the words
+  // it followed and the runs. A word that follows several (Square after Kettle and Marlow)
+  // is a place word: the names are the runs, "Kettle Square", never "Square" alone.
+  const heads = new Set();
+  const after = new Map();
   for (const t of texts) {
-    for (const m of String(t || "").matchAll(WORD)) {
-      const w = m[0].replace(/['’]s$/, "").replace(/['’]$/, "");
-      if (/^[a-z\u00DF-\u00FF]/.test(w)) lower.add(w.toLowerCase());
-      else if (/^[A-Z\u00C0-\u00DE][a-z\u00DF-\u024F]/.test(w)) capital.set(w, (capital.get(w) || 0) + 1);
+    const text = String(t || "");
+    for (const token of text.split(/\s+/)) {
+      if (NOT_PROSE.test(token)) continue;
+      for (const m of token.matchAll(WORD)) if (/^[a-z\u00DF-\u00FF]/.test(m[0])) lower.add(bare(m[0]).toLowerCase());
+    }
+    for (const m of text.matchAll(CAP_RUN)) {
+      const ws = m[0].split(/[ \u00A0]+/).map(bare);
+      // A sentence's first word or a title's ("By", "Visit", "The") leads no name.
+      while (ws.length > 1 && (FUNCTION_WORDS.has(ws[0].toLowerCase()) || isCommon(ws[0].toLowerCase()))) ws.shift();
+      ws.forEach((w, i) => {
+        capital.set(w, (capital.get(w) || 0) + 1);
+        if (i === 0) heads.add(w);
+        else {
+          const a = after.get(w) || { heads: new Set(), runs: new Set() };
+          a.heads.add(ws[0]);
+          if (ws.length <= 4) a.runs.add(ws.join(" "));
+          after.set(w, a);
+        }
+      });
     }
   }
-  const out = [];
+  const out = new Map();
   for (const [w, n] of capital) {
     const l = w.toLowerCase();
     if (w.length < 4 || lower.has(l) || isCommon(l) || GENERIC.has(l) || FILLER.has(l) || TOOL_WORDS.has(l)) continue;
-    out.push([w, n]);
+    const a = after.get(w);
+    if (heads.has(w) || !a || a.heads.size < 2) out.set(w, n);
+    else for (const run of a.runs) out.set(run, Math.max(out.get(run) || 0, n));
   }
-  return out.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, limit).map(([w]) => w).sort();
+  return [...out].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, limit).map(([w]) => w).sort();
 }
 
 // Six words in a row, lower case, as the unit of copied text. A run made mostly of short
@@ -299,6 +372,9 @@ function walk(dir, root = dir, out = []) {
 const squash = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").toLowerCase().replace(/\s+/g, " ")
   .replace(/\s*([{}();:,>~+!])\s*/g, "$1").replace(/;+}/g, "}").replace(/'/g, '"')
   .replace(/(^|[^0-9a-z.#-])0+\.(\d)/g, "$1.$2").trim();
+
+// Squashed CSS with its selectors (and at-rule preludes) taken out: "{a:1;b:2}{c:3}".
+const unselect = (t) => t.replace(/[^{};]*\{/g, "{");
 
 function stripHtmlBoilerplate(s) {
   return s.replace(/<!doctype[^>]*>|<meta\b[^>]*>|<link\b[^>]*>|<script\b[^>]*src=[^>]*><\/script>/gi, "");
@@ -554,9 +630,11 @@ export function scanFolder(outDir, brand) {
   const weak = new Set(single.filter((w) => ordinary(w)));
   const hosts = (brand.hosts || []).map((h) => String(h).toLowerCase()).filter((h) => HOSTNAME.test(h));
   const hostRes = hosts.map((h) => [h, new RegExp(`(?<![a-z0-9-])${h.replace(/[.]/g, "\\.")}(?![a-z0-9-])`)]);
-  const names = new Set((brand.names || []).filter((n) => !words(n).every(plainWord)));
+  const names = new Set((brand.names || []).filter((n) => !words(n).every(plainWord) && !OWN_TOKEN.test(n)));
   const props = new Set((brand.props || []).filter((p) => !OWN_TOKEN.test(p)));
-  const proper = new Set((brand.properNames || []).filter((w) => !exemptWords.has(w.toLowerCase())));
+  const proper = new Set((brand.properNames || []).filter((w) => !w.includes(" ") && !exemptWords.has(w.toLowerCase())));
+  // Names of more than one word ("Kettle Square"), matched as written, any spacing between.
+  const properRuns = (brand.properNames || []).filter((w) => w.includes(" ")).map((w) => [w, new RegExp(`(?<![A-Za-z\\u00C0-\\u024F])${w.split(" ").map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s+")}(?![a-z\\u00DF-\\u024F])`, "g")]);
   const shingles = brand.textShingles instanceof Set ? brand.textShingles : textShingles(brand.sourceText || []);
   // Markup the plugin itself supplies (the standard social icons) is taken out of the
   // source's markup first: a site that uses the same icon has not been copied by a clone
@@ -566,6 +644,10 @@ export function scanFolder(outDir, brand) {
   const css = (brand.sourceCss || []).map(squash).filter((t) => t.length >= CSS_COPY_LENGTH);
   const html = (brand.sourceHtml || []).map((t) => unexempt(squash(stripHtmlBoilerplate(t)))).filter((t) => t.length >= HTML_COPY_LENGTH);
   const cssWindows = css.length ? windows(css.join("\u0000"), CSS_COPY_LENGTH) : new Set();
+  // The same CSS with every selector taken out, so declarations copied under renamed classes
+  // still match.
+  const bare = (brand.sourceCss || []).map((t) => unselect(squash(t))).filter((t) => t.length >= CSS_COPY_LENGTH);
+  const bareWindows = bare.length ? windows(bare.join("\u0000"), CSS_COPY_LENGTH) : new Set();
   const htmlWindows = html.length ? windows(html.join("\u0000"), HTML_COPY_LENGTH) : new Set();
   const singleIn = (ws) => ws.find((w) => strong.has(w)) ?? (strong.has(ws.join("")) ? ws.join("") : null);
 
@@ -612,6 +694,7 @@ export function scanFolder(outDir, brand) {
           const w = m[0].replace(/['’]s$/, "").replace(/['’]$/, "");
           if (proper.has(w)) add({ file: rel, line: at(seg.at + m.index), kind: "proper-name", match: w });
         }
+        for (const [phrase, re] of properRuns) for (const m of seg.s.matchAll(re)) add({ file: rel, line: at(seg.at + m.index), kind: "proper-name", match: phrase });
       }
     }
     if (shingles.size) {
@@ -634,7 +717,12 @@ export function scanFolder(outDir, brand) {
       }
     }
     if (parts.css.length && cssWindows.size) {
-      for (const hit of copies(squash(parts.css.join("\n")), cssWindows, CSS_COPY_LENGTH, css)) add({ file: rel, line: 0, kind: "css-copy", match: hit.slice(0, 80) + "…" });
+      const mine = squash(parts.css.join("\n"));
+      const hits = copies(mine, cssWindows, CSS_COPY_LENGTH, css);
+      for (const hit of hits) add({ file: rel, line: 0, kind: "css-copy", match: hit.slice(0, 80) + "…" });
+      if (!hits.length && bareWindows.size) {
+        for (const hit of copies(unselect(mine), bareWindows, CSS_COPY_LENGTH, bare)) add({ file: rel, line: 0, kind: "css-copy", match: `declarations copied under other selectors: ${hit.slice(0, 70)}…` });
+      }
     }
     if (MARKUP_EXT.test(base) && htmlWindows.size) {
       for (const hit of copies(unexempt(squash(stripHtmlBoilerplate(text))), htmlWindows, HTML_COPY_LENGTH, html)) add({ file: rel, line: 0, kind: "markup-copy", match: hit.slice(0, 80) + "…" });

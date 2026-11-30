@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Icons</title>
+<style>
+  body { margin: 0; background: #ffffff; color: #222222; font: 16px/1.5 Helvetica, Arial, sans-serif; }
+  header { display: flex; align-items: center; gap: 24px; padding: 16px 48px; }
+  .features { display: flex; align-items: center; gap: 32px; padding: 32px 48px; }
+  .features svg { width: 20px; height: 20px; }
+  .photo { display: block; width: 400px; height: 240px; }
+</style>
+</head>
+<body>
+<!-- An inline wordmark logo linking home, two small icons (an image and an inline SVG), a photo
+     and a tracking pixel. -->
+<header data-t="top">
+  <a href="/"><svg width="160" height="40" viewBox="0 0 160 40"><rect width="40" height="40" rx="6" fill="#0b3d91"/><rect x="52" y="12" width="100" height="16" fill="#0b3d91"/></svg></a>
+  <nav><a href="/about.html">About</a></nav>
+</header>
+<section class="features" data-t="features">
+  <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='12' cy='12' r='8' fill='none' stroke='%23c0392b' stroke-width='5'/%3E%3C/svg%3E" width="24" height="24" alt="">
+  <svg viewBox="0 0 20 20"><path d="M2 10 L10 2 L18 10 L10 18 Z" fill="#1d7a46"/></svg>
+  <img class="photo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='240'%3E%3Crect width='400' height='240' fill='%23d9c7a1'/%3E%3Ccircle cx='200' cy='120' r='80' fill='%236b8e23'/%3E%3C/svg%3E" alt="">
+  <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="1" height="1" alt="">
+  <p>Lorem ipsum dolor sit amet.</p>
+</section>
+</body>
+</html>

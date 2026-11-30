@@ -14,7 +14,11 @@ pre-approvals into the user's feedback turns. Every step goes through one Node c
 
 - `skills/clone/SKILL.md`: the run, step by step, with the hard rules at the top, and its
   `allowed-tools`: the run's `dc.mjs` commands one by one (in the quoted and the plain form of
-  the path) and `Edit(*clone*/**)`. `skills/clone/building.md` covers the section loop, the
+  the path) and `Edit(clone-*/**)`, which covers `clone-…` folders directly in the working
+  directory, the names `suggest-out` gives (a rule without a leading `**/` matches at the top
+  only). Every command line the skill writes ends in `--data "${CLAUDE_PLUGIN_DATA}"`: that
+  variable is substituted in skill text but is not in the environment of Bash commands, so the
+  scripts are told the packages' home each time. `skills/clone/building.md` covers the section loop, the
   pass bar, placeholders, stacks and the style guide; `dc guide` prints it, so reading it needs
   no permission. `skills/revise/SKILL.md` has the same `allowed-tools` (a test keeps them
   equal).
@@ -28,30 +32,60 @@ pre-approvals into the user's feedback turns. Every step goes through one Node c
     allowing more.
   - `setup`, `config` and `allow` are not pre-approved: they install on request or record the
     user's own decisions.
-  - **The trust rule.** Because edits in the output folder are pre-approved, everything there
-    may have been written by the agent, which reads untrusted page text. So no command loads
-    code from an output folder or any top-level `*clone*` folder (`deps.mjs`
-    `agentWritable`/`trustedHome`), Chrome is looked up afresh at its install paths, a clone
-    address is used only if it is on this machine (`session.mjs` `localUrl`), and a recorded
-    pid is killed only after checking the process is ours (`serve.mjs` `commandOf`).
+  - **The trust rule.** Edits in clone folders are pre-approved, and in acceptEdits mode every
+    edit under the working directory is, so anything there may have been written by the agent,
+    which reads untrusted page text. So:
+    - no code is loaded from under the working directory or the output folder (except under a
+      protected `.claude` folder, whose edits always ask), and the packages' home is worked
+      out by every command from `--data`, `$DESIGN_CLONE_DEPS` or the cache, never read from
+      `session.json` (`deps.mjs` `agentWritable`, `depsHome`);
+    - Chrome is looked up afresh at its install paths;
+    - a clone address is used only if it is on this machine (`session.mjs` `localUrl`), and a
+      source address only if it is http(s) on the source's own site and every address its
+      name resolves to is public (`net.mjs`); the source's address and the chosen pages are
+      read only from the sealed `reference/source.json`, never from `session.json`;
+    - a recorded pid is killed only after checking the process is ours (`serve.mjs`
+      `commandOf`);
+    - what the scripts wrote into `reference/` is sealed by the hash of what they wrote, not
+      what is on disk when the command ends (`seal.mjs`), and files commands rely on are read
+      back only through `sealedJson`.
 - `scripts/lib/` holds one module per job:
   - `discover.mjs`: links taken in turn from the nav, the body, the footer and sitemap.xml
     (read in the browser, as a page), at most 2 pages per URL shape (3 for top-level pages),
-    pagination skipped, about 12 pages, at least 1 s apart, never off the site.
+    pagination skipped, about 12 pages, at least 1 s apart, never off the site. Like extract,
+    each call stops starting pages after about 4 minutes and keeps its place in a sealed
+    `reference/discover-progress.json`; `discovery.json` is written only when it is complete.
+  - `net.mjs`: `checkAddress` (http(s) only, no credentials, no localhost names, and every
+    resolved address public: no loopback, private, link-local such as 169.254.169.254, CGNAT,
+    multicast, reserved, or IPv6 forms of those) and `sameSite`. The one exception is
+    `DESIGN_CLONE_TEST_LOOPBACK=1` in the environment, for the test fixtures on 127.0.0.1: it
+    lets loopback through, nothing else, and can't be set by a pre-approved command (Claude
+    Code matches an allow rule past only a fixed list of safe env assignments).
   - `templates.mjs`: URL shapes (`/`, `/*`, `/<section>/*`, `/:yyyy/*`, a locale prefix
     kept), DOM-shingle similarity, template kinds (home, article, category, listing, detail,
     page) and the small/medium/large sizes.
   - `extract.mjs`: per page, both widths: screenshots, sections (renamed to match the same
-    section on other pages), profiles, outlines with each image's average color, blank
-    stretches, states, social links, the visible text, and the source CSS, including
-    cross-origin sheets. Each call takes the pages not done yet, as many as fit in about 4
+    section on other pages), profiles, outlines with each image's average color and each
+    icon's glyph color (`iconColor`, off the screenshot), blank stretches, unseen rows
+    (`unseenRows`: images or SVGs where the screenshot is flat), the brightness under text on
+    a picture (`backdropLight`), states, social links, the visible text, and the source CSS, including
+    cross-origin sheets, taken from Chrome's own responses (a Node fetch only as a fallback,
+    after the address check, with no redirects). Each call takes the pages not done yet, as many as fit in about 4
     minutes, so no command nears the 10-minute Bash limit. It keeps each page's scanner facts
     in `pages/<id>/facts.json`, rebuilds `brand.json` from all of them, and seals what it wrote
-    page by page and in a `finally`.
+    page by page and in a `finally`. A page whose reading throws is left out with a
+    `read-error` note naming its id and address, and the command exits 3; discovery does the
+    same, and stops only when the start page fails.
   - `inpage.mjs`: the code that runs inside the page: section finding (a styled wrapper far
-    taller than the window is opened up too), measuring, hiding overlays, ads and the
-    reCAPTCHA badge, stilling motion, reading hover and focus (up to 40 looks, taken in turn
-    from each section).
+    taller than the window is opened up too), measuring, hiding overlays (consent banners;
+    dialogs by role, `aria-modal` or `<dialog open>`; fixed layers over 30% of the window and
+    translucent full-window layers under the body, the dimming behind a pop-up; bars along the
+    window's top or bottom edge with a close control or an ad), ads and the reCAPTCHA badge,
+    each recorded with its reason and never clicked, stilling motion (looping animations cancelled first), reading hover and
+    focus (up to 40 looks, taken in turn from each section, with an icon's own color). Ids and
+    classes come from the markup (`attrOf`), never `el.id` or `el.className`, which a form
+    control named `id` shadows. Outlines call an image or SVG up to 64 px an `icon` and one
+    in the header, nav or footer that links home or is named a logo the `logo`.
   - `tokens.mjs`, `color.mjs` and `tokens-run.mjs`: merging against a cluster's founder, so
     no chaining (colors within CIEDE2000 2.5; type sizes within max(1px, 5%); spacing
     max(1px, 6%); radii max(1px, 10%); border widths within half a pixel; line heights within
@@ -63,25 +97,57 @@ pre-approvals into the user's feedback turns. Every step goes through one Node c
     the same class (sans, serif, slab, mono, display, script); icon fonts are left out.
   - `challenge.mjs`: challenge and CAPTCHA detection.
   - `scan.mjs` and `words.mjs`: the brand and code scanner, and the common-word list it uses
-    to tell names from vocabulary. `seal.mjs`: the hashes of what the scripts wrote into
+    to tell names from vocabulary. Brand terms come from the host (a one-word domain cut into
+    common words, at most one unknown piece), `og:site_name` and the repeated part of the
+    titles, each spaced and joined, plus every shorter run of two or more of a long name's
+    words that isn't all business words ("Lantern Row" of "Lantern Row Ledger"). A word counts
+    as written in lower case only from prose, never from an address, slug, e-mail or handle; a
+    capitalized word that only ever follows other names (Square after several places) is kept
+    as the phrases ("Kettle Square"), not alone. `seal.mjs`: the hashes of what the scripts wrote into
     `reference/`, which the scan verifies.
   - `check.mjs`, `diff.mjs`, `png.mjs` and `measure.mjs`: the self-check. It uses its own PNG
     codec and a YIQ pixel diff plus an 8x8 coarse score, so the unit tests need no npm
     packages. Tall sections get a score per 600 px slice; each section gets one
-    original | clone | diff picture.
+    original | clone | diff picture. Checks may run in parallel: the session (written whole,
+    by rename) and a page's checks change under a lock file (`session.mjs` `withLock`,
+    `updateSession`), and a section check keeps the other sections as their latest check
+    left them.
   - `tools.mjs`: `info`, `pixel`, `measure` and `shot`. `progress.mjs`: `next` (where a run
-    stands, from what is on disk, so an interrupted or compacted run resumes) and `review`.
+    stands, from what is on disk, so an interrupted or compacted run resumes; a section still
+    open after the last round counts as moved on) and `review`. `where.mjs`: `where`, the
+    source context of a word a scan finding names.
   - `dev.mjs`: the react stack's dev server: the pinned Vite and React in the data folder
-    (`stacks/react/`), started with the plugin's own `scripts/stacks/react/vite.config.mjs`
-    via `--config`, so Vite never loads a config, PostCSS setup or package from the clone; the
-    clone's files are only transformed for the browser. Other frameworks run the clone's code
-    in Node, so the scripts never start them: the agent does, with the user's approval right
-    after the one question, and `dev --port N` records it.
-  - `social.mjs` and `scripts/icons/`: social links by host, and the vendored icon set.
+    (`design-clone-react/`), started with the plugin's own `scripts/stacks/react/vite.config.mjs`
+    (`--config`, `--configLoader native`), so Vite never loads a config, PostCSS setup or
+    package from the clone; the clone's files are only transformed for the browser. It refuses
+    to start when the clone has a `node_modules` folder. The config closes every way Vite 8.3.8
+    runs Node code found from its root:
+    - a module guard (`module.registerHooks`, or `module.register` on Node 20.6–22.14) refuses
+      any module file inside the clone and the CSS preprocessor packages (sass, sass-embedded,
+      less, stylus, sugarss) wherever they are; Vite looks those up in the root first, and
+      postcss-import compiles an `@import`ed preprocessor file without any plugin hook;
+    - `css.preprocessorMaxWorkers: 0` keeps preprocessors on the guarded thread;
+    - a `design-clone:guard` pre plugin refuses preprocessor files at resolveId, load and
+      transform, and resolves bare imports from clone files only from the stack folder (only
+      react and react-dom exist there);
+    - `server.fs.deny` is Vite's defaults plus `reference/` in any case.
+    Other frameworks run the clone's code in Node, so the scripts never start them: the agent
+    does, with the user's approval right after the one question, and `dev --port N` records it.
+  - `social.mjs` and `scripts/icons/`: social links by host (and share buttons that open an
+    app: `whatsapp:`, `fb-messenger:`, Facebook's send dialog), and the vendored icon set; the
+    glyph's own box and color, off the screenshot (`backdropOf`, `inkBox`, `inkColor`) when
+    its style can't say. `color.mjs` `suspectLook` marks a hover or focus color under 1.5:1
+    against what is behind it, which `info` prints as "suspect, build no change".
   - `serve.mjs` and `compare.html`: the compare server and page.
   - `styleguide.mjs`: the generated token part of `style-guide.html`.
-  - `browser.mjs`: launching Chrome and how it presents itself.
-  - `deps.mjs`: where the npm packages go, and the trust rule's folder checks.
+  - `browser.mjs`: launching Chrome and how it presents itself, and `open()`: http(s) only,
+    the address checked before and after loading, each redirect step checked as it starts
+    (Playwright's routing never sees redirects), and a route on every source context that
+    aborts requests to literal private addresses and localhost names and checks documents
+    (the page, iframes) by DNS. The clone's own context is not guarded.
+  - `deps.mjs`: where the npm packages go (`design-clone-packages/`, `design-clone-react/`,
+    names no project would have), the trust rule's folder checks, and the install guard: a
+    folder is replaced only when it is empty or carries the plugin's marker or package name.
   - `session.mjs`: the output folder's layout, and the local-address and relative-path guards.
 - `scripts/deps/package.json` and `package-lock.json`: the one pinned dependency,
   `playwright-core`. They sit here, not at the plugin root. Claude Code auto-installs a root
@@ -92,18 +158,30 @@ pre-approvals into the user's feedback turns. Every step goes through one Node c
 - `scripts/icons/`: Simple Icons 16.38.0 (CC0), only the platforms listed in `SOURCE.json`,
   with its license; plus our own `email.svg` and `link.svg`. LinkedIn isn't in that release
   and gets `link.svg`.
-- `scripts/templates/logo-mark.svg`: the generic logo placeholder copied into each output.
+- `scripts/templates/logo-mark.svg`: the generic logo placeholder copied into each output. Its
+  root has no viewBox and no size, so it fills any box (a square mark the box's height, and a
+  bar to the right edge in a wide box); a fixed size would make the browser stretch it.
 - `tests/run.mjs`: the plugin's checks. `tests/break.mjs`: the break-tests.
 - `tests/fixtures/site/`: a small fake site, "Quillfeather", with `qf-` class names. It has
   four templates, a cookie banner whose button records a click, a lazy image, a 60 s fade, a
-  cross-origin stylesheet, a sitemap with a logout link and a PDF, and a Cloudflare-style
-  challenge served at `/pricing.html` with a 403.
+  cross-origin stylesheet, a sitemap with a logout link and a PDF, a Cloudflare-style
+  challenge served at `/pricing.html` with a 403, and a hidden form whose controls are named
+  `id` and `className`. `notes.html` (in the sitemap) breaks `querySelectorAll` with its own
+  script, and `narrow-breaks.html` breaks `getComputedStyle` below 500 px, so one page's
+  failure is left out with a note. Opened directly by the tests, never discovered:
+  `picture-bands.html` (white text on an image band and a photo, social links whose hover
+  hides or recolors the icon), `icons.html` (an inline wordmark logo, two small icons, a
+  photo and a tracking pixel).
 - `tests/fixtures.mjs`: two sites made in code and served by the test server:
   - `/news/`, shaped like a city news site: a nav of categories, subcategories and
     pagination, dated articles linked only from the body, ad slots and an ad frame, a failed
     embed, an off-canvas menu, a quote with a `<footer>` attribution, a footer of links with
-    no `<footer>` element, and social links (an inline site SVG, an `<img>` icon, a platform
-    without a standard icon, a `mailto:`);
+    no `<footer>` element, social links (an inline site SVG, an `<img>` icon, a platform
+    without a standard icon, a `mailto:`, a red LinkedIn link with a white fill after an
+    unpainted path, a VK icon drawn by a CSS mask), a donate band on a gradient, a logo
+    marquee and a lazy partner row that never loads, and on every article a promo dialog
+    over a dimming layer that isn't fixed and a bar fixed to the window's bottom with a close
+    cross;
   - `/agency/`, shaped like an agency site on React: every page top-level and sharing one
     layout, and a home page whose content wrapper has a white background, holds 14 bands and
     is over 16,000 px tall at 390.
@@ -121,8 +199,17 @@ pre-approvals into the user's feedback turns. Every step goes through one Node c
      catching a planted brand name and brand word, proper name, copied sentence, class name in
      a class or selector, custom property, domain, asset host, file name and copied CSS, and
      staying quiet on clean clones (an `about:blank` frame, `stroke-width`, a class name in
-     prose, plugin vocabulary); the reference seal; fonts; measured-value comparison; the
-     style guide; the server's path rules; the user agent.
+     prose, plugin vocabulary, utility class names), copied CSS under renamed selectors; the
+     reference seal (by the bytes written, never an edit made while a command runs, sealed on
+     SIGTERM, `sealedJson` refusing an edited file); the address rules (`net.mjs`); the deps
+     home (never under the working directory or the output, never read from the session, a
+     folder the plugin didn't make never replaced); fonts; measured-value comparison through
+     font swaps; the style guide; the server's path rules; the user agent; `next` moving on
+     from an unbuilt section; the review's revise line; the source's own platform icon;
+     `where`; labelled scores, the layout mask (photos, not icons) and icon colors; the
+     brightness under text on a picture; suspect hover colors and their `info` wording;
+     unseen rows; brand short forms, a one-word domain cut into words, names in slugs and
+     e-mails, place words kept as phrases.
    - **The skill's own files**: description length, the paths it names, the commands it uses,
      the pinned deps.
    - **Browser cases** against the fixture site, in Chrome:
@@ -131,13 +218,29 @@ pre-approvals into the user's feedback turns. Every step goes through one Node c
        pages), choose, extract and tokens;
      - the news and agency fixtures: template diversity, ads hidden, the blank embed flagged,
        the off-canvas menu not measured, the footer named, the tall styled wrapper opened into
-       sections, the tall page captured whole;
+       sections, the tall page captured whole; social glyphs' own box and color (from the
+       style, or off the screenshot), white text on the gradient band, the marquee shown and
+       the lazy row flagged as unseen; the article's promo dialog, its dimming layer and a
+       closeable bottom bar hidden at both widths and never sections;
+     - a page that breaks the reading code left out with a note naming its address, in
+       discover and extract, the run going on (exit 3); ids and classes read from the markup
+       even with form controls named `id` and `className`;
+     - text on pictures read off the screenshot, hover colors that hide their icon flagged
+       suspect, an icon's own hover color;
+     - icons (a small image and inline SVG) with their glyph color, the photo an image, the
+       inline wordmark the logo;
      - a clean clone that passes the scan, and a copied one that fails it; the pass bar and
-       rounds, `next` and `review`; `info`, `pixel`, `measure`, `shot`, `skip` and `allow`;
-     - a script challenge that reloads itself (stopped, cookies dropped); extraction over two
-       calls, sealed; social links recorded without their addresses or SVG;
+       rounds (a re-check with nothing changed is no round; two section checks at once both
+       land), `next` and `review`; `info`, `pixel`, `measure`, `shot`, `skip` and `allow`;
+     - a script challenge that reloads itself (stopped, cookies dropped); `open()` refusing
+       file: and data: addresses, private and off-site redirects and the metadata address;
+       extraction over two calls, sealed; social links recorded without their addresses or
+       SVG; a packages home planted in the session never loaded;
+     - the logo placeholder filling a wordmark box and a square one, in Chrome;
      - the react dev server from a stand-in data folder, never a vite or config planted in
-       the clone, and never killing a process that isn't ours;
+       the clone, never with a `node_modules` in the clone, and never killing a process that
+       isn't ours; the react stack's Vite settings (`tests/stack.mjs`, in child processes:
+       the module guard, preprocessors refused, `reference/` denied);
      - the compare server over HTTP and SSE, and the compare page itself in Chrome;
      - finish.
 
@@ -152,10 +255,23 @@ pre-approvals into the user's feedback turns. Every step goes through one Node c
    in CSS, links into `reference/`, waivers counted after the cap, reformatted and in-script
    CSS, a missing seal, the compare server's stale session, killing a foreign pid, the react
    server reading the clone's config, a self-reloading challenge, thin strips, the social
-   icon exemption and the pass bar. Browser ones need Chrome.
+   icon exemption and the pass bar; and from the fourth review: a deps folder replaced or
+   read from the session or the working directory, an unbuilt section never retired, the
+   source's own platform icon, the seal hashing the disk or never checked or lost on a
+   signal, renamed-selector CSS, utility names, font swaps, the address and redirect checks,
+   the Vite guard, an unlabelled score, icons masked or averaged or taken for photos, the logo
+   not found or stretched; and from the real runs: ids read as properties, one page's
+   failure ending discovery or extraction, notes that don't name the page, text on a picture
+   taken as on its computed background, the social glyph's box, color and hover taken from
+   the link or averaged, a suspect hover passed or printed, and unseen rows missed or
+   unreported or a looping animation left out of sight, a re-check with nothing changed
+   counted as a round, a pop-up dialog, its dimming layer or a closeable bar left showing, a
+   name read as lower case from a slug, a place word taken alone, and a brand's short forms
+   missed. Browser ones need Chrome.
 
-A full check takes about ten minutes with Chrome: under two for `tests/run.mjs`, the rest
-for the break-tests, whose browser cases each run one fixture (`--part site|news|agency`).
+A full check takes the best part of an hour with Chrome: a few minutes for `tests/run.mjs`,
+the rest for the break-tests, whose browser cases each run one fixture (`--part
+site|news|agency`, a minute or so each). `node tests/run.mjs --unit` alone takes seconds.
 `node tests/run.mjs --browser --part news` runs one fixture's browser cases while you work on
 it. To smoke-test a real site, run the commands by hand into a scratch folder:
 
@@ -173,17 +289,23 @@ folder when done.
 ## Dependencies
 
 `init` (or `setup --install`) runs `npm ci --ignore-scripts` from `scripts/deps/` into a
-`packages/` folder (and, for the react stack, from `scripts/stacks/react/` into
-`stacks/react/`) inside the first folder that applies:
+`design-clone-packages/` folder (and, for the react stack, from `scripts/stacks/react/` into
+`design-clone-react/`) inside the first folder that applies, worked out by every command
+afresh:
 
-1. the `--data` folder: the skill passes `${CLAUDE_PLUGIN_DATA}`, which is
-   `~/.claude/plugins/data/<id>/` and survives plugin updates;
+1. the `--data` folder: the skill passes `${CLAUDE_PLUGIN_DATA}` on every command, which is
+   `~/.claude/plugins/data/<id>/` (`<id>` is `name@marketplace` with other characters turned
+   into `-`; under `--plugin-dir` the plugin's id is `design-clone@inline`) and survives plugin
+   updates;
 2. `$DESIGN_CLONE_DEPS`;
 3. `$XDG_CACHE_HOME/design-clone`, else `~/.cache/design-clone`.
 
-An unfilled `${…}` is ignored, and a `--data` inside a clone folder is refused. Each install
-goes into a temporary folder that is then renamed into place, so two first runs at once don't
-collide, and a folder holding another project's `package.json` is never installed over. The
+An unfilled `${…}` is ignored. Whichever applies must lie outside the working directory and the
+output folder (a protected `.claude` path is fine), or the command refuses. The cache folder
+is the deliberate fallback for the scripts run by hand and for `tests/run.mjs`, which pass no
+`--data`; a skill run never uses it. Each install goes into a temporary folder that is then
+renamed into place with a marker file, so two first runs at once don't collide, and a folder
+the plugin didn't make is never replaced or deleted. The
 download is about 3 MB (39 MB more for React, asked in the one question), so it installs
 without asking. Chrome comes from its usual install paths (`/Applications` and
 `~/Applications` on macOS), passed as `executablePath`. Without it, setup exits 4
@@ -209,12 +331,24 @@ These were agreed with the owner. Don't redesign them; if one proves impossible,
     `finish`.
   - No permission prompts during the autonomous part in a normal interactive session, in
     default mode: what can't be pre-approved safely (another framework's install and dev
-    server) is asked for right after the question.
+    server) is asked for right after the question. The AskUserQuestion answer arrives in the
+    same turn, so the grants hold. Later messages start new turns: the review tells the user
+    to send changes as `/design-clone:revise …`, which loads the grants without asking; a
+    plain message makes the model invoke the skill, which asks once (Skill tool:
+    "Can prompt for skills that set allowed-tools").
 - **The pass bar** (`check.mjs` `PASS`): at both widths, layout score ≥ 90% (8x8 blocks, the
-  original's images masked on both sides), height within 3% or 16 px, at most 2 measured
-  differences; at most 4 check rounds per section, then move on and report. Placeholder text
+  original's photos and videos masked on both sides by `maskRects`; icons up to 64 px are not
+  masked, since their glyph placeholders should line up), height within 3% or 16 px, at most 2 measured
+  differences; at most 4 check rounds per section, then move on and report. A round is a
+  change: the session keeps a hash of the section's rendered pixels per width (`looks`), and a
+  check that draws exactly what the last one did says "unchanged" and doesn't count (a real
+  run re-checked untouched sections to reach the cap). Placeholder text
   of the right size in the right place scored about 94% at 8x8 on a text-heavy test section,
-  so 90% is reachable for a good build and well above a misplaced one.
+  so 90% is reachable for a good build and well above a misplaced one. Measured differences
+  compare font families through the token run's swaps (`fonts.json`), so a clone set in the
+  swap is not a difference; layout scores are the ones shown everywhere (check, review,
+  finish, the compare page), always labelled "layout", with the pixel score beside them
+  labelled "pixels" (a real run read an unlabelled pixel score as the layout one).
 - **Setup.**
   - Playwright (playwright-core) with the installed Chrome, channel `chrome`, headless. Ask
     before downloading Chromium.
@@ -273,22 +407,32 @@ These were agreed with the owner. Don't redesign them; if one proves impossible,
   platforms' names and the vendored icons' path data, except a platform cloning its own site.
 - **Rules.**
   - Placeholders for images, logos and copy; social icons come from the plugin's own
-    standard set.
+    standard set. Photos are flat boxes of their average color; icons (an image or inline
+    SVG up to 64 px) a generic glyph in the color sampled off the screenshot (the commonest
+    color away from the ground, `extract.mjs` `iconColor`, not the average); every logo the one
+    `logo-mark.svg`, which fills any box.
   - Never the brand name, the domain or any source code in the deliverables. The scanner
     enforces this at every self-check and at `finish`.
   - The URL, screenshots and measurements stay in `reference/`, which is git-ignored, and the
     run ends by saying it can be deleted.
   - `NOTES.md` stays brand-free.
-  - The agent never edits `reference/` or the plugin, keeps its scratch in
-    `reference/scratch/`, and never waives a scanner finding: it lists suspected false
-    positives in the review, and only the user runs `dc allow`.
+  - The agent never edits `reference/` or the plugin, never reads or debugs the plugin's
+    code (a failing `dc` command goes in the review with the command and its error), keeps
+    its scratch in `reference/scratch/`, and never waives a scanner finding: it lists
+    suspected false positives in the review, and only the user runs `dc allow`.
 
 ## Testing the skill headless
 
 AskUserQuestion is not available in `claude -p`, so the skill asks its one question in plain
-text there and ends the turn. Answer it in a second turn, which then runs the whole clone to
-the review; later turns are feedback rounds. Pass the size, stack and folder in the first
-prompt to skip the question, and the whole run is one turn:
+text there and ends the turn, telling the user to answer with the full command. A plain
+answer starts a turn without the skill's pre-approvals: the model then has to invoke the
+skill through the Skill tool, which needs permission (`Skill(design-clone:clone)`), and in
+`-p` without `--allowedTools` that is denied, and so is every `dc` command after it (seen in
+a confirmation run). So answer with `/design-clone:clone <url> small html ./clone-1/`, or pass
+the size, stack and folder in the first prompt and skip the question: the whole run is then
+one turn. Feedback turns the same way: `/design-clone:revise <what to change>`. With the
+recipe's `--allowedTools` below, plain answers work too, since that pre-approves Bash and
+Edit for every turn, but then the run doesn't test the skill's own pre-approvals.
 
 ```
 P=$PWD/plugins/design-clone    # from the repo root
@@ -302,7 +446,7 @@ jq -r .result run.json
 S=$(jq -r .session_id run.json)
 
 # Feedback rounds, then finish, one --resume turn each.
-env -u CLAUDE_EFFORT claude -p --resume "$S" "Make the hero taller, then finish." "${FLAGS[@]}" < /dev/null > turn2.json
+env -u CLAUDE_EFFORT claude -p --resume "$S" "/design-clone:revise ./clone-1 make the hero taller, then finish" "${FLAGS[@]}" < /dev/null > turn2.json
 jq -r .result turn2.json
 ```
 
