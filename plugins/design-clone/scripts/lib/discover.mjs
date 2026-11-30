@@ -4,7 +4,7 @@
 // told from per-page ones. robots.txt is not read (the owner's decision).
 import { call, launch, open, settle } from "./browser.mjs";
 import { brandTerms } from "./scan.mjs";
-import { groupTemplates, nameTemplates, normalizeUrl, onStart, patternsFor, proposeSizes, visitable } from "./templates.mjs";
+import { groupTemplates, nameTemplates, normalizeUrl, onStart, patternsFor, proposeSizes, sameSite, visitable } from "./templates.mjs";
 import { loadSession, paths, saveSession, writeJson } from "./session.mjs";
 
 export const DEFAULT_MAX_PAGES = 12;
@@ -17,35 +17,37 @@ function locs(xml) {
   return [...String(xml).matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/gi)].map((m) => m[1].replace(/&amp;/g, "&"));
 }
 
-// sitemap.xml, or the first few sitemaps a sitemap index lists.
-async function sitemapUrls(ctx, origin, pause) {
+// sitemap.xml, or the first few sitemaps a sitemap index lists, opened in the browser page like
+// any other page (so a challenge stops it the same way), and only on the site itself: a
+// sitemap index can list sitemaps on other hosts, which are not read.
+async function sitemapUrls(page, origin, pause) {
   const out = [];
   const notes = [];
-  for (const path of ["/sitemap.xml", "/sitemap_index.xml"]) {
+  const problems = [];
+  const read = async (url) => {
     await pause();
-    let res;
-    try {
-      res = await ctx.request.get(origin + path, { timeout: 20000, failOnStatusCode: false, maxRedirects: 5 });
-    } catch (e) {
-      notes.push(`${path}: ${e.message.split("\n")[0]}`);
-      continue;
-    }
-    if (res.status() >= 400) continue;
-    const body = await res.text();
-    if (!/<(urlset|sitemapindex)\b/i.test(body)) continue;
+    const res = await open(page, url, { timeout: 20000 });
+    if (res.problem?.challenge) problems.push({ url, ...res.problem });
+    if (!res.ok || !sameSite(res.finalUrl || url, origin)) return null;
+    return /<(urlset|sitemapindex)\b/i.test(res.html || "") ? res.html : null;
+  };
+  for (const path of ["/sitemap.xml", "/sitemap_index.xml"]) {
+    const body = await read(origin + path);
+    if (problems.length) break;
+    if (!body) continue;
     if (/<sitemapindex\b/i.test(body)) {
-      for (const child of locs(body).slice(0, 3)) {
-        await pause();
-        try {
-          const r = await ctx.request.get(child, { timeout: 20000, failOnStatusCode: false });
-          if (r.status() < 400) out.push(...locs(await r.text()));
-        } catch {}
+      const children = locs(body).filter((u) => sameSite(u, origin));
+      if (children.length < locs(body).length) notes.push(`${path}: left out ${locs(body).length - children.length} sitemaps on other hosts`);
+      for (const child of children.slice(0, 3)) {
+        const r = await read(child);
+        if (problems.length) break;
+        if (r) out.push(...locs(r));
         if (out.length >= MAX_SITEMAP_URLS) break;
       }
     } else out.push(...locs(body));
     break;
   }
-  return { urls: out.slice(0, MAX_SITEMAP_URLS), notes };
+  return { urls: out.slice(0, MAX_SITEMAP_URLS), notes, problems };
 }
 
 // How many pages of one URL shape to read: two show whether its pages share a template; the
@@ -122,7 +124,11 @@ export async function discover(out, { max = DEFAULT_MAX_PAGES, delay = DEFAULT_D
     };
     await visit(start, first);
     log(`discover: read ${start}`);
-    const sm = await sitemapUrls(ctx, new URL(start).origin, pause);
+    const sm = await sitemapUrls(page, new URL(start).origin, pause);
+    for (const p of sm.problems) {
+      problems.push(p);
+      log(`discover: stopped at ${p.url}: ${p.reason}`);
+    }
     addLinks("sitemap", sm.urls, start);
     let turn = 0;
     while (sampled.length + problems.length < max) {
@@ -142,6 +148,12 @@ export async function discover(out, { max = DEFAULT_MAX_PAGES, delay = DEFAULT_D
         continue;
       }
       const landed = onStart(normalizeUrl(res.finalUrl || url), start);
+      // A link that redirects to another site is not this site's page.
+      if (!sameSite(landed, start)) {
+        problems.push({ url, stop: true, kind: "off-site", reason: `it redirects to another site (${new URL(landed).hostname}); not read` });
+        log(`discover: ${url} redirects off the site; not read`);
+        continue;
+      }
       if (landed !== url && sampled.some((x) => x.url === landed)) {
         log(`discover: ${url} is ${landed}, read already`);
         continue;

@@ -10,7 +10,10 @@ const NAMED = {
 };
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-const num = (s, scale = 1) => (s.endsWith("%") ? (parseFloat(s) / 100) * scale : parseFloat(s));
+// A component as a number. "none" (a missing component) counts as 0, as CSS does outside
+// interpolation; anything unreadable is NaN, and the color is then not a color.
+const num = (s, scale = 1) => (s === "none" ? 0 : s.endsWith("%") ? (parseFloat(s) / 100) * scale : Number(s.replace(/deg$/, "")));
+const hue = (s) => (s === "none" ? 0 : parseFloat(s));
 
 function linearToSrgb(v) {
   const c = v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055;
@@ -54,6 +57,32 @@ function labToRgb(L, a, b) {
   ];
 }
 
+// The RGB spaces color() takes besides sRGB: transfer to linear light, then to XYZ (D65).
+const GAMMA_SRGB = (v) => (Math.abs(v) <= 0.04045 ? v / 12.92 : Math.sign(v) * Math.pow((Math.abs(v) + 0.055) / 1.055, 2.4));
+const REC2020 = (v) => {
+  const a = 1.09929682680944, b = 0.018053968510807;
+  return Math.abs(v) < b * 4.5 ? v / 4.5 : Math.sign(v) * Math.pow((Math.abs(v) + a - 1) / a, 1 / 0.45);
+};
+const RGB_SPACES = {
+  "display-p3": [GAMMA_SRGB, [[0.4865709486482162, 0.26566769316909306, 0.1982172852343625], [0.2289745640697488, 0.6917385218365064, 0.079286914093745], [0, 0.04511338185890264, 1.043944368900976]]],
+  "a98-rgb": [(v) => Math.sign(v) * Math.pow(Math.abs(v), 563 / 256), [[0.5766690429101305, 0.1855582379065463, 0.1882286462349947], [0.29734497525053605, 0.6273635662554661, 0.07529145849399788], [0.02703136138641234, 0.07068885253582723, 0.9913375368376388]]],
+  rec2020: [REC2020, [[0.6369580483012914, 0.14461690358620832, 0.1688809751641721], [0.2627002120112671, 0.6779980715188708, 0.05930171646986196], [0, 0.028072693049087428, 1.060985057710791]]],
+};
+// XYZ (D65) to sRGB, clipped to the sRGB gamut as a screen shows it.
+function xyzToRgb([X, Y, Z]) {
+  return [
+    linearToSrgb(3.2409699419045226 * X - 1.537383177570094 * Y - 0.4986107602930034 * Z),
+    linearToSrgb(-0.9692436362808796 * X + 1.8759675015077202 * Y + 0.04155505740717559 * Z),
+    linearToSrgb(0.05563007969699366 * X - 0.20397695888897652 * Y + 1.0569715142428786 * Z),
+  ];
+}
+const d50ToD65 = ([X, Y, Z]) => [
+  0.9554734527 * X - 0.0230985368 * Y + 0.0632593086 * Z,
+  -0.0283697093 * X + 1.009995458 * Y + 0.0210413989 * Z,
+  0.0123140016 * X - 0.0205076964 * Y + 1.3303659366 * Z,
+];
+const mul = (m, v) => m.map((row) => row[0] * v[0] + row[1] * v[1] + row[2] * v[2]);
+
 function hslToRgb(h, s, l) {
   h = ((h % 360) + 360) % 360;
   const k = (n) => (n + h / 30) % 12;
@@ -93,23 +122,36 @@ export function parseColor(input) {
     body = slash[0].trim();
   }
   const parts = body.split(/\s+/).filter(Boolean);
+  const done = (r, g, b) => {
+    const c = { r, g, b, a: clamp(alpha, 0, 1) };
+    return [c.r, c.g, c.b, c.a].every(Number.isFinite) ? c : null;
+  };
   if ((fn === "rgb" || fn === "rgba") && parts.length >= 3) {
     if (parts.length === 4) alpha = num(parts[3], 1);
     const [r, g, b] = parts.slice(0, 3).map((p) => clamp(Math.round(num(p, 255)), 0, 255));
-    return { r, g, b, a: clamp(alpha, 0, 1) };
+    return done(r, g, b);
   }
   if ((fn === "hsl" || fn === "hsla") && parts.length >= 3) {
     if (parts.length === 4) alpha = num(parts[3], 1);
-    const [r, g, b] = hslToRgb(parseFloat(parts[0]), num(parts[1], 1) / (parts[1].endsWith("%") ? 1 : 100), num(parts[2], 1) / (parts[2].endsWith("%") ? 1 : 100));
-    return { r, g, b, a: clamp(alpha, 0, 1) };
+    const [r, g, b] = hslToRgb(hue(parts[0]), num(parts[1], 1) / (parts[1].endsWith("%") ? 1 : 100), num(parts[2], 1) / (parts[2].endsWith("%") ? 1 : 100));
+    return done(r, g, b);
   }
   if (fn === "color" && parts[0] === "srgb" && parts.length >= 4) {
     const [r, g, b] = parts.slice(1, 4).map((p) => clamp(Math.round(num(p, 1) * 255), 0, 255));
-    return { r, g, b, a: clamp(alpha, 0, 1) };
+    return done(r, g, b);
   }
   if (fn === "color" && parts[0] === "srgb-linear" && parts.length >= 4) {
     const [r, g, b] = parts.slice(1, 4).map((p) => linearToSrgb(num(p, 1)));
-    return { r, g, b, a: clamp(alpha, 0, 1) };
+    return done(r, g, b);
+  }
+  // Wide-gamut colors (display-p3 and friends): converted, and clipped to what sRGB can show.
+  if (fn === "color" && RGB_SPACES[parts[0]] && parts.length >= 4) {
+    const [transfer, matrix] = RGB_SPACES[parts[0]];
+    return done(...xyzToRgb(mul(matrix, parts.slice(1, 4).map((p) => transfer(num(p, 1))))));
+  }
+  if (fn === "color" && /^xyz(-d65|-d50)?$/.test(parts[0]) && parts.length >= 4) {
+    const xyz = parts.slice(1, 4).map((p) => num(p, 1));
+    return done(...xyzToRgb(parts[0] === "xyz-d50" ? d50ToD65(xyz) : xyz));
   }
   if ((fn === "oklab" || fn === "oklch") && parts.length >= 3) {
     const L = num(parts[0], 1);
@@ -117,11 +159,10 @@ export function parseColor(input) {
     if (fn === "oklab") [a, b] = [num(parts[1], 0.4), num(parts[2], 0.4)];
     else {
       const C = num(parts[1], 0.4);
-      const H = ((parseFloat(parts[2]) || 0) * Math.PI) / 180;
+      const H = ((hue(parts[2]) || 0) * Math.PI) / 180;
       [a, b] = [C * Math.cos(H), C * Math.sin(H)];
     }
-    const [r, g, bl] = oklabToRgb(L, a, b);
-    return { r, g, b: bl, a: clamp(alpha, 0, 1) };
+    return done(...oklabToRgb(L, a, b));
   }
   if ((fn === "lab" || fn === "lch") && parts.length >= 3) {
     const L = num(parts[0], 100);
@@ -129,11 +170,10 @@ export function parseColor(input) {
     if (fn === "lab") [a, b] = [num(parts[1], 125), num(parts[2], 125)];
     else {
       const C = num(parts[1], 150);
-      const H = ((parseFloat(parts[2]) || 0) * Math.PI) / 180;
+      const H = ((hue(parts[2]) || 0) * Math.PI) / 180;
       [a, b] = [C * Math.cos(H), C * Math.sin(H)];
     }
-    const [r, g, bl] = labToRgb(L, a, b);
-    return { r, g, b: bl, a: clamp(alpha, 0, 1) };
+    return done(...labToRgb(L, a, b));
   }
   return null;
 }
@@ -142,7 +182,7 @@ const hex2 = (v) => v.toString(16).padStart(2, "0");
 
 // The shortest exact CSS for a color: #rrggbb when opaque, rgb(r g b / a) otherwise.
 export function formatColor(c) {
-  if (!c) return null;
+  if (!c || ![c.r, c.g, c.b, c.a].every(Number.isFinite)) return null;
   if (c.a >= 1) return `#${hex2(c.r)}${hex2(c.g)}${hex2(c.b)}`;
   return `rgb(${c.r} ${c.g} ${c.b} / ${Math.round(c.a * 100) / 100})`;
 }

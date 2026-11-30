@@ -8,30 +8,49 @@ import { VIEWPORT_HEIGHT, WIDTHS, call, launch, settle, shoot } from "./browser.
 import { compare } from "./diff.mjs";
 import { compareProfiles } from "./measure.mjs";
 import { besides, crop, decode, encode, shrink } from "./png.mjs";
-import { ALLOWABLE, formatFindings, scanFolder, textShingles } from "./scan.mjs";
+import { formatFindings, scanFolder, textShingles } from "./scan.mjs";
+import { ICON_DIR, PLATFORM_WORDS } from "./social.mjs";
 import { verify } from "./seal.mjs";
 import { staticServer } from "./serve.mjs";
-import { loadSession, paths, readJson, writeJson } from "./session.mjs";
+import { loadSession, paths, readJson, saveSession, writeJson, localPath, localUrl } from "./session.mjs";
 
-// What the scanner needs: brand.json plus the source's text, CSS and HTML, read from reference/.
+// What the scanner needs: brand.json plus the source's text, CSS and HTML, read from every
+// page folder in reference/pages/ (not only the pages chosen now: choosing again after an
+// extraction must not take pages out of the comparison), and the pages discovery read.
 export function brandFor(out) {
   const P = paths(out);
   const brand = readJson(P.brand, {});
-  const s = readJson(P.session, {});
   const sourceCss = [], sourceHtml = [], sourceText = [];
-  for (const pg of s.pages || []) {
-    if (existsSync(P.sourceHtml(pg.id))) sourceHtml.push(readFileSync(P.sourceHtml(pg.id), "utf8"));
-    if (existsSync(P.sourceText(pg.id))) sourceText.push(readFileSync(P.sourceText(pg.id), "utf8"));
-    const dir = P.sourceCss(pg.id);
+  const pagesDir = join(P.ref, "pages");
+  const ids = existsSync(pagesDir) ? readdirSync(pagesDir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name) : [];
+  for (const id of ids) {
+    if (existsSync(P.sourceHtml(id))) sourceHtml.push(readFileSync(P.sourceHtml(id), "utf8"));
+    if (existsSync(P.sourceText(id))) sourceText.push(readFileSync(P.sourceText(id), "utf8"));
+    const dir = P.sourceCss(id);
     if (existsSync(dir)) for (const f of readdirSync(dir)) sourceCss.push(readFileSync(join(dir, f), "utf8"));
   }
-  // The pages discovery read: a few thousand characters of each.
-  const discovery = readJson(P.discovery, {});
-  for (const p of discovery.pages || []) {
-    const f = readJson(P.sampled(p.id));
-    if (f?.text) sourceText.push(f.text);
+  const sampledDir = join(P.ref, "discovery");
+  if (existsSync(sampledDir)) {
+    for (const f of readdirSync(sampledDir).filter((x) => x.endsWith(".json"))) {
+      const x = readJson(join(sampledDir, f));
+      if (x?.text) sourceText.push(x.text);
+    }
   }
-  return { ...brand, sourceCss, sourceHtml, sourceText };
+  return { ...brand, sourceCss, sourceHtml, sourceText, exempt: exemptions(brand) };
+}
+
+// What the plugin itself supplies and a clone may use whatever the source says: the standard
+// social icons and the platforms' names. A platform that is the source itself (cloning a
+// platform's own site) is not exempt.
+export function exemptions(brand = {}) {
+  const own = new Set((brand.terms || []).map((t) => t.replace(/\s+/g, "")));
+  const markup = [];
+  if (existsSync(ICON_DIR)) {
+    for (const f of readdirSync(ICON_DIR).filter((x) => x.endsWith(".svg"))) {
+      for (const m of readFileSync(join(ICON_DIR, f), "utf8").matchAll(/\sd="([^"]+)"/g)) markup.push(m[1]);
+    }
+  }
+  return { words: PLATFORM_WORDS.filter((w) => !own.has(String(w).toLowerCase().replace(/\s+/g, ""))), markup };
 }
 
 // The user's exceptions: findings they looked at and said are not copies (dc allow).
@@ -39,17 +58,44 @@ export function allowList(out) {
   return readJson(join(paths(out).ref, "allow.json"), []);
 }
 
-const allowed = (list, f) => list.some((a) => a.kind === f.kind && a.match.toLowerCase() === String(f.match).toLowerCase().replace(/^--/, "") && ALLOWABLE.has(f.kind));
-
 // scan(out) -> findings: the deliverables scanned, minus the user's exceptions, plus any change
 // to reference/ that the scripts didn't make.
 export function scan(out) {
   const brand = brandFor(out);
   brand.textShingles = textShingles(brand.sourceText || []);
-  const list = allowList(out);
-  const findings = scanFolder(paths(out).root, brand).filter((f) => !allowed(list, f));
+  brand.allow = allowList(out);
+  const findings = scanFolder(paths(out).root, brand);
   for (const p of verify(out)) findings.push({ file: p.file, line: 0, kind: "reference-changed", match: p.problem });
   return findings;
+}
+
+// When a section is done: the bar the self-check holds each section to before the run moves
+// on. All four, at both widths:
+//   layout      at least 90% of 8x8 blocks match, with the original's images masked out of
+//               both sides. Blocks forgive anti-aliasing, one-pixel shifts and glyph shapes, so
+//               placeholder text of the right size and color in the right place passes; the
+//               images are masked because their placeholders are flat boxes by design.
+//   height      within 3% of the original, or 16 px for a short section.
+//   differences at most 2 measured differences left (type styles, radii, counts).
+//   rounds      after 4 checks of a section the run moves on whatever the score, and the
+//               review says what still differs.
+export const PASS = { layout: 90, heightPct: 0.03, heightPx: 16, differences: 2, rounds: 4 };
+
+export function passes(x, origHeight) {
+  if (!x || x.score === undefined) return false;
+  const tolerance = Math.max(PASS.heightPx, Math.round(origHeight * PASS.heightPct));
+  return (x.layout ?? x.coarse) >= PASS.layout && Math.abs(x.heightDelta || 0) <= tolerance && (x.differences || []).length <= PASS.differences;
+}
+
+// The original's images, as boxes inside a section, painted the same flat grey on both sides.
+function maskImages(img, rects) {
+  const out = { width: img.width, height: img.height, data: new Uint8Array(img.data) };
+  for (const r of rects) {
+    for (let y = Math.max(0, r.y); y < Math.min(img.height, r.y + r.h); y++) {
+      for (let x = Math.max(0, r.x); x < Math.min(img.width, r.x + r.w); x++) out.data.set([128, 128, 128, 255], (y * img.width + x) * 4);
+    }
+  }
+  return out;
 }
 
 // Sections taller than this many windows also get a score per slice, so a long section shows
@@ -87,12 +133,13 @@ export async function check(out, { page: pageId, section, width } = {}) {
   if (!ext || ext.problem) throw new Error(`no extraction for ${pg.id}; run extract first`);
   const skipped = s.skipped?.[pg.id] || {};
   let server = null;
-  let base = s.cloneUrl;
+  // Only ever this machine: a session edited to point elsewhere is served from the folder.
+  let base = localUrl(s.cloneUrl);
   if (!base) {
     server = await staticServer(P.root);
     base = server.url;
   }
-  const url = new URL(String(pg.clonePath || "").replace(/^\//, ""), base.endsWith("/") ? base : base + "/").toString();
+  const url = new URL(String(localPath(pg.clonePath) ?? "").replace(/^\//, ""), base.endsWith("/") ? base : base + "/").toString();
   const b = await launch(s);
   const prev = readJson(P.checks(pg.id), {});
   const result = { at: new Date().toISOString(), page: pg.id, url: pg.clonePath, section: section || null, widths: { ...(prev.widths || {}) } };
@@ -123,7 +170,7 @@ export async function check(out, { page: pageId, section, width } = {}) {
             continue;
           }
           if (sec.hidden) {
-            entry.sections[sec.name] = { hidden: true, differences: twin && !twin.hidden ? ["hidden in the original at this width, shown in the clone"] : [] };
+            entry.sections[sec.name] = { hidden: true, uncaptured: Boolean(sec.uncaptured), differences: twin && !twin.hidden && !sec.uncaptured ? ["hidden in the original at this width, shown in the clone"] : [] };
             continue;
           }
           if (!twin) {
@@ -136,12 +183,22 @@ export async function check(out, { page: pageId, section, width } = {}) {
           }
           const a = crop(origImg, 0, sec.box.y, w, sec.box.h);
           const c = crop(cloneImg, 0, twin.box.y, w, twin.box.h);
+          if (!a.height) {
+            entry.sections[sec.name] = { hidden: true, uncaptured: true, differences: [] };
+            continue;
+          }
+          if (!c.height) {
+            entry.sections[sec.name] = { missing: true, differences: [`the clone's section starts at y ${twin.box.y}, below the ${cloneImg.height}px of the clone that was captured`] };
+            continue;
+          }
           const d = compare(a, c);
+          const rects = (ext.widths[w].outlines?.[sec.name]?.items || []).filter((it) => it.box && (it.kind === "image" || it.kind === "video")).map((it) => ({ x: it.box.x, y: it.box.y - sec.box.y, w: it.box.w, h: it.box.h }));
+          const layout = rects.length ? compare(maskImages(a, rects), maskImages(c, rects), { image: false }).coarse : d.coarse;
           const files = { compare: P.checkSection(pg.id, w, sec.name, "compare"), clone: P.checkSection(pg.id, w, sec.name, "clone"), diff: P.checkSection(pg.id, w, sec.name, "diff"), original: P.sectionShot(pg.id, w, sec.name) };
           writeFileSync(files.clone, encode(c));
           writeFileSync(files.diff, encode(d.image));
           writeFileSync(files.compare, composite(a, c, d.image));
-          const x = { score: d.score, coarse: d.coarse, heightDelta: d.heightDelta, area: w * sec.box.h, cloneBox: twin.box, files };
+          const x = { score: d.score, coarse: d.coarse, layout, heightDelta: d.heightDelta, area: w * sec.box.h, origHeight: sec.box.h, cloneBox: twin.box, files };
           if (sec.box.h > (VIEWPORT_HEIGHT[w] || 900) * CHUNK_OVER) {
             x.chunks = chunkScores(a, c, w);
             // The two worst slices as pictures of their own, at a readable size.
@@ -156,6 +213,7 @@ export async function check(out, { page: pageId, section, width } = {}) {
           }
           const profile = await call(page, "profile", { attr: "data-dc-section", name: sec.name });
           x.differences = compareProfiles(orig.profiles?.[sec.name], profile);
+          x.pass = passes(x, sec.box.h);
           entry.sections[sec.name] = x;
         }
         // The page's score is the built sections' scores weighed by their size; sections not
@@ -177,6 +235,16 @@ export async function check(out, { page: pageId, section, width } = {}) {
     if (server) await server.close();
   }
   result.findings = scan(out);
+  // Rounds of the self-check, per section, so the run knows when to move on. Kept in the
+  // session, so they survive an interrupted or compacted run.
+  if (section) {
+    const fresh = loadSession(out);
+    fresh.rounds ??= {};
+    fresh.rounds[pg.id] ??= {};
+    fresh.rounds[pg.id][section] = (fresh.rounds[pg.id][section] || 0) + 1;
+    saveSession(out, fresh);
+    result.round = fresh.rounds[pg.id][section];
+  }
   writeJson(P.checks(pg.id), result);
   return result;
 }
@@ -197,11 +265,12 @@ export function summarize(r, { section } = {}) {
     for (const [name, x] of Object.entries(e.sections)) {
       if (section && name !== section) continue;
       if (x.skipped) lines.push(`    ${name}: skipped (${x.reason})`);
+      else if (x.uncaptured) lines.push(`    ${name}: below the original's screenshot; left out`);
       else if (x.hidden) lines.push(`    ${name}: hidden in the original at this width${x.differences.length ? `; ${x.differences.join("; ")}` : ""}`);
       else if (x.unbuilt) lines.push(`    ${name}: not built yet`);
       else if (x.missing) lines.push(`    ${name}: MISSING, ${x.differences.join("; ")}`);
       else {
-        lines.push(`    ${name}: ${x.score}% match (coarse ${x.coarse}%)${x.heightDelta ? `, ${signed(x.heightDelta)}px tall` : ""}`);
+        lines.push(`    ${name}: ${x.pass ? "PASS" : "not yet"}, layout ${x.layout ?? x.coarse}% (pixels ${x.score}%)${x.heightDelta ? `, ${signed(x.heightDelta)}px tall` : ""}, ${x.differences.length} measured difference${x.differences.length === 1 ? "" : "s"}`);
         if (x.chunks) {
           const worst = [...x.chunks].sort((p, q) => p.score - q.score).slice(0, 3);
           lines.push(`      by slice: ${x.chunks.map((k) => `${k.y}:${k.score}%`).join(" ")}; worst at y ${worst.map((k) => k.y).join(", ")}`);
@@ -214,6 +283,12 @@ export function summarize(r, { section } = {}) {
       }
     }
     if (e.extra?.length) lines.push(`    in the clone only: ${e.extra.join(", ")}`);
+  }
+  if (r.round && section) {
+    const done = Object.values(r.widths).filter((e) => e.at === r.at).every((e) => e.sections[section]?.pass || e.sections[section]?.skipped || e.sections[section]?.hidden);
+    if (done) lines.push(`  ${section} passes at every width checked (round ${r.round}): move on to the next section.`);
+    else if (r.round >= PASS.rounds) lines.push(`  round ${r.round} of ${PASS.rounds}: move on to the next section; the review will list what still differs.`);
+    else lines.push(`  round ${r.round} of ${PASS.rounds}: not yet at the bar (layout ${PASS.layout}%+, height within ${Math.round(PASS.heightPct * 100)}% or ${PASS.heightPx}px, at most ${PASS.differences} measured differences). Fix what the picture and the differences show, then check again.`);
   }
   lines.push(formatFindings(r.findings));
   return lines.join("\n");

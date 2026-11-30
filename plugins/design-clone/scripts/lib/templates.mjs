@@ -5,9 +5,10 @@ const TRACKING = /^(utm_|fbclid$|gclid$|mc_cid$|mc_eid$|ref$|_hs)/i;
 const SKIP_EXT = /\.(pdf|zip|gz|dmg|exe|jpg|jpeg|png|gif|webp|avif|svg|ico|mp4|webm|mov|mp3|wav|xml|json|rss|atom|txt|csv|woff2?|ttf|otf|css|js)$/i;
 // Pages with side effects or behind a login: never visited.
 const SKIP_PATH = /(^|\/)(log-?out|sign-?out|log-?in|sign-?in|sign-?up|register|account|my-account|cart|basket|checkout|wp-admin|wp-login|admin|auth|oauth|unsubscribe|password|wishlist|search|feed|amp)(\/|$|\?|\.)/i;
-// The second and later pages of an archive add nothing a first page doesn't show.
-const PAGINATION = /(^|\/)(page|p)\/\d+\/?$/i;
-const PAGE_PARAM = /^(page|paged|p|pg|offset|start)$/i;
+// The second and later pages of an archive add nothing a first page doesn't show: /page/2
+// and ?page=2. Not /p/123 or ?p=42, which are posts on many blogs.
+const PAGINATION = /(^|\/)page\/\d+\/?$/i;
+const PAGE_PARAM = /^(page|paged|pg|offset|start)$/i;
 
 export const hostKey = (host) => String(host).toLowerCase().replace(/^www\./, "");
 
@@ -51,7 +52,7 @@ export function onStart(url, start) {
 export function visitable(url, start) {
   if (!url || !sameSite(url, start)) return false;
   const u = new URL(url);
-  if ([...u.searchParams.keys()].some((k) => PAGE_PARAM.test(k))) return false;
+  if ([...u.searchParams.entries()].some(([k, v]) => PAGE_PARAM.test(k) && /^\d+$/.test(v))) return false;
   return !SKIP_EXT.test(u.pathname) && !SKIP_PATH.test(u.pathname) && !PAGINATION.test(u.pathname);
 }
 
@@ -61,10 +62,28 @@ export function visitable(url, start) {
 //   /category/a, /category/a/b        -> /category/*   (everything under one section)
 //   /2026/11/20/some-story            -> /:yyyy/*      (dated posts)
 //   /en-us/products/x                 -> /en-us/products/*  (a locale prefix is kept)
+//   /en-us                            -> /en-us/       (a locale's home page)
 const LOCALE = /^[a-z]{2}([-_][a-z]{2})?$/i;
+let languages = null;
+// A path segment that is a locale: "en", "en-us", "pt_BR". Checked against the language
+// names Node knows, so "/ai" or "/tv" is a page, not a locale.
+export function isLocale(seg) {
+  if (!LOCALE.test(seg || "")) return false;
+  try {
+    languages ??= new Intl.DisplayNames(["en"], { type: "language", fallback: "none" });
+    return Boolean(languages.of(seg.slice(0, 2).toLowerCase()));
+  } catch {
+    return true;
+  }
+}
+// The path's segments after a locale prefix: "/en-us/blog/x" -> ["blog", "x"].
+export function pathSegments(url) {
+  const segs = new URL(url).pathname.split("/").filter(Boolean);
+  return segs.length && isLocale(segs[0]) ? segs.slice(1) : segs;
+}
 export function urlShape(url) {
   const segs = new URL(url).pathname.split("/").filter(Boolean).map((x) => x.replace(/\.html?$/i, "").toLowerCase());
-  const prefix = segs.length > 1 && LOCALE.test(segs[0]) ? `/${segs.shift()}` : "";
+  const prefix = segs.length && isLocale(segs[0]) ? `/${segs.shift()}` : "";
   if (!segs.length) return prefix + "/";
   if (/^(19|20)\d\d$/.test(segs[0])) return `${prefix}/:yyyy/*`;
   if (segs.length === 1) return `${prefix}/*`;
@@ -161,8 +180,10 @@ export function templateKind(template, allUrls = []) {
   const urls = template.urls || [];
   const shapes = template.patterns;
   if (shapes.some((p) => p === "/" || /^\/[a-z]{2}([-_][a-z]{2})?\/$/.test(p))) return "home";
-  const firstSegs = urls.map((u) => new URL(u).pathname.split("/").filter(Boolean)[0]?.toLowerCase() || "");
-  const depth = Math.max(0, ...urls.map((u) => new URL(u).pathname.split("/").filter(Boolean).length));
+  // A locale prefix (/en-us/) says nothing about the page: /en-us/blog/x is an article.
+  const firstSegs = urls.map((u) => pathSegments(u)[0]?.toLowerCase() || "");
+  const depth = Math.max(0, ...urls.map((u) => pathSegments(u).length));
+  if (urls.length && urls.every((u) => !pathSegments(u).length)) return "home";
   const sig = new Set(template.signature || []);
   if (firstSegs.some((x) => CATEGORY_SEG.test(x))) return "category";
   if (shapes.some((p) => p.includes(":yyyy"))) return "article";
@@ -191,8 +212,9 @@ export function nameTemplates(templates, allUrls = []) {
   });
 }
 
-// small: the page given. medium: that page plus 2-3 key pages of other kinds, articles and
-// listings first. large: one page per template, up to 8.
+// small: the page given. medium: that page plus up to three key pages of other kinds, one
+// per kind, articles and listings first (never three articles). large: one page per template,
+// up to 8.
 export function proposeSizes(templates, startTemplateId) {
   const start = templates.find((t) => t.id === startTemplateId) ?? templates[0];
   if (!start) return { small: [], medium: [], large: [] };
@@ -202,7 +224,7 @@ export function proposeSizes(templates, startTemplateId) {
   const pick = (ts) => ts.map((t) => ({ template: t.id, name: t.name, kind: t.kind, page: t.representative }));
   return {
     small: pick([start]),
-    medium: pick([start, ...key.slice(0, 3)]),
+    medium: pick([start, ...key.filter((t, i) => t.kind !== start.kind && key.findIndex((o) => o.kind === t.kind) === i).slice(0, 3)]),
     large: pick([start, ...others].slice(0, 8)),
   };
 }

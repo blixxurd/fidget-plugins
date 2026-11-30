@@ -1,0 +1,10 @@
+{
+  "name": "design-clone-react-stack",
+  "private": true,
+  "description": "The packages design-clone's react stack runs: Vite and React, pinned. Installed into the plugin's data directory, never into a clone.",
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "vite": "8.3.8"
+  }
+}

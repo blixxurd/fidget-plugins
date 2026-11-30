@@ -1,0 +1,149 @@
+// Where a run stands, worked out from what is on disk, so a run that was interrupted or
+// compacted picks up exactly where it stopped (dc next), and the one review at the end (dc
+// review): every page and section's scores and what still differs, the token and font
+// decisions, what was hidden, skipped or left as a placeholder, and the scan.
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { PASS, pageLine } from "./check.mjs";
+import { pagesLeft } from "./extract.mjs";
+import { formatFindings } from "./scan.mjs";
+import { loadSession, paths, readJson, saveSession } from "./session.mjs";
+
+// Each chosen page's sections and where each one stands: pass, moved on (out of rounds),
+// skipped, hidden, unbuilt, or still being worked on.
+export function sectionStates(out) {
+  const s = loadSession(out);
+  const P = paths(out);
+  const rows = [];
+  for (const pg of s.pages || []) {
+    const ext = readJson(P.extract(pg.id));
+    if (!ext || ext.problem) continue;
+    const c = readJson(P.checks(pg.id), {});
+    for (const sec of ext.widths?.[1440]?.sections || []) {
+      const skipped = s.skipped?.[pg.id]?.[sec.name];
+      const rounds = s.rounds?.[pg.id]?.[sec.name] || 0;
+      const per = Object.fromEntries(Object.entries(c.widths || {}).map(([w, e]) => [w, e.sections?.[sec.name]]));
+      const shown = Object.values(per).filter((x) => x && !x.hidden && !x.skipped);
+      let state;
+      if (skipped) state = "skipped";
+      else if (Object.values(per).length && Object.values(per).every((x) => x?.hidden)) state = "hidden";
+      else if (!shown.length || shown.some((x) => x.unbuilt)) state = rounds ? "in progress" : "unbuilt";
+      else if (shown.every((x) => x.pass)) state = "pass";
+      else if (rounds >= PASS.rounds) state = "moved on";
+      else state = "in progress";
+      rows.push({ page: pg.id, section: sec.name, state, rounds, per, skipped });
+    }
+  }
+  return rows;
+}
+
+const cmd = (name, out, rest = "") => `dc ${name} ${out}${rest ? " " + rest : ""}`;
+
+// The steps of a run, each done or not, and the next command.
+export function next(out) {
+  const s = loadSession(out);
+  const P = paths(out);
+  const steps = [];
+  const step = (name, done, nextCmd, note = "") => steps.push({ name, done, next: nextCmd, note });
+  const discovered = existsSync(P.discovery);
+  step("discover", discovered, cmd("discover", out));
+  step("choose", Boolean(s.pages?.length), cmd("choose", out, `--size ${s.plan?.size || "small"}`));
+  const left = s.pages?.length ? pagesLeft(out) : [];
+  step("extract", Boolean(s.pages?.length) && !left.length, cmd("extract", out), left.length ? `${left.length} page${left.length === 1 ? "" : "s"} left: ${left.map((p) => p.id).join(", ")}` : "");
+  step("tokens", existsSync(join(P.root, "tokens.css")) && existsSync(P.tokens), cmd("tokens", out));
+  step("style guide (token part)", existsSync(join(P.root, "style-guide.html")), cmd("styleguide", out));
+  if (/^react/i.test(s.stack || "")) step("dev server", Boolean(s.cloneUrl), cmd("dev", out));
+  const rows = s.pages?.length ? sectionStates(out) : [];
+  const open = rows.filter((r) => r.state === "unbuilt" || r.state === "in progress");
+  const first = open[0];
+  step("build and self-check every section", rows.length > 0 && !open.length, first ? cmd("check", out, `--page ${first.page} --section ${first.section}`) : cmd("check", out), first ? `next: ${first.page} ${first.section} (${first.state}${first.rounds ? `, round ${first.rounds} of ${PASS.rounds}` : ""}); ${open.length} section${open.length === 1 ? "" : "s"} open` : "");
+  const pagesChecked = (s.pages || []).every((pg) => readJson(P.checks(pg.id))?.widths);
+  step("whole-page checks", rows.length > 0 && !open.length && pagesChecked && (s.pages || []).every((pg) => !readJson(P.checks(pg.id))?.section), cmd("check", out, `--page ${(s.pages || [])[0]?.id || "<id>"}`));
+  step("review shown to the user", Boolean(s.reviewedAt), cmd("review", out));
+  step("finish", Boolean(s.finishedAt), cmd("finish", out), "after the user is happy with the review and any feedback rounds");
+  const todo = steps.find((x) => !x.done);
+  const lines = [`progress of ${out} (${s.url}, stack ${s.stack})`];
+  for (const x of steps) lines.push(`  [${x.done ? "x" : " "}] ${x.name}${x.note ? `: ${x.note}` : ""}`);
+  lines.push(todo ? `next: ${todo.next}` : "next: nothing; the clone is finished");
+  return { steps, next: todo?.next ?? null, text: lines.join("\n") };
+}
+
+// The one review at the end of the run.
+export async function review(out) {
+  const { scan } = await import("./check.mjs");
+  const s = loadSession(out);
+  const P = paths(out);
+  const lines = [`Review of ${out}`];
+  const rows = sectionStates(out);
+  lines.push("", "Pages and sections (layout score at 1440 / 390; the bar is " + `${PASS.layout}%, height within ${Math.round(PASS.heightPct * 100)}%, at most ${PASS.differences} measured differences):`);
+  for (const pg of s.pages || []) {
+    const ext = readJson(P.extract(pg.id));
+    if (!ext) {
+      lines.push(`  ${pg.id}: not extracted`);
+      continue;
+    }
+    if (ext.problem) {
+      lines.push(`  ${pg.id}: STOPPED at the source, ${ext.problem.reason}; not built`);
+      continue;
+    }
+    const c = readJson(P.checks(pg.id), {});
+    const whole = Object.entries(c.widths || {}).map(([w, e]) => `${w}px ${pageLine(e)}`).join("; ");
+    lines.push(`  ${pg.id} (${pg.clonePath}): ${whole || "never checked"}`);
+    for (const r of rows.filter((x) => x.page === pg.id)) {
+      const scores = ["1440", "390"].map((w) => {
+        const x = r.per[w];
+        return !x ? "-" : x.hidden ? "hidden" : x.skipped ? "skipped" : x.unbuilt ? "unbuilt" : x.missing ? "MISSING" : `${x.layout ?? x.coarse}%`;
+      }).join(" / ");
+      const label = { pass: "pass", "moved on": `below the bar after ${r.rounds} rounds`, skipped: `skipped: ${r.skipped?.reason}`, hidden: "hidden at both widths", unbuilt: "NOT BUILT", "in progress": "not finished" }[r.state];
+      lines.push(`    ${r.section}: ${scores}, ${label}`);
+      if (r.state !== "pass" && r.state !== "skipped" && r.state !== "hidden") {
+        for (const [w, x] of Object.entries(r.per)) for (const d of (x?.differences || []).slice(0, 4)) lines.push(`      ${w}px: ${d}`);
+      }
+    }
+  }
+  const t = readJson(P.tokens);
+  if (t) {
+    lines.push("", `Tokens: ${t.tokens.colors.length} colors, ${t.tokens.fontSizes.length} type sizes, ${t.tokens.spacing.length} spaces, ${t.tokens.radii.length} radii, in tokens.css.`);
+    const swaps = (t.fonts || []).filter((f) => f.use !== f.source);
+    for (const f of t.fonts || []) lines.push(`  font ${f.token}: ${f.use !== f.source ? `${f.source} → ${f.use}` : f.source} (${f.reason})`);
+    if (swaps.length) lines.push("  Say these font swaps in the chat only; the original names never go into a file.");
+    if (t.tokens.dropped?.length) lines.push(`  left out of the tokens: ${t.tokens.dropped.length} values used less often`);
+  }
+  lines.push("", "Hidden, skipped or left as a placeholder:");
+  let any = false;
+  for (const pg of s.pages || []) {
+    const ext = readJson(P.extract(pg.id));
+    if (!ext?.widths) continue;
+    for (const [w, d] of Object.entries(ext.widths)) {
+      const kinds = {};
+      for (const h of d.hidden || []) kinds[h.reason] = (kinds[h.reason] || 0) + 1;
+      if (Object.keys(kinds).length) {
+        any = true;
+        lines.push(`  ${pg.id} ${w}px hidden for the screenshots: ${Object.entries(kinds).map(([k, n]) => `${n} ${k}`).join(", ")}`);
+      }
+      for (const b of d.blanks || []) {
+        any = true;
+        lines.push(`  ${pg.id} ${w}px: ${b.h}px blank at y ${b.y}${b.section ? ` in ${b.section}` : ""}${b.embed ? " (an embed that didn't load)" : ""}: a plain box of that size`);
+      }
+      const generic = Object.values(d.social || {}).flat().filter((l) => l.standard === false);
+      if (generic.length) {
+        any = true;
+        lines.push(`  ${pg.id} ${w}px: ${generic.length} social link${generic.length === 1 ? "" : "s"} with no standard icon, given the generic one`);
+      }
+    }
+    for (const [name, x] of Object.entries(s.skipped?.[pg.id] || {})) {
+      any = true;
+      lines.push(`  ${pg.id} ${name}: skipped, ${x.reason}`);
+    }
+  }
+  if (!any) lines.push("  nothing");
+  const findings = scan(out);
+  lines.push("", formatFindings(findings));
+  if (findings.length) lines.push("  Fix the real ones. List any you think are wrong for the user with the command that would waive each: dc allow <out> --kind <kind> --match \"<match>\" --reason \"<why>\". Only the user decides; a brand name, the domain or a link into reference/ can't be waived.");
+  const notes = join(P.root, "NOTES.md");
+  if (existsSync(notes) && /## Run log/.test(readFileSync(notes, "utf8"))) lines.push("", "NOTES.md has the run log: the decisions made along the way.");
+  const fresh = loadSession(out);
+  fresh.reviewedAt = new Date().toISOString();
+  saveSession(out, fresh);
+  return lines.join("\n");
+}

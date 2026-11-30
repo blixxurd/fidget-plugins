@@ -1,9 +1,10 @@
 # Building the clone
 
-Read this before the first section. `dc <command>` is the full command line from SKILL.md,
-`node <plugin>/scripts/dc.mjs <command>`, written out in full as its own Bash call each time.
-`<out>` is the output folder. Never read or write outside `<out>`, never edit `reference/`, and
-never write a script of your own: the commands below answer every measuring question.
+`dc guide` prints this. `dc <command>` is the full command line from SKILL.md,
+`node "<plugin>/scripts/dc.mjs" <command>`, written out in full as its own Bash call each
+time. `<out>` is the output folder. Never read or write outside `<out>`, never edit
+`reference/`, and never write a script of your own: the commands below answer every
+measuring question.
 
 ## What to read for a section
 
@@ -71,64 +72,83 @@ text. The scanner compares the clone against them and flags copied stretches.
 - **Copy**: `dc filler 40 120 300` prints neutral text of about each length, one per line.
   Match each outline item's character count, so lines wrap the same way. Use short neutral
   labels for buttons, nav and tags ("Lorem", "Ipsum").
-- **Icons**: simple generic shapes (circle, square, chevron) at the same size and color.
+- **Social icons**: real icons, from the plugin's own standard set, never the site's. `dc info`
+  lists each social link with its platform, box and icon size, color, background, radius and
+  measured hover and focus, and names the file extraction copied into `assets/social/`
+  (`facebook.svg`, `x.svg`, …; a platform the set lacks gets `link.svg`, email gets
+  `email.svg`). Use that file at the measured size and color (inline it to color it with
+  `currentColor`, as with the logo), inside `<a href="#">`. Never the site's own SVG or its
+  account address.
+- **Other icons**: simple generic shapes (circle, square, chevron) at the same size and color.
 
 ## The self-check loop
 
 1. `dc check <out> --page <id> --section <name>` serves the clone and screenshots it at 1440
    and 390. For each width it prints:
-   - the pixel score and a coarse score (8x8 blocks, which forgive anti-aliasing and 1-px
-     shifts), and the height difference;
+   - PASS or "not yet", the layout score (8x8 blocks, with the original's images masked out of
+     both sides, so placeholders don't count against you), the pixel score, the height
+     difference and the number of measured differences;
    - for a section taller than about one and a half screens, a score per 600 px slice, with
      the worst slices named and pictured;
    - the measured differences in sentences: background, padding, text styles with no match,
      radii and shadows, counts;
-   - one picture to look at: original | clone | diff side by side (`<name>.compare.png`).
+   - one picture to look at: original | clone | diff side by side (`<name>.compare.png`);
+   - the round, and what to do next.
 
    It also runs the brand and code scan, and exits 1 if the scan finds anything.
-2. Look at the compare picture whenever the score is under about 90; for a tall section, look
-   at the worst slices. Red is a changed pixel, and orange is area only one side has. Don't
-   crop screenshots yourself: `dc shot` makes any other view you need.
-3. Fix the clone and run the check again. Stop after 2–3 rounds, even if gaps remain.
-4. Placeholder copy and boxes never match pixel for pixel, so text-heavy sections keep a lower
-   pixel score. Go by the coarse score, the height and the measured differences. Never chase
-   the pixel score by putting the source's words or images back.
-5. Show the user the scores at both widths and what still differs, in plain words. Ask them to
-   approve, or to say what to change.
+2. **The bar.** A section passes when, at both widths, the layout score is at least 90%, its
+   height is within 3% of the original's (or 16 px for a short one), and at most 2 measured
+   differences are left. After 4 rounds the check tells you to move on whatever the score;
+   the review lists what still differs. Don't spend more rounds than that on one section.
+3. Look at the compare picture each round; for a tall section, look at the worst slices. Red
+   is a changed pixel, and orange is area only one side has. Don't crop screenshots yourself:
+   `dc shot` makes any other view you need.
+4. Placeholder copy and boxes never match pixel for pixel, so the pixel score stays lower.
+   Go by the layout score, the height and the measured differences. Never chase the pixel
+   score by putting the source's words or images back.
 
-`dc check <out> --page <id>`, with no `--section`, checks the whole page. Use it for the
-final pass. Its page score is the built sections' scores weighed by their size; sections not
-built yet are listed as such and left out of it. `--width 390` limits a check to one width.
+`dc check <out> --page <id>`, with no `--section`, checks the whole page. Use it once every
+section is done. Its page score is the built sections' scores weighed by their size; sections
+not built yet are listed as such and left out of it. `--width 390` limits a check to one width.
 
-A scan finding you believe is wrong goes to the user (SKILL.md rule 6), never into an edit of
-`reference/`.
+A scan finding you believe is wrong goes into the review for the user (SKILL.md rule 6), never
+into an edit of `reference/` or a rename to dodge it.
 
 ## NOTES.md
 
-`NOTES.md` is a short log of what the user approved and decided, in neutral words. For
-example: "Tokens approved, with the heading font swapped for a free one." Or: "Header approved
-at 1440 and 390 (coarse 97%)." Or: "Hero: the user wants a larger gap below the title." Never
-write the brand, the domain, the URL, a name from the source's text, the original font's name
-or a source class name in it. `dc skip` and `dc allow` add their own lines.
+`NOTES.md` is a short run log in neutral words, under `## Run log`: the decisions you made on
+your own and why. For example: "Tokens kept as drafted; the heading font swapped for a free
+one of the same class." Or: "Hero: moved on after 4 rounds at 86% layout at 390; the image
+grid's gaps still differ." Or: "A blank stretch in section-4 built as a plain box." Never write
+the brand, the domain, the URL, a name from the source's text, the original font's name or a
+source class name in it. `dc skip` and `dc allow` add their own lines.
 
-## Stacks other than plain HTML
+## Stacks
 
 - **Plain HTML + CSS (default).** Put `index.html` for the first page and `<id>.html` for the
   others at the output folder's root. Link `tokens.css` and then `styles.css`. `dc check` and
   the compare page serve the folder as it is.
-- **A framework.** Write a minimal project by hand in the output folder: `package.json` with
-  pinned versions, the framework's config, and one route per chosen page. Import `tokens.css`
-  globally. Add `node_modules/` and the build output to `.gitignore`. Ask before an `npm
-  install` that will download a lot; it runs in the output folder.
-  - Start its dev server with `dc dev <out>` (Vite, Astro, Next or SvelteKit). It picks a free
-    port (never a fixed one such as 5173: another project may hold it), runs the dev server in
-    the background with its log in `reference/dev.log`, and points `check` and the compare page
-    at it. For another stack, `dc dev <out> --free-port` prints a free port; start the dev
-    server on it yourself (the user approves that command), then run
-    `dc config <out> --clone-url http://127.0.0.1:<port>/`.
-  - Tell the scripts the routes: `dc config <out> --path home=/ --path article=/article`.
-  - Then start the compare page with `dc serve <out> --detach`.
-  - If a later turn finds the dev server down, run `dc dev <out>` again. `dc finish` stops it.
+- **React.** `dc dev <out>` writes the starting files (`index.html`, `src/main.jsx`,
+  `src/App.jsx`, and a `package.json` and `vite.config.js` for running it later without the
+  plugin) where the folder has none, and starts Vite on a free port from the plugin's own
+  pinned packages and settings, pointing `check` and the compare page at it. `App.jsx` picks
+  each page's component by the address: `/` is the first page, `/<id>` the others. Import
+  `tokens.css` from `index.html` (the starter does). Only React and React DOM are there: don't
+  add packages, and don't rely on a `vite.config.js` or PostCSS setup of your own, since the
+  scripts' server never reads them. If a later turn finds it down, run `dc dev <out>` again;
+  `dc finish` stops it.
+- **Another framework** (Next.js, Astro, SvelteKit, Vue, Svelte, …). These run the clone's
+  code in Node, so the scripts never start them, and their setup happens right after the one
+  question, while the user is there to approve it:
+  - Write a minimal project by hand in the output folder: `package.json` with pinned
+    versions, the framework's config, one route per chosen page, `tokens.css` imported
+    globally, and `node_modules/` and the build output in `.gitignore`.
+  - Install its packages, then start its dev server in the background on the port
+    `dc dev <out> --free-port` prints (never a fixed port such as 5173: another project may
+    hold it). The user approves both commands.
+  - `dc dev <out> --port <port>` records it for `check` and the compare page. The routes
+    follow the page ids (`/` for the first, `/<id>` for the others).
+  - The compare page: `dc serve <out> --detach`.
 
 ## The style guide
 

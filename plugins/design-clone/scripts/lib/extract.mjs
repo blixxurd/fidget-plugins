@@ -4,12 +4,13 @@
 // (an embed that never loaded); the CSS custom properties and @font-face rules, fetching the
 // cross-origin stylesheets the page can't read itself; the page's visible text and the names
 // it uses, for the scanner. All of it goes to reference/, sealed (seal.mjs).
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { WIDTHS, call, launch, open, settle, shoot, states } from "./browser.mjs";
 import { averageColor, blankRuns, crop, decode, encode } from "./png.mjs";
 import { brandTerms, distinctiveNames, properNames, sourceHosts } from "./scan.mjs";
 import { startSeal } from "./seal.mjs";
+import { copyIcons, socialOf } from "./social.mjs";
 import { DEFAULT_DELAY_MS } from "./discover.mjs";
 import { jaccard } from "./templates.mjs";
 import { loadSession, paths, readJson, writeJson } from "./session.mjs";
@@ -95,10 +96,25 @@ async function fetchText(ctx, url) {
   }
 }
 
-export async function extract(out, { only, delay = DEFAULT_DELAY_MS, log = console.log } = {}) {
+// A run stops starting new pages after this long, so one command stays well inside the
+// 10-minute limit on a command; the next run carries on with the pages left.
+export const EXTRACT_BUDGET_MS = 240000;
+
+// The chosen pages extraction has not reached yet. A page that stopped at a challenge counts
+// as reached: it is not tried again unless asked for by name.
+export function pagesLeft(out) {
+  const s = loadSession(out);
+  const P = paths(out);
+  return (s.pages || []).filter((pg) => !readJson(P.extract(pg.id)));
+}
+
+export async function extract(out, { only, delay = DEFAULT_DELAY_MS, log = console.log, budgetMs = EXTRACT_BUDGET_MS } = {}) {
   const s = loadSession(out);
   const P = paths(out);
   if (!s.pages?.length) throw new Error("no pages chosen yet; run choose first");
+  if (only && !s.pages.some((p) => p.id === only)) throw new Error(`no chosen page "${only}"; chosen: ${s.pages.map((p) => p.id).join(", ")}`);
+  const todo = only ? s.pages.filter((p) => p.id === only) : pagesLeft(out);
+  const started = Date.now();
   const discovery = readJson(P.discovery, {});
   const b = await launch(s);
   let last = 0;
@@ -108,21 +124,21 @@ export async function extract(out, { only, delay = DEFAULT_DELAY_MS, log = conso
     last = Date.now();
   };
   const results = [];
-  const assetUrls = [];
-  const names = [];
-  const props = [];
-  const corpus = [];
+  // Everything written is sealed even when the run fails or is cut short, page by page and
+  // again at the end; an unsealed file would read as an edit made outside the scripts.
   const seal = startSeal(out);
-  // Sections named on pages not extracted in this run, to keep their names.
+  // Sections named on pages extracted before this run, to keep their names.
   const registry = [];
   for (const pg of s.pages) {
-    if (only && pg.id === only || !only) continue;
+    if (todo.includes(pg)) continue;
     const old = readJson(P.extract(pg.id));
     for (const [name, sig] of Object.entries(old?.widths?.[1440]?.sigs || {})) registry.push({ name, sig: new Set(sig), page: pg.id });
   }
   try {
-    for (const pg of s.pages.filter((p) => !only || p.id === only)) {
+    for (const pg of todo) {
+      if (results.length && Date.now() - started > budgetMs) break;
       const record = { id: pg.id, url: pg.url, at: new Date().toISOString(), widths: {} };
+      const pageFacts = { names: [], props: [], assets: [], nameSources: [], title: null, siteName: null };
       let sections1440 = null;
       let stopped = null;
       for (const width of WIDTHS) {
@@ -152,6 +168,13 @@ export async function extract(out, { only, delay = DEFAULT_DELAY_MS, log = conso
           const shotPath = P.shot(pg.id, width);
           mkdirSync(join(P.page(pg.id), String(width), "sections"), { recursive: true });
           w.shot = await shoot(page, shotPath);
+          // A section below the part of the page the screenshot holds can't be compared: it is
+          // marked as not captured and treated like a hidden one; one cut by the end is trimmed.
+          for (const sec of w.sections) {
+            if (!sec.box || sec.hidden) continue;
+            if (sec.box.y >= w.shot.height) Object.assign(sec, { hidden: true, uncaptured: true });
+            else if (sec.box.y + sec.box.h > w.shot.height) sec.box = { ...sec.box, h: w.shot.height - sec.box.y, trimmed: true };
+          }
           w.profiles = {};
           w.outlines = {};
           for (const sec of w.sections) {
@@ -163,7 +186,7 @@ export async function extract(out, { only, delay = DEFAULT_DELAY_MS, log = conso
           w.uncovered = uncovered(w.sections.map((x) => x.box), Math.min(w.shot.pageHeight, w.shot.height));
           const img = decode(readFileSync(shotPath));
           for (const sec of w.sections) {
-            if (!sec.box) continue;
+            if (!sec.box || sec.uncaptured || sec.box.h < 1) continue;
             writeFileSync(P.sectionShot(pg.id, width, sec.name), encode(crop(img, 0, sec.box.y, width, sec.box.h)));
           }
           // Each image's average color, for its placeholder's fill.
@@ -195,15 +218,19 @@ export async function extract(out, { only, delay = DEFAULT_DELAY_MS, log = conso
               record.css.fontFaces.push(...sheet.fontFaces.map((f) => ({ ...f, sheet: sheet.href })));
             }
             const facts = await call(page, "facts");
-            assetUrls.push(...facts.assets, ...css.sheets);
-            names.push(...facts.classes, ...facts.ids);
-            props.push(...Object.keys(record.css.props).map((p) => p.replace(/^--/, "")));
+            pageFacts.assets.push(...facts.assets, ...css.sheets);
+            pageFacts.names.push(...facts.classes, ...facts.ids);
+            pageFacts.props.push(...Object.keys(record.css.props).map((p) => p.replace(/^--/, "")));
+            pageFacts.nameSources.push(...(facts.nameSources || []));
+            pageFacts.title = facts.title;
+            pageFacts.siteName = facts.siteName;
             const text = await call(page, "visibleText");
             writeFileSync(P.sourceText(pg.id), text);
-            corpus.push(text, ...(facts.nameSources || []));
             record.title = facts.title;
             record.siteName = facts.siteName;
           }
+          // Social links: platform, icon size, color and measured hover; never the address.
+          w.social = await socialOf(page, w.sections, { states: width === 1440 ? record.states : [], img });
           record.widths[width] = w;
         } finally {
           await ctx.close().catch(() => {});
@@ -213,60 +240,84 @@ export async function extract(out, { only, delay = DEFAULT_DELAY_MS, log = conso
         record.problem = stopped;
         log(`extract: stopped at ${pg.id} (${pg.url}): ${stopped.reason}`);
       } else log(`extract: ${pg.id} done`);
+      // The plugin's own icon for each platform found, into the clone's assets/social/.
+      record.socialIcons = copyIcons(P.root, Object.values(record.widths).flatMap((w) => Object.values(w.social || {}).flat().map((l) => l.platform)));
       writeJson(P.extract(pg.id), record);
+      // What the scanner needs from this page, kept with it, so brand.json can be rebuilt from
+      // every page however many runs extraction took.
+      writeJson(join(P.page(pg.id), "facts.json"), pageFacts);
+      seal();
       results.push(record);
     }
   } finally {
     await b.browser.close().catch(() => {});
+    try {
+      writeBrand(out);
+    } finally {
+      seal();
+    }
   }
-  // What the scanner looks for in the deliverables, from discovery and extraction together.
-  const sampledNames = [];
+  return results;
+}
+
+// brand.json: what the scanner looks for in the deliverables, from discovery and every
+// extracted page together.
+export function writeBrand(out) {
+  const s = loadSession(out);
+  const P = paths(out);
+  const discovery = readJson(P.discovery, {});
+  const assetUrls = [], names = [], props = [], corpus = [], titles = [], siteNames = [];
   for (const p of discovery.pages || []) {
     const f = readJson(P.sampled(p.id), {});
-    sampledNames.push(...(f.classes || []), ...(f.ids || []));
+    names.push(...(f.classes || []), ...(f.ids || []));
     assetUrls.push(...(f.assets || []));
     corpus.push(f.text || "", ...(f.nameSources || []));
+    titles.push(p.title);
+    siteNames.push(p.siteName);
   }
-  // Text of chosen pages extracted in an earlier run.
-  for (const pg of s.pages) {
-    if (results.some((r) => r.id === pg.id) || !existsSync(P.sourceText(pg.id))) continue;
-    corpus.push(readFileSync(P.sourceText(pg.id), "utf8"));
+  const pagesDir = join(P.ref, "pages");
+  const ids = existsSync(pagesDir) ? readdirSync(pagesDir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name) : [];
+  for (const id of ids) {
+    const f = readJson(join(P.page(id), "facts.json"));
+    if (!f) continue;
+    names.push(...f.names);
+    props.push(...f.props);
+    assetUrls.push(...f.assets);
+    corpus.push(...f.nameSources);
+    titles.push(f.title);
+    siteNames.push(f.siteName);
+    if (existsSync(P.sourceText(id))) corpus.push(readFileSync(P.sourceText(id), "utf8"));
   }
-  const old = readJson(P.brand, {});
   const host = new URL(s.url).hostname;
-  const allNames = [...new Set([...(old.allNames || []), ...names, ...sampledNames])];
-  const allProps = [...new Set([...(old.allProps || []), ...props])];
-  const titles = [...(discovery.pages || []).map((p) => p.title), ...results.map((r) => r.title)].filter(Boolean);
-  const siteNames = [...(discovery.pages || []).map((p) => p.siteName), ...results.map((r) => r.siteName)].filter(Boolean);
-  const terms = [...new Set([...(discovery.brandTerms || []), ...brandTerms({ host, titles, siteNames })])];
+  const allNames = [...new Set(names)];
+  const allProps = [...new Set(props)];
+  const terms = [...new Set([...(discovery.brandTerms || []), ...brandTerms({ host, titles: titles.filter(Boolean), siteNames: siteNames.filter(Boolean) })])];
   writeJson(P.brand, {
     host,
     terms,
-    hosts: sourceHosts(host, [...assetUrls, ...(old.assetUrls || [])]),
+    hosts: sourceHosts(host, assetUrls),
     names: distinctiveNames(allNames, terms),
     props: distinctiveNames(allProps, terms),
     properNames: properNames(corpus),
     allNames,
     allProps,
-    assetUrls: [...new Set([...(old.assetUrls || []), ...assetUrls])].slice(0, 5000),
+    assetUrls: [...new Set(assetUrls)].slice(0, 5000),
   });
-  seal();
-  return results;
 }
 
 export function summarize(results) {
   const lines = [];
   for (const r of results) {
     if (r.problem) {
-      lines.push(`${r.id}: stopped, ${r.problem.reason}. Tell the user; offer another page of the site or skipping this one.`);
+      lines.push(`${r.id}: stopped, ${r.problem.reason}. Never try to get past it: carry on with the other pages, and report it in the review.`);
       continue;
     }
     lines.push(`${r.id}:`);
     for (const [w, d] of Object.entries(r.widths)) {
-      const secs = d.sections.map((x) => (x.hidden ? `${x.name} (hidden)` : `${x.name} ${x.box.h}px`)).join(", ");
+      const secs = d.sections.map((x) => (x.uncaptured ? `${x.name} (below the screenshot, left out)` : x.hidden ? `${x.name} (hidden)` : `${x.name} ${x.box.h}px`)).join(", ");
       lines.push(`  ${w}px: ${secs}${d.shot.truncated ? ` [screenshot cut at ${d.shot.height}px of ${d.shot.pageHeight}px]` : ""}`);
       if (d.hidden.length) lines.push(`    hidden for screenshots: ${d.hidden.map((h) => `${h.reason} ${h.box.w}x${h.box.h}`).join(", ")}`);
-      for (const b of d.blanks || []) lines.push(`    BLANK: ${b.h}px of flat ${b.color} at y ${b.y}${b.section ? ` in ${b.section}` : ""}${b.embed ? ", where an embedded frame sits: it may not have loaded" : ""}. Ask the user how to treat it.`);
+      for (const b of d.blanks || []) lines.push(`    BLANK: ${b.h}px of flat ${b.color} at y ${b.y}${b.section ? ` in ${b.section}` : ""}${b.embed ? ", where an embedded frame sits: it may not have loaded" : ""}. Build a plain box of that size and color in its place, and list it in the review.`);
       if (d.uncovered.length) lines.push(`    not in any section: ${d.uncovered.map((g) => `y ${g.y}-${g.y + g.h}`).join(", ")}`);
     }
     const st = (r.states || []).filter((x) => x.hover && Object.keys(x.hover).length || x.focus && Object.keys(x.focus).length);

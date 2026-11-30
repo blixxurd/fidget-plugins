@@ -5,7 +5,8 @@
 // dated articles linked only from the page body; ad slots; a video embed that never loads; an
 // off-canvas menu and a collapsed one (height 0) at 390; a quote whose attribution is a
 // <footer>; a footer band of links that is not a <footer> element, followed by a short tag
-// line; more than 16 link looks in the header.
+// line, with a row of social icons (the site's own inline SVGs, an <img> icon, a platform the
+// plugin's set lacks, and an email link); more than 16 link looks in the header.
 //
 // agencySite: an agency site built on React. Every page is top-level (/services, /careers)
 // and shares one layout; the home page's content wrapper has a white background, holds 14
@@ -54,6 +55,10 @@ body { margin: 0; font: 17px/1.6 Georgia, serif; color: #222222; background: #ff
 .links { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 24px; padding: 48px 40px; background: #1b1b1b; color: #ffffff; }
 .links a { color: #ffffff; font: 14px/1.5 "Helvetica Neue", Arial, sans-serif; }
 .links .fine { grid-column: 1 / -1; color: #ffffff; font-size: 13px; }
+.social { grid-column: 1 / -1; display: flex; gap: 12px; }
+.links .social a { display: inline-flex; width: 32px; height: 32px; align-items: center; justify-content: center; border-radius: 50%; background: #333333; color: #f2c94c; }
+.links .social a:hover { background: #b3261e; }
+.social svg, .social img { width: 18px; height: 18px; fill: currentColor; }
 .tagline { padding: 18px 40px; background: #b3261e; color: #ffffff; font: 600 14px/1.4 "Helvetica Neue", Arial, sans-serif; }
 .purple { color: rgb(123, 45, 210); padding: 40px; }
 @media (max-width: 700px) {
@@ -76,9 +81,19 @@ function newsHeader() {
   return `<header class="masthead"><a class="wordmark" href="/" style="color:#111111">Lakeview Ledger</a>${nav}${subs}<a href="/category/news/page/2/" style="color:#444444">older</a><a href="/about/" style="color:#555555">about</a><a href="/events/" style="color:#666666">events</a><button class="menu-button" aria-label="menu"><i class="icon">menu</i></button><nav class="drawer" aria-label="sections">${drawer}</nav><div class="collapse">${drawer}</div></header>`;
 }
 
+// The site's own social icons, inline: one with a long path, so a copy of it in a clone is
+// caught as copied markup. The handles appear nowhere else, so a stored account URL shows.
+export const NEWS_SOCIAL_HANDLE = "lvl-news-desk";
+export const NEWS_SOCIAL_PATH = "M12 2" + Array.from({ length: 40 }, (_, k) => `l${((k % 5) * 0.37 + 0.11).toFixed(2)} ${(((k * 7) % 9) * 0.21 - 0.8).toFixed(2)}`).join("") + "z";
+function newsSocial() {
+  const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  const h = NEWS_SOCIAL_HANDLE;
+  return `<div class="social"><a href="https://www.facebook.com/${h}" aria-label="facebook">${svg(NEWS_SOCIAL_PATH)}</a><a href="https://twitter.com/${h}" aria-label="x">${svg("M3 3h4l14 18h-4z")}</a><a href="https://instagram.com/${h}/" aria-label="instagram"><img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='3' width='18' height='18' rx='5' fill='%23f2c94c'/%3E%3C/svg%3E"></a><a href="https://www.linkedin.com/company/${h}" aria-label="linkedin">${svg("M4 4h16v16H4z")}</a><a href="https://vk.com/${h}" aria-label="vk">${svg("M2 6h20v12H2z")}</a><a href="mailto:tips@${h}.example" aria-label="email">${svg("M2 5h20v14H2z")}</a></div>`;
+}
+
 function newsBottom() {
   const links = ["about", "contact", "privacy-policy", "donate", "staff", "ethics", "corrections", "newsletters", "jobs", "advertise", "events", "archive"].map((p) => `<a href="/${p}/">${p.replace("-", " ")}</a>`).join("");
-  return `<div class="links">${links}<p class="fine">${text(18, 3)}</p></div><div class="tagline">${text(9, 5)}</div>`;
+  return `<div class="links">${links}${newsSocial()}<p class="fine">${text(18, 3)}</p></div><div class="tagline">${text(9, 5)}</div>`;
 }
 
 function newsPage(title, body) {

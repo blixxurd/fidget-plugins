@@ -40,7 +40,8 @@ const GOOGLE_HOSTS = /fonts\.googleapis\.com|fonts\.gstatic\.com/i;
 export const familyKey = (name) => String(name).trim().replace(/^["']|["']$/g, "").toLowerCase();
 
 // Icon fonts draw pictures with letters: not type, so never a token or a swap.
-const ICON_FONT = /icon|awesome|material symbols|glyph|dashicons|ionicons|feather|fontello|icomoon|remixicon|phosphor|lucide|tabler|boxicons|typicons|entypo|linearicons|simple-line|themify|et-line|socicon|^fa[srbl]?$|^fa-|^fa \d/i;
+// Matched from the start of a word, so a text face such as "Lexicon" is not taken for one.
+const ICON_FONT = /\bicon|awesome|material symbols|glyph|dashicons|ionicons|feather|fontello|icomoon|remixicon|phosphor|lucide|tabler|boxicons|typicons|entypo|linearicons|simple-line|themify|et-line|socicon|^fa[srbl]?$|^fa-|^fa \d/i;
 export const isIconFont = (family) => ICON_FONT.test(familyKey(family));
 
 // The kind of type a family is, so a swap stays within it: a slab is replaced by a slab.
@@ -76,17 +77,26 @@ export function classify(family, { srcs = [], onGoogle, generic = "sans-serif" }
   if (SYSTEM.has(key)) return { family, status: "system", use: family, reason: "a system font; named as it is, nothing to download" };
   if (srcs.some((s) => GOOGLE_HOSTS.test(s)) || onGoogle === true) return { family, status: "google", use: family, reason: "on Google Fonts, openly licensed" };
   if (OPEN.has(key)) return { family, status: "open", use: family, reason: "openly licensed; self-host it or use its Google Fonts twin if there is one" };
-  const alt = PAID_ALTERNATIVES[key] ?? Object.entries(PAID_ALTERNATIVES).find(([k]) => key.startsWith(k))?.[1];
+  // "DIN Next LT Pro" is a DIN; "Dinosaur" is not: a known name only as whole words.
+  const alt = PAID_ALTERNATIVES[key] ?? Object.entries(PAID_ALTERNATIVES).find(([k]) => key.startsWith(k + " "))?.[1];
   if (srcs.some((s) => PAID_HOSTS.test(s)) || alt) {
     return { family, status: "paid", use: alt ?? genericAlternative(generic, family), reason: `a commercial font${srcs.some((s) => PAID_HOSTS.test(s)) ? " served by a paid font service" : ""}; swap it for a free one` };
   }
+  // Not known to be free: swapped, whether Google said no or couldn't be asked (offline, a
+  // timeout). A family kept on a guess could be a paid one, and its name would reach the
+  // deliverables.
   return {
     family,
     status: "unknown",
-    use: onGoogle === false ? genericAlternative(generic, family) : family,
-    reason: onGoogle === false ? "not on Google Fonts and its license is unknown; treat it as paid and swap it" : "license unknown; check Google Fonts or the foundry before using it",
+    use: genericAlternative(generic, family),
+    reason: onGoogle === false ? "not on Google Fonts and its license is unknown; treated as paid and swapped" : "its license couldn't be checked (Google Fonts didn't answer); treated as paid and swapped",
   };
 }
+
+// Whether a family may be named in a deliverable as it is, without asking anyone: a system
+// font or a known open family. Used for the fallbacks of a family stack, which are never
+// looked up.
+export const freeToName = (family) => SYSTEM.has(familyKey(family)) || OPEN.has(familyKey(family)) || Object.values(CLASS_ALTERNATIVE).some((f) => familyKey(f) === familyKey(family));
 
 // A free family of the same class: a slab for a slab, a display face for a display face.
 export const CLASS_ALTERNATIVE = { sans: "Inter", serif: "Source Serif 4", slab: "Roboto Slab", mono: "JetBrains Mono", display: "Oswald", script: "Dancing Script" };

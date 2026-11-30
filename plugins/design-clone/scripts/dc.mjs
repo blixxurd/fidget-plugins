@@ -6,12 +6,19 @@
 // `node dc.mjs help` lists the commands. Exit codes: 0 done; 1 failed, or the scan found
 // something; 2 bad usage; 3 stopped at a challenge, CAPTCHA or error page; 4 needs the user's
 // decision first (no Chrome: ask before downloading Chromium).
+//
+// The skill pre-approves most of these commands, and file edits in the output folder, so a run
+// goes on without permission prompts. That makes everything in the output folder something
+// the agent may have written: no command loads code from there, points a browser at an
+// address read from there other than this machine's, or kills a process recorded there
+// without making sure it is ours. Commands that install or download on request (setup), or
+// that record the user's own decisions (allow, config), are left for the user to approve.
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { DISK_MB, DOWNLOAD_MB, depsHome, depsStatus, installChromium, installDeps } from "./lib/deps.mjs";
+import { DISK_MB, DOWNLOAD_MB, REACT_DISK_MB, depsHome, depsStatus, installChromium, installDeps } from "./lib/deps.mjs";
 import { findChrome, loadPlaywright } from "./lib/browser.mjs";
-import { REF, UsageError, clonePathFor, loadSession, paths, readJson, saveSession, suggestOut, writeJson } from "./lib/session.mjs";
+import { REF, UsageError, clonePathFor, loadSession, localPath, localUrl, paths, readJson, saveSession, suggestOut, writeJson } from "./lib/session.mjs";
 import { startSeal } from "./lib/seal.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -19,35 +26,42 @@ const CLI = fileURLToPath(import.meta.url);
 
 const HELP = `design-clone: rebuild a site's look, visually only.
 
-usage: node ${CLI} <command> [output folder] [options]
-(write the whole line every time; never put the command in a shell variable)
+usage: node "${CLI}" <command> [output folder] [options]
+(write the whole line every time, path in quotes; never put the command in a shell variable)
 
-  setup [--data DIR] [--install] [--chromium]   check Chrome and the npm packages; install them
+the run, in order:
   suggest-out [--in DIR]                        the next free ./clone-N/ folder name
-  init OUT --url URL [--stack NAME] [--data DIR]  make the output folder and its reference/
+  init OUT --url URL [--stack html|react|NAME] [--size small|medium|large] [--data DIR]
+                                                make the output folder and its reference/
   discover OUT [--max 12] [--delay 1000]        read up to ~12 pages, group them by template
   choose OUT --size small|medium|large          pick the pages to build (or --pages p1,p3)
-  extract OUT [--page ID]                       screenshots, sections, measurements, states
-  tokens OUT [--offline]                        merge and name the tokens; draft tokens.css
+  extract OUT [--page ID]                       the next pages not extracted yet, as many as fit
+                                                in about 4 minutes (run again until none are left)
+  tokens OUT [--offline] [--force]              merge and name the tokens; draft tokens.css
   styleguide OUT                                write or refresh style-guide.html's token part
+  dev OUT                                       react stack: the clone's Vite dev server
+  dev OUT --free-port | --port N | --stop       other stacks: a free port; record your server
   check OUT [--page ID] [--section NAME] [--width 1440|390]   self-check: diff, values, scan
-  scan OUT                                      the brand and code scan on its own
-  serve OUT [--detach|--stop] [--port N] [--dev-url URL]      the localhost compare page
-  config OUT [--clone-url URL|none] [--path ID=PATH]          where the clone's pages are served
-  dev OUT [--stop] [--free-port]                the clone's Vite/Astro/Next dev server, on a free port
-  filler CHARS [CHARS ...]                      neutral placeholder text of about that length
+  next OUT                                      what is done, and the next command
+  review OUT                                    the summary for the user at the end
+  finish OUT                                    final scan and checks; stops the servers
+  help                                          this list
 
-measuring, while building (pictures go to reference/scratch/):
+while building (pictures go to reference/scratch/):
+  guide                                         the building guide
   info OUT [--page ID] [--section NAME] [--width W]           what extraction recorded
   pixel OUT [--page ID] [--width W] [--of original|clone] --at X,Y | --row Y | --col X
   measure OUT [--page ID] [--width W] [--of original|clone] [--section NAME] [--selector CSS]
   shot OUT [--page ID] [--width W] [--of both|original|clone] --section NAME | --selector CSS | --region X,Y,W,H
-
-decisions the user made:
+  filler [OUT] CHARS [CHARS ...]                neutral placeholder text of about that length
   skip OUT --page ID --section NAME --reason TEXT [--undo]    leave a section out, on record
-  allow OUT --kind KIND --match TEXT --reason TEXT            waive one scanner false positive
+  scan OUT                                      the brand and code scan on its own
+  serve OUT [--detach|--stop] [--port N]        the localhost compare page
 
-  finish OUT                                    final scan and checks; stops the servers`;
+the user's own (never run by the skill on its own):
+  setup [--data DIR] [--install] [--chromium]   check Chrome and the npm packages; install them
+  config OUT [--clone-url URL|none] [--path ID=PATH]          where the clone's pages are served
+  allow OUT --kind KIND --match TEXT --reason TEXT [--file PATH]   waive one scanner false positive`;
 
 function parse(argv) {
   const pos = [], opts = {};
@@ -83,8 +97,8 @@ function browserStatus(deps) {
   return null;
 }
 
-export function setup({ data, install = false, chromium = false } = {}) {
-  const home = depsHome(data);
+export function setup({ data, install = false, chromium = false, out: outDir } = {}) {
+  const home = depsHome(data, outDir);
   let deps = depsStatus(home.dir);
   const out = { node: process.version, deps: { dir: home.dir, where: home.kind, installed: deps.installed, missing: deps.missing, downloadMB: DOWNLOAD_MB, diskMB: DISK_MB } };
   if (!deps.installed && install) {
@@ -109,8 +123,20 @@ export function setup({ data, install = false, chromium = false } = {}) {
 
 // ---- init and choose --------------------------------------------------------------------------
 
-function init(out, { url, stack = "html", data }) {
+// The stacks: plain HTML and CSS, served from the folder; React, run by the scripts on the
+// plugin's own pinned Vite; or any other, whose dev server the agent starts with the user's
+// say.
+export function normalizeStack(stack) {
+  const s = String(stack || "html").trim().toLowerCase();
+  if (/^(html|plain|static|html\s*\+?\s*css|css)$/.test(s)) return "html";
+  if (/^react(\s*\+?\s*vite)?$|^vite\s*\+?\s*react$/.test(s)) return "react";
+  return s.replace(/[^a-z0-9.+-]+/g, "-").slice(0, 40) || "html";
+}
+
+function init(out, { url, stack = "html", data, size }) {
   url = need(url, "--url");
+  stack = normalizeStack(stack);
+  if (size !== undefined && !["small", "medium", "large"].includes(size)) throw new UsageError("--size must be small, medium or large");
   let u;
   try {
     u = new URL(url);
@@ -125,15 +151,20 @@ function init(out, { url, stack = "html", data }) {
     return { resumed: true, session: old };
   }
   if (existsSync(P.root) && readdirSync(P.root).filter((f) => f !== ".DS_Store").length) throw new UsageError(`${out} already holds files; choose an empty or new folder`);
-  const st = setup({ data, install: true });
+  const st = setup({ data, install: true, out });
   if (!st.ready) return { setup: st };
+  // The react stack's packages come now, with the one question's answer, not mid-run.
+  if (stack === "react" && !depsStatus(st.deps.dir, "react").installed) {
+    const r = installDeps(st.deps.dir, "react");
+    if (!r.ok) throw new Error(`installing the react stack (about ${REACT_DISK_MB} MB) failed: ${r.message}`);
+  }
   mkdirSync(P.ref, { recursive: true });
   mkdirSync(join(P.root, "assets"), { recursive: true });
   copyFileSync(join(HERE, "templates", "logo-mark.svg"), join(P.root, "assets", "logo-mark.svg"));
   const gi = join(P.root, ".gitignore");
   if (!existsSync(gi) || !/^\/?reference\/?$/m.test(readFileSync(gi, "utf8"))) appendFileSync(gi, "# The source's address, screenshots and measurements. Not part of the clone.\nreference/\n");
   writeFileSync(join(P.ref, "README.md"), "This folder holds the source page's address, its screenshots and the measurements taken from it.\nIt is not part of the clone, git ignores it, and it can be deleted once the clone is done.\n");
-  const session = { version: 1, url: u.toString(), host: u.hostname, stack, deps: st.deps.dir, browser: { channel: st.browser.channel }, widths: [1440, 390], createdAt: new Date().toISOString(), cloneUrl: null, pages: [] };
+  const session = { version: 1, url: u.toString(), host: u.hostname, stack, plan: { size: size || "small" }, deps: st.deps.dir, browser: { channel: st.browser.channel }, widths: [1440, 390], createdAt: new Date().toISOString(), cloneUrl: null, pages: [] };
   saveSession(out, session);
   return { created: true, session, setup: st };
 }
@@ -172,11 +203,19 @@ function choose(out, { size, pages }) {
 
 function config(out, opts) {
   const s = loadSession(out);
-  if (opts["clone-url"]) s.cloneUrl = opts["clone-url"] === "none" ? null : opts["clone-url"];
+  if (opts["clone-url"]) {
+    if (opts["clone-url"] === "none") s.cloneUrl = null;
+    else {
+      const u = localUrl(String(opts["clone-url"]));
+      if (!u) throw new UsageError("--clone-url must be an http address on this machine (127.0.0.1, localhost or [::1]), so a check can never be aimed at the original");
+      s.cloneUrl = u;
+    }
+  }
   for (const pair of opts.paths || []) {
     const [id, p] = String(pair).split(/=(.*)/s);
     const pg = s.pages.find((x) => x.id === id);
     if (!pg) throw new UsageError(`no chosen page ${id}`);
+    if (localPath(p) === null) throw new UsageError(`--path ${p}: a page's path is relative to the clone, with no address or "..", like about.html or /about`);
     pg.clonePath = p;
   }
   saveSession(out, s);
@@ -221,7 +260,7 @@ function skip(out, { page, section, reason, undo }) {
   return `${pg.id} ${section}: skipped; check and finish leave it out, and NOTES.md says why`;
 }
 
-async function allow(out, { kind, match, reason }) {
+async function allow(out, { kind, match, reason, file: only }) {
   const { ALLOWABLE } = await import("./lib/scan.mjs");
   const { startSeal } = await import("./lib/seal.mjs");
   need(kind, "--kind");
@@ -233,7 +272,7 @@ async function allow(out, { kind, match, reason }) {
   const seal = startSeal(out);
   const list = readJson(file, []);
   const m = String(match).replace(/^--/, "");
-  if (!list.some((a) => a.kind === kind && a.match.toLowerCase() === m.toLowerCase())) list.push({ kind, match: m, reason: String(reason), at: new Date().toISOString() });
+  if (!list.some((a) => a.kind === kind && a.match.toLowerCase() === m.toLowerCase() && (a.file || null) === (only || null))) list.push({ kind, match: m, ...(only ? { file: String(only) } : {}), reason: String(reason), at: new Date().toISOString() });
   writeJson(file, list);
   seal();
   // NOTES.md records that an exception was made and why, but not the match itself, which may
@@ -246,12 +285,16 @@ async function allow(out, { kind, match, reason }) {
 
 const WORDS = "lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ut enim ad minim veniam quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur".split(" ");
 
-export function filler(n) {
+// Placeholder words, minus any that happen to be one of the brand's words (a brand named
+// "Magna" would otherwise turn up in every paragraph).
+export function filler(n, avoid = []) {
   n = Math.max(1, Math.round(Number(n) || 0));
+  const skip = new Set(avoid.map((w) => String(w).toLowerCase()));
+  const pool = WORDS.filter((w) => !skip.has(w));
   const words = [];
   let len = 0;
   for (let i = 0; len < n; i++) {
-    const w = WORDS[i % WORDS.length];
+    const w = pool[i % pool.length];
     len += (words.length ? 1 : 0) + w.length;
     words.push(w);
   }
@@ -296,9 +339,24 @@ async function finish(out) {
   for (const p of problems) lines.push(`problem: ${p}`);
   if (await stop(out)) lines.push("compare server stopped");
   if (await stopDev(out)) lines.push("dev server stopped");
-  lines.push(`reference/ holds the source's address, screenshots and measurements. It is git-ignored and is not part of the clone; delete it when you're done: rm -rf ${join(P.root, REF)}`);
-  return { ok: !findings.length && !problems.length, text: lines.join("\n") };
+  const ok = !findings.length && !problems.length;
+  if (ok) {
+    const fresh = loadSession(out);
+    fresh.finishedAt = new Date().toISOString();
+    saveSession(out, fresh);
+  }
+  lines.push(`reference/ holds the source's address, screenshots and measurements. It is git-ignored and is not part of the clone; delete it when you're done: rm -rf ${shellQuote(join(P.root, REF))}`);
+  return { ok, text: lines.join("\n") };
 }
+
+// A path as one shell word, whatever it holds: 'it'\''s here'.
+export const shellQuote = (p) => `'${String(p).replace(/'/g, "'\\''")}'`;
+
+// Discovery and extraction keep at least a second between pages, and read at most 20 pages,
+// whatever they are asked; only the test suite's own environment may go faster.
+const MIN_DELAY_MS = Number(process.env.DESIGN_CLONE_MIN_DELAY_MS ?? 1000);
+const clampDelay = (v, dflt) => Math.max(MIN_DELAY_MS, v !== undefined && v !== true && Number.isFinite(Number(v)) ? Number(v) : dflt);
+const clampMax = (v, dflt) => Math.min(20, Math.max(1, Math.round(Number(v)) || dflt));
 
 // ---- main -------------------------------------------------------------------------------------
 
@@ -309,7 +367,7 @@ async function main() {
   const needOut = () => need(out, "the output folder");
   switch (cmd) {
     case "setup": {
-      const r = setup({ data: opts.data, install: Boolean(opts.install), chromium: Boolean(opts.chromium) });
+      const r = setup({ data: str(opts.data), install: Boolean(opts.install), chromium: Boolean(opts.chromium) });
       console.log(JSON.stringify(r, null, 2));
       return r.ready ? 0 : r.needsDecision ? 4 : 1;
     }
@@ -318,8 +376,12 @@ async function main() {
       return 0;
     case "init": {
       const seal = startSeal(needOut());
-      const r = init(needOut(), opts);
-      if (r.created) seal();
+      let r;
+      try {
+        r = init(needOut(), { url: str(opts.url), stack: str(opts.stack), data: str(opts.data), size: str(opts.size) });
+      } finally {
+        if (existsSync(paths(needOut()).session)) seal();
+      }
       if (r.setup && !r.setup.ready) {
         console.log(JSON.stringify(r.setup, null, 2));
         return r.setup.needsDecision ? 4 : 1;
@@ -330,8 +392,12 @@ async function main() {
     case "discover": {
       const { discover, summarize, DEFAULT_MAX_PAGES, DEFAULT_DELAY_MS } = await import("./lib/discover.mjs");
       const seal = startSeal(needOut());
-      const d = await discover(needOut(), { max: Number(opts.max) || DEFAULT_MAX_PAGES, delay: opts.delay !== undefined ? Number(opts.delay) : DEFAULT_DELAY_MS });
-      seal();
+      let d;
+      try {
+        d = await discover(needOut(), { max: clampMax(opts.max, DEFAULT_MAX_PAGES), delay: clampDelay(opts.delay, DEFAULT_DELAY_MS) });
+      } finally {
+        seal();
+      }
       console.log(summarize(d));
       return d.ok ? 0 : 3;
     }
@@ -341,16 +407,23 @@ async function main() {
       return 0;
     }
     case "extract": {
-      const { extract, summarize } = await import("./lib/extract.mjs");
-      const r = await extract(needOut(), { only: opts.page && opts.page !== true ? opts.page : undefined, delay: opts.delay !== undefined ? Number(opts.delay) : undefined });
+      const { extract, summarize, pagesLeft } = await import("./lib/extract.mjs");
+      const { DEFAULT_DELAY_MS } = await import("./lib/discover.mjs");
+      const r = await extract(needOut(), { only: str(opts.page), delay: clampDelay(opts.delay, DEFAULT_DELAY_MS) });
       console.log(summarize(r));
+      const left = pagesLeft(needOut());
+      console.log(left.length ? `extract: ${left.length} page${left.length === 1 ? "" : "s"} left (${left.map((p) => p.id).join(", ")}): run extract again` : r.length ? "extract: every chosen page is done" : "extract: nothing left to extract");
       return r.some((x) => x.problem) ? 3 : 0;
     }
     case "tokens": {
       const { runTokens, summarize } = await import("./lib/tokens-run.mjs");
       const seal = startSeal(needOut());
-      const r = await runTokens(needOut(), { offline: Boolean(opts.offline) });
-      seal();
+      let r;
+      try {
+        r = await runTokens(needOut(), { offline: Boolean(opts.offline), force: Boolean(opts.force) });
+      } finally {
+        seal();
+      }
       console.log(summarize(r));
       return 0;
     }
@@ -381,14 +454,14 @@ async function main() {
         return 0;
       }
       const s = loadSession(o);
-      const devUrl = opts["dev-url"] && opts["dev-url"] !== true ? opts["dev-url"] : undefined;
+      const devUrl = localUrl(str(opts["dev-url"])) ?? undefined;
       if (opts.detach) {
         const r = await srv.detach(o, { port: Number(opts.port) || 0, devUrl, cli: CLI });
         console.log(`compare page: ${r.url}${r.reused ? " (already running)" : ""}`);
         return 0;
       }
-      const r = await srv.compareServer(o, s, { port: Number(opts.port) || 0, devUrl });
-      writeJson(paths(o).server, { pid: process.pid, url: r.url, base: r.base, startedAt: new Date().toISOString() });
+      const r = await srv.compareServer(o, s, { port: Number(opts.port) || 0, devUrl, onIdle: () => r.close().then(() => process.exit(0)) });
+      writeJson(paths(o).server, { pid: process.pid, url: r.url, base: r.base, token: r.token, out: o, startedAt: new Date().toISOString() });
       console.log(`compare page: ${r.url}`);
       const quit = () => {
         setTimeout(() => process.exit(0), 1000).unref();
@@ -403,10 +476,28 @@ async function main() {
       console.log(`clone served from ${s.cloneUrl || "the output folder"}; pages: ${s.pages.map((p) => `${p.id} -> ${p.clonePath}`).join(", ")}`);
       return 0;
     }
-    case "filler":
-      need(pos[0], "a number of characters");
-      for (const n of pos) console.log(filler(n));
+    case "filler": {
+      // filler [OUT] CHARS...: with the output folder, the brand's own words are left out.
+      const fOut = pos.length && !/^\d+$/.test(pos[0]) ? pos[0] : null;
+      const counts = fOut ? pos.slice(1) : pos;
+      need(counts[0], "a number of characters");
+      const avoid = fOut ? (readJson(paths(fOut).brand, {}).terms || []).flatMap((t) => t.split(" ")) : [];
+      for (const n of counts) console.log(filler(n, avoid));
       return 0;
+    }
+    case "guide":
+      console.log(readFileSync(join(HERE, "..", "skills", "clone", "building.md"), "utf8"));
+      return 0;
+    case "next": {
+      const { next } = await import("./lib/progress.mjs");
+      console.log(next(needOut()).text);
+      return 0;
+    }
+    case "review": {
+      const { review } = await import("./lib/progress.mjs");
+      console.log(await review(needOut()));
+      return 0;
+    }
     case "info": {
       const { info } = await import("./lib/tools.mjs");
       console.log(info(needOut(), { page: str(opts.page), section: str(opts.section), width: str(opts.width) }));
@@ -433,7 +524,7 @@ async function main() {
       console.log(skip(needOut(), { page: str(opts.page), section: str(opts.section), reason: str(opts.reason), undo: Boolean(opts.undo) }));
       return 0;
     case "allow":
-      console.log(await allow(needOut(), { kind: str(opts.kind), match: str(opts.match), reason: str(opts.reason) }));
+      console.log(await allow(needOut(), { kind: str(opts.kind), match: str(opts.match), reason: str(opts.reason), file: str(opts.file) }));
       return 0;
     case "dev": {
       const dev = await import("./lib/dev.mjs");
@@ -443,6 +534,11 @@ async function main() {
       }
       if (opts["free-port"]) {
         console.log(await dev.freePort());
+        return 0;
+      }
+      if (opts.port) {
+        const r = await dev.attachDev(needOut(), opts.port);
+        console.log(`recorded the dev server at ${r.url}; check and the compare page use it`);
         return 0;
       }
       const r = await dev.startDev(needOut());

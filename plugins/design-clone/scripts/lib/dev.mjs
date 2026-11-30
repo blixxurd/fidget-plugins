@@ -1,14 +1,30 @@
-// The clone's own dev server, for a stack that has one (Vite, Astro, Next, SvelteKit): started
-// on a free port, in its own process group so it outlives the command, logged to
-// reference/dev.log, and recorded in reference/dev.json and as the session's clone URL. Never a
-// fixed port: another project's server may already hold it. It runs only the stack's own
-// installed binary with fixed arguments, never a command it is handed: the skill's one
-// pre-approved command line must not become a way to run anything without the user's say.
+// The clone's dev server.
+//
+// For the react stack the scripts run it themselves, and the skill pre-approves that, so it
+// must never run code the agent wrote. The agent writes only inside the output folder, so
+// nothing Node runs may come from there: Vite and React are the pinned packages in the
+// plugin's data directory (installed from the plugin's own lockfile, scripts off), and Vite
+// starts with the plugin's own settings file (--config), so it never loads a vite.config,
+// PostCSS setup, plugin or package from the clone. The clone's files are only transformed and
+// sent to the browser, where they run inside Chrome. It listens on 127.0.0.1, on a free port,
+// in its own process group so it outlives the command, logged to reference/dev.log and
+// recorded in reference/dev.json and as the session's clone address.
+//
+// Other stacks (Next, Astro, SvelteKit, Vue, Svelte) run the clone's own code in Node, so the
+// scripts never start them. The agent starts that server itself, with the user's say, on the
+// port `dev OUT --free-port` prints, and `dev OUT --port N` records it.
 import { spawn } from "node:child_process";
-import { existsSync, openSync, readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { copyFileSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync } from "node:fs";
 import { createServer } from "node:net";
-import { join } from "node:path";
-import { UsageError, loadSession, paths, readJson, saveSession, writeJson } from "./session.mjs";
+import { dirname, join } from "node:path";
+import { REACT_DISK_MB, STACKS, depsStatus, installDeps, setDir, trustedHome } from "./deps.mjs";
+import { commandOf } from "./serve.mjs";
+import { UsageError, loadSession, localUrl, paths, readJson, saveSession, writeJson } from "./session.mjs";
+
+const REACT = join(STACKS, "react");
+export const REACT_CONFIG = join(REACT, "vite.config.mjs");
+const SCAFFOLD = join(REACT, "scaffold");
 
 export function freePort() {
   return new Promise((ok, fail) => {
@@ -21,19 +37,7 @@ export function freePort() {
   });
 }
 
-// The dev server for the clone's package.json: the installed binary (run from
-// node_modules/.bin, so nothing is ever downloaded) and its arguments, with {port} where the
-// port goes.
-export function devCommand(root) {
-  const pkg = readJson(join(root, "package.json"));
-  if (!pkg) return null;
-  const deps = { ...(pkg.dependencies || {}), ...(pkg.devDependencies || {}) };
-  if (deps["@sveltejs/kit"]) return ["vite", "dev", "--host", "127.0.0.1", "--port", "{port}", "--strictPort"];
-  if (deps.astro) return ["astro", "dev", "--host", "127.0.0.1", "--port", "{port}"];
-  if (deps.next) return ["next", "dev", "-H", "127.0.0.1", "-p", "{port}"];
-  if (deps.vite) return ["vite", "--host", "127.0.0.1", "--port", "{port}", "--strictPort"];
-  return null;
-}
+export const isReact = (stack) => /^react/i.test(String(stack || ""));
 
 const alive = (pid) => {
   try {
@@ -53,20 +57,68 @@ async function responds(url) {
   }
 }
 
-export async function startDev(out, { timeoutMs = 90000 } = {}) {
+// The react stack's starting files, copied into the clone where it has none of its own yet:
+// index.html, src/main.jsx, src/App.jsx, and a package.json and vite.config.js for running
+// the clone later without the plugin. The scripts' own dev server reads neither of those two.
+export function scaffold(root) {
+  const made = [];
+  const walk = (dir, rel = "") => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const from = join(dir, e.name), to = join(root, rel, e.name);
+      if (e.isDirectory()) walk(from, join(rel, e.name));
+      else if (!existsSync(to)) {
+        mkdirSync(dirname(to), { recursive: true });
+        copyFileSync(from, to);
+        made.push(join(rel, e.name));
+      }
+    }
+  };
+  walk(SCAFFOLD);
+  return made;
+}
+
+// Is the process at rec.pid the Vite this module started for this clone? dev.json sits in the
+// output folder, where anything could have been written, and a pid can belong to another
+// program after a restart.
+function isOurVite(rec, home) {
+  if (!rec || rec.kind !== "react" || !Number.isInteger(rec.pid) || !alive(rec.pid)) return false;
+  const cmd = commandOf(rec.pid);
+  return Boolean(cmd && cmd.includes(join(setDir(home, "react"), "node_modules", "vite")) && cmd.includes(REACT_CONFIG));
+}
+
+export async function startDev(out, { timeoutMs = 90000, install = true } = {}) {
   const s = loadSession(out);
   const P = paths(out);
+  if (!isReact(s.stack)) throw new UsageError(`dev starts the react stack's server only. For ${s.stack}, start its dev server yourself (the user approves that) on the port \`dev OUT --free-port\` prints, then run \`dev OUT --port <port>\``);
+  const home = trustedHome(s.deps, out);
   const old = readJson(P.dev);
-  if (old && !old.stoppedAt && alive(old.pid) && (await responds(old.url))) return { ...old, reused: true };
-  const command = devCommand(P.root);
-  if (!command) throw new UsageError("dev starts Vite, Astro, Next and SvelteKit projects, and the clone's package.json names none of them. For another stack, start its dev server yourself on the port `dev OUT --free-port` prints, then run `config OUT --clone-url http://127.0.0.1:<port>/`");
-  if (!existsSync(join(P.root, "node_modules", ".bin", command[0]))) throw new UsageError(`the clone's packages are not installed yet (no node_modules/.bin/${command[0]}): run npm install in the output folder first`);
+  if (old && !old.stoppedAt && isOurVite(old, home) && (await responds(old.url))) {
+    if (s.cloneUrl !== old.url) {
+      s.cloneUrl = old.url;
+      saveSession(out, s);
+    }
+    return { ...old, reused: true };
+  }
+  let st = depsStatus(home, "react");
+  if (!st.installed) {
+    if (!install) throw new UsageError(`the react stack's packages are not installed in ${st.dir}`);
+    const r = installDeps(home, "react");
+    if (!r.ok) throw new Error(`installing the react stack (about ${REACT_DISK_MB} MB) into ${st.dir} failed: ${r.message}`);
+    st = depsStatus(home, "react");
+  }
+  const made = scaffold(P.root);
   const port = await freePort();
-  const args = command.map((a) => a.replaceAll("{port}", String(port)));
-  const bin = join(P.root, "node_modules", ".bin", args[0] + (process.platform === "win32" ? ".cmd" : ""));
-  const line = [`node_modules/.bin/${args[0]}`, ...args.slice(1)].join(" ");
+  const vite = join(st.dir, "node_modules", "vite", "bin", "vite.js");
+  const args = [vite, "--config", REACT_CONFIG, "--host", "127.0.0.1", "--port", String(port), "--strictPort"];
+  const envDir = join(home, "stacks", "empty-env");
+  mkdirSync(envDir, { recursive: true });
   const log = openSync(P.devLog, "a");
-  const child = spawn(bin, args.slice(1), { cwd: P.root, detached: true, stdio: ["ignore", log, log], env: { ...process.env, PORT: String(port), BROWSER: "none" } });
+  const child = spawn(process.execPath, args, {
+    cwd: P.root,
+    detached: true,
+    stdio: ["ignore", log, log],
+    env: { ...process.env, DC_ROOT: P.root, DC_STACK: st.dir, DC_CACHE: join(home, "stacks", "cache", createHash("sha256").update(P.root).digest("hex").slice(0, 16)), DC_ENV_DIR: envDir, BROWSER: "none", NODE_OPTIONS: "" },
+  });
   child.unref();
   const url = `http://127.0.0.1:${port}/`;
   const started = Date.now();
@@ -74,10 +126,11 @@ export async function startDev(out, { timeoutMs = 90000 } = {}) {
     await new Promise((r) => setTimeout(r, 300));
     if (!alive(child.pid)) break;
     if (await responds(url)) {
-      const rec = { pid: child.pid, port, url, command: line, startedAt: new Date().toISOString() };
+      const rec = { kind: "react", pid: child.pid, port, url, command: `node ${args.join(" ")}`, startedAt: new Date().toISOString(), scaffolded: made };
       writeJson(P.dev, rec);
-      s.cloneUrl = url;
-      saveSession(out, s);
+      const fresh = loadSession(out);
+      fresh.cloneUrl = url;
+      saveSession(out, fresh);
       return rec;
     }
   }
@@ -86,24 +139,44 @@ export async function startDev(out, { timeoutMs = 90000 } = {}) {
   throw new Error(`the dev server did not answer at ${url}; the end of ${P.devLog}:\n${tail}`);
 }
 
-// Stops the recorded dev server (its whole process group) and serves the clone from the
-// folder again.
+// Records a dev server the agent started itself, for a stack the scripts don't run: only on
+// this machine, and only when it answers.
+export async function attachDev(out, port) {
+  const n = Number(port);
+  if (!Number.isInteger(n) || n < 1024 || n > 65535) throw new UsageError("--port takes the dev server's port on 127.0.0.1 (1024-65535)");
+  const url = localUrl(`http://127.0.0.1:${n}/`);
+  if (!(await responds(url))) throw new UsageError(`nothing answers at ${url}; start the dev server first`);
+  const P = paths(out);
+  writeJson(P.dev, { kind: "attached", port: n, url, startedAt: new Date().toISOString() });
+  const s = loadSession(out);
+  s.cloneUrl = url;
+  saveSession(out, s);
+  return { url };
+}
+
+// Stops the dev server this module started (its whole process group), only after making sure
+// the process is that server, and serves the clone from the folder again. A server the agent
+// started is only forgotten, never killed from here.
 export async function stopDev(out) {
   const P = paths(out);
   const old = readJson(P.dev);
   if (!old || old.stoppedAt) return false;
-  for (const sig of ["SIGTERM", "SIGKILL"]) {
-    if (!alive(old.pid)) break;
-    try { process.kill(-old.pid, sig); } catch {
-      try { process.kill(old.pid, sig); } catch {}
+  const s = loadSession(out);
+  if (old.kind === "react" && isOurVite(old, trustedHome(s.deps, out))) {
+    for (const sig of ["SIGTERM", "SIGKILL"]) {
+      if (!alive(old.pid)) break;
+      try { process.kill(-old.pid, sig); } catch {
+        try { process.kill(old.pid, sig); } catch {}
+      }
+      for (let i = 0; i < 30 && alive(old.pid); i++) await new Promise((r) => setTimeout(r, 100));
     }
-    for (let i = 0; i < 30 && alive(old.pid); i++) await new Promise((r) => setTimeout(r, 100));
   }
   writeJson(P.dev, { ...old, stoppedAt: new Date().toISOString() });
-  const s = loadSession(out);
-  if (s.cloneUrl === old.url) {
-    s.cloneUrl = null;
-    saveSession(out, s);
+  const fresh = loadSession(out);
+  if (fresh.cloneUrl === old.url) {
+    fresh.cloneUrl = null;
+    saveSession(out, fresh);
   }
   return true;
 }
+

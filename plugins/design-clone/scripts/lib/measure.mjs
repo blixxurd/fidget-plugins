@@ -28,6 +28,11 @@ function styleDistance(a, b) {
 }
 
 // compareProfiles(original, clone) -> [sentence...]
+// A pill or circle is one look however it is written: 50%, 999px and the tokens' 9999px all
+// round the whole side.
+const fullRadius = (v) => (/%$/.test(String(v)) ? parseFloat(v) >= 50 : parseFloat(v) >= 999);
+export const sameRadius = (a, b) => near(parseFloat(a), parseFloat(b), 1) && /%$/.test(String(a)) === /%$/.test(String(b)) || fullRadius(a) && fullRadius(b);
+
 export function compareProfiles(orig, clone) {
   if (!orig) return ["no measurements of the original for this section"];
   if (!clone) return ["the clone has no section with this name"];
@@ -53,7 +58,7 @@ export function compareProfiles(orig, clone) {
   }
   for (const kind of ["radii", "shadows"]) {
     const o = Object.keys(orig[kind] || {}), c = Object.keys(clone[kind] || {});
-    const missing = o.filter((v) => !c.some((w) => (kind === "radii" ? near(parseFloat(v), parseFloat(w), 1) : v === w)));
+    const missing = o.filter((v) => !c.some((w) => (kind === "radii" ? sameRadius(v, w) : v === w)));
     if (missing.length) out.push(`${kind === "radii" ? "corner radius" : "shadow"} ${missing.slice(0, 3).join("; ")} not in the clone`);
   }
   const counts = { img: "images", button: "buttons", heading: "headings", link: "links", input: "form fields" };

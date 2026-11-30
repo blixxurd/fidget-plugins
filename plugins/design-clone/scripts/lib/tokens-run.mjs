@@ -4,13 +4,14 @@
 // for comparison; and each font's license status with a free swap of the same class for any
 // paid one, loading only the weights in use. Writes reference/tokens.json and a draft
 // tokens.css.
-import { writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { deltaE, formatColor, parseColor } from "./color.mjs";
-import { classify, familyKey, googleCssUrl, onGoogleFonts } from "./fonts.mjs";
+import { classify, familyKey, freeToName, googleCssUrl, onGoogleFonts } from "./fonts.mjs";
 import { normalizeUrl } from "./templates.mjs";
 import { buildTokens, textContrast, toCss, toTable } from "./tokens.mjs";
-import { loadSession, paths, readJson, writeJson } from "./session.mjs";
+import { UsageError, loadSession, paths, readJson, writeJson } from "./session.mjs";
 
 const KEYWORD = /^(sans-serif|serif|monospace|system-ui|cursive|fantasy|emoji|math|ui-sans-serif|ui-serif|ui-monospace|ui-rounded|-apple-system|BlinkMacSystemFont)$/i;
 
@@ -19,7 +20,7 @@ const same = (a, b) => {
   return Boolean(x && y && Math.abs(x.a - y.a) <= 0.05 && deltaE(x, y) <= 2.5);
 };
 
-function stateTokens(tokens, states) {
+export function stateTokens(tokens, states) {
   const byName = (n) => tokens.colors.find((t) => t.name === n)?.value;
   const extra = [];
   const add = (name, value, role) => {
@@ -31,15 +32,36 @@ function stateTokens(tokens, states) {
     const focus = st.focus || {};
     if (st.kind === "button" && hover.backgroundColor && byName("--color-accent") && same(st.base.backgroundColor, byName("--color-accent"))) add("--color-accent-hover", hover.backgroundColor, "main accent on hover");
     if (st.kind === "link" && hover.color) add("--color-link-hover", hover.color, "link text on hover");
-    const ring = focus.outlineColor && focus.outlineStyle !== "none" ? focus.outlineColor : focus.boxShadow && focus.boxShadow !== "none" ? (focus.boxShadow.match(/rgba?\([^)]*\)/) || [])[0] : null;
+    // A focus ring the site styled: an outline of its own (Chrome's default ring is style "auto"
+    // and is the browser's, not the site's) or a box shadow that appears on focus.
+    const outlineStyle = focus.outlineStyle ?? st.base?.outlineStyle;
+    const outlineWidth = parseFloat(focus.outlineWidth ?? st.base?.outlineWidth ?? "0");
+    const outlined = focus.outlineColor && outlineStyle && !/^(none|auto)$/.test(outlineStyle) && outlineWidth > 0;
+    const ring = outlined ? focus.outlineColor : focus.boxShadow && focus.boxShadow !== "none" ? (focus.boxShadow.match(/rgba?\([^)]*\)/) || [])[0] : null;
     if (ring) add("--color-focus", ring, "focus ring");
   }
   return extra;
 }
 
-export async function runTokens(out, { offline = false } = {}) {
+// The font-family value written to tokens.css. A kept family keeps only the fallbacks that are
+// free to name: a paid fallback ("Lato", "Proxima Nova") would put its name in the deliverables.
+// A swapped one is the free family and the generic.
+export function familyStack(stack, use, generic) {
+  const out = use === stack[0] ? [stack[0], ...stack.slice(1).filter((f) => KEYWORD.test(f) || freeToName(f))] : [use, generic];
+  if (!out.some((f) => KEYWORD.test(f))) out.push(generic);
+  return out.map((f) => (KEYWORD.test(f) ? f : `"${f}"`)).join(", ");
+}
+
+const hashOf = (text) => createHash("sha256").update(text).digest("hex");
+
+export async function runTokens(out, { offline = false, force = false } = {}) {
   const s = loadSession(out);
   const P = paths(out);
+  // tokens.css is the clone's own once written: a rerun would lose edits made to it since.
+  const cssFile = join(P.root, "tokens.css");
+  if (!force && existsSync(cssFile) && hashOf(readFileSync(cssFile)) !== readJson(P.tokens)?.cssHash) {
+    throw new UsageError("tokens.css has changed since dc tokens wrote it, and running tokens again would overwrite those edits. Keep editing it by hand, or run tokens with --force to replace it (the edits are lost).");
+  }
   const discovery = readJson(P.discovery);
   if (!discovery?.pages?.length) throw new Error("no discovery yet; run discover first");
   const scopePages = discovery.pages.map((p) => ({ id: p.id, stats: readJson(P.sampled(p.id), {}).stats }));
@@ -64,7 +86,7 @@ export async function runTokens(out, { offline = false } = {}) {
   const tokens = buildTokens(list.length ? list : scopePages, { scopePages });
   tokens.colors.push(...stateTokens(tokens, states));
 
-  // Fonts: keep a system, Google or open family; swap a paid one, for the user to approve.
+  // Fonts: keep a system, Google or open family; swap a paid or unknown one, named in the review.
   const fonts = [];
   for (const t of tokens.families) {
     const stack = t.value.split(",").map((x) => x.trim().replace(/^["']|["']$/g, ""));
@@ -74,8 +96,7 @@ export async function runTokens(out, { offline = false } = {}) {
     const onGoogle = sys.status === "system" || offline ? undefined : await onGoogleFonts(stack[0]);
     const c = classify(stack[0], { srcs, onGoogle, generic });
     fonts.push({ token: t.name, source: stack[0], generic, class: t.class, weights: t.weights?.length ? t.weights : tokens.weights.map((w) => Number(w.value)), ...c });
-    const use = c.use === stack[0] ? stack : [c.use, generic];
-    t.value = use.map((f) => (KEYWORD.test(f) ? f : `"${f}"`)).join(", ");
+    t.value = familyStack(stack, c.use, generic);
     t.family = c.use;
   }
   // Each web font with the weights its text is set in (all weights of the families it stands for).
@@ -92,9 +113,10 @@ export async function runTokens(out, { offline = false } = {}) {
   const unusedColors = [...new Set(Object.values(sourceProps).map((v) => formatColor(parseColor(v))).filter(Boolean))]
     .filter((v) => !tokens.colors.some((t) => same(t.value, v)));
 
-  writeJson(P.tokens, { at: new Date().toISOString(), tokens, fonts, webFonts, sourceProps, unusedColors });
+  const css = (webFonts.length ? `/* Fonts: ${googleCssUrl(webFonts)} */\n` : "") + toCss(tokens);
+  writeJson(P.tokens, { at: new Date().toISOString(), tokens, fonts, webFonts, sourceProps, unusedColors, cssHash: hashOf(css) });
   writeJson(P.fonts, fonts);
-  writeFileSync(join(P.root, "tokens.css"), (webFonts.length ? `/* Fonts: ${googleCssUrl(webFonts)} */\n` : "") + toCss(tokens));
+  writeFileSync(cssFile, css);
   return { tokens, fonts, webFonts, unusedColors, contrast: textContrast(tokens) };
 }
 
@@ -117,11 +139,11 @@ async function checkWeights(webFonts) {
 }
 
 export function summarize(r) {
-  const lines = ["Tokens (draft, written to tokens.css; the user approves before building):", "", toTable(r.tokens), ""];
+  const lines = ["Tokens (written to tokens.css):", "", toTable(r.tokens), ""];
   lines.push("Fonts:");
   for (const f of r.fonts) {
     const swap = f.use !== f.source;
-    lines.push(`  ${f.token}: ${swap ? `${f.source} → ${f.use}` : f.source} [${f.status}, ${f.class || "sans"}; weights ${(f.weights || []).join(", ") || "400"}] ${f.reason}${swap ? `. A swap: name both fonts to the user in chat ("${f.source} → ${f.use}") and get their approval; never write the original's name into a deliverable` : ""}`);
+    lines.push(`  ${f.token}: ${swap ? `${f.source} → ${f.use}` : f.source} [${f.status}, ${f.class || "sans"}; weights ${(f.weights || []).join(", ") || "400"}] ${f.reason}${swap ? `. A swap: name both fonts to the user in chat ("${f.source} → ${f.use}"); never write the original's name into a deliverable` : ""}`);
   }
   if (r.webFonts.length) lines.push(`  load with: <link rel="stylesheet" href="${googleCssUrl(r.webFonts)}">`);
   if (r.unusedColors.length) lines.push("", `Colors in the source's custom properties but not on screen: ${r.unusedColors.join(", ")}`);

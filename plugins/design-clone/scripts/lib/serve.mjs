@@ -4,11 +4,13 @@
 // overlay mode with an opacity slider, a section picker, a 1440/390 toggle, and a refresh
 // whenever a file of the clone changes. reference/ is never served as part of the clone.
 import { spawn } from "node:child_process";
-import { createReadStream, existsSync, openSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import { createReadStream, existsSync, openSync, readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
 import { createServer } from "node:http";
-import { dirname, extname, join, normalize, resolve, sep } from "node:path";
+import { dirname, extname, isAbsolute, join, normalize, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { paths, readJson, writeJson } from "./session.mjs";
+import { localUrl, paths, readJson, writeJson } from "./session.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const TYPES = {
@@ -21,7 +23,18 @@ const TYPES = {
 };
 const WATCH_SKIP = new Set(["reference", "node_modules", ".git"]);
 
-// A file under root for a URL path, or null when it would leave root or names reference/.
+const intoRef = (rel) => rel.split(sep)[0].toLowerCase() === "reference";
+const realOf = (p) => {
+  try {
+    return realpathSync(p);
+  } catch {
+    return null;
+  }
+};
+
+// A file under root for a URL path, or null when it would leave root or reach into
+// reference/. Compared by real path and without regard to case, since on a case-insensitive
+// disk /Reference/ and /%52eference/ open the same folder.
 export function fileFor(root, urlPath) {
   let p;
   try {
@@ -31,8 +44,12 @@ export function fileFor(root, urlPath) {
   }
   const full = normalize(join(root, p));
   if (full !== root && !full.startsWith(root + sep)) return null;
-  const rel = full.slice(root.length + 1).split(sep);
-  if (rel[0] === "reference") return null;
+  if (intoRef(full.slice(root.length + 1))) return null;
+  const realRoot = realOf(root), realFull = realOf(full);
+  if (realRoot && realFull) {
+    const rel = relative(realRoot, realFull);
+    if (rel.startsWith("..") || isAbsolute(rel) || intoRef(rel)) return null;
+  }
   if (existsSync(full) && statSync(full).isDirectory()) return existsSync(join(full, "index.html")) ? join(full, "index.html") : null;
   if (existsSync(full)) return full;
   if (!extname(full) && existsSync(full + ".html")) return full + ".html";
@@ -111,30 +128,49 @@ export function state(out, s) {
     }
     return { id: pg.id, clonePath: pg.clonePath, problem: ext.problem?.reason ?? null, widths };
   });
-  return { pages, cloneBase: s.cloneUrl || "/", sameOrigin: !s.cloneUrl, checkedAt: Object.fromEntries((s.pages || []).map((pg) => [pg.id, readJson(P.checks(pg.id), {}).at ?? null])) };
+  const cloneUrl = localUrl(s.cloneUrl);
+  return { pages, cloneBase: cloneUrl || "/", sameOrigin: !cloneUrl, checkedAt: Object.fromEntries((s.pages || []).map((pg) => [pg.id, readJson(P.checks(pg.id), {}).at ?? null])) };
 }
 
-export function compareServer(out, s, { port = 0, devUrl } = {}) {
+// The compare server goes away on its own after this long with no page open and no request.
+export const IDLE_MS = 2 * 60 * 60 * 1000;
+
+// The session is read afresh for every request, so a dev server started (or moved to a new
+// port) after the compare server, a skipped section or a new choice of pages shows at once.
+export function compareServer(out, first, { port = 0, devUrl, idleMs = IDLE_MS, onIdle } = {}) {
   const root = paths(out).root;
   const P = paths(out);
-  if (devUrl) s = { ...s, cloneUrl: devUrl };
+  const token = randomBytes(12).toString("hex");
+  const session = () => {
+    const s = readJson(P.session, first) || first;
+    return devUrl ? { ...s, cloneUrl: devUrl } : s;
+  };
+  let lastSeen = Date.now();
   const ui = readFileSync(join(HERE, "compare.html"), "utf8");
   const clients = new Set();
   let snap = snapshot(root);
   const timer = setInterval(() => {
     const now = snapshot(root);
-    const checks = JSON.stringify(state(out, s).checkedAt);
+    const checks = JSON.stringify(state(out, session()).checkedAt);
     if (now !== snap || checks !== timer.checks) {
       const kind = now !== snap ? "change" : "check";
       snap = now;
       timer.checks = checks;
       for (const c of clients) c.write(`event: ${kind}\ndata: ${Date.now()}\n\n`);
     }
+    if (onIdle && !clients.size && Date.now() - lastSeen > idleMs) onIdle();
   }, 700);
-  timer.checks = JSON.stringify(state(out, s).checkedAt);
+  timer.checks = JSON.stringify(state(out, session()).checkedAt);
   const server = createServer((req, res) => {
+    lastSeen = Date.now();
+    const s = session();
     const url = new URL(req.url, "http://x");
     const p = url.pathname;
+    // Lets stop() make sure the process it is about to end is this server.
+    if (p === "/__dc/api/whoami") {
+      res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
+      return res.end(JSON.stringify({ token, pid: process.pid }));
+    }
     if (p === "/__dc" || p === "/__dc/") {
       res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
       return res.end(ui);
@@ -184,7 +220,7 @@ export function compareServer(out, s, { port = 0, devUrl } = {}) {
           server.close(r);
           server.closeAllConnections();
         });
-      ok({ url: `${base}/__dc/`, base, close, server });
+      ok({ url: `${base}/__dc/`, base, close, server, token });
     });
   });
 }
@@ -207,13 +243,37 @@ async function responds(url) {
   }
 }
 
+// The command line of a running process, or null where it can't be read.
+export function commandOf(pid) {
+  if (!Number.isInteger(pid) || pid <= 1 || process.platform === "win32") return null;
+  const r = spawnSync("ps", ["-p", String(pid), "-o", "command="], { encoding: "utf8" });
+  return r.status === 0 ? r.stdout.trim() : null;
+}
+
+// Is the recorded compare server ours and still the process at its pid? server.json lives in
+// the output folder, where anything could have been written, and a pid can belong to another
+// program after a restart: the address must answer with the token recorded, and the process
+// at the pid must be this script serving this folder.
+async function isOurServer(rec, out) {
+  if (!rec || !Number.isInteger(rec.pid) || !localUrl(rec.url) || !rec.token) return false;
+  try {
+    const r = await fetch(new URL("/__dc/api/whoami", rec.url), { signal: AbortSignal.timeout(1500) });
+    const who = await r.json();
+    if (who.token !== rec.token || who.pid !== rec.pid) return false;
+  } catch {
+    return false;
+  }
+  const cmd = commandOf(rec.pid);
+  return Boolean(cmd && cmd.includes(join("scripts", "dc.mjs")) && / serve /.test(cmd) && cmd.includes(String(rec.out || "\0")));
+}
+
 // Starts the compare server as its own process, so it outlives this command and the session
 // turn that ran it, and records where it is in reference/server.json.
 export async function detach(out, { port = 0, devUrl, cli } = {}) {
   const P = paths(out);
   const old = readJson(P.server);
-  if (old && !old.stoppedAt && alive(old.pid) && (await responds(old.url))) return { ...old, reused: true };
-  const args = [cli, "serve", out, "--port", String(port || 0), "--foreground"];
+  if (old && !old.stoppedAt && alive(old.pid) && (await isOurServer(old, out))) return { ...old, reused: true };
+  const args = [cli, "serve", resolve(out), "--port", String(port || 0), "--foreground"];
   if (devUrl) args.push("--dev-url", devUrl);
   const log = openSync(P.serverLog, "a");
   const child = spawn(process.execPath, args, { detached: true, stdio: ["ignore", log, log] });
@@ -226,12 +286,12 @@ export async function detach(out, { port = 0, devUrl, cli } = {}) {
   throw new Error(`the compare server did not start; see ${P.serverLog}`);
 }
 
-// Stops the recorded server and waits, up to 3 s, until its process is gone.
+// Stops the recorded server, if it is ours, and waits up to 3 s until its process is gone.
 export async function stop(out) {
   const P = paths(out);
   const old = readJson(P.server);
   if (!old || old.stoppedAt) return false;
-  if (alive(old.pid)) {
+  if (alive(old.pid) && (await isOurServer(old, out))) {
     try { process.kill(old.pid); } catch {}
     for (let i = 0; i < 30 && alive(old.pid); i++) await new Promise((r) => setTimeout(r, 100));
   }

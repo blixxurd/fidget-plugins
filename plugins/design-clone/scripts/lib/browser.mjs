@@ -10,10 +10,14 @@ import { join } from "node:path";
 import { install } from "./inpage.mjs";
 import { pageProblem } from "./challenge.mjs";
 import { decode, encode, stack } from "./png.mjs";
+import { setDir, trustedHome } from "./deps.mjs";
 
 export const WIDTHS = [1440, 390];
 export const VIEWPORT_HEIGHT = { 1440: 900, 390: 844 };
 export const MAX_SHOT_HEIGHT = 30000;
+// The screenshot's size is capped by its pixels, the same at either width: 30,000 px tall at
+// 1440 is about 110,000 px tall at 390.
+export const MAX_SHOT_PIXELS = 1440 * MAX_SHOT_HEIGHT;
 export const SHOT_TILE = 8000;
 
 export function chromeCandidates(os = platform()) {
@@ -31,8 +35,9 @@ export function findChrome() {
   return chromeCandidates().find((p) => existsSync(p)) || null;
 }
 
-export function loadPlaywright(depsDir) {
-  const require = createRequire(join(depsDir, "package.json"));
+// playwright-core from the packages folder of a deps home (see deps.mjs).
+export function loadPlaywright(home) {
+  const require = createRequire(join(setDir(home), "package.json"));
   return require("playwright-core");
 }
 
@@ -59,9 +64,13 @@ export function userLocale() {
   return { locale, timezone: o.timeZone || "UTC" };
 }
 
-export async function launch({ deps, channel = "chrome" }) {
-  const { chromium } = loadPlaywright(deps);
-  const browser = await chromium.launch(channel === "chrome" ? { channel: "chrome", headless: true } : { headless: true });
+// The session names the packages' home and the browser, but the session file sits in the
+// output folder, where the agent may write: the home is used only when it lies outside every
+// such folder, and Chrome is looked up afresh at its fixed install paths, never read from it.
+export async function launch(s) {
+  const { chromium } = loadPlaywright(trustedHome(s.deps, s.out));
+  const chrome = s.browser?.channel === "chromium" ? null : findChrome();
+  const browser = await chromium.launch(chrome ? { executablePath: chrome, headless: true } : { headless: true });
   const { locale, timezone } = userLocale();
   const ua = buildUserAgent(browser.version());
   const contextFor = (width) =>
@@ -84,29 +93,64 @@ export async function call(page, name, arg) {
 }
 
 // Opens a page and reports what came back. Stops at a challenge, a CAPTCHA or an error page,
-// without waiting for it to clear and without touching it.
+// without waiting for it to clear and without touching it: the status, headers and first body
+// are checked as soon as the document arrives, before anything waits for the page to load,
+// since a script challenge that clears itself while we wait would leave a clearance cookie
+// for every later page (waiting it out). A page that reloads itself before it has loaded is
+// such a script check too, whatever its status. On a stop the tab goes to about:blank and the
+// cookies are dropped.
 export async function open(page, url, { timeout = 45000 } = {}) {
   let response = null;
+  let reloads = 0;
+  // A new request for the same document in the main frame: a reload, not a same-page
+  // history change.
+  const onNav = (req) => {
+    if (req.isNavigationRequest() && req.frame() === page.mainFrame() && response && sameDoc(req.url(), response.url())) reloads++;
+  };
+  const stop = async (problem) => {
+    page.off("request", onNav);
+    await page.goto("about:blank").catch(() => {});
+    await page.context().clearCookies().catch(() => {});
+    return { ok: false, status: response?.status(), problem, finalUrl: url };
+  };
   try {
-    response = await page.goto(url, { waitUntil: "domcontentloaded", timeout });
+    response = await page.goto(url, { waitUntil: "commit", timeout });
   } catch (e) {
-    return { ok: false, problem: { stop: true, kind: "load-error", reason: `the page did not load: ${e.message.split("\n")[0]}` } };
+    return stop({ stop: true, kind: "load-error", reason: `the page did not load: ${e.message.split("\n")[0]}` });
   }
-  await page.waitForLoadState("load", { timeout: 15000 }).catch(() => {});
-  await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => {});
+  page.on("request", onNav);
   const status = response?.status();
   const headers = response ? await response.allHeaders().catch(() => response.headers()) : {};
+  const first = response ? await response.text().catch(() => "") : "";
+  const early = pageProblem({ status, headers, html: first });
+  if (early.stop) return stop(early);
+  await page.waitForLoadState("domcontentloaded", { timeout }).catch(() => {});
+  await page.waitForLoadState("load", { timeout: 15000 }).catch(() => {});
+  if (reloads) return stop({ stop: true, challenge: true, kind: "script-check", reason: "the page reloaded itself before it finished loading, the way a script challenge does" });
+  await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => {});
+  page.off("request", onNav);
   const html = await page.content().catch(() => "");
   const frames = await call(page, "frames").catch(() => []);
   const title = await page.title().catch(() => "");
   const text = await page.evaluate(() => (document.body?.innerText || "").replace(/\s+/g, " ").trim().slice(0, 5000)).catch(() => "");
   const problem = pageProblem({ status, headers, html, title, text, frames });
-  return { ok: !problem.stop, status, headers, html, title, problem, finalUrl: page.url() };
+  if (problem.stop) return stop(problem);
+  if (reloads) return stop({ stop: true, challenge: true, kind: "script-check", reason: "the page reloaded itself while loading, the way a script challenge does" });
+  return { ok: true, status, headers, html, title, problem, finalUrl: page.url() };
 }
+
+const sameDoc = (a, b) => {
+  try {
+    const x = new URL(a), y = new URL(b);
+    return x.origin === y.origin && x.pathname === y.pathname && x.search === y.search;
+  } catch {
+    return false;
+  }
+};
 
 // Scrolls to the bottom in steps so lazy images and scroll-revealed content load, waits for
 // the images, and comes back to the top.
-export async function settle(page, { maxHeight = MAX_SHOT_HEIGHT } = {}) {
+export async function settle(page, { maxHeight = Math.floor(MAX_SHOT_PIXELS / (page.viewportSize()?.width || 1440)) } = {}) {
   await call(page, "stillMotion").catch(() => {});
   await page.evaluate(async (limit) => {
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -131,11 +175,11 @@ export async function settle(page, { maxHeight = MAX_SHOT_HEIGHT } = {}) {
 }
 
 // A full-page screenshot. Chrome can't capture much past 16,000 px in one go, so a taller page
-// is captured in tiles and stitched; past MAX_SHOT_HEIGHT it is cut off.
+// is captured in tiles and stitched; past MAX_SHOT_PIXELS it is cut off.
 export async function shoot(page, path) {
   const height = await page.evaluate(() => document.documentElement.scrollHeight).catch(() => 0);
   const width = page.viewportSize().width;
-  const target = Math.min(height, MAX_SHOT_HEIGHT);
+  const target = Math.min(height, Math.floor(MAX_SHOT_PIXELS / width));
   if (target <= SHOT_TILE) {
     await page.screenshot({ path, fullPage: true, animations: "disabled", caret: "hide" });
     return { truncated: false, height, pageHeight: height };
@@ -146,7 +190,7 @@ export async function shoot(page, path) {
     tiles.push(decode(await page.screenshot({ clip: { x: 0, y, width, height: h }, fullPage: true, animations: "disabled", caret: "hide" })));
   }
   writeFileSync(path, encode(stack(tiles)));
-  return { truncated: height > MAX_SHOT_HEIGHT, height: target, pageHeight: height, tiles: tiles.length };
+  return { truncated: height > target, height: target, pageHeight: height, tiles: tiles.length };
 }
 
 // Hover and focus styles of each distinct link and button look, read by moving the mouse over

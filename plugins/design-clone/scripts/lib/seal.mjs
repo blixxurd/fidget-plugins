@@ -51,11 +51,15 @@ export function startSeal(out) {
 }
 
 // verify(out) -> [{ file, problem }] for each sealed file changed or missing and each file
-// added outside the free areas. An output without a seal (made before sealing existed) passes.
+// added outside the free areas. Every output has a seal from init on, so a missing or empty
+// one is a problem too, never a pass.
 export function verify(out) {
   const P = paths(out);
+  if (!existsSync(P.ref)) return [];
   const seal = readJson(join(P.ref, "seal.json"));
-  if (!seal) return [];
+  if (!seal || typeof seal !== "object" || Array.isArray(seal) || !Object.keys(seal).length) {
+    return [{ file: "reference/seal.json", problem: existsSync(join(P.ref, "seal.json")) ? "unreadable or empty" : "missing" }];
+  }
   const problems = [];
   const now = new Set(files(P.ref));
   for (const [rel, hash] of Object.entries(seal)) {

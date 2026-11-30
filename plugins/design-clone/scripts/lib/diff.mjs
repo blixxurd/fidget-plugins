@@ -48,8 +48,11 @@ function blocks(img, size, W, H) {
         }
       }
       const i = by * bw + bx;
-      // A block counts as present only when most of it lies inside the image.
-      filled[i] = n * 2 >= size * size ? 1 : 0;
+      // A block counts as present only when most of it lies inside the image. A block cut by
+      // the edge of the compared area is measured against its own part, so a strip thinner
+      // than a block is still compared rather than scored as a match.
+      const area = (Math.min(W, (bx + 1) * size) - bx * size) * (Math.min(H, (by + 1) * size) - by * size);
+      filled[i] = n * 2 >= area ? 1 : 0;
       if (n) out.set([r / n, g / n, b / n, 255], i * 4);
     }
   }

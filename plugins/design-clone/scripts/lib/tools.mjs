@@ -10,7 +10,7 @@ import { WIDTHS, call, launch, open, settle, shoot } from "./browser.mjs";
 import { compare } from "./diff.mjs";
 import { besides, crop, decode, encode, shrink } from "./png.mjs";
 import { staticServer } from "./serve.mjs";
-import { UsageError, loadSession, paths, readJson } from "./session.mjs";
+import { UsageError, loadSession, paths, readJson, localPath, localUrl } from "./session.mjs";
 
 function pageOf(s, id) {
   const pg = (s.pages || []).find((p) => p.id === id) ?? (id ? null : s.pages?.[0]);
@@ -79,6 +79,12 @@ export function info(out, { page: pageId, section, width } = {}) {
       else lines.push(`  ${it.kind}: ${it.chars} chars${it.size ? `, ${it.size}px` : ""}${it.w ? `, ${it.w}x${it.h}` : ""}`);
     }
     if ((ol?.items || []).length > 40) lines.push(`  and ${ol.items.length - 40} more items`);
+    // Social links: the plugin's standard icon at the measured size and color, linking to "#".
+    for (const l of d.social?.[section] || []) {
+      const fmt = (o) => Object.entries(o || {}).map(([k, v]) => `${k} ${v}`).join("; ");
+      const look = l.hover === null ? (w === 1440 ? "hover not measured" : "hover as at 1440") : `hover ${fmt(l.hover) || "no change"}; focus ${fmt(l.focus) || "no change"}`;
+      lines.push(`  social ${l.name}: icon ${l.glyph.w}x${l.glyph.h} in a ${l.box.w}x${l.box.h} link at ${l.box.x},${l.box.y}, color ${l.color ?? "?"}${l.bg ? `, on ${l.bg}${l.radius && l.radius !== "0px" ? ` radius ${l.radius}` : ""}` : ""}; ${look}. Use ${l.icon} with href="#"${l.standard ? "" : " (no standard icon for this platform: the generic one)"}`);
+    }
     if (w === 1440) {
       const st = (ext.states || []).filter((x) => x.section === section);
       for (const x of st) {
@@ -169,12 +175,13 @@ async function live(out, pg, w, of, fn) {
     const ctx = await b.contextFor(w);
     const page = await ctx.newPage();
     if (of === "clone") {
-      let base = s.cloneUrl;
+      // Only ever this machine.
+      let base = localUrl(s.cloneUrl);
       if (!base) {
         server = await staticServer(P.root);
         base = server.url;
       }
-      const url = new URL(String(pg.clonePath || "").replace(/^\//, ""), base.endsWith("/") ? base : base + "/").toString();
+      const url = new URL(String(localPath(pg.clonePath) ?? "").replace(/^\//, ""), base.endsWith("/") ? base : base + "/").toString();
       const res = await page.goto(url, { waitUntil: "load", timeout: 30000 }).catch((e) => ({ error: e }));
       if (res?.error || (res && res.status() >= 400)) throw new Error(`the clone page ${url} did not load`);
       await settle(page);

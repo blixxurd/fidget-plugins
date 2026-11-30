@@ -53,6 +53,8 @@ export function loadSession(out) {
   const p = paths(out);
   const s = readJson(p.session);
   if (!s) throw new UsageError(`${out} has no ${REF}/session.json; run init first`);
+  // Where it was read from, for the checks that refuse to load code from the output folder.
+  Object.defineProperty(s, "out", { value: p.root, enumerable: false });
   return s;
 }
 
@@ -74,4 +76,25 @@ export function suggestOut(dir = ".") {
 export function clonePathFor(id, first, stack) {
   if (stack && !/^(html|plain|static)/i.test(stack)) return first ? "/" : `/${id}`;
   return first ? "index.html" : `${id}.html`;
+}
+
+// A clone address the scripts will use: http on this machine only (127.0.0.1, localhost or
+// [::1]), so a check can never be pointed at the original site or anywhere else. Anything
+// else reads as no address.
+export function localUrl(u) {
+  if (!u || typeof u !== "string") return null;
+  try {
+    const x = new URL(u);
+    if (!/^https?:$/.test(x.protocol) || !["127.0.0.1", "localhost", "[::1]"].includes(x.hostname) || x.username || x.password) return null;
+    return x.toString();
+  } catch {
+    return null;
+  }
+}
+
+// A page's path in the clone: relative, inside the clone, with no scheme or host.
+export function localPath(p) {
+  const s = String(p ?? "");
+  if (/^[a-z][a-z0-9+.-]*:|^\/\/|\\/i.test(s) || s.split("/").some((seg) => seg === "..")) return null;
+  return s;
 }

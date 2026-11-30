@@ -94,7 +94,7 @@ export function install() {
   }
 
   // Icon fonts draw pictures with letters; their text is not type.
-  const ICON_FONT = /icon|awesome|material symbols|material icons|glyph|dashicons|ionicons|feather|fontello|icomoon|remixicon|phosphor|bootstrap-icons|lucide|tabler|boxicons|typicons|entypo|linearicons|simple-line|themify|et-line|socicon|^"?fa[srbl]?"?$|font ?awesome|fa-(solid|regular|brands)/i;
+  const ICON_FONT = /\bicon|awesome|material symbols|material icons|glyph|dashicons|ionicons|feather|fontello|icomoon|remixicon|phosphor|bootstrap-icons|lucide|tabler|boxicons|typicons|entypo|linearicons|simple-line|themify|et-line|socicon|^"?fa[srbl]?"?$|font ?awesome|fa-(solid|regular|brands)/i;
   const firstFamily = (stack) => String(stack).split(",")[0].trim().replace(/^["']|["']$/g, "");
   function isIconText(el, cs) {
     if (ICON_FONT.test(firstFamily(cs.fontFamily))) return true;
@@ -109,35 +109,63 @@ export function install() {
     return n && (px(cs.fontSize) < 6 || isIconText(el, cs)) ? 0 : n;
   }
 
-  // The background a text actually sits on: its own, or the nearest ancestor's.
+  // A CSS color as sRGB 0-255 with alpha, read back from a 1x1 canvas, so the browser does the
+  // parsing: oklch(), color(display-p3 ...), lab() and the rest come out as sRGB, as they are
+  // shown. Null for a value the browser doesn't take as a color.
+  const rgbaCache = new Map();
+  let paint = null;
+  function rgba(color) {
+    if (!color) return null;
+    if (rgbaCache.has(color)) return rgbaCache.get(color);
+    let out = null;
+    try {
+      paint ??= Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
+      paint.fillStyle = "#010203";
+      paint.fillStyle = color;
+      if (paint.fillStyle !== "#010203" || /^#010203$/i.test(color)) {
+        paint.clearRect(0, 0, 1, 1);
+        paint.fillRect(0, 0, 1, 1);
+        const d = paint.getImageData(0, 0, 1, 1).data;
+        out = { r: d[0], g: d[1], b: d[2], a: d[3] / 255 };
+      }
+    } catch {
+      const m = String(color).match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)$/);
+      if (m) out = { r: +m[1], g: +m[2], b: +m[3], a: m[4] === undefined ? 1 : m[4].endsWith("%") ? parseFloat(m[4]) / 100 : +m[4] };
+    }
+    rgbaCache.set(color, out);
+    return out;
+  }
+
+  // The background a text actually sits on, as sRGB: the backgrounds of the element and its
+  // ancestors laid over each other, from the white page up. A translucent band over a dark
+  // section reads as dark; a translucent one over the page reads as nearly the page.
   const bgCache = new Map();
   function effectiveBg(el) {
     const chain = [];
-    let bg = null;
+    let under = null;
     for (let a = el; a; a = a.parentElement) {
       if (bgCache.has(a)) {
-        bg = bgCache.get(a);
+        under = bgCache.get(a);
         break;
       }
       chain.push(a);
-      const own = ownBg(getComputedStyle(a));
-      if (own) {
-        bg = own;
-        break;
-      }
     }
-    bg ??= rootBackground();
-    for (const a of chain) bgCache.set(a, bg);
-    return bg;
+    under ??= { r: 255, g: 255, b: 255 };
+    for (const a of chain.reverse()) {
+      const c = rgba(ownBg(getComputedStyle(a)));
+      if (c && c.a > 0) under = { r: c.r * c.a + under.r * (1 - c.a), g: c.g * c.a + under.g * (1 - c.a), b: c.b * c.a + under.b * (1 - c.a) };
+      bgCache.set(a, under);
+    }
+    return under;
   }
-  function luminance(color) {
-    const m = String(color).match(/[\d.]+/g);
-    if (!m) return 1;
-    const [r, g, b] = m.slice(0, 3).map((v) => {
-      const c = Number(v) / 255;
-      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-    });
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  // Relative luminance (WCAG) of an sRGB color: 0 for black, 1 for white.
+  function luminance(c) {
+    if (!c) return 1;
+    const f = (v) => {
+      const x = v / 255;
+      return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+    };
+    return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
   }
 
   // Style statistics of the visible page, for the tokens. Hidden text, text too small to read
@@ -446,6 +474,44 @@ export function install() {
       }
     }
     return { items: items.slice(0, 80), row };
+  }
+
+  // Icon-sized links of a section, for its social icons: each one's box, the icon's color, its
+  // own background, and the probe that measured its hover look. The address goes back to Node
+  // only to tell the platform, which is all that is kept; the site's icon markup is never read.
+  function iconLinks({ attr, name }) {
+    const el = sectionEl(attr, name);
+    if (!el || !visible(el)) return [];
+    // The look key probes() uses, so an icon link finds the probe that measured its look.
+    const lookKey = (a, cs) => [isButtonLike(a, cs) ? "button" : "link", cs.color, cs.backgroundColor, cs.borderTopColor, cs.borderTopWidth, cs.borderTopLeftRadius, cs.fontSize, cs.fontWeight, cs.paddingTop, cs.paddingLeft, cs.textDecorationLine].join("|");
+    const probed = new Map();
+    for (const p of document.querySelectorAll("[data-dc-probe]")) probed.set(lookKey(p, getComputedStyle(p)), p.getAttribute("data-dc-probe"));
+    const paint = (v) => (v && v !== "none" && !TRANSPARENT.test(v) && !/^url\(/.test(v) ? v : null);
+    const out = [];
+    for (const a of el.querySelectorAll("a[href]")) {
+      if (out.length >= 40 || !visible(a)) continue;
+      const r = a.getBoundingClientRect();
+      if (r.width < 8 || r.height < 8 || r.width > 96 || r.height > 96) continue;
+      const cs = getComputedStyle(a);
+      const shape = [...a.querySelectorAll("svg path, svg circle, svg rect, svg polygon, svg ellipse, svg use")].find((s) => s.getBoundingClientRect().width > 0);
+      const img = a.querySelector("img");
+      let color = cs.color;
+      if (shape) {
+        const scs = getComputedStyle(shape);
+        color = paint(scs.fill) || paint(scs.stroke) || cs.color;
+      } else if (img) color = null;
+      const glyph = (shape?.closest("svg") || img || a).getBoundingClientRect();
+      out.push({
+        href: a.href,
+        box: absBox(a),
+        icon: { w: Math.round(glyph.width), h: Math.round(glyph.height) },
+        color,
+        bg: ownBg(cs),
+        radius: ownBg(cs) ? cs.borderTopLeftRadius : null,
+        probe: probed.get(lookKey(a, cs)) || null,
+      });
+    }
+    return out;
   }
 
   // ---- page facts for discovery ---------------------------------------------------------------
@@ -815,6 +881,6 @@ export function install() {
     return el && visible(el) ? absBox(el) : null;
   }
 
-  window.__dc = { stats, findSections, resolveSections, cloneSections, sectionSigs, renameSections, profile, outline, facts, cssFacts, hideOverlays, stillMotion, probes, readState, probeBox, focusProbe, blurAll, frames, visibleText, nameSources, measureEls, boxOf };
+  window.__dc = { stats, findSections, resolveSections, cloneSections, sectionSigs, renameSections, profile, outline, iconLinks, facts, cssFacts, hideOverlays, stillMotion, probes, readState, probeBox, focusProbe, blurAll, frames, visibleText, nameSources, measureEls, boxOf };
   return true;
 }

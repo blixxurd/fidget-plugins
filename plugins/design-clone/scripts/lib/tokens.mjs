@@ -68,14 +68,19 @@ const scopeOf = (pages, total) => {
 };
 
 const listPages = (members) => [...new Set(members.flatMap((m) => [...m.pages]))].sort();
+// How often a cluster's values are used, and clusters most used first.
+const usedBy = (c) => c.members.reduce((s, m) => s + (m.weight || 0), 0);
+const byUse = (clusters) => [...clusters].sort((a, b) => usedBy(b) - usedBy(a) || a.rep.value - b.rep.value);
 
 const WEIGHT_NAMES = { 100: "thin", 200: "extralight", 300: "light", 400: "regular", 500: "medium", 600: "semibold", 700: "bold", 800: "extrabold", 900: "black" };
 
+const SIZES_BELOW = 4;
+const SIZES_ABOVE = 7;
 function sizeNames(values, baseIndex) {
-  const below = ["sm", "xs", "2xs", "3xs", "4xs"];
+  const below = ["sm", "xs", "2xs", "3xs"];
   return values.map((_, i) => {
     if (i === baseIndex) return "base";
-    if (i < baseIndex) return below[baseIndex - i - 1] ?? `${baseIndex - i + 1}xs`;
+    if (i < baseIndex) return below[baseIndex - i - 1] ?? `${baseIndex - i - 1}xs`;
     const k = i - baseIndex;
     return k === 1 ? "lg" : k === 2 ? "xl" : `${k - 1}xl`;
   });
@@ -124,6 +129,8 @@ export function buildTokens(pages, { scopePages } = {}) {
       merged: c.members.filter((m) => m !== c.rep).map((m) => formatColor(m.color)),
       text: sum("text"), bg: sum("bg"), border: sum("border"), bgArea: sum("bgArea"),
       link: sum("link"), button: sum("button"), heading: sum("heading"), bgLum: sum("bgLum"),
+      // Whether the background under its text was measured at all: a sum of 0 is black.
+      bgMeasured: c.members.some((m) => typeof m.bgLum === "number"),
       pages: listPages(c.members),
     };
   });
@@ -147,22 +154,29 @@ export function buildTokens(pages, { scopePages } = {}) {
   const bg = clusters.find((c) => c.value === Object.entries(rootVotes).sort((a, b) => b[1] - a[1])[0]?.[0])
     || [...clusters].sort((a, b) => b.bgArea - a.bgArea)[0];
   give("--color-bg", bg ?? { value: "#ffffff", pages: [], merged: [] }, "page background");
-  const accents = clusters.filter((c) => chroma(c.color) >= 20 && c.color.a > 0.5);
-  // Text: the color most text is set in; the headings' color when it differs; a muted one with
-  // less contrast against the background than the main text; text set on bands of the other
-  // lightness (white on a dark band of a light page) is inverse, never muted; then the rest.
+  // Text: the color most text is set in, whatever its hue (navy body text is still body text),
+  // unless it is mostly on links and buttons; the headings' color when it differs; a muted one
+  // with less contrast against the background than the main text; text set on bands of the
+  // other lightness (white on a dark band of a light page) is inverse, never muted; then the
+  // rest. Saturated colors that are neither the text nor the headings' are the accents.
+  const vivid = (c) => chroma(c.color) >= 20 && c.color.a > 0.5;
+  // Links and buttons are counted as elements and text as characters: a link is taken as about
+  // 15 characters, a button as 10.
+  const linky = (c) => (c.link || 0) * 15 + (c.button || 0) * 10 >= (c.text || 0) * 0.5;
   const bgColor = bg ? bg.color ?? parseColor(bg.value) : null;
   const pageLum = bgColor ? luminance(bgColor) : 1;
-  // How light the background under a color's text is on average; null when not measured.
-  const sitsOn = (c) => (c.bgLum && c.text ? c.bgLum / c.text : null);
+  // How light the background under a color's text is on average (0 is black); null when the
+  // color sets no text or it wasn't measured.
+  const sitsOn = (c) => (c.text > 0 && c.bgMeasured ? c.bgLum / c.text : null);
   const onOtherBands = (c) => sitsOn(c) !== null && Math.abs(sitsOn(c) - pageLum) > 0.35;
-  const byText = [...clusters].filter((c) => c.text > 0 && !accents.includes(c)).sort((a, b) => b.text - a.text);
+  const byText = [...clusters].filter((c) => c.text > 0 && !(vivid(c) && linky(c))).sort((a, b) => b.text - a.text);
   const text = byText.find((c) => !onOtherBands(c)) ?? byText[0];
   const onBg = (c) => (bgColor ? contrast(c.color, bgColor) : 0);
-  const headingColor = [...clusters].filter((c) => c.heading > 0 && !accents.includes(c) && !onOtherBands(c)).sort((a, b) => b.heading - a.heading)[0];
+  const headingColor = [...clusters].filter((c) => c.heading > 0 && !(vivid(c) && linky(c)) && !onOtherBands(c)).sort((a, b) => b.heading - a.heading)[0];
+  const accents = clusters.filter((c) => vivid(c) && c !== text && c !== headingColor);
   give("--color-text", text, "body text");
   if (headingColor && headingColor !== text) give("--color-heading", headingColor, "headings");
-  const others = byText.filter((c) => c !== text && c !== headingColor);
+  const others = byText.filter((c) => c !== text && c !== headingColor && !accents.includes(c));
   const inverse = others.filter(onOtherBands);
   const onPage = others.filter((c) => !onOtherBands(c));
   const muted = text && onPage.find((c) => onBg(c) < onBg(text));
@@ -195,11 +209,20 @@ export function buildTokens(pages, { scopePages } = {}) {
   // Font sizes.
   // Text set below 4px is hidden, not type.
   const sizeEntries = Object.values(all.fontSizes).map((e) => ({ ...e, value: parseFloat(e.key), weight: (e.chars || 0) + (e.count || 0) })).filter((e) => e.value >= 4 && e.weight > 0);
-  const sizeClusters = mergeLengths(sizeEntries).sort((a, b) => a.rep.value - b.rep.value);
+  let sizeClusters = mergeLengths(sizeEntries).sort((a, b) => a.rep.value - b.rep.value);
   if (sizeClusters.length) {
     const bodyChars = (c) => c.members.reduce((s, m) => s + (m.body || 0), 0);
+    const used = (c) => c.members.reduce((s, m) => s + m.weight, 0);
     let baseIndex = 0;
     sizeClusters.forEach((c, i) => { if (bodyChars(c) > bodyChars(sizeClusters[baseIndex])) baseIndex = i; });
+    // At most four sizes below the body size (sm to 3xs) and seven above (lg to 6xl), the most
+    // used of each; a scale finer than that is noise, and the rest are listed as left out.
+    const below = sizeClusters.slice(0, baseIndex), above = sizeClusters.slice(baseIndex + 1);
+    const keep = new Set([sizeClusters[baseIndex], ...[...below].sort((a, b) => used(b) - used(a)).slice(0, SIZES_BELOW), ...[...above].sort((a, b) => used(b) - used(a)).slice(0, SIZES_ABOVE)]);
+    for (const c of sizeClusters.filter((k) => !keep.has(k))) tokens.dropped.push({ kind: "font-size", value: `${round(c.rep.value)}px`, uses: used(c) });
+    const base = sizeClusters[baseIndex];
+    sizeClusters = sizeClusters.filter((k) => keep.has(k));
+    baseIndex = sizeClusters.indexOf(base);
     const names = sizeNames(sizeClusters, baseIndex);
     sizeClusters.forEach((c, i) => {
       const pg = lengthPages("fontSizes", c.rep.value, c.members);
@@ -212,10 +235,12 @@ export function buildTokens(pages, { scopePages } = {}) {
   }
 
   // Line heights, as ratios of the font size.
+  // The most used six, in order of size; the rest are listed as left out.
   const lhEntries = Object.values(all.lineHeights).filter((e) => e.key !== "normal").map((e) => ({ ...e, value: parseFloat(e.key), weight: e.count || e.chars || 0 }));
-  cluster(lhEntries, (rep, e) => Math.abs(rep.value - e.value) <= 0.05)
+  const lhClusters = byUse(cluster(lhEntries, (rep, e) => Math.abs(rep.value - e.value) <= 0.05));
+  for (const c of lhClusters.slice(6)) tokens.dropped.push({ kind: "line-height", value: String(round(c.rep.value, 2)), uses: usedBy(c) });
+  lhClusters.slice(0, 6)
     .sort((a, b) => a.rep.value - b.rep.value)
-    .slice(0, 6)
     .forEach((c, i) => {
       const pg = presence("lineHeights", (k) => Math.abs(parseFloat(k) - c.rep.value) <= 0.05, listPages(c.members));
       tokens.lineHeights.push({ name: `--leading-${i + 1}`, value: String(round(c.rep.value, 2)), scope: scopeOf(pg, total), pages: pg });
@@ -228,7 +253,10 @@ export function buildTokens(pages, { scopePages } = {}) {
     .sort((a, b) => a.value - b.value)
     .forEach((e) => {
       const pg = presence("weights", (k) => parseInt(k, 10) === e.value, e.pages);
-      tokens.weights.push({ name: `--weight-${WEIGHT_NAMES[Math.round(e.value / 100) * 100] ?? e.value}`, value: String(e.value), scope: scopeOf(pg, total), pages: pg });
+      // 500 and 550 would both round to "medium": the second is named by its number.
+      let name = `--weight-${WEIGHT_NAMES[Math.round(e.value / 100) * 100] ?? e.value}`;
+      if (tokens.weights.some((t) => t.name === name)) name = `--weight-${e.value}`;
+      tokens.weights.push({ name, value: String(e.value), scope: scopeOf(pg, total), pages: pg });
     });
 
   // Font families: icon fonts are pictures, not type, and are left out. Each family carries
@@ -274,7 +302,9 @@ export function buildTokens(pages, { scopePages } = {}) {
   // Radii.
   const radEntries = Object.values(all.radii).map((e) => ({ ...e, value: parseFloat(e.key), weight: e.count || 0, full: /%$/.test(e.key) ? parseFloat(e.key) >= 50 : parseFloat(e.key) >= 999 })).filter((e) => e.value > 0);
   const fullRadius = radEntries.filter((e) => e.full);
-  mergeLengths(radEntries.filter((e) => !e.full), 0.1).sort((a, b) => a.rep.value - b.rep.value).slice(0, 6)
+  const radClusters = byUse(mergeLengths(radEntries.filter((e) => !e.full), 0.1));
+  for (const c of radClusters.slice(6)) tokens.dropped.push({ kind: "radius", value: `${round(c.rep.value)}px`, uses: usedBy(c) });
+  radClusters.slice(0, 6).sort((a, b) => a.rep.value - b.rep.value)
     .forEach((c, i) => {
       const pg = lengthPages("radii", c.rep.value, c.members, 0.1);
       tokens.radii.push({ name: `--radius-${i + 1}`, value: `${round(c.rep.value)}px`, scope: scopeOf(pg, total), pages: pg });
@@ -291,10 +321,13 @@ export function buildTokens(pages, { scopePages } = {}) {
     });
 
   // Border widths.
-  mergeLengths(Object.values(all.borderWidths).map((e) => ({ ...e, value: parseFloat(e.key), weight: e.count || 0 })).filter((e) => e.value > 0), 0.2)
-    .sort((a, b) => a.rep.value - b.rep.value).slice(0, 4)
+  // 1px and 2px are different lines: widths merge only within half a pixel (0.8px and 1px).
+  const sameBorder = (a, b) => Math.abs(a - b) < 0.5;
+  const borderClusters = byUse(cluster(Object.values(all.borderWidths).map((e) => ({ ...e, value: parseFloat(e.key), weight: e.count || 0 })).filter((e) => e.value > 0), (rep, e) => sameBorder(rep.value, e.value)));
+  for (const c of borderClusters.slice(4)) tokens.dropped.push({ kind: "border", value: `${round(c.rep.value)}px`, uses: usedBy(c) });
+  borderClusters.slice(0, 4).sort((a, b) => a.rep.value - b.rep.value)
     .forEach((c, i) => {
-      const pg = lengthPages("borderWidths", c.rep.value, c.members, 0.2);
+      const pg = presence("borderWidths", (k) => sameBorder(parseFloat(k), c.rep.value), listPages(c.members));
       tokens.borderWidths.push({ name: `--border-${i + 1}`, value: `${round(c.rep.value)}px`, scope: scopeOf(pg, total), pages: pg });
     });
 
@@ -353,7 +386,7 @@ export function toCss(tokens) {
   return lines.join("\n");
 }
 
-// A table for the user to approve, one row per token.
+// A table of the tokens for the review and the log, one row per token.
 export function toTable(tokens) {
   const rows = ["| Token | Value | Where | Merged in |", "|---|---|---|---|"];
   for (const kind of ALL_KINDS) {
