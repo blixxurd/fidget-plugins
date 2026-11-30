@@ -115,10 +115,21 @@ pre-approvals into the user's feedback turns. Every step goes through one Node c
     original | clone | diff picture. Checks may run in parallel: the session (written whole,
     by rename) and a page's checks change under a lock file (`session.mjs` `withLock`,
     `updateSession`), and a section check keeps the other sections as their latest check
-    left them.
+    left them. A section check at one width that changed the section marks its result at
+    the other widths stale (`staleWidths`), so it isn't done until a check at every width.
+    `logoLook` flags the clone's logo mark (`assets/logo-mark.svg`, as an image or inline)
+    when its color, off the clone's screenshot, has under 1.5:1 contrast with what is behind
+    it, or is 2.5:1 or more from the original's nearest logo's; the section doesn't pass.
   - `tools.mjs`: `info`, `pixel`, `measure` and `shot`. `progress.mjs`: `next` (where a run
     stands, from what is on disk, so an interrupted or compacted run resumes; a section still
-    open after the last round counts as moved on) and `review`. `where.mjs`: `where`, the
+    open after the last round counts as moved on) and `review`. A page that stopped or that
+    the scripts couldn't read during extraction (its `extract.json` records the problem), or
+    one left out with `dc skip --page ID --reason`, is passed by (`leftOut`, `keptPages`):
+    next names it, review says why, and finish lists it and writes a neutral line under
+    "Pages left out" in `NOTES.md`. Finish stops the servers only when it passes. Both show
+    the run log: `dc.mjs` appends every command that exits non-zero, and every discover or
+    extract that stopped at a page, with its message, to `reference/run.log` (`session.mjs`
+    `runLog`; free of the seal), so the agent never looks for them in its transcript. `where.mjs`: `where`, the
     source context of a word a scan finding names.
   - `dev.mjs`: the react stack's dev server: the pinned Vite and React in the data folder
     (`design-clone-react/`), started with the plugin's own `scripts/stacks/react/vite.config.mjs`
@@ -142,7 +153,8 @@ pre-approvals into the user's feedback turns. Every step goes through one Node c
     Other frameworks run the clone's code in Node, so the scripts never start them: the agent
     does, with the user's approval right after the one question, and `dev --port N` records it.
   - `social.mjs` and `scripts/icons/`: social links by host (and share buttons that open an
-    app: `whatsapp:`, `fb-messenger:`, Facebook's send dialog), and the vendored icon set; the
+    app: `whatsapp:`, `fb-messenger:`, Facebook's send dialog; WordPress's buttons that link
+    back to the page with `?share=reddit` and the like), and the vendored icon set; the
     glyph's own box and color, off the screenshot (`backdropOf`, `inkBox`, `inkColor`) when
     its style can't say. `color.mjs` `suspectLook` marks a hover or focus color under 1.5:1
     against what is behind it, which `info` prints as "suspect, build no change".
@@ -152,12 +164,16 @@ pre-approvals into the user's feedback turns. Every step goes through one Node c
     the address checked before and after loading, each redirect step checked as it starts
     (Playwright's routing never sees redirects), and a route on every source context that
     aborts requests to literal private addresses and localhost names and checks documents
-    (the page, iframes) by DNS. The clone's own context is not guarded. Every context
-    blocks service workers, whose requests would go around the route.
+    (the page, iframes) by DNS. Only the main frame's own chain can stop a page: a frame's
+    or a resource's request or redirect step to a private address or a host that doesn't
+    resolve (an ad's sync redirect) is aborted, or its frame sent to `about:blank`, and the
+    page is read. The clone's own context is not guarded. Every context blocks service
+    workers, whose requests would go around the route.
   - `deps.mjs`: where the npm packages go (`design-clone-packages/`, `design-clone-react/`,
     names no project would have), the trust rule's folder checks, and the install guard: a
     folder is replaced only when it is empty or carries the plugin's marker or package name.
-  - `session.mjs`: the output folder's layout, and the local-address and relative-path guards.
+  - `session.mjs`: the output folder's layout, the local-address and relative-path guards,
+    the run log, and `noteLine` (a line under a heading of `NOTES.md`).
 - `scripts/deps/package.json` and `package-lock.json`: the one pinned dependency,
   `playwright-core`. They sit here, not at the plugin root. Claude Code auto-installs a root
   `package.json` into every cached version of a plugin, and this plugin installs into a folder
@@ -220,7 +236,9 @@ pre-approvals into the user's feedback turns. Every step goes through one Node c
      unseen rows; brand short forms, a one-word domain cut into words, names in slugs and
      e-mails, place words kept as phrases; page ids (only the scripts' form becomes a path,
      and a page `session.json` lists that the sealed `source.json` doesn't is refused by
-     info, shot, check and extract).
+     info, shot, check and extract); a check passing at one width while another is stale;
+     the logo mark left grey on a white logo's header, or not showing; WordPress `?share=`
+     buttons.
    - **The skill's own files**: description length, the paths it names, the commands it uses,
      the pinned deps.
    - **Browser cases** against the fixture site, in Chrome:
@@ -242,10 +260,12 @@ pre-approvals into the user's feedback turns. Every step goes through one Node c
        inline wordmark the logo;
      - a clean clone that passes the scan, and a copied one that fails it; the pass bar and
        rounds (a re-check with nothing changed is no round; two section checks at once both
-       land), `next` and `review`; `info`, `pixel`, `measure`, `shot`, `skip` and `allow`;
+       land; a change checked at one width leaves the other stale until checked), `next` and
+       `review`; `info`, `pixel`, `measure`, `shot`, `skip` and `allow`;
      - a script challenge that reloads itself (stopped, cookies dropped); `open()` refusing
        file: and data: addresses, private and off-site redirects and the metadata address;
-       no service worker registered;
+       no service worker registered; an ad frame redirected to a host that doesn't resolve,
+       or to a private address, cut off while the page is read;
        extraction over two calls, sealed; social links recorded without their addresses or
        SVG; a packages home planted in the session never loaded;
      - the logo placeholder filling a wordmark box and a square one, in Chrome;
@@ -256,7 +276,10 @@ pre-approvals into the user's feedback turns. Every step goes through one Node c
        transform and request by `?import&raw`, `?raw&import`, any case, `/@fs` or a symlink,
        and denied);
      - the compare server over HTTP and SSE, and the compare page itself in Chrome;
-     - finish.
+     - finish: refusing while a page was never checked, with the compare page left up; two
+       chosen pages stopping at a challenge as they are extracted and one skipped with
+       `--page` alone, named by next and review with the run log, and finish passing with
+       them on record and only then stopping the compare page.
 
    Without Chrome, the browser cases skip with a message and the rest still run. They install
    `playwright-core` into the deps folder (see below) on first run.
@@ -283,7 +306,11 @@ pre-approvals into the user's feedback turns. Every step goes through one Node c
    name read as lower case from a slug, a place word taken alone, and a brand's short forms
    missed; and from the final review: `reference/` reached through the dev server's module
    pipeline or a symlink, a service worker allowed, and a page id from `session.json` used
-   as a path unchecked. Browser ones need Chrome.
+   as a path unchecked; and from the final real run: finish failing on a stopped page or
+   stopping the compare page when it fails, `skip --page` needing a section, the run log
+   never written, next not naming the pages left out, an ad frame's redirect stopping the
+   page, a one-width check closing a section, share buttons missed, and the logo's color
+   never compared. Browser ones need Chrome.
 
 A full check takes the best part of an hour with Chrome: a few minutes for `tests/run.mjs`,
 the rest for the break-tests, whose browser cases each run one fixture (`--part
@@ -341,8 +368,8 @@ These were agreed with the owner. Don't redesign them; if one proves impossible,
   - Then it runs to the end alone: tokens and font swaps decided and logged; every section
     built and self-checked to the pass bar; ads hidden, a dead embed kept as a same-size box;
     scanner false positives listed for the user, never waived by the agent; a page that stops
-    at a challenge left out, the run going on with the others (the page given stopping ends
-    the run).
+    at a challenge left out, on record, the run going on with the others and finish passing
+    it by (the page given stopping ends the run).
   - One review at the end (`dc review` plus the compare page), then feedback rounds, then
     `finish`.
   - No permission prompts during the autonomous part in a normal interactive session, in
@@ -358,7 +385,10 @@ These were agreed with the owner. Don't redesign them; if one proves impossible,
   differences; at most 4 check rounds per section, then move on and report. A round is a
   change: the session keeps a hash of the section's rendered pixels per width (`looks`), and a
   check that draws exactly what the last one did says "unchanged" and doesn't count (a real
-  run re-checked untouched sections to reach the cap). Placeholder text
+  run re-checked untouched sections to reach the cap). A section passes only when every width
+  has been checked since its last change (a real run closed one on a check at 390 alone), and
+  only with its logo mark in a color that shows and matches the logo's (a real run left the
+  template's grey on a black header). Placeholder text
   of the right size in the right place scored about 94% at 8x8 on a text-heavy test section,
   so 90% is reachable for a good build and well above a misplaced one. Measured differences
   compare font families through the token run's swaps (`fonts.json`), so a clone set in the

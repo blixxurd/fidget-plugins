@@ -10,7 +10,7 @@ import { paths, readJson, writeJson, writtenHash } from "./session.mjs";
 
 // Written by commands that run often (check, serve, skip, allow, choose) or kept for the
 // agent's own work, so they are not sealed.
-const FREE = [/^session\.json(\.lock|\.\d+\.tmp)?$/, /^seal\.json$/, /^checks\//, /^scratch\//, /^server\.(json|log)$/, /^dev\.(json|log)$/];
+const FREE = [/^session\.json(\.lock|\.\d+\.tmp)?$/, /^seal\.json$/, /^checks\//, /^scratch\//, /^server\.(json|log)$/, /^dev\.(json|log)$/, /^run\.log$/];
 const isFree = (rel) => FREE.some((re) => re.test(rel));
 
 function files(ref) {

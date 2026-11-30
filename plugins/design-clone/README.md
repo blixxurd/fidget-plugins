@@ -45,7 +45,9 @@ It also starts on its own when you ask Claude to make a page or site look like a
      each kind of address, so it reaches different templates. It groups them by template and
      picks the pages for the size you chose.
    - **Extract.** Screenshots and measurements of each page at 1440 and 390, a few pages per
-     command so no step runs long. A page that stops at a bot check is left out.
+     command so no step runs long. A page that stops at a bot check is left out, on record,
+     and the run goes on without it. Only the page's own address can stop it: an ad's
+     request to a host that doesn't resolve or to a private address is just cut off.
    - **Tokens.** It measures colors, fonts, sizes, spacing, radii, shadows and borders, merges
      near-duplicates and gives them neutral names (`--color-text`, `--space-3`). Values come
      from the pages you chose; the other pages read only show whether a value is used
@@ -57,8 +59,9 @@ It also starts on its own when you ask Claude to make a page or site look like a
      masked, since their placeholders are flat boxes; icons count), the height and the
      measured values. Every score it prints is named: the layout score first, the pixel match
      beside it.
-     A section is done when, at both widths, the layout score is at least 90%, the height is
-     within 3% (or 16 px), and at most 2 measured differences are left. After 4 rounds of
+     A section is done when, at both widths, checked since its last change, the layout score
+     is at least 90%, the height is within 3% (or 16 px), and at most 2 measured differences
+     are left, with the logo mark in the logo's color. After 4 rounds of
      changes it moves on anyway and notes what still differs; a check with nothing changed
      isn't a round.
    - Ads, overlays, pop-up dialogs and their dimming layers, closeable promo or ad bars along
@@ -67,15 +70,18 @@ It also starts on its own when you ask Claude to make a page or site look like a
      showed (a carousel, lazy loading) a row of boxes. A hover that would make its own text or
      icon vanish is taken for a misreading and not built. A page the scripts fail to read is
      left out with a note naming it, and the run goes on. Everything it decides goes in
-     `NOTES.md`.
+     `NOTES.md` as it goes, and every stop, error and failed command in a run log in
+     `reference/`.
 3. **One review.** A **compare page on localhost** shows the original's screenshot beside the
    live clone, with an overlay and opacity slider, a section picker and a 1440/390 toggle. The
    summary gives every page's and section's scores and what still differs, the token and font
-   decisions, what was hidden, skipped or left as a placeholder, and any scanner finding it
-   thinks is wrong, for you to waive or not.
+   decisions, what was hidden, skipped or left as a placeholder, the pages left out, every
+   stop, error or failed command, and any scanner finding it thinks is wrong, for you to
+   waive or not.
 4. **Your changes, then finish.** Send what to change as `/design-clone:revise <what to
    change>`; it fixes and rechecks. When you're happy, `/design-clone:revise finish` runs the
-   final checks.
+   final checks, which pass pages that stopped or that you left out by, on record. The
+   compare page stays up until they pass.
 
 You get the clone, `tokens.css`, and `style-guide.html`: the palette with names, the type
 scale, spacing, radii and shadows, every button and link with its hover and focus looks, and
@@ -130,11 +136,13 @@ but builds less closely. On a subscription the same run counts against your usag
   set.**
   - Images become boxes of the same size and average color; small icons become a generic
     glyph in the icon's own color.
-  - The logo becomes a generic mark, a square and a bar, filling the original logo's box.
+  - The logo becomes a generic mark, a square and a bar, filling the original logo's box, in
+    the logo's color.
   - Copy becomes neutral text of similar length.
   - Social links get real platform icons, from a pinned copy of Simple Icons (CC0) shipped in
     the plugin, at the measured size and color, linking to `#`. Never the site's own icons or
-    its account addresses. A platform the set lacks gets a generic link icon.
+    its account addresses. Share buttons count too, WordPress's `?share=` ones among them. A
+    platform the set lacks gets a generic link icon.
 - **Nothing of the source in the deliverables.**
   - Never the brand name, the domain or a URL of the site.
   - None of the site's code: class names, ids, markup or CSS text.

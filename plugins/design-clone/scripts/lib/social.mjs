@@ -74,6 +74,9 @@ const BY_HOST = new Map(Object.entries(PLATFORMS).flatMap(([key, p]) => p.hosts.
 // A feed: /feed, /rss, /atom, feed.xml, rss.xml, index.rss, and the like.
 const FEED_PATH = /(^|\/)(feed|feeds|rss|atom)(\/|\.xml|\.rss|\.atom)?$|\.(rss|atom)$|(^|\/)(rss|atom|feed)[-_.]?[a-z0-9]*\.xml$/i;
 
+// A share=… value that isn't a platform key: twitter is X; mail and e-mail are email.
+const SHARE_KEYS = { twitter: "x", mail: "email", "e-mail": "email", fb: "facebook" };
+
 // platformFor("https://www.instagram.com/someone/") -> "instagram"; null for any other link.
 export function platformFor(href) {
   let u;
@@ -87,6 +90,12 @@ export function platformFor(href) {
   if (u.protocol === "whatsapp:") return "whatsapp";
   if (u.protocol === "fb-messenger:") return "messenger";
   if (!/^https?:$/.test(u.protocol)) return null;
+  // WordPress share buttons (Jetpack's) link back to the page itself with ?share=<platform>:
+  // ?share=reddit, ?share=twitter, ?share=jetpack-whatsapp. Print, Pocket and the like aren't
+  // social links.
+  const share = (u.searchParams.get("share") || "").toLowerCase().replace(/^jetpack-/, "");
+  const key = Object.hasOwn(SHARE_KEYS, share) ? SHARE_KEYS[share] : share;
+  if (key && Object.hasOwn(PLATFORMS, key)) return key;
   // m.me is Messenger's own short host, not a mobile subdomain.
   if (u.hostname.toLowerCase() === "m.me") return "messenger";
   const host = u.hostname.toLowerCase().replace(/^(www|m|mobile|open|api|chat)\./, "");

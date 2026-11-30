@@ -70,10 +70,12 @@ run as its own Bash call:
 node "${CLAUDE_PLUGIN_ROOT}/scripts/dc.mjs" <command> <out> [options] --data "${CLAUDE_PLUGIN_DATA}"
 ```
 
-1. If you have lost track of the run, `dc next <out>` says where it stands. If the compare page
-   is down, `dc serve <out> --detach`; for the react stack, `dc dev <out>`.
+1. If you have lost track of the run, `dc next <out>` says where it stands, with the latest
+   stops, errors and failed commands; never look for them under `~/.claude`. If the compare
+   page is down, `dc serve <out> --detach`; for the react stack, `dc dev <out>`.
 2. Make the changes the user asked for. Self-check every section you touched with
-   `dc check <out> --page <id> --section <name>` until it passes or says to move on.
+   `dc check <out> --page <id> --section <name>`, at both widths, until it passes or says to
+   move on. A page the user wants left out: `dc skip <out> --page <id> --reason "<why>"`.
 3. Report the new scores at both widths and what still differs. If the user is happy, run
    `dc finish <out>` and follow the clone skill's last step.
 

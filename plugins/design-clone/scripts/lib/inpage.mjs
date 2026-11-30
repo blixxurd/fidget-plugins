@@ -1083,6 +1083,20 @@ export function install() {
     return el && visible(el) ? absBox(el) : null;
   }
 
-  window.__dc = { stats, findSections, resolveSections, cloneSections, sectionSigs, renameSections, profile, outline, iconLinks, sectionMedia, facts, cssFacts, hideOverlays, stillMotion, probes, readState, probeBox, focusProbe, blurAll, frames, visibleText, nameSources, measureEls, boxOf };
+  // The clone's logo placeholders in a section: assets/logo-mark.svg as an image, or pasted
+  // inline (the template's bar is the one rect 100000 wide).
+  function logoMarks({ attr, name }) {
+    const root = scopeEl({ attr, name });
+    if (!root) return [];
+    const els = [...root.querySelectorAll("img")].filter((i) => /(^|\/)logo-mark\.svg([?#]|$)/.test(i.getAttribute("src") || ""));
+    for (const r of root.querySelectorAll('svg rect[width="100000"]')) {
+      let top = r.closest("svg");
+      while (top?.parentElement?.closest("svg")) top = top.parentElement.closest("svg");
+      if (top && !els.includes(top)) els.push(top);
+    }
+    return els.filter(visible).slice(0, 6).map(absBox).filter((b) => b.w >= 4 && b.h >= 4);
+  }
+
+  window.__dc = { stats, findSections, resolveSections, cloneSections, sectionSigs, renameSections, profile, outline, iconLinks, sectionMedia, facts, cssFacts, hideOverlays, stillMotion, probes, readState, probeBox, focusProbe, blurAll, frames, visibleText, nameSources, measureEls, boxOf, logoMarks };
   return true;
 }

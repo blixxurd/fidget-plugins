@@ -18,7 +18,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DISK_MB, DOWNLOAD_MB, REACT_DISK_MB, depsHome, depsStatus, homeDir, installChromium, installDeps, useData } from "./lib/deps.mjs";
 import { findChrome, loadPlaywright } from "./lib/browser.mjs";
-import { REF, UsageError, clonePathFor, loadSession, localPath, localUrl, paths, readJson, saveSession, suggestOut, updateSession, writeFile, writeJson } from "./lib/session.mjs";
+import { REF, UsageError, clonePathFor, loadSession, localPath, localUrl, noteLine, paths, readJson, runLog, saveSession, suggestOut, updateSession, writeFile, writeJson } from "./lib/session.mjs";
 import { SealError, sealedJson, startSeal } from "./lib/seal.mjs";
 import { checkAddress, sameSite, trustedSource } from "./lib/net.mjs";
 
@@ -48,7 +48,7 @@ the run, in order:
   check OUT [--page ID] [--section NAME] [--width 1440|390]   self-check: diff, values, scan
   next OUT                                      what is done, and the next command
   review OUT                                    the summary for the user at the end
-  finish OUT                                    final scan and checks; stops the servers
+  finish OUT                                    final scan and checks; stops the servers when it passes
   help                                          this list
 
 while building (pictures go to reference/scratch/):
@@ -59,6 +59,7 @@ while building (pictures go to reference/scratch/):
   shot OUT [--page ID] [--width W] [--of both|original|clone] --section NAME | --selector CSS | --region X,Y,W,H
   filler [OUT] CHARS [CHARS ...]                neutral placeholder text of about that length
   skip OUT --page ID --section NAME --reason TEXT [--undo]    leave a section out, on record
+  skip OUT --page ID --reason TEXT [--undo]                   leave a whole page out, on record
   scan OUT                                      the brand and code scan on its own
   where OUT TEXT                                where a scan finding's word appears in the source
   serve OUT [--detach|--stop] [--port N]        the localhost compare page
@@ -240,26 +241,25 @@ function config(out, opts) {
 
 // ---- skip and allow -------------------------------------------------------------------------
 
-// A line under a heading of NOTES.md, made if it isn't there.
-function noteLine(out, heading, line) {
-  const file = join(paths(out).root, "NOTES.md");
-  let text = existsSync(file) ? readFileSync(file, "utf8") : "# Notes\n";
-  if (text.includes(line)) return;
-  const h = `## ${heading}`;
-  if (!text.includes(h)) text = text.replace(/\s*$/, "\n\n") + `${h}\n`;
-  const at = text.indexOf(h) + h.length;
-  const next = text.indexOf("\n## ", at);
-  const end = next < 0 ? text.length : next;
-  const body = text.slice(at, end).replace(/\s*$/, "");
-  text = text.slice(0, at) + (body ? `${body}\n` : "\n\n") + `- ${line}\n` + (next < 0 ? "" : "\n" + text.slice(next + 1));
-  writeFileSync(file, text);
-}
-
 function skip(out, { page, section, reason, undo }) {
   const s = loadSession(out);
+  if (!section && !page) throw new UsageError("skip needs --page ID --section NAME for a section, or --page ID alone to leave out a whole page");
   const pg = s.pages.find((p) => p.id === page) ?? (page && page !== true ? null : s.pages[0]);
   if (!pg) throw new UsageError(`no chosen page ${page}`);
-  need(section, "--section");
+  if (!section) {
+    // A whole page the run leaves out: check, next and finish pass it by, and the review says why.
+    if (undo) {
+      updateSession(out, (f) => void delete f.skippedPages?.[pg.id]);
+      return `${pg.id}: no longer left out (take its line out of NOTES.md)`;
+    }
+    need(reason, "--reason");
+    updateSession(out, (f) => {
+      f.skippedPages ??= {};
+      f.skippedPages[pg.id] = { reason: String(reason), at: new Date().toISOString() };
+    });
+    noteLine(out, "Pages left out", `${pg.id} page: ${reason}`);
+    return `${pg.id}: left out; next and finish pass it by, and NOTES.md says why`;
+  }
   const ext = readJson(paths(out).extract(pg.id));
   if (ext && !ext.widths?.[1440]?.sections.some((x) => x.name === section)) throw new UsageError(`${pg.id} has no section ${section}`);
   if (undo) {
@@ -321,6 +321,7 @@ export function filler(n, avoid = []) {
 
 async function finish(out) {
   const { scan, pageLine } = await import("./lib/check.mjs");
+  const { leftOut } = await import("./lib/progress.mjs");
   const { formatFindings } = await import("./lib/scan.mjs");
   const { styleGuideProblems } = await import("./lib/styleguide.mjs");
   const { stop } = await import("./lib/serve.mjs");
@@ -334,6 +335,13 @@ async function finish(out) {
   if (!/^\/?reference\/?$/m.test(existsSync(join(P.root, ".gitignore")) ? readFileSync(join(P.root, ".gitignore"), "utf8") : "")) problems.push(".gitignore does not leave out reference/");
   const lines = ["finish:"];
   for (const pg of s.pages) {
+    // A page that stopped at the source or that the user left out is on record, not a problem.
+    const gone = leftOut(s, readJson(P.extract(pg.id)), pg);
+    if (gone) {
+      lines.push(`  ${pg.id}: left out (${gone.kind}): ${gone.reason}`);
+      noteLine(out, "Pages left out", gone.kind === "skipped" ? `${pg.id} page: ${gone.reason}` : `${pg.id} page: ${gone.kind === "not read" ? "the scripts could not read it" : "it stopped at the source"}; not built`);
+      continue;
+    }
     const c = readJson(P.checks(pg.id));
     if (!c) {
       problems.push(`${pg.id} was never self-checked`);
@@ -353,18 +361,40 @@ async function finish(out) {
   }
   lines.push(formatFindings(findings));
   for (const p of problems) lines.push(`problem: ${p}`);
-  if (await stop(out)) lines.push("compare server stopped");
-  if (await stopDev(out)) lines.push("dev server stopped");
   const ok = !findings.length && !problems.length;
+  // The servers stop only when the run is done: until then the compare page stays up.
   if (ok) {
+    if (await stop(out)) lines.push("compare server stopped");
+    if (await stopDev(out)) lines.push("dev server stopped");
     updateSession(out, (f) => void (f.finishedAt = new Date().toISOString()));
-  }
+  } else lines.push("not finished: fix the problems above and run finish again; the compare page stays up until then");
   lines.push(`reference/ holds the source's address, screenshots and measurements. It is git-ignored and is not part of the clone; delete it when you're done: rm -rf ${shellQuote(join(P.root, REF))}`);
   return { ok, text: lines.join("\n") };
 }
 
 // A path as one shell word, whatever it holds: 'it'\''s here'.
 export const shellQuote = (p) => `'${String(p).replace(/'/g, "'\\''")}'`;
+
+// A command as the run log shows it: without --data, whose folder is the same every time.
+export function commandLine(argv) {
+  const words = [];
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === "--data") {
+      i++;
+      continue;
+    }
+    if (/^--data=/.test(argv[i])) continue;
+    words.push(/^[\w./:@%+,=-]+$/.test(argv[i]) ? argv[i] : JSON.stringify(argv[i]));
+  }
+  return words.join(" ");
+}
+
+// The lines of a command's output that say what stopped or failed; the last few when none do.
+export function failedLines(text) {
+  const all = String(text).split("\n").filter((l) => l.trim());
+  const hits = all.filter((l) => /stop|problem|fail|error|refus|not read|missing|finding|NOT BUILT|denied|did not/i.test(l));
+  return (hits.length ? hits : all.slice(-3)).slice(0, 12).join("\n");
+}
 
 // Discovery and extraction keep at least a second between pages, and read at most 20 pages,
 // whatever they are asked; only the test suite's own environment may go faster.
@@ -601,9 +631,29 @@ const real = (p) => {
   }
 };
 if (process.argv[1] && real(process.argv[1]) === real(CLI)) {
+  // What the command printed, kept so a stop or a failure goes into the run log with its message.
+  const printed = [];
+  const print = console.log;
+  console.log = (...a) => {
+    printed.push(a.join(" "));
+    print(...a);
+  };
+  const record = (code, message) => {
+    // A failed command, or a read of the source that stopped at a page and still went on.
+    const argv = process.argv.slice(2);
+    if (!code && !(["discover", "extract"].includes(argv[0]) && /stopped at|: stopped,|\bnot read,/.test(printed.join("\n")))) return;
+    const out = parse(argv.slice(1)).pos[0];
+    if (!out || ["help", "--help", "setup", "suggest-out", "filler", "guide"].includes(argv[0])) return;
+    runLog(out, `dc ${commandLine(argv)}: exit ${code}\n${message ?? failedLines(printed.join("\n"))}`);
+  };
   main().then(
-    (code) => process.exit(code ?? 0),
+    (code) => {
+      record(code ?? 0);
+      process.exit(code ?? 0);
+    },
     (e) => {
+      const code = e instanceof UsageError ? 2 : 1;
+      record(code, `dc: ${String(e.message || e).split("\n").slice(0, 4).join("\n")}`);
       if (e instanceof UsageError) {
         console.error(`dc: ${e.message}\n\n${HELP}`);
         process.exit(2);

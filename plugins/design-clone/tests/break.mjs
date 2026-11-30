@@ -143,6 +143,17 @@ const BREAKS = [
   ["any page id becomes a path", "session.mjs", "if (typeof id !== \"string\" || id.length > 64 || !PAGE_ID.test(id)) throw", "if (false) throw", "", "a page id becomes a path only as the scripts make them"],
   ["session.json's pages are trusted as they stand", "net.mjs", "if (!ids.has(pg?.id)) throw", "if (false) throw", "", "a page session.json lists but the sealed source.json doesn't"],
   ["the tools take a page source.json doesn't list", "tools.mjs", "function pageOf(out, s, id) {\n  sealedPages(out, s);", "function pageOf(out, s, id) {", "", "a page session.json lists but the sealed source.json doesn't"],
+  // The final real run: stopped pages, the run log, one-width checks, share buttons, the logo.
+  ["finish fails on a page that stopped at the source", "../dc.mjs", "    if (gone) {", "    if (false) {", "", "finish: passes with the pages that stopped or were left out on record", "browser", "site"],
+  ["a failing finish stops the compare page", "../dc.mjs", "  // The servers stop only when the run is done: until then the compare page stays up.\n  if (ok) {", "  if (await stop(out)) lines.push(\"compare server stopped\");\n  if (ok) {", "", "finish: a finish that fails leaves the compare page up", "browser", "site"],
+  ["skip needs a section even for a whole page", "../dc.mjs", "    // A whole page the run leaves out", "    need(section, \"--section\");\n    // A whole page the run leaves out", "", "skip: --page alone leaves a whole page out", "browser", "site"],
+  ["stops and failed commands never reach the run log", "../dc.mjs", "  const record = (code, message) => {", "  const record = (code, message) => {\n    return;", "", "next: pages left out are named, and the run log shows", "browser", "site"],
+  ["next doesn't name the pages left out", "progress.mjs", "const goneNote = gone.length ?", "const goneNote = false ?", "", "next: pages left out are named", "browser", "site"],
+  ["an ad frame's redirect stops the page", "browser.mjs", "find((b) => b.followed && b.main)", "find((b) => b.followed)", "", "an ad frame redirected to a host that doesn't resolve", "browser", "site"],
+  ["a one-width check leaves the other width as it was", "check.mjs", "if (entry.at === result.at || !x || x.hidden || x.skipped || x.stale) continue;", "continue;", "", "a change checked at one width leaves the other width stale", "browser", "site"],
+  ["a stale width counts as checked", "check.mjs", "return !x || x.stale;", "return !x;", "", "passing at the width checked doesn't close a section"],
+  ["WordPress share buttons aren't social links", "social.mjs", "if (key && Object.hasOwn(PLATFORMS, key)) return key;", "if (false) return key;", "", "WordPress share buttons"],
+  ["the logo mark's color is never compared with the logo's", "check.mjs", "if (o?.ink && contrast(rgb(c.ink), rgb(o.ink)) >= 2.5) return", "if (false) return", "", "a logo mark left grey"],
 ].map(([what, file, from, to, append, mustFail, mode = "unit", part = null]) => ({ what, file, from, to, append, mustFail, mode, part }));
 
 const root = mkdtempSync(join(tmpdir(), "dc-break-"));

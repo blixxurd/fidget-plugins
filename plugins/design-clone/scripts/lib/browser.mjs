@@ -121,8 +121,9 @@ export async function open(page, url, { timeout = 45000 } = {}) {
   if (!before.ok) return { ok: false, problem: { stop: true, kind: "private-address", reason: before.reason }, finalUrl: url };
   const blockedSince = page.context().__dcBlocked?.length ?? 0;
   const left = async () => {
-    // A redirect step, of the page or a frame in it, that went to an address that isn't public.
-    const followed = (page.context().__dcBlocked || []).slice(blockedSince).find((b) => b.followed);
+    // A redirect step of the page itself to an address that isn't public. A frame's (an ad's)
+    // is only cut off; it never stops the page.
+    const followed = (page.context().__dcBlocked || []).slice(blockedSince).find((b) => b.followed && b.main);
     if (followed) return { stop: true, kind: "private-address", reason: `it leads to ${followed.url.slice(0, 80)}: ${followed.reason}` };
     const now = page.url();
     if (!sameSite(now, url)) return { stop: true, kind: "off-site", reason: `it leads to another site (${now.slice(0, 80)}); not read` };
@@ -143,7 +144,7 @@ export async function open(page, url, { timeout = 45000 } = {}) {
   try {
     response = await page.goto(url, { waitUntil: "commit", timeout });
   } catch (e) {
-    const blocked = (page.context().__dcBlocked || []).slice(blockedSince).find((b) => b.document);
+    const blocked = (page.context().__dcBlocked || []).slice(blockedSince).find((b) => b.document && b.main);
     if (blocked) return stop({ stop: true, kind: "private-address", reason: `it leads to ${blocked.url.slice(0, 80)}: ${blocked.reason}` });
     return stop({ stop: true, kind: "load-error", reason: `the page did not load: ${e.message.split("\n")[0]}` });
   }

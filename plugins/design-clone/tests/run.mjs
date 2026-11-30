@@ -735,6 +735,28 @@ async function unit() {
       check("check: the whole-page line leads with the layout score and names the pixel score", /^whole page: layout 92%, pixels 71%$/.test(line), line);
       const masked = maskRects([{ kind: "image", box: { x: 0, y: 120, w: 300, h: 200 } }, { kind: "icon", box: { x: 10, y: 400, w: 24, h: 24 } }, { kind: "video", box: { x: 0, y: 500, w: 640, h: 360 } }], 100);
       check("check: photos and videos are masked out of the layout score, icons are not", masked.length === 2 && masked[0].y === 20 && !masked.some((r) => r.w === 24), JSON.stringify(masked));
+      // The logo mark: a white logo on a black header. The template's grey left as it is, or a
+      // mark drawn black on the black, is flagged; a white one is fine.
+      const { logoLook, summarize, staleWidths } = await lib("check.mjs");
+      {
+        // A section that passes at 1440 but changed since its 390 check isn't done.
+        const at = "2026-11-30T10:00:00.000Z";
+        const res = { page: "home", url: "index.html", at, round: 2, findings: [], widths: { 1440: { at, page: { score: 95 }, sections: { hero: { pass: true, layout: 95, score: 80, differences: [], files: { compare: "c.png" } } } }, 390: { at: "2026-11-30T09:00:00.000Z", page: { score: 95 }, sections: { hero: { pass: false, stale: true, layout: 95, score: 80, differences: [] } } } } };
+        const ext = { widths: { 1440: { sections: [{ name: "hero" }] }, 390: { sections: [{ name: "hero" }] } } };
+        res.behind = staleWidths(res, ext, "hero");
+        const text = summarize(res, { section: "hero" });
+        const hidden390 = staleWidths({ widths: { 1440: res.widths[1440] } }, { widths: { 1440: ext.widths[1440], 390: { sections: [{ name: "hero", hidden: true }] } } }, "hero");
+        check("check: passing at the width checked doesn't close a section another width hasn't seen since its change", JSON.stringify(res.behind) === '["390"]' && /passes at 1440px, but hasn't been checked at 390px since it last changed: check it again without --width/.test(text) && !/move on to the next section/.test(text) && hidden390.length === 0, text);
+      }
+      const header = (mark) => {
+        const img = png.blank(200, 60, [0, 0, 0, 255]);
+        if (mark) for (let y = 15; y < 45; y++) for (let x = 20; x < 140; x++) if (x < 50 || (y > 25 && y < 35)) img.data.set([...mark, 255], (y * 200 + x) * 4);
+        return img;
+      };
+      const logos = [{ kind: "graphic", logo: true, box: { x: 20, y: 15, w: 120, h: 30 } }];
+      const marks = [{ x: 20, y: 15, w: 120, h: 30 }];
+      const looks = { grey: logoLook(header([255, 255, 255]), header([124, 129, 137]), logos, marks), black: logoLook(header([255, 255, 255]), header([8, 8, 8]), logos, marks), white: logoLook(header([255, 255, 255]), header([230, 230, 230]), logos, marks), none: logoLook(header([255, 255, 255]), header([124, 129, 137]), logos, []) };
+      check("check: a logo mark left grey on a header whose logo is white, or one that doesn't show, is flagged; a white one isn't", /is #7c8189 where the original's logo is #ffffff/.test(looks.grey || "") && /barely shows/.test(looks.black || "") && looks.white === null && looks.none === null, JSON.stringify(looks));
     }
     check("check: the bar is layout 90%, height within 3% or 16px, at most 2 differences", passes({ score: 70, layout: 91, heightDelta: 10, differences: ["a", "b"] }, 300) && !passes({ score: 99, layout: 89, heightDelta: 0, differences: [] }, 300) && !passes({ score: 99, layout: 95, heightDelta: 40, differences: [] }, 1000) && passes({ score: 99, layout: 95, heightDelta: 30, differences: [] }, 1000) && !passes({ score: 99, layout: 95, heightDelta: 0, differences: ["a", "b", "c"] }, 300) && PASS.rounds === 4);
     const { MAX_SHOT_PIXELS } = await lib("browser.mjs");
@@ -963,6 +985,10 @@ async function unit() {
     const pf = so.platformFor;
     check("social: a link's host tells its platform", pf("https://www.facebook.com/someone") === "facebook" && pf("https://instagram.com/someone/") === "instagram" && pf("https://open.spotify.com/show/1") === "spotify" && pf("https://podcasts.apple.com/us/podcast/x/id1") === "apple-podcasts" && pf("https://www.pinterest.co.uk/someone/") === "pinterest" && pf("https://bsky.app/profile/someone") === "bluesky");
     check("social: x.com and twitter.com are both X", pf("https://x.com/someone") === "x" && pf("https://twitter.com/someone") === "x" && pf("https://mobile.twitter.com/someone") === "x");
+    {
+      const jet = ["reddit", "twitter", "x", "facebook", "jetpack-whatsapp", "email", "linkedin", "print", "pocket", "constructor"].map((v) => pf(`https://site.example/2026/11/a-story/?share=${v}&nb=1`));
+      check("social: WordPress share buttons (?share=reddit on the page's own address) are links of that platform; print, Pocket and the like are not", JSON.stringify(jet) === JSON.stringify(["reddit", "x", "x", "facebook", "whatsapp", "email", "linkedin", null, null, null]) && pf("https://site.example/a-story/") === null, JSON.stringify(jet));
+    }
     check("social: share buttons that open WhatsApp or Messenger get their icons", pf("whatsapp://send?text=x") === "whatsapp" && pf("https://api.whatsapp.com/send?text=x") === "whatsapp" && pf("fb-messenger://share?link=x") === "messenger" && pf("https://m.me/someone") === "messenger" && pf("https://www.facebook.com/dialog/send?link=x") === "messenger" && pf("https://www.facebook.com/someone") === "facebook" && so.PLATFORMS.messenger?.icon === true, JSON.stringify([pf("whatsapp://send?text=x"), pf("fb-messenger://share?link=x"), pf("https://m.me/someone")]));
     check("social: youtu.be and youtube.com are both YouTube", pf("https://youtu.be/abc") === "youtube" && pf("https://www.youtube.com/@someone") === "youtube" && pf("https://music.youtube.com/x") === "youtube");
     check("social: a mailto link is email, a feed link is RSS", pf("mailto:someone@example.com") === "email" && pf("https://example.com/feed/") === "rss" && pf("https://example.com/blog/rss.xml") === "rss");
@@ -1087,6 +1113,9 @@ function files() {
 
 function fixtureServers() {
   const log = [];
+  // Paths that answer with a challenge from now on, so a page read fine in discovery can stop
+  // as it is extracted.
+  const challenged = new Set();
   const site = join(FIX, "site");
   let origin = "", crossOrigin = "";
   const sub = (s) => s.replaceAll("__ORIGIN__", origin).replaceAll("__CROSS__", crossOrigin);
@@ -1101,11 +1130,25 @@ function fixtureServers() {
   const main = createServer(async (req, res) => {
     const path = new URL(req.url, "http://x").pathname;
     log.push({ t: Date.now(), method: req.method, path, headers: req.headers });
+    if (challenged.has(path)) {
+      res.writeHead(403, { "content-type": "text/html", server: "cloudflare", "cf-mitigated": "challenge" });
+      return res.end("<!doctype html><title>Just a moment...</title><p>Checking your browser before accessing the site.</p>");
+    }
     // A script check served with a 200: it sets a cookie and reloads itself before showing
     // anything.
     if (path === "/js-check.html") {
       res.writeHead(200, { "content-type": "text/html" });
       return res.end('<!doctype html><title>One moment</title><body><p>One moment.</p><script>if (!document.cookie.includes("passed=1")) { document.cookie = "passed=1; path=/"; location.reload(); } else { document.body.innerHTML = "<h1>Welcome</h1><p>" + "content ".repeat(200) + "</p>"; }</script>');
+    }
+    // A page with ads whose own requests redirect where the scripts never go: a frame's sync
+    // redirect to a host that doesn't resolve, one to a private address, and a script's.
+    if (path === "/ad-page.html") {
+      res.writeHead(200, { "content-type": "text/html" });
+      return res.end('<!doctype html><title>Ad page</title><body><h1>Front page</h1><p>' + "Words of the page. ".repeat(40) + '</p><iframe src="/ad-sync" width="300" height="250"></iframe><iframe src="/ad-private" width="300" height="250"></iframe><script src="/ad-script.js"></script></body>');
+    }
+    if (path === "/ad-sync" || path === "/ad-private" || path === "/ad-script.js") {
+      res.writeHead(302, { location: { "/ad-sync": "http://sync.ads.example.invalid/v1?id=1", "/ad-private": "http://10.255.255.1/frame", "/ad-script.js": "http://cdn.ads.example.invalid/a.js" }[path] });
+      return res.end();
     }
     // A service worker a page would register, were the browser to let it.
     if (path === "/sw.js") {
@@ -1155,7 +1198,7 @@ function fixtureServers() {
   return Promise.all([listen(cross), listen(main), listen(news), listen(agency)]).then(([c, m, n, a]) => {
     crossOrigin = c;
     origin = m;
-    return { origin, news: n, agency: a, log, close: () => [main, cross, news, agency].forEach((x) => { x.close(); x.closeAllConnections?.(); }) };
+    return { origin, news: n, agency: a, log, challenged, close: () => [main, cross, news, agency].forEach((x) => { x.close(); x.closeAllConnections?.(); }) };
   });
 }
 
@@ -1315,6 +1358,12 @@ async function siteCases(fx, png, st, out) {
       check("address: a redirect to another site stops the page", !toOther.ok && toOther.problem.kind === "off-site", JSON.stringify(toOther.problem));
       const direct = await br.open(page, "http://169.254.169.254/latest/meta-data/");
       check("address: a metadata address is never opened, even with loopback allowed for the tests", !direct.ok && direct.problem.kind === "private-address", JSON.stringify(direct.problem));
+      // Only the page's own redirect chain stops it: an ad frame redirected to a host that
+      // doesn't resolve, or to a private address, is cut off, and the page is read.
+      const t1 = Date.now();
+      const withAds = await br.open(page, `${fx.origin}/ad-page.html`);
+      const cut = (ctx.__dcBlocked || []).filter((x) => !x.main && x.followed);
+      check("address: an ad frame redirected to a host that doesn't resolve or to a private address is cut off, and the page is still read", withAds.ok && page.url() === `${fx.origin}/ad-page.html` && cut.some((x) => /sync\.ads\.example\.invalid/.test(x.url)) && cut.some((x) => /10\.255\.255\.1/.test(x.url)) && Date.now() - t1 < 30000, JSON.stringify({ problem: withAds.problem, url: page.url(), cut, ms: Date.now() - t1 }));
       // A service worker's requests would bypass the guard's routing, so none may register.
       await br.open(page, `${fx.origin}/icons.html`);
       const sw = await page.evaluate(() => (navigator.serviceWorker ? navigator.serviceWorker.register("/sw.js").then((r) => (r ? "registered" : "blocked"), (e) => `failed: ${e.message}`) : "no service workers")).catch((e) => `error: ${e.message}`);
@@ -1636,13 +1685,13 @@ ${sec("footer", "footer", `<p>${dc.filler(40)}</p>`, "bottom")}
   check("check: each built section gets a layout score and a pass or not", Object.values(layouts).every(([l, , , p]) => typeof l === "number" && typeof p === "boolean"), JSON.stringify(layouts));
   check("check: the block built to measure passes the bar", c1.widths[1440].sections["section-3"].pass === true, JSON.stringify(c1.widths[1440].sections["section-3"]));
   r = await dcRun(["check", out, "--page", "home", "--section", "hero"]);
-  check("check: a section check says pass or not and counts the round", /hero: (PASS|not yet), layout \d/.test(r.stdout) && /round 1 of 4|passes at every width checked \(round 1\)/.test(r.stdout) && readJson(join(out, "reference", "session.json")).rounds?.home?.hero === 1, r.stdout.slice(0, 1500));
+  check("check: a section check says pass or not and counts the round", /hero: (PASS|not yet), layout \d/.test(r.stdout) && /round 1 of 4|passes at every width \(round 1\)/.test(r.stdout) && readJson(join(out, "reference", "session.json")).rounds?.home?.hero === 1, r.stdout.slice(0, 1500));
   {
     // A round is a change: checking again with nothing changed doesn't count, a change does.
     // Two section checks at once both land, in the checks and in the rounds.
     const rounds = () => readJson(join(out, "reference", "session.json")).rounds?.home || {};
     r = await dcRun(["check", out, "--page", "home", "--section", "hero"]);
-    const passedAlready = /passes at every width checked/.test(r.stdout);
+    const passedAlready = /passes at every width/.test(r.stdout);
     check("check: a re-check with nothing changed is not a new round", rounds().hero === 1 && (passedAlready || /unchanged since the last check/.test(r.stdout)) && readJson(join(out, "reference", "checks", "home.json")).unchanged === true, r.stdout.slice(-600));
     writeFileSync(join(out, "index.html"), cleanHtml.replace("</head>", "<style>[data-dc-section=hero] { outline: 6px solid #000; outline-offset: -6px; }</style></head>"));
     r = await dcRun(["check", out, "--page", "home", "--section", "hero", "--width", "1440"]);
@@ -1651,6 +1700,17 @@ ${sec("footer", "footer", `<p>${dc.filler(40)}</p>`, "bottom")}
     const both = await Promise.all([dcRun(["check", out, "--page", "home", "--section", "hero", "--width", "1440"]), dcRun(["check", out, "--page", "home", "--section", "section-3", "--width", "1440"])]);
     const after = readJson(join(out, "reference", "checks", "home.json"));
     check("check: two section checks at once both land", both.every((x) => x.status === 0 || x.status === 1) && rounds().hero === 3 && rounds()["section-3"] === 1 && after.widths[1440].sections.hero.score !== undefined && after.widths[1440].sections["section-3"].score !== undefined && !existsSync(join(out, "reference", "session.json.lock")), JSON.stringify({ rounds: rounds(), status: both.map((x) => x.status), err: both.map((x) => x.stderr.slice(0, 300)) }));
+  }
+  {
+    // The last change to hero was checked at 1440 only: its 390 result is stale, and hero isn't
+    // done until a check at every width. A check at both widths clears it.
+    const stale = readJson(join(out, "reference", "checks", "home.json")).widths[390]?.sections?.hero;
+    const rv = await dcRun(["review", out]);
+    const nx = await dcRun(["next", out]);
+    check("check: a change checked at one width leaves the other width stale, and the section isn't done", stale?.stale === true && stale.pass === false && /hero: [^\n]*not checked at 390px since it last changed/.test(rv.stdout) && !/\[x\] build and self-check/.test(nx.stdout), JSON.stringify(stale) + rv.stdout.slice(0, 1200));
+    r = await dcRun(["check", out, "--page", "home", "--section", "hero"]);
+    const fresh = readJson(join(out, "reference", "checks", "home.json")).widths[390]?.sections?.hero;
+    check("check: a check at both widths brings the stale width up to date", fresh && !fresh.stale && !/since it last changed/.test(r.stdout), JSON.stringify(fresh) + r.stdout.slice(-400));
   }
   r = await dcRun(["next", out]);
   check("next: says what is done and the next command", r.status === 0 && /\[x\] discover/.test(r.stdout) && /\[x\] tokens/.test(r.stdout) && /^next: dc /m.test(r.stdout), r.stdout);
@@ -1754,8 +1814,37 @@ ${sec("footer", "footer", `<p>${dc.filler(40)}</p>`, "bottom")}
     .replace("<!-- Each button and link style: live, plus a copy held in its hover and its focus state. -->", '<div class="sg-states"><a class="button" href="#">Lorem ipsum</a><a href="#">Dolor sit</a></div>')
     .replace("<!-- Every component found, with placeholder images, logo and copy. -->", '<div class="tile"></div>');
   writeFileSync(join(out, "style-guide.html"), guide);
+  await dcRun(["serve", out, "--detach"]);
+  const comparePage = readJson(join(out, "reference", "server.json"))?.url;
   r = await dcRun(["finish", out]);
+  const upAfterFail = comparePage ? await fetch(comparePage).then((x) => x.ok, () => false) : false;
   check("finish: refuses while a chosen page was never self-checked", r.status === 1 && /listing was never self-checked/.test(r.stdout), r.stdout);
+  check("finish: a finish that fails leaves the compare page up", upAfterFail && /compare page stays up/.test(r.stdout) && !/compare server stopped/.test(r.stdout), r.stdout);
+  // The other chosen pages: two stop at the source as they are extracted (a challenge), and one
+  // is left out by hand. Finish passes with them on record, and stops the compare page.
+  {
+    const ses = readJson(join(out, "reference", "session.json"));
+    const pathOf = (id) => new URL(ses.pages.find((p) => p.id === id).url).pathname;
+    fx.challenged.add(pathOf("article"));
+    fx.challenged.add(pathOf("listing"));
+    const exA = await dcRun(["extract", out, "--page", "article", "--delay", "0"]);
+    const exL = await dcRun(["extract", out, "--page", "listing", "--delay", "0"]);
+    fx.challenged.clear();
+    check("extract: a chosen page that stops at the source is left out, exit 3", exA.status === 3 && exL.status === 3 && /article \(http[^)]*\): stopped/.test(exA.stdout), exA.stdout + exA.stderr);
+    const noReason = await dcRun(["skip", out, "--page", "page"]);
+    const skipped = await dcRun(["skip", out, "--page", "page", "--reason", "the user left it out"]);
+    check("skip: --page alone leaves a whole page out, with a reason", noReason.status === 2 && /--reason/.test(noReason.stderr) && skipped.status === 0 && readJson(join(out, "reference", "session.json")).skippedPages?.page?.reason === "the user left it out", noReason.stderr + skipped.stdout + skipped.stderr);
+    const nx = await dcRun(["next", out]);
+    check("next: pages left out are named, and the run log shows each stop and failed command with its message", /left out: article \(stopped\), listing \(stopped\), page \(skipped\)/.test(nx.stdout) && /run log \(/.test(nx.stdout) && /dc extract \S+ --page article --delay 0: exit 3\n\s+extract: stopped at article \(http[^)]*\): /.test(nx.stdout) && !/dc next/.test(nx.stdout) && /dc skip \S+ --page page: exit 2\n\s+dc: missing --reason/.test(nx.stdout) && !/--data/.test(nx.stdout), nx.stdout);
+    await dcRun(["check", out, "--page", "home"]);
+    r = await dcRun(["finish", out]);
+    const upAfterPass = await fetch(comparePage).then((x) => x.ok, () => false);
+    const notes = readFileSync(join(out, "NOTES.md"), "utf8");
+    check("finish: passes with the pages that stopped or were left out on record, and only then stops the compare page", r.status === 0 && /article: left out \(stopped\): /.test(r.stdout) && /page: left out \(skipped\): the user left it out/.test(r.stdout) && /compare server stopped/.test(r.stdout) && !upAfterPass, r.stdout);
+    check("finish: NOTES.md lists the pages left out in neutral words", /## Pages left out/.test(notes) && /- article page: it stopped at the source; not built/.test(notes) && /- page page: the user left it out/.test(notes) && !/http|127\.0\.0\.1/.test(notes), notes);
+    const rv = await dcRun(["review", out]);
+    check("review: names the stopped and left-out pages and lists every stop and failed command", /article: STOPPED at the source/.test(rv.stdout) && /page: LEFT OUT, the user left it out/.test(rv.stdout) && /Stops, errors and failed commands \(\d+; tell the user each/.test(rv.stdout) && /--page listing --delay 0: exit 3/.test(rv.stdout), rv.stdout.slice(-2500));
+  }
   await dcRun(["choose", out, "--size", "small"]);
   await dcRun(["check", out, "--page", "home"]);
   r = await dcRun(["finish", out]);

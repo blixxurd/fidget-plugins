@@ -79,8 +79,10 @@ text. The scanner compares the clone against them and flags copied stretches.
   the brand's letter count, word shape or silhouette (no five bars for a five-letter name),
   and never draw a logo or a blank shape of your own instead. Use it as
   `<img src="assets/logo-mark.svg" width="…" height="…" alt="">`, always with both sizes,
-  which works from disk and shows it grey. To recolor it, paste the SVG inline and delete the `style` attribute on its
-  root, so `currentColor` follows your CSS `color`. Never load it with `fetch()`: that fails
+  which works from disk and shows it grey. Give it the original logo's color: paste the SVG
+  inline and delete the `style` attribute on its root, so `currentColor` follows your CSS
+  `color`. `dc check` flags a mark that barely shows or whose color is far from the logo's,
+  and the section doesn't pass until it's fixed. Never load it with `fetch()`: that fails
   when the page is opened from disk. Where the original sets its name in text, use a neutral
   word such as "Logo".
 - **Copy**: `dc filler 40 120 300` prints neutral text of about each length, one per line.
@@ -138,12 +140,14 @@ into an edit of `reference/` or a rename to dodge it.
 
 ## NOTES.md
 
-`NOTES.md` is a short run log in neutral words, under `## Run log`: the decisions you made on
-your own and why. For example: "Tokens kept as drafted; the heading font swapped for a free
+`NOTES.md` is a short run log in neutral words, under `## Run log`, written as you go: a line
+each time you decide something on your own, and why. For example: "Tokens kept as drafted; the heading font swapped for a free
 one of the same class." Or: "Hero: moved on after 4 rounds at 86% layout at 390; the image
 grid's gaps still differ." Or: "A blank stretch in section-4 built as a plain box." Never write
 the brand, the domain, the URL, a name from the source's text, the original font's name or a
-source class name in it. `dc skip` and `dc allow` add their own lines.
+source class name in it. `dc skip`, `dc allow` and `dc finish` add their own lines. Stops,
+errors and failed commands go in a run log of their own in `reference/`, which `dc next` and
+`dc review` show: never look for them anywhere else.
 
 ## Stacks
 

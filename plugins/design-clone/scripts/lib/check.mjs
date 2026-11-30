@@ -9,7 +9,8 @@ import { compare } from "./diff.mjs";
 import { compareProfiles, swapMap } from "./measure.mjs";
 import { besides, crop, decode, encode, shrink } from "./png.mjs";
 import { formatFindings, scanFolder, textShingles } from "./scan.mjs";
-import { ICON_DIR, PLATFORMS, PLATFORM_WORDS } from "./social.mjs";
+import { ICON_DIR, PLATFORMS, PLATFORM_WORDS, backdropOf, inkColor } from "./social.mjs";
+import { contrast, formatColor, parseColor } from "./color.mjs";
 import { sealedPages } from "./net.mjs";
 import { verify } from "./seal.mjs";
 import { staticServer } from "./serve.mjs";
@@ -232,7 +233,11 @@ export async function check(out, { page: pageId, section, width } = {}) {
           }
           const profile = await call(page, "profile", { attr: "data-dc-section", name: sec.name });
           x.differences = compareProfiles(orig.profiles?.[sec.name], profile, { swaps });
-          x.pass = passes(x, sec.box.h);
+          // The logo placeholder left in a color that doesn't show, or far from the logo's own.
+          const marks = await call(page, "logoMarks", { attr: "data-dc-section", name: sec.name }).catch(() => []);
+          x.logo = logoLook(origImg, cloneImg, (orig.outlines?.[sec.name]?.items || []).filter((it) => it.logo && it.box), marks);
+          if (x.logo) x.differences.unshift(x.logo);
+          x.pass = passes(x, sec.box.h) && !x.logo;
           entry.sections[sec.name] = x;
         }
         aggregate(entry, orig, skipped);
@@ -277,10 +282,54 @@ export async function check(out, { page: pageId, section, width } = {}) {
         saveSession(out, fresh);
       }
       result.round = fresh.rounds[pg.id][section];
+      // A section is done only when every width has been checked since its last change: a
+      // check at one width that changed the section leaves the other widths' results stale.
+      if (!result.unchanged) {
+        for (const [w, entry] of Object.entries(result.widths)) {
+          const x = entry.sections?.[section];
+          if (entry.at === result.at || !x || x.hidden || x.skipped || x.stale) continue;
+          entry.sections[section] = { ...x, pass: false, stale: true, differences: [`not checked at ${w}px since the section last changed; check it without --width`, ...(x.differences || [])] };
+        }
+      }
+      result.behind = staleWidths(result, ext, section);
     }
     writeJson(P.checks(pg.id), result);
   });
   return result;
+}
+
+// What is wrong with the clone's logo marks, off the two screenshots, or null: a mark whose color
+// has under 1.5:1 contrast with what is behind it, or one 2.5:1 or more from the color of the
+// original's nearest logo (the template's grey left on a header whose logo is white). The
+// mark's color is the commonest in its square that stands apart from the ring round it.
+export function logoLook(origImg, cloneImg, logos, marks) {
+  const rgb = (p) => (Array.isArray(p) ? { r: p[0], g: p[1], b: p[2], a: 1 } : parseColor(p));
+  const inkOf = (img, box, square) => {
+    const back = backdropOf(img, box, box, null);
+    if (!back) return null;
+    const ink = inkColor(img, square ? { ...box, w: Math.min(box.w, box.h) } : box, back);
+    return { back: back[0], ink };
+  };
+  for (const m of marks || []) {
+    const c = inkOf(cloneImg, m, true);
+    if (!c) continue;
+    if (!c.ink || contrast(rgb(c.ink), rgb(c.back)) < 1.5) return `the logo mark at ${m.x},${m.y} barely shows (${c.ink ?? "the same color"} on ${formatColor(rgb(c.back))}): give it the original logo's color (inline the SVG and set its color)`;
+    const near = [...(logos || [])].sort((a, b) => dist(a.box, m) - dist(b.box, m))[0];
+    const o = near ? inkOf(origImg, near.box, false) : null;
+    if (o?.ink && contrast(rgb(c.ink), rgb(o.ink)) >= 2.5) return `the logo mark is ${c.ink} where the original's logo is ${o.ink}: recolor it (inline the SVG and set its color)`;
+  }
+  return null;
+}
+const dist = (a, b) => Math.hypot(a.x + a.w / 2 - (b.x + b.w / 2), a.y + a.h / 2 - (b.y + b.h / 2));
+
+// The widths a section still needs a check at: never checked there, or stale since a check
+// at another width changed it. A width where the original hides the section needs none.
+export function staleWidths(result, ext, section) {
+  return Object.keys(ext.widths || {}).filter((w) => {
+    if (ext.widths[w].sections?.find((x) => x.name === section)?.hidden) return false;
+    const x = result.widths?.[w]?.sections?.[section];
+    return !x || x.stale;
+  });
 }
 
 // The page's score is the built sections' layout scores (the score the bar and the review use)
@@ -336,7 +385,8 @@ export function summarize(r, { section } = {}) {
   }
   if (r.round && section) {
     const done = Object.values(r.widths).filter((e) => e.at === r.at).every((e) => e.sections[section]?.pass || e.sections[section]?.skipped || e.sections[section]?.hidden);
-    if (done) lines.push(`  ${section} passes at every width checked (round ${r.round}): move on to the next section.`);
+    if (done && r.behind?.length) lines.push(`  ${section} passes at ${Object.entries(r.widths).filter(([, e]) => e.at === r.at).map(([w]) => `${w}px`).join(" and ")}, but hasn't been checked at ${r.behind.map((w) => `${w}px`).join(" and ")} since it last changed: check it again without --width before moving on.`);
+    else if (done) lines.push(`  ${section} passes at every width (round ${r.round}): move on to the next section.`);
     else if (r.unchanged && r.round < PASS.rounds) lines.push(`  unchanged since the last check: the clone draws ${section} exactly as before, so this is still round ${r.round} of ${PASS.rounds}. Only a change to the build makes a new round; change it, then check again.`);
     else if (r.round >= PASS.rounds) lines.push(`  round ${r.round} of ${PASS.rounds}: move on to the next section; the review will list what still differs.`);
     else lines.push(`  round ${r.round} of ${PASS.rounds}: not yet at the bar (layout ${PASS.layout}%+, height within ${Math.round(PASS.heightPct * 100)}% or ${PASS.heightPx}px, at most ${PASS.differences} measured differences). Fix what the picture and the differences show, then check again.`);

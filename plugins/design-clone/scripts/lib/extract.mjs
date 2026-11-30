@@ -117,7 +117,7 @@ export const EXTRACT_BUDGET_MS = 240000;
 export function pagesLeft(out) {
   const s = loadSession(out);
   const P = paths(out);
-  return (s.pages || []).filter((pg) => !readJson(P.extract(pg.id)));
+  return (s.pages || []).filter((pg) => !s.skippedPages?.[pg.id] && !readJson(P.extract(pg.id)));
 }
 
 export async function extract(out, { only, delay = DEFAULT_DELAY_MS, log = console.log, budgetMs = EXTRACT_BUDGET_MS } = {}) {

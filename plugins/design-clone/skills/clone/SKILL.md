@@ -81,7 +81,11 @@ never put it in a shell variable,
 never join commands with `;`, `&&`, `|` or `cd`, never write a script or a `node -e`
 of your own, and never list, read or search the plugin's files or `reference/` with `ls`,
 `grep` or the like: every lookup is a `dc` command (`info`, `where`, `next`), and the
-pictures you look at are the ones the commands name. Give `discover`, `extract`, `check`, `measure` and `shot` a Bash timeout of
+pictures you look at are the ones the commands name. Look into your own files in `<out>`
+with the Read and Grep tools, which don't ask; never with Bash (`grep`, `cat`, `sed`, `ls`),
+which does. Never read, list or search anything under `~/.claude`, your own transcripts
+included: `dc next` and `dc review` list every stop, error and failed command with its
+message. Give `discover`, `extract`, `check`, `measure` and `shot` a Bash timeout of
 600000 ms. Everything else is reading and writing files with your file tools.
 
 ## Hard rules
@@ -92,7 +96,7 @@ pictures you look at are the ones the commands name. Give `discover`, `extract`,
    another browser or tool, fetch the page some other way, or solve anything. Never add
    stealth plugins, fingerprint spoofing or anything that hides automation. If the page given
    stops, end the run and tell the user. If another page stops, carry on without it and say so
-   in the review.
+   in the review: it stays on record as stopped, and `finish` passes it by.
 2. **Visually only.** Images become boxes of the same size and average color, icons a
    generic glyph in their own color, every logo `assets/logo-mark.svg`, and copy placeholder
    text of similar length (`dc filler <out> <chars> …`). Social links use the plugin's standard icons, which
@@ -111,7 +115,7 @@ pictures you look at are the ones the commands name. Give `discover`, `extract`,
 5. **Never modify the plugin, or read or debug its code.** Its scripts, this skill and its
    templates are not yours to change, patch, work around, open or trace through. If a `dc`
    command fails or seems wrong, carry on as far as the rest of the run allows and put it in
-   the review: the exact command and the error it printed.
+   the review: the exact command and the error it printed, which `dc review` lists.
 6. **Scanner findings.** Fix every real one. Never waive one yourself: if you are sure a
    finding is wrong (a common word the scanner took for a name; `dc where <out> <word>` shows
    how the source uses it), leave it, don't rename things to dodge it, and list it in the
@@ -178,12 +182,16 @@ it says what is done and the next command.
      width. It says PASS, or what still falls short of the bar, and the round. Fix and check
      again until it passes or says to move on (after round 4). A round is a change: a check
      of a section the clone draws exactly as before says "unchanged" and counts nothing, so
-     change the build before checking again. Then the next section.
+     change the build before checking again. A section is done only when every width has
+     been checked since its last change, so a `--width` check is never the last one. Then
+     the next section.
    - A section that can't be built (an ad band, a third-party widget with nothing to show):
-     `dc skip <out> --page <id> --section <name> --reason "<why>"`.
+     `dc skip <out> --page <id> --section <name> --reason "<why>"`. A whole page the user
+     asks to leave out: `dc skip <out> --page <id> --reason "<why>"`.
 9. `dc check <out> --page <id>` on each whole page; fix the seams between sections.
 10. Fill the style guide's buttons-and-links and components parts (the guide says how).
-11. Keep `NOTES.md` as a short run log in neutral words: the decisions you made and why.
+11. Write `NOTES.md` as you go, not at the end: a short line in neutral words each time you
+    decide something on your own, and why.
 
 Keep images you read small: the section and slice pictures the commands name, or a `dc shot`
 of a region, never a whole-page screenshot.
@@ -193,8 +201,9 @@ of a region, never a whole-page screenshot.
 Run `dc review <out>` and give the user, in one message: the compare page link, each page's
 and section's scores at both widths and what still differs, the token and font decisions
 (name both fonts of each swap here in chat), what was hidden, skipped or left as a
-placeholder and why, pages that stopped, any `dc` command that failed (the command and its
-error), and any scan finding you think is wrong, each with
+placeholder and why, pages that stopped or were left out, every stop, error and failed
+command `dc review` lists (the command and its message), and any scan finding you think is
+wrong, each with
 the command that would waive it (`dc allow <out> --kind <kind> --match "<match>" --reason
 "<why>"`, which only the user runs or approves). End with how to send changes, as the end of
 `dc review` words it: as `/design-clone:revise <what to change>`, which needs no permission; a

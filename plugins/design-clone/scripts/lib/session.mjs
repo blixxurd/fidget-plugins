@@ -2,7 +2,7 @@
 // source (its URL, screenshots, extraction data) lives in reference/, which the folder's own
 // .gitignore leaves out and which can be deleted once the clone is done.
 import { createHash } from "node:crypto";
-import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 
 export const REF = "reference";
@@ -41,9 +41,49 @@ export function paths(out) {
     checks: (id) => join(ref, "checks", `${pageId(id)}.json`),
     checkShot: (id, w) => join(ref, "checks", pageId(id), String(w), "clone.png"),
     checkSection: (id, w, name, kind) => join(ref, "checks", pageId(id), String(w), `${name}.${kind}.png`),
+    runLog: join(ref, "run.log"),
     server: join(ref, "server.json"),
     serverLog: join(ref, "server.log"),
   };
+}
+
+// The run log: every stop, error and failed command, with its message, so the run never has to
+// look for them in its own transcript (dc next and dc review show it). It holds the source's
+// addresses, so it lives in reference/. Never fails a command.
+export function runLog(out, text) {
+  try {
+    const P = paths(out);
+    if (!existsSync(P.ref)) return;
+    const body = String(text).split("\n").map((l) => l.slice(0, 400)).join("\n  ");
+    appendFileSync(P.runLog, `${new Date().toISOString()} ${body}\n`);
+  } catch {}
+}
+
+// The run log's entries, oldest first: each a time and its lines.
+export function runLogEntries(out) {
+  let text = "";
+  try {
+    text = readFileSync(paths(out).runLog, "utf8");
+  } catch {
+    return [];
+  }
+  return text.split(/\n(?=\d{4}-\d\d-\d\dT)/).map((e) => e.trim()).filter(Boolean);
+}
+
+// A line under a heading of NOTES.md, made if it isn't there. Only ever neutral words: NOTES.md
+// is part of the clone.
+export function noteLine(out, heading, line) {
+  const file = join(paths(out).root, "NOTES.md");
+  let text = existsSync(file) ? readFileSync(file, "utf8") : "# Notes\n";
+  if (text.includes(line)) return;
+  const h = `## ${heading}`;
+  if (!text.includes(h)) text = text.replace(/\s*$/, "\n\n") + `${h}\n`;
+  const at = text.indexOf(h) + h.length;
+  const next = text.indexOf("\n## ", at);
+  const end = next < 0 ? text.length : next;
+  const body = text.slice(at, end).replace(/\s*$/, "");
+  text = text.slice(0, at) + (body ? `${body}\n` : "\n\n") + `- ${line}\n` + (next < 0 ? "" : "\n" + text.slice(next + 1));
+  writeFileSync(file, text);
 }
 
 export function readJson(p, fallback = null) {

@@ -167,9 +167,12 @@ export function sourcePageUrl(out, id) {
 // Guards a browser context that reads the source, so nothing it loads reaches an address that
 // isn't on the public web. Every request to a literal private or loopback address, or a
 // localhost name, is aborted, and so is every document (the page, its frames) whose name
-// resolves to one. A redirect the browser follows is not offered to the route, so each step of
-// one is checked as it starts: a step to such an address sends the page to about:blank at
-// once, and open() refuses the page. What was stopped is kept on ctx.__dcBlocked for open().
+// resolves to one, or doesn't resolve. A redirect the browser follows is not offered to the
+// route, so each step of a document's is checked as it starts. Only the page's own chain (its
+// main frame) can stop the page: such a step sends it to about:blank at once, and open()
+// refuses it. A frame's step (an ad's sync redirect to a host that doesn't resolve, say) only
+// sends that frame to about:blank. What was stopped is kept on ctx.__dcBlocked for open(),
+// each marked main or not.
 export async function guardContext(ctx) {
   const cache = new Map();
   const blocked = [];
@@ -189,9 +192,10 @@ export async function guardContext(ctx) {
   };
   await ctx.route("**/*", async (route) => {
     const req = route.request();
-    const verdict = await verdictFor(req.url(), req.resourceType() === "document");
+    const document = req.resourceType() === "document";
+    const verdict = await verdictFor(req.url(), document);
     if (verdict && !verdict.ok) {
-      blocked.push({ url: req.url(), reason: verdict.reason, document: req.resourceType() === "document" });
+      blocked.push({ url: req.url(), reason: verdict.reason, document, main: document && inMainFrame(req) });
       return route.abort("blockedbyclient").catch(() => {});
     }
     return route.continue().catch(() => {});
@@ -200,10 +204,21 @@ export async function guardContext(ctx) {
     if (!req.redirectedFrom() || req.resourceType() !== "document") return;
     const verdict = await verdictFor(req.url(), true);
     if (!verdict || verdict.ok) return;
-    blocked.push({ url: req.url(), reason: verdict.reason, document: true, followed: true });
+    const main = inMainFrame(req);
+    blocked.push({ url: req.url(), reason: verdict.reason, document: true, followed: true, main });
     try {
-      const page = req.frame().page();
-      if (req.frame() === page.mainFrame()) await page.goto("about:blank").catch(() => {});
+      if (main) await req.frame().page().goto("about:blank").catch(() => {});
+      else await req.frame().goto("about:blank").catch(() => {});
     } catch {}
   });
+}
+
+// Whether a request is the page's own (its main frame's); when that can't be told, it is
+// taken as the page's, which stops the page rather than let something through.
+function inMainFrame(req) {
+  try {
+    return !req.frame().parentFrame();
+  } catch {
+    return true;
+  }
 }
