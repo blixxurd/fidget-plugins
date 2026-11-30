@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compare</title>
+<style>
+  :root { --bar: #16181d; --bar-text: #e8eaef; --muted: #9aa1ad; --line: #2c3038; --accent: #5b8cff; --bg: #e9ebef; --hl: rgb(91 140 255 / 0.18); --hl-line: #5b8cff; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { display: flex; flex-direction: column; font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: #1d2025; }
+  .bar { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; padding: 8px 12px; background: var(--bar); color: var(--bar-text); }
+  .bar label { display: flex; gap: 6px; align-items: center; color: var(--muted); }
+  .bar select, .bar button, .bar input { font: inherit; }
+  select { background: #23262d; color: var(--bar-text); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .seg button { background: transparent; color: var(--bar-text); border: 0; padding: 4px 10px; cursor: pointer; }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  .seg button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #opacityWrap[hidden] { display: none; }
+  .score { margin-left: auto; color: var(--bar-text); }
+  .score b { color: #fff; }
+  .status { color: var(--muted); min-width: 9em; text-align: right; }
+  .stage { flex: 1; display: flex; gap: 12px; padding: 12px; min-height: 0; }
+  .pane { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .pane h2 { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: #4a505b; text-transform: uppercase; letter-spacing: .04em; }
+  .scroll { flex: 1; overflow: auto; background: #fff; border: 1px solid #cfd3da; border-radius: 6px; position: relative; }
+  .sizer { position: relative; }
+  .canvas { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+  .canvas img { display: block; }
+  .canvas iframe { display: block; border: 0; background: #fff; }
+  .overlay-img { position: absolute; left: 0; pointer-events: none; }
+  .hl { position: absolute; left: 0; right: 0; background: var(--hl); outline: 2px solid var(--hl-line); pointer-events: none; }
+  .diffs { max-height: 22vh; overflow: auto; margin: 0; padding: 8px 12px 10px 28px; background: #fff; border-top: 1px solid #cfd3da; }
+  .diffs:empty { display: none; }
+  .note { padding: 6px 12px; background: #fff4d6; color: #5a4300; }
+  .note:empty { display: none; }
+</style>
+</head>
+<body>
+  <div class="bar" role="toolbar" aria-label="Compare controls">
+    <label>Page <select id="page"></select></label>
+    <label>Section <select id="section"><option value="">Whole page</option></select></label>
+    <span class="seg" id="widths"><button data-w="1440" aria-pressed="true">1440</button><button data-w="390" aria-pressed="false">390</button></span>
+    <span class="seg" id="modes"><button data-m="side" aria-pressed="true">Side by side</button><button data-m="overlay" aria-pressed="false">Overlay</button></span>
+    <label id="opacityWrap" hidden>Original <input id="opacity" type="range" min="0" max="100" value="50"> <span id="opacityVal">50%</span></label>
+    <label>Zoom <select id="zoom"><option value="fit">Fit</option><option value="0.5">50%</option><option value="0.75">75%</option><option value="1">100%</option></select></label>
+    <span class="score" id="score"></span>
+    <span class="status" id="status">connecting</span>
+  </div>
+  <div class="note" id="note"></div>
+  <div class="stage" id="stage"></div>
+  <ol class="diffs" id="diffs"></ol>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const ui = { page: null, section: "", width: 1440, mode: "side", opacity: 0.5, zoom: "fit" };
+  let state = null;
+  let cloneHeight = 0;
+  let cloneBoxes = {};
+  let frame = null, panes = {};
+  try { Object.assign(ui, JSON.parse(localStorage.getItem("dc-compare") || "{}")); } catch {}
+  const save = () => { try { localStorage.setItem("dc-compare", JSON.stringify(ui)); } catch {} };
+
+  async function load() {
+    state = await (await fetch("/__dc/api/state", { cache: "no-store" })).json();
+    if (!state.pages.some((p) => p.id === ui.page)) ui.page = state.pages[0]?.id ?? null;
+    $("page").innerHTML = state.pages.map((p) => `<option value="${p.id}">${p.id}</option>`).join("");
+    $("page").value = ui.page;
+  }
+  const current = () => state.pages.find((p) => p.id === ui.page);
+  const atWidth = () => current()?.widths?.[ui.width] ?? null;
+
+  function cloneSrc() {
+    const p = current();
+    const base = state.cloneBase.endsWith("/") ? state.cloneBase : state.cloneBase + "/";
+    return base + String(p.clonePath || "").replace(/^\//, "");
+  }
+
+  function scale() {
+    if (ui.zoom !== "fit") return parseFloat(ui.zoom);
+    const avail = $("stage").clientWidth - 24 - (ui.mode === "side" ? 12 : 0) - 4;
+    return Math.min(1, avail / (ui.mode === "side" ? 2 : 1) / ui.width);
+  }
+
+  function sections() {
+    const w = atWidth();
+    $("section").innerHTML = `<option value="">Whole page</option>` + (w?.sections || []).map((s) => `<option value="${s.name}"${s.hidden ? " disabled" : ""}>${s.name}${s.hidden ? " (hidden at this width)" : ""}</option>`).join("");
+    if (![...$("section").options].some((o) => o.value === ui.section && !o.disabled)) ui.section = "";
+    $("section").value = ui.section;
+  }
+
+  function pane(title) {
+    const el = document.createElement("div");
+    el.className = "pane";
+    el.innerHTML = `<h2>${title}</h2><div class="scroll"><div class="sizer"><div class="canvas"></div></div></div>`;
+    $("stage").appendChild(el);
+    return { el, scroll: el.querySelector(".scroll"), sizer: el.querySelector(".sizer"), canvas: el.querySelector(".canvas") };
+  }
+
+  function build() {
+    const p = current();
+    const w = atWidth();
+    $("stage").innerHTML = "";
+    panes = {};
+    frame = null;
+    $("note").textContent = !p ? "No pages chosen yet." : p.problem ? `This page was stopped: ${p.problem}` : !w ? "No screenshots at this width yet: run extract." : "";
+    if (!p || !w) return;
+    frame = document.createElement("iframe");
+    frame.title = "Clone";
+    frame.width = ui.width;
+    frame.style.height = "2000px";
+    frame.src = cloneSrc();
+    const img = new Image();
+    img.alt = "Original";
+    img.src = w.shot;
+    img.width = ui.width;
+    if (ui.mode === "side") {
+      panes.orig = pane("Original · screenshot");
+      panes.clone = pane("Clone · live");
+      panes.orig.canvas.appendChild(img);
+      panes.clone.canvas.appendChild(frame);
+      let lock = false;
+      const sync = (from, to) => from.scroll.addEventListener("scroll", () => {
+        if (lock) return;
+        lock = true;
+        const offset = sectionOffset();
+        to.scroll.scrollTop = from === panes.orig ? from.scroll.scrollTop - offset * scale() : from.scroll.scrollTop + offset * scale();
+        to.scroll.scrollLeft = from.scroll.scrollLeft;
+        requestAnimationFrame(() => (lock = false));
+      });
+      sync(panes.orig, panes.clone);
+      sync(panes.clone, panes.orig);
+    } else {
+      panes.orig = null;
+      panes.clone = pane("Clone · live, original on top");
+      panes.clone.canvas.appendChild(frame);
+      img.className = "overlay-img";
+      img.style.opacity = ui.opacity;
+      panes.clone.canvas.appendChild(img);
+      panes.overlayImg = img;
+    }
+    img.onload = layout;
+    frame.addEventListener("load", measure);
+    layout();
+  }
+
+  // Where the clone's sections are: read from the frame when it is served from here, else from
+  // the last self-check.
+  function measure() {
+    cloneBoxes = {};
+    try {
+      const doc = frame.contentDocument;
+      cloneHeight = doc.documentElement.scrollHeight;
+      for (const el of doc.querySelectorAll("[data-dc-section]")) {
+        const r = el.getBoundingClientRect();
+        cloneBoxes[el.getAttribute("data-dc-section")] = { y: r.top + doc.defaultView.scrollY, h: r.height };
+      }
+    } catch {
+      const check = atWidth()?.check;
+      cloneHeight = check?.cloneHeight || 12000;
+      for (const [name, s] of Object.entries(check?.sections || {})) if (s.cloneBox) cloneBoxes[name] = s.cloneBox;
+    }
+    frame.style.height = cloneHeight + "px";
+    layout();
+    showScore();
+  }
+
+  const origBox = () => (atWidth()?.sections || []).find((s) => s.name === ui.section && !s.hidden);
+  function sectionOffset() {
+    const o = origBox(), c = cloneBoxes[ui.section];
+    return o && c ? o.y - c.y : 0;
+  }
+
+  function highlight(p, box) {
+    p.canvas.querySelectorAll(".hl").forEach((n) => n.remove());
+    if (!box) return;
+    const d = document.createElement("div");
+    d.className = "hl";
+    d.style.top = box.y + "px";
+    d.style.height = box.h + "px";
+    p.canvas.appendChild(d);
+  }
+
+  function layout() {
+    const s = scale();
+    const w = atWidth();
+    if (!w) return;
+    const origH = w.height || 0;
+    for (const [key, p] of Object.entries(panes)) {
+      if (!p || !p.canvas) continue;
+      p.canvas.style.transform = `scale(${s})`;
+      p.canvas.style.width = ui.width + "px";
+      const h = key === "orig" ? origH : Math.max(cloneHeight, ui.mode === "overlay" ? origH + Math.max(0, -sectionOffset()) : 0);
+      p.sizer.style.width = ui.width * s + "px";
+      p.sizer.style.height = h * s + "px";
+    }
+    if (panes.overlayImg) {
+      panes.overlayImg.style.top = -sectionOffset() + "px";
+      panes.overlayImg.style.opacity = ui.opacity;
+    }
+    const o = origBox(), c = cloneBoxes[ui.section];
+    if (panes.orig) highlight(panes.orig, o);
+    if (panes.clone) highlight(panes.clone, ui.section ? c : null);
+  }
+
+  function goToSection() {
+    layout();
+    const s = scale();
+    const o = origBox(), c = cloneBoxes[ui.section];
+    if (ui.mode === "side") {
+      if (panes.orig) panes.orig.scroll.scrollTop = o ? o.y * s - 12 : 0;
+      if (panes.clone) panes.clone.scroll.scrollTop = c ? c.y * s - 12 : o ? o.y * s - 12 : 0;
+    } else if (panes.clone) panes.clone.scroll.scrollTop = c ? c.y * s - 12 : 0;
+    showScore();
+  }
+
+  function showScore() {
+    const check = atWidth()?.check;
+    const sec = ui.section ? check?.sections?.[ui.section] : null;
+    const src = ui.section ? sec : check?.page;
+    $("score").innerHTML = !check ? "not self-checked yet" : !src ? "this section is not in the last check" : src.missing ? "missing from the clone" : `match <b>${src.score}%</b> · coarse ${src.coarse}%`;
+    const diffs = ui.section ? sec?.differences || [] : Object.entries(check?.sections || {}).flatMap(([n, x]) => (x.differences || []).slice(0, 3).map((d) => `${n}: ${d}`));
+    $("diffs").innerHTML = diffs.map((d) => `<li>${d.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c])}</li>`).join("");
+  }
+
+  function press(group, attr, value) {
+    for (const b of $(group).querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset[attr] === String(value)));
+  }
+
+  function render() {
+    press("widths", "w", ui.width);
+    press("modes", "m", ui.mode);
+    $("opacityWrap").hidden = ui.mode !== "overlay";
+    $("opacity").value = Math.round(ui.opacity * 100);
+    $("opacityVal").textContent = Math.round(ui.opacity * 100) + "%";
+    $("zoom").value = ui.zoom;
+    sections();
+    build();
+    save();
+  }
+
+  $("page").onchange = (e) => { ui.page = e.target.value; ui.section = ""; render(); };
+  $("section").onchange = (e) => { ui.section = e.target.value; save(); goToSection(); };
+  $("widths").onclick = (e) => { const w = e.target.dataset?.w; if (w) { ui.width = Number(w); render(); } };
+  $("modes").onclick = (e) => { const m = e.target.dataset?.m; if (m) { ui.mode = m; render(); } };
+  $("opacity").oninput = (e) => { ui.opacity = e.target.value / 100; $("opacityVal").textContent = e.target.value + "%"; layout(); save(); };
+  $("zoom").onchange = (e) => { ui.zoom = e.target.value; layout(); goToSection(); save(); };
+  window.addEventListener("resize", () => layout());
+  document.addEventListener("keydown", (e) => {
+    if (e.target.closest("select, input")) return;
+    if (e.key === "o") { ui.mode = ui.mode === "side" ? "overlay" : "side"; render(); }
+    if (e.key === "w") { ui.width = ui.width === 1440 ? 390 : 1440; render(); }
+  });
+
+  function reloadClone() {
+    if (!frame) return;
+    const keep = Object.fromEntries(Object.entries(panes).filter(([, p]) => p?.scroll).map(([k, p]) => [k, p.scroll.scrollTop]));
+    frame.addEventListener("load", () => { for (const [k, top] of Object.entries(keep)) if (panes[k]?.scroll) panes[k].scroll.scrollTop = top; }, { once: true });
+    try { frame.contentWindow.location.reload(); } catch { frame.src = cloneSrc(); }
+  }
+
+  const stamp = (what) => ($("status").textContent = `${what} ${new Date().toLocaleTimeString()}`);
+  function listen() {
+    const es = new EventSource("/__dc/events");
+    es.onopen = () => stamp("live since");
+    es.addEventListener("change", () => { reloadClone(); stamp("clone changed"); });
+    es.addEventListener("check", async () => { await load(); showScore(); stamp("checked"); });
+    es.onerror = () => ($("status").textContent = "server not reachable");
+  }
+
+  load().then(() => { render(); listen(); });
+})();
+</script>
+</body>
+</html>

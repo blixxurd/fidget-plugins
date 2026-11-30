@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notebooks for careful writers | Quillfeather</title>
+<meta property="og:site_name" content="Quillfeather Studio">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="__CROSS__/theme.css">
+</head>
+<body>
+<header class="qf-masthead">
+  <a class="qf-masthead__mark" href="/">Quillfeather</a>
+  <nav aria-label="Main">
+    <a href="/">Home</a>
+    <a href="/journal/">Journal</a>
+    <a href="/about.html">About</a>
+    <a href="/pricing.html">Pricing</a>
+    <a href="https://example.org/elsewhere">Elsewhere</a>
+  </nav>
+</header>
+<main>
+  <section class="qf-hero">
+    <h1>Notebooks for careful writers, bound by hand in small batches</h1>
+    <p>Every Quillfeather notebook is sewn, pressed and trimmed in our studio, then tested with three kinds of ink.</p>
+    <a class="qf-btn qf-btn--primary" href="/journal/">Read the journal</a>
+    <a class="qf-btn qf-btn--ghost" href="/about.html">Our studio</a>
+  </section>
+  <section class="qf-features">
+    <div class="qf-card"><img src="/img/paper.svg" alt=""><h3>Paper</h3><p>Acid-free sheets that take fountain pen ink without feathering.</p><ul><li>120 gsm</li></ul></div>
+    <div class="qf-card"><img src="/img/thread.svg" alt=""><h3>Thread</h3><p>Waxed linen thread, sewn through every signature by hand.</p><ul><li>Six strands</li></ul></div>
+    <div class="qf-card"><img src="/img/cover.svg" alt=""><h3>Covers</h3><p>Book cloth over board, in four colours that age gently.</p><ul><li>Four colours</li></ul></div>
+  </section>
+  <div class="qf-fade-block" aria-hidden="true"></div>
+  <section class="qf-quote">
+    <blockquote>The best notebook is the one you are not afraid to fill.</blockquote>
+  </section>
+  <img class="qf-lazy" data-src="/img/lazy-photo.svg" alt="" width="640" height="360">
+</main>
+<footer class="qf-footer">
+  <p><a href="/about.html">About</a><a href="/journal/">Journal</a><a href="/logout">Log out</a></p>
+  <small>&copy; Quillfeather Studio. Fixture content for tests.</small>
+</footer>
+<div id="cookie-consent" class="qf-cookie" role="region" aria-label="Cookie notice">We use cookies to remember your basket. <button type="button" onclick="fetch('/accepted', {method: 'POST'})">Accept all</button></div>
+<script>
+  const lazy = document.querySelector('.qf-lazy');
+  new IntersectionObserver((entries, obs) => {
+    for (const e of entries) if (e.isIntersecting) { e.target.src = e.target.dataset.src; obs.disconnect(); }
+  }).observe(lazy);
+</script>
+</body>
+</html>

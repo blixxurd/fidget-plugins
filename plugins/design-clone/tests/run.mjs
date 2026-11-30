@@ -1,0 +1,656 @@
+#!/usr/bin/env node
+// The plugin's own checks, run by `make check`. Offline: the browser tests drive the installed
+// Google Chrome against a fixture site served from tests/fixtures/, and skip with a message
+// when there is no Chrome. Each failure names its case; a pass prints one line.
+//
+//   node tests/run.mjs            unit cases, then the browser cases
+//   node tests/run.mjs --unit     unit cases only (what tests/break.mjs runs on broken copies)
+//   node tests/run.mjs --browser  browser cases only
+//
+// DC_SCRIPTS points the cases at another copy of scripts/ (tests/break.mjs uses it).
+import { spawn, spawnSync } from "node:child_process";
+import { appendFileSync, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
+import { request, createServer } from "node:http";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const PLUGIN = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const SCRIPTS = process.env.DC_SCRIPTS ? resolve(process.env.DC_SCRIPTS) : join(PLUGIN, "scripts");
+const FIX = join(PLUGIN, "tests", "fixtures");
+const mode = process.argv.includes("--unit") ? "unit" : process.argv.includes("--browser") ? "browser" : "all";
+const tmp = mkdtempSync(join(tmpdir(), "dc-check-"));
+process.on("exit", () => rmSync(tmp, { recursive: true, force: true }));
+
+let cases = 0;
+const failures = [];
+const check = (name, ok, detail = "") => {
+  cases++;
+  if (!ok) failures.push(detail ? `${name}\n      ${String(detail).split("\n").join("\n      ")}` : name);
+  return ok;
+};
+const lib = (name) => import(pathToFileURL(join(SCRIPTS, "lib", name)).href);
+const readJson = (p) => JSON.parse(readFileSync(p, "utf8"));
+
+async function unit() {
+  const png = await lib("png.mjs");
+  const diff = await lib("diff.mjs");
+  const color = await lib("color.mjs");
+  const tok = await lib("tokens.mjs");
+  const tpl = await lib("templates.mjs");
+  const ch = await lib("challenge.mjs");
+  const scan = await lib("scan.mjs");
+  const fonts = await lib("fonts.mjs");
+  const measure = await lib("measure.mjs");
+  const sg = await lib("styleguide.mjs");
+  const serve = await lib("serve.mjs");
+  const browser = await lib("browser.mjs");
+  const disc = await lib("discover.mjs");
+  const ext = await lib("extract.mjs");
+  const dc = await import(pathToFileURL(join(SCRIPTS, "dc.mjs")).href);
+
+  // ---- PNG --------------------------------------------------------------------------------
+  {
+    const img = png.blank(37, 23, [10, 20, 30, 255]);
+    for (let i = 0; i < img.data.length; i += 4) img.data[i] = (i / 4) % 256;
+    const back = png.decode(png.encode(img));
+    check("PNG round trip keeps size and every pixel", back.width === 37 && back.height === 23 && Buffer.from(back.data).equals(Buffer.from(img.data)));
+    const c = png.crop(img, 5, 3, 10, 4);
+    check("PNG crop takes the right rectangle", c.width === 10 && c.height === 4 && c.data[0] === (3 * 37 + 5) % 256);
+    const clamped = png.crop(img, 30, 20, 50, 50);
+    check("PNG crop clamps to the image", clamped.width === 7 && clamped.height === 3);
+  }
+
+  // ---- diff -------------------------------------------------------------------------------
+  {
+    const a = png.blank(100, 100, [255, 255, 255, 255]);
+    const same = diff.compare(a, png.blank(100, 100, [255, 255, 255, 255]));
+    check("diff scores identical images 100", same.score === 100 && same.coarse === 100, JSON.stringify(same.score));
+    const b = png.blank(100, 100, [255, 255, 255, 255]);
+    for (let y = 0; y < 10; y++) for (let x = 0; x < 100; x++) b.data.set([0, 0, 0, 255], (y * 100 + x) * 4);
+    const changed = diff.compare(a, b);
+    check("diff scores a changed region by its share of pixels", changed.score === 90 && changed.diffPixels === 1000, `${changed.score} ${changed.diffPixels}`);
+    const tall = diff.compare(a, png.blank(100, 120, [255, 255, 255, 255]));
+    check("diff counts a taller crop's extra area as different", tall.score < 84 && tall.heightDelta === 20, `${tall.score}`);
+    const faint = png.blank(100, 100, [250, 250, 250, 255]);
+    check("diff ignores a change below the threshold", diff.compare(a, faint).score === 100);
+    const shifted = png.blank(100, 100, [255, 255, 255, 255]);
+    for (let y = 40; y < 60; y++) for (let x = 41; x < 61; x++) shifted.data.set([0, 0, 0, 255], (y * 100 + x) * 4);
+    const ref = png.blank(100, 100, [255, 255, 255, 255]);
+    for (let y = 40; y < 60; y++) for (let x = 40; x < 60; x++) ref.data.set([0, 0, 0, 255], (y * 100 + x) * 4);
+    const sh = diff.compare(ref, shifted);
+    check("coarse score forgives a one-pixel shift", sh.score < 100 && sh.coarse === 100, `${sh.score} ${sh.coarse}`);
+    const moved = png.blank(100, 100, [255, 255, 255, 255]);
+    for (let y = 70; y < 90; y++) for (let x = 40; x < 60; x++) moved.data.set([0, 0, 0, 255], (y * 100 + x) * 4);
+    check("coarse score still sees a block in the wrong place", diff.compare(ref, moved).coarse < 95);
+    check("diff makes a diff image of the compared size", sh.image.width === 100 && sh.image.height === 100);
+  }
+
+  // ---- colors and tokens --------------------------------------------------------------------
+  {
+    const p = color.parseColor;
+    check("parses rgb()", JSON.stringify(p("rgb(51, 51, 51)")) === JSON.stringify({ r: 51, g: 51, b: 51, a: 1 }));
+    check("parses rgba() and hex with alpha", p("rgba(0, 0, 0, 0.5)").a === 0.5 && p("#00000080").a === 0.502);
+    check("parses modern syntax and color(srgb)", p("rgb(255 0 0 / 50%)").a === 0.5 && p("color(srgb 1 0 0)").r === 255);
+    const ok = p("oklch(0.628 0.2577 29.23)");
+    check("parses oklch() to about sRGB red", ok && ok.r > 245 && ok.g < 20 && ok.b < 20, JSON.stringify(ok));
+    check("formats opaque colors as hex", color.formatColor(p("rgb(59, 91, 219)")) === "#3b5bdb");
+    check("deltaE: near greys are under 1, distinct greys well over", color.deltaE(p("#333333"), p("#343434")) < 1 && color.deltaE(p("#333333"), p("#666666")) > 10);
+
+    const greys = tok.mergeColors([{ key: "#333333", weight: 50 }, { key: "#343434", weight: 3 }, { key: "#666666", weight: 20 }]);
+    check("near-duplicate greys merge, a visibly different grey stays", greys.length === 2 && greys[0].members.length === 2, JSON.stringify(greys.map((c) => c.members.map((m) => m.key))));
+    const L = (v, w = 1) => ({ key: String(v), value: v, weight: w });
+    const twelve = tok.mergeLengths([L(12, 10), L(13, 2)]);
+    check("12px and 13px merge", twelve.length === 1);
+    check("14px and 16px stay apart", tok.mergeLengths([L(14, 5), L(16, 5)]).length === 2);
+    const chain = tok.mergeLengths([L(12, 9), L(13, 8), L(14, 7), L(15, 6), L(16, 5)]);
+    check("no chaining: 12, 13, 14, 15, 16 do not become one cluster", chain.length >= 2, `${chain.length}`);
+
+    const stats = (extra = {}) => ({
+      colors: {
+        "rgb(51, 51, 51)": { text: 900 }, "rgb(52, 52, 52)": { text: 40 }, "rgb(107, 107, 107)": { text: 300 },
+        "rgb(17, 17, 17)": { text: 200, heading: 6 }, "rgb(59, 91, 219)": { text: 30, link: 8, bg: 4, button: 4 },
+        "rgb(255, 255, 255)": { bg: 20, bgArea: 9e6, text: 20 }, "rgb(244, 241, 234)": { bg: 3, bgArea: 2e6 }, "rgb(221, 221, 221)": { border: 12 },
+        ...extra,
+      },
+      pairs: { "rgb(59, 91, 219)|rgb(255, 255, 255)": { count: 4 } },
+      fontSizes: { 16: { chars: 900, body: 900 }, 13: { chars: 60, body: 60 }, 12: { chars: 20, body: 20 }, 20: { chars: 100, body: 100 }, 48: { chars: 50, heading: 50 }, 28: { chars: 60, heading: 60 } },
+      lineHeights: { "1.5": 40, "1.1": 4 },
+      families: { '"Helvetica Neue", Arial, sans-serif': { chars: 1000, body: 1000 }, "Georgia, serif": { chars: 110, heading: 110 } },
+      weights: { 400: 1000, 700: 110 },
+      spacing: { 16: 30, 24: 12, 32: 20, 48: 15, 96: 2, 8: 9 },
+      radii: { 8: 6, 12: 4 },
+      shadows: { "rgba(0, 0, 0, 0.08) 0px 4px 12px 0px": { count: 3 } },
+      borderWidths: { 1: 12 },
+      rootBg: "rgb(255, 255, 255)",
+    });
+    const t = tok.buildTokens([{ id: "p1", stats: stats() }, { id: "p2", stats: stats({ "rgb(12, 166, 120)": { text: 40 } }) }, { id: "p3", stats: stats() }]);
+    const byName = (n) => t.colors.find((c) => c.name === n);
+    check("tokens: body text is the main text color, with its near-duplicate merged in", byName("--color-text")?.value === "#333333" && byName("--color-text")?.merged.includes("#343434"), JSON.stringify(byName("--color-text")));
+    check("tokens: headings get their own color, and muted text is the lower-contrast one", byName("--color-heading")?.value === "#111111" && byName("--color-text-muted")?.value === "#6b6b6b", JSON.stringify(t.colors.map((c) => [c.name, c.value])));
+    check("tokens: the saturated link and button color is the accent", byName("--color-accent")?.value === "#3b5bdb");
+    check("tokens: text on the accent is named", byName("--color-on-accent")?.value === "#ffffff");
+    check("tokens: the page background and a surface are named", byName("--color-bg")?.value === "#ffffff" && byName("--color-surface")?.value === "#f4f1ea");
+    check("tokens: a color on one page of three is per page, the rest global", t.colors.find((c) => c.value === "#0ca678")?.scope === "page" && byName("--color-text").scope === "global", JSON.stringify(t.colors.map((c) => [c.name, c.scope])));
+    const sizes = t.fontSizes.map((x) => x.px);
+    check("tokens: the type scale merges 12 and 13 and keeps 16, 20, 28, 48", sizes.filter((v) => v === 12 || v === 13).length === 1 && [16, 20, 28, 48].every((v) => sizes.includes(v)), JSON.stringify(sizes));
+    check("tokens: the body size is --font-size-base", t.fontSizes.find((x) => x.name === "--font-size-base")?.px === 16);
+    check("tokens: families get role names", t.families.find((f) => f.name === "--font-body")?.family === "Helvetica Neue" && t.families.find((f) => f.name === "--font-heading")?.family === "Georgia");
+    const allNames = tok.ALL_KINDS.flatMap((k) => t[k].map((x) => x.name));
+    check("tokens: every name is a neutral role name", allNames.length > 15 && allNames.every((n) => /^--(color|font|font-size|weight|leading|space|radius|shadow|border)-[a-z0-9-]+$/.test(n)), allNames.filter((n) => !/^--(color|font|font-size|weight|leading|space|radius|shadow|border)-/.test(n)).join(" "));
+    const css = tok.toCss(t);
+    check("tokens: the stylesheet is one :root block holding every token", css.includes(":root {") && allNames.every((n) => css.includes(`${n}:`)));
+    check("tokens: a shadow is normalized", tok.normalizeShadow("rgba(0, 0, 0, 0.08) 0px 4px 12px 0px") === "0px 4px 12px 0px rgb(0 0 0 / 0.08)");
+  }
+
+  // ---- templates ----------------------------------------------------------------------------
+  {
+    const u = (p) => `https://shop.example${p}`;
+    check("URL pattern keeps a section and generalizes ids and slugs", tpl.urlPattern(u("/products/12345")) === "/products/:id" && tpl.urlPattern(u("/blog/how-we-bind-every-notebook")) === "/blog/:slug" && tpl.urlPattern(u("/")) === "/");
+    const pats = tpl.patternsFor([u("/journal"), u("/journal/first"), u("/journal/second"), u("/about")]);
+    check("siblings under one parent share a :slug pattern", pats.get(u("/journal/first")) === "/journal/:slug" && pats.get(u("/journal/second")) === "/journal/:slug" && pats.get(u("/journal")) === "/journal");
+    check("normalizes URLs: hash, tracking, trailing slash, index.html", tpl.normalizeUrl("https://shop.example/a/index.html?utm_source=x&b=2#top") === "https://shop.example/a?b=2");
+    check("never visits logout, login, cart or files", !tpl.visitable(u("/logout"), u("/")) && !tpl.visitable(u("/account/login"), u("/")) && !tpl.visitable(u("/cart"), u("/")) && !tpl.visitable(u("/brochure.pdf"), u("/")) && tpl.visitable(u("/about"), u("/")));
+    check("a same-site link takes the start page's scheme and host", tpl.onStart("http://www.shop.example/a", "https://shop.example/") === "https://shop.example/a");
+    check("same site ignores www and refuses other hosts", tpl.sameSite("https://www.shop.example/a", "https://shop.example/") && !tpl.sameSite("https://other.example/", "https://shop.example/"));
+    const base = ["blocks:3", "div+>section>h1", "section>div+>p", "div+>div+>a", "has:h1:1"];
+    const detail = [...base, "article>p>a", "article>figure>img", "has:article:1", "has:time:1"];
+    const pages = [
+      { id: "p1", url: u("/"), pattern: "/", signature: [...base, "section>div+>img", "div+>div+>div+", "has:form:1", "x1", "x2", "x3"] },
+      { id: "p2", url: u("/journal"), pattern: "/journal", signature: [...base, "div+>a>h2", "a>h2>span", "div+>a>p"] },
+      { id: "p3", url: u("/journal/a"), pattern: "/journal/:slug", signature: [...detail, "only-a"] },
+      { id: "p4", url: u("/journal/b"), pattern: "/journal/:slug", signature: [...detail, "only-b"] },
+      { id: "p5", url: u("/about"), pattern: "/about", signature: [...detail, "only-c", "only-d", "only-e", "only-f"] },
+    ];
+    const groups = tpl.nameTemplates(tpl.groupTemplates(pages));
+    const of = (id) => groups.find((g) => g.pages.includes(id));
+    check("detail pages share a template", of("p3") === of("p4"), JSON.stringify(groups.map((g) => g.pages)));
+    check("a page only somewhat like them, under another pattern, is its own template", of("p5") !== of("p3"));
+    check("templates get generic kind names", of("p1").name === "home" && of("p2").name === "listing" && of("p3").name === "detail" && of("p5").name === "page", JSON.stringify(groups.map((g) => g.name)));
+    const sizes = tpl.proposeSizes(groups, of("p1").id);
+    check("small is just the page given", sizes.small.length === 1 && sizes.small[0].page === "p1");
+    check("medium adds 2-3 key pages, listing and detail first", sizes.medium.length >= 3 && sizes.medium.length <= 4 && sizes.medium[1].kind === "listing" && sizes.medium[2].kind === "detail");
+    check("large is one page per template, up to 8", sizes.large.length === groups.length && sizes.large.length <= 8);
+    const many = Array.from({ length: 11 }, (_, i) => ({ id: `t${i}`, kind: "page", name: `page-${i}`, pages: [`q${i}`], representative: `q${i}` }));
+    check("large stops at 8 templates", tpl.proposeSizes(many, "t0").large.length === 8);
+    const pool = { nav: [u("/journal"), u("/about")], footer: [], sitemap: [u("/journal/c")], body: [] };
+    const pp = new Map([[u("/journal"), "/journal"], [u("/about"), "/about"], [u("/journal/c"), "/journal/:slug"]]);
+    check("discovery picks an unseen pattern before a second page of a seen one", disc.nextPick(pool, { "/journal": 1 }, pp) === u("/about"));
+    check("discovery waits about 1 s between pages and reads up to about 12", disc.DEFAULT_DELAY_MS === 1000 && disc.DEFAULT_MAX_PAGES === 12);
+  }
+
+  // ---- challenge pages ----------------------------------------------------------------------
+  {
+    for (const c of readJson(join(FIX, "challenges", "cases.json"))) {
+      const html = readFileSync(join(FIX, "challenges", c.file), "utf8");
+      const r = ch.pageProblem({ status: c.status, headers: c.headers, html });
+      const good = r.challenge === c.challenge && (!c.kind || r.kind === c.kind) && (c.stop === undefined || r.stop === c.stop) && (c.challenge ? r.stop : true);
+      check(`challenge: ${c.file} (HTTP ${c.status}) is ${c.challenge ? `a ${c.kind} challenge` : "not a challenge"}`, good, JSON.stringify(r));
+    }
+    check("challenge: a visible CAPTCHA frame the browser drew stops the page", ch.detect({ status: 200, html: "<p>hi</p>", frames: [{ src: "https://www.google.com/recaptcha/api2/anchor?k=x", width: 304, height: 78, visible: true }] }).challenge);
+    check("challenge: the invisible reCAPTCHA badge does not", !ch.detect({ status: 200, html: "<p>hi</p>", frames: [{ src: "https://www.google.com/recaptcha/api2/anchor?k=x&size=invisible", width: 256, height: 60, visible: true, badge: true }] }).challenge);
+  }
+
+  // ---- the brand and code scanner -----------------------------------------------------------
+  {
+    const terms = scan.brandTerms({ host: "www.quillfeather.co.uk", titles: ["Home | Quillfeather Studio", "Journal | Quillfeather Studio"], siteNames: ["Quillfeather Studio"] });
+    check("brand terms come from the domain, the repeated title part and og:site_name", terms.includes("quillfeather") && terms.includes("quillfeather studio") && terms.includes("quillfeatherstudio") && !terms.includes("home") && !terms.includes("journal"), JSON.stringify(terms));
+    const names = scan.distinctiveNames(["qf-masthead__mark", "wp-block-cover", "css-1x2y3z9", "quillfeatherLogo", "container", "header", "nav-link", "btn-primary", "text-gray-700", "mt-4", "card-title", "is-active", "sr-only"], terms);
+    check("distinctive names: branded, namespaced, hashed and BEM names are in", ["qf-masthead__mark", "wp-block-cover", "css-1x2y3z9", "quillfeatherLogo"].every((n) => names.includes(n)), JSON.stringify(names));
+    check("distinctive names: generic and utility class names are out", ["container", "header", "nav-link", "btn-primary", "text-gray-700", "mt-4", "card-title", "is-active", "sr-only"].every((n) => !names.includes(n)), JSON.stringify(names));
+    const dir = join(tmp, "scan");
+    const fresh = () => {
+      rmSync(dir, { recursive: true, force: true });
+      mkdirSync(join(dir, "reference"), { recursive: true });
+      mkdirSync(join(dir, "assets"), { recursive: true });
+      writeFileSync(join(dir, "index.html"), '<!doctype html><html><head><title>Home</title><link rel="stylesheet" href="styles.css"></head><body><header class="site-header"><img src="assets/logo-mark.svg" alt="Logo"></header><main class="hero"><h1>Lorem ipsum dolor sit amet</h1></main></body></html>\n');
+      writeFileSync(join(dir, "styles.css"), ".site-header { padding: 16px 48px; }\n.hero { padding: 96px 48px; background: var(--color-surface); }\n");
+      writeFileSync(join(dir, "NOTES.md"), "# Notes\n\nApproved: tokens, header, hero.\n");
+      writeFileSync(join(dir, "reference", "session.json"), '{"url":"https://www.quillfeather.co.uk/","note":"quillfeather qf-masthead__mark"}');
+    };
+    const sourceCss = ".qf-masthead{display:flex;align-items:center;justify-content:space-between;padding:16px 48px;border-bottom:1px solid #dddddd;background:#ffffff}.qf-hero h1{margin:0 0 16px;font-family:Georgia,serif;font-size:48px;line-height:1.1;letter-spacing:-0.02em;color:#111111;max-width:720px;text-wrap:balance;font-feature-settings:'kern' 1,'liga' 1;hyphens:manual}";
+    const brand = { terms, hosts: scan.sourceHosts("www.quillfeather.co.uk", ["https://cdn.quillfeather-assets.net/a.png", "https://fonts.gstatic.com/x.woff2"]), names, sourceCss: [sourceCss], sourceHtml: [] };
+    fresh();
+    const clean = scan.scanFolder(dir, brand);
+    check("scanner passes a clean build", clean.length === 0, JSON.stringify(clean));
+    check("scanner ignores reference/", !clean.some((f) => f.file.startsWith("reference/")));
+    fresh();
+    appendFileSync(join(dir, "index.html"), "<footer>© Quillfeather Studio</footer>\n");
+    check("scanner finds a planted brand name", scan.scanFolder(dir, brand).some((f) => f.kind === "brand" && f.file === "index.html"));
+    fresh();
+    appendFileSync(join(dir, "NOTES.md"), "The hero matches quillfeather's.\n");
+    check("scanner finds the brand name in NOTES.md", scan.scanFolder(dir, brand).some((f) => f.kind === "brand" && f.file === "NOTES.md"));
+    fresh();
+    appendFileSync(join(dir, "styles.css"), ".qf-masthead__mark { font-size: 24px; }\n");
+    check("scanner finds a planted class name", scan.scanFolder(dir, brand).some((f) => f.kind === "source-name" && f.match === "qf-masthead__mark"));
+    fresh();
+    appendFileSync(join(dir, "index.html"), '<img src="https://www.quillfeather.co.uk/img/hero.jpg">\n');
+    check("scanner finds the source domain", scan.scanFolder(dir, brand).some((f) => f.kind === "domain"));
+    fresh();
+    appendFileSync(join(dir, "index.html"), '<img src="https://cdn.quillfeather-assets.net/a.png">\n');
+    check("scanner finds a source asset host", scan.scanFolder(dir, brand).some((f) => f.kind === "domain" && f.match === "cdn.quillfeather-assets.net"));
+    fresh();
+    writeFileSync(join(dir, "assets", "quillfeather-logo.svg"), "<svg></svg>");
+    check("scanner finds the brand in a file name", scan.scanFolder(dir, brand).some((f) => f.kind === "brand" && f.where === "file name"));
+    fresh();
+    writeFileSync(join(dir, "styles.css"), sourceCss.replace(/\.qf-[a-z_-]+/g, ".title").replace(/;/g, ";\n  "));
+    check("scanner finds a copied stretch of the source's CSS", scan.scanFolder(dir, brand).some((f) => f.kind === "css-copy"));
+    fresh();
+    writeFileSync(join(dir, "index.html"), readFileSync(join(dir, "index.html"), "utf8").replace("Lorem ipsum", "Stripe-like stripes, striped"));
+    check("scanner matches whole words, not parts of words", scan.scanFolder(dir, { ...brand, terms: ["stripe"] }).filter((f) => f.kind === "brand").length === 1);
+  }
+
+  // ---- fonts, measurements, style guide, server paths, CLI bits -------------------------------
+  {
+    check("fonts: a system font is kept", fonts.classify("Georgia").status === "system");
+    check("fonts: a Google font is kept", fonts.classify("Inter", { srcs: ["https://fonts.gstatic.com/s/inter/v1.woff2"] }).status === "google");
+    const paid = fonts.classify("Proxima Nova", { srcs: ["https://use.typekit.net/abc.css"] });
+    check("fonts: a paid font is swapped for a free one", paid.status === "paid" && paid.use === "Montserrat");
+    check("fonts: an unknown font not on Google Fonts is swapped", fonts.classify("Brandface Sans", { onGoogle: false }).use === "Inter");
+
+    const prof = { box: { h: 400 }, bg: "rgb(244, 241, 234)", padding: [96, 48, 96, 48], texts: [{ size: 48, weight: 700, family: "Georgia", color: "rgb(17, 17, 17)", lineHeight: 53, chars: 60, tag: "heading" }, { size: 20, weight: 400, family: "Inter", color: "rgb(107, 107, 107)", lineHeight: 30, chars: 100, tag: "text" }], radii: { "8px": 2 }, shadows: {}, counts: { img: 0, button: 2, heading: 1, link: 0, input: 0 } };
+    check("measure: a faithful section has no differences", measure.compareProfiles(prof, structuredClone(prof)).length === 0, measure.compareProfiles(prof, structuredClone(prof)).join("; "));
+    const off = structuredClone(prof);
+    off.box.h = 360;
+    off.texts[0].size = 40;
+    off.bg = "rgb(255, 255, 255)";
+    off.counts.button = 1;
+    const said = measure.compareProfiles(prof, off).join(" | ");
+    check("measure: height, background, a text style and a count are reported", /height 360px/.test(said) && /background #ffffff/.test(said) && /48px\/700 Georgia #111111 has no match/.test(said) && /1 buttons, original 2/.test(said), said);
+
+    const g = join(tmp, "sg");
+    mkdirSync(g, { recursive: true });
+    writeFileSync(join(g, "tokens.css"), ":root {\n  --color-text: #333333;\n  --font-size-base: 16px;\n  --space-1: 8px;\n  --radius-1: 8px;\n  --shadow-1: 0px 4px 12px 0px rgb(0 0 0 / 0.08);\n}\n");
+    sg.styleGuide(g);
+    let html = readFileSync(join(g, "style-guide.html"), "utf8");
+    check("style guide: writes palette, type, spacing, radii and shadows with token names", ["Palette", "Type scale", "Spacing scale", "Radii", "Shadows", "--color-text", "--space-1"].every((x) => html.includes(x)));
+    writeFileSync(join(g, "style-guide.html"), html.replace("<!-- Every component found, with placeholder images, logo and copy. -->", '<div class="card-demo">kept</div>'));
+    writeFileSync(join(g, "tokens.css"), ":root { --color-text: #222222; --color-accent: #3b5bdb; }");
+    sg.styleGuide(g);
+    html = readFileSync(join(g, "style-guide.html"), "utf8");
+    check("style guide: a refresh redoes the token part and keeps the rest", html.includes("--color-accent") && html.includes('<div class="card-demo">kept</div>'));
+    check("style guide: missing buttons are reported", sg.styleGuideProblems(g).some((p) => /no buttons or links/.test(p)));
+
+    const root = join(tmp, "srv");
+    mkdirSync(join(root, "reference"), { recursive: true });
+    writeFileSync(join(root, "index.html"), "x");
+    writeFileSync(join(root, "reference", "session.json"), "{}");
+    check("server: serves the clone's files", serve.fileFor(root, "/") === join(root, "index.html"));
+    check("server: reference/ is never served", serve.fileFor(root, "/reference/session.json") === null && serve.fileFor(root, "/%72eference/session.json") === null);
+    check("server: no path leaves the folder", serve.fileFor(root, "/../../etc/passwd") === null && serve.fileFor(root, "/%2e%2e/%2e%2e/etc/passwd") === null);
+
+    const ua = browser.buildUserAgent("151.0.7922.173", "darwin");
+    check("browser: the user agent is desktop Chrome with the real major version, no Headless", ua === "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36", ua);
+    check("browser: Accept-Language is what Chrome sends for the locale", browser.acceptLanguage("en-US") === "en-US,en;q=0.9" && browser.acceptLanguage("de") === "de");
+    check("browser: widths are 1440 and 390", JSON.stringify(browser.WIDTHS) === "[1440,390]");
+
+    const gaps = ext.uncovered([{ y: 0, h: 100 }, { y: 400, h: 100 }], 700);
+    check("extract: finds the stretches no section covers", gaps.length === 2 && gaps[0].y === 100 && gaps[1].y === 500, JSON.stringify(gaps));
+    const parsed = ext.parseCssText(":root{--a: #fff; --b:1px}@font-face{font-family:'Brand Sans';src:url(x.woff2)}");
+    check("extract: reads custom properties and @font-face from CSS text", parsed.props["--a"][0].value === "#fff" && parsed.fontFaces[0].family === "Brand Sans");
+    for (const n of [12, 40, 130]) {
+      const f = dc.filler(n);
+      check(`filler text runs about ${n} characters`, Math.abs(f.length - n) <= Math.max(6, n * 0.2), `${f.length}: ${f}`);
+    }
+  }
+}
+
+// ---- the plugin's own files --------------------------------------------------------------------
+function files() {
+  const skill = readFileSync(join(PLUGIN, "skills", "clone", "SKILL.md"), "utf8");
+  const fm = skill.match(/^---\n([\s\S]*?)\n---\n/)?.[1] ?? "";
+  const field = (name) => {
+    const m = fm.match(new RegExp(`^${name}:\\s*(>-?|\\|-?)?\\s*\\n?([\\s\\S]*?)(?=^\\S[\\w-]*:|$(?![\\s\\S]))`, "m"));
+    return m ? m[2].replace(/\n\s+/g, " ").trim() : "";
+  };
+  const desc = field("description"), when = field("when_to_use");
+  check("skill: named clone", /^name:\s*clone\s*$/m.test(fm));
+  check("skill: has a description and a when_to_use", desc.length > 80 && when.length > 80, `${desc.length} ${when.length}`);
+  check("skill: description and when_to_use stay well under the 1,536-character cap", desc.length + when.length <= 1200, `${desc.length + when.length}`);
+  check("skill: no angle brackets in description or when_to_use (they show as &lt;)", !/[<>]/.test(desc + when));
+  check("skill: under 500 lines", skill.split("\n").length < 500);
+  const skillFiles = readdirSync(join(PLUGIN, "skills", "clone")).map((f) => readFileSync(join(PLUGIN, "skills", "clone", f), "utf8")).join("\n");
+  const refs = [...skillFiles.matchAll(/\$\{CLAUDE_PLUGIN_ROOT\}\/([\w./-]+)/g)].map((m) => m[1]);
+  const missing = refs.filter((r) => !existsSync(join(PLUGIN, r)));
+  check("skill: every ${CLAUDE_PLUGIN_ROOT} path exists", refs.length > 0 && missing.length === 0, missing.join(" "));
+  const skillRefs = [...skillFiles.matchAll(/\$\{CLAUDE_SKILL_DIR\}\/([\w./-]+)/g)].map((m) => m[1]).filter((r) => !existsSync(join(PLUGIN, "skills", "clone", r)));
+  check("skill: every ${CLAUDE_SKILL_DIR} path exists", skillRefs.length === 0, skillRefs.join(" "));
+  const help = spawnSync(process.execPath, [join(PLUGIN, "scripts", "dc.mjs"), "help"], { encoding: "utf8" }).stdout;
+  const link = join(tmp, "linked-scripts");
+  symlinkSync(SCRIPTS, link, "dir");
+  const viaLink = spawnSync(process.execPath, [join(link, "dc.mjs"), "help"], { encoding: "utf8" }).stdout;
+  check("the CLI runs when reached through a symlink", viaLink.includes("suggest-out"), viaLink);
+  const used = [...new Set([...skillFiles.matchAll(/(?:dc\.mjs|`dc) ([a-z][\w-]*)/g)].map((m) => m[1]))];
+  const unknown = used.filter((c) => !new RegExp(`^  ${c}\\b`, "m").test(help));
+  check("skill: every dc.mjs command it uses exists", used.length >= 8 && unknown.length === 0, unknown.join(" "));
+  const pkg = readJson(join(PLUGIN, "scripts", "deps", "package.json"));
+  const lock = readJson(join(PLUGIN, "scripts", "deps", "package-lock.json"));
+  const deps = Object.entries(pkg.dependencies);
+  check("deps: every package is pinned to an exact version", deps.every(([, v]) => /^\d+\.\d+\.\d+$/.test(v)));
+  check("deps: the lockfile matches and pins https downloads", lock.lockfileVersion >= 2 && deps.every(([n, v]) => lock.packages[`node_modules/${n}`]?.version === v && /^https:/.test(lock.packages[`node_modules/${n}`]?.resolved)));
+  check("deps: no package.json at the plugin root (that would install a second copy per version)", !existsSync(join(PLUGIN, "package.json")));
+}
+
+// ---- the browser, against the fixture site ----------------------------------------------------
+
+function fixtureServers() {
+  const log = [];
+  const site = join(FIX, "site");
+  let origin = "", crossOrigin = "";
+  const sub = (s) => s.replaceAll("__ORIGIN__", origin).replaceAll("__CROSS__", crossOrigin);
+  const cross = createServer((req, res) => {
+    if (req.url.startsWith("/theme.css")) {
+      res.writeHead(200, { "content-type": "text/css" });
+      return res.end(readFileSync(join(site, "cross", "theme.css")));
+    }
+    res.writeHead(404);
+    res.end();
+  });
+  const main = createServer(async (req, res) => {
+    const path = new URL(req.url, "http://x").pathname;
+    log.push({ t: Date.now(), method: req.method, path, headers: req.headers });
+    if (path === "/pricing.html") {
+      res.writeHead(403, { "content-type": "text/html", server: "cloudflare", "cf-mitigated": "challenge" });
+      return res.end(readFileSync(join(site, "challenge.html")));
+    }
+    const { fileFor } = await lib("serve.mjs");
+    const file = fileFor(site, path);
+    if (!file || file.includes(`${join(site, "cross")}`)) {
+      res.writeHead(404, { "content-type": "text/html" });
+      return res.end("<h1>not found</h1>");
+    }
+    const type = { ".html": "text/html", ".css": "text/css", ".svg": "image/svg+xml", ".xml": "application/xml" }[file.slice(file.lastIndexOf("."))] || "text/plain";
+    let body = readFileSync(file);
+    if (/\.(html|xml)$/.test(file)) body = sub(body.toString());
+    res.writeHead(200, { "content-type": type });
+    res.end(body);
+  });
+  return new Promise((ok) => {
+    cross.listen(0, "127.0.0.1", () => {
+      crossOrigin = `http://127.0.0.1:${cross.address().port}`;
+      main.listen(0, "127.0.0.1", () => {
+        origin = `http://127.0.0.1:${main.address().port}`;
+        ok({ origin, log, close: () => { main.close(); cross.close(); } });
+      });
+    });
+  });
+}
+
+// Async, so the fixture servers in this process keep answering while the CLI runs.
+const dcRun = (args, env = {}) =>
+  new Promise((ok) => {
+    const child = spawn(process.execPath, [join(SCRIPTS, "dc.mjs"), ...args], { cwd: tmp, env: { ...process.env, ...env } });
+    let stdout = "", stderr = "";
+    child.stdout.on("data", (d) => (stdout += d));
+    child.stderr.on("data", (d) => (stderr += d));
+    const timer = setTimeout(() => child.kill(), 300000);
+    child.on("close", (status) => {
+      clearTimeout(timer);
+      ok({ status, stdout, stderr });
+    });
+  });
+
+function pixel(img, x, y) {
+  const o = (y * img.width + x) * 4;
+  return [...img.data.subarray(o, o + 3)];
+}
+
+function sse(url, until, ms) {
+  return new Promise((ok) => {
+    let got = "";
+    const req = request(url, (res) => {
+      res.on("data", (d) => {
+        got += d;
+        if (got.includes(until)) {
+          req.destroy();
+          ok(true);
+        }
+      });
+    });
+    req.on("error", () => ok(false));
+    req.end();
+    setTimeout(() => { req.destroy(); ok(false); }, ms);
+  });
+}
+
+async function browserCases() {
+  const { findChrome, chromeCandidates } = await lib("browser.mjs");
+  if (!findChrome()) {
+    console.log(`SKIP: browser cases: Google Chrome not found (looked in ${chromeCandidates().join(", ")}). The other cases ran.`);
+    return;
+  }
+  const dc = await import(pathToFileURL(join(SCRIPTS, "dc.mjs")).href);
+  const st = dc.setup({ install: true });
+  if (!check("the pinned npm packages are installed", st.ready, st.message)) return;
+  const png = await lib("png.mjs");
+  const fx = await fixtureServers();
+  const out = join(tmp, "out");
+  try {
+    let r = await dcRun(["init", out, "--url", `${fx.origin}/`]);
+    check("init makes the output folder", r.status === 0 && existsSync(join(out, "reference", "session.json")), r.stderr + r.stdout);
+    check("init: the output's .gitignore leaves out reference/", /^reference\/$/m.test(readFileSync(join(out, ".gitignore"), "utf8")));
+    r = await dcRun(["init", join(tmp, "out-busy-check"), "--url", "ftp://x"]);
+    check("init refuses a URL that isn't http(s)", r.status === 2);
+
+    r = await dcRun(["discover", out, "--delay", "300"]);
+    check("discover runs", r.status === 0, r.stderr + r.stdout);
+    const d = readJson(join(out, "reference", "discovery.json"));
+    const kinds = d.templates.map((t) => t.name).sort();
+    check("discover: finds the home, listing, detail and page templates", JSON.stringify(kinds) === JSON.stringify(["detail", "home", "listing", "page"]), JSON.stringify(d.templates.map((t) => [t.name, t.patterns, t.pages])));
+    check("discover: the three posts share the detail template", d.templates.find((t) => t.name === "detail")?.pages.length === 3, JSON.stringify(d.pages.map((p) => [p.url, p.pattern, p.template])));
+    check("discover: stops at the challenge page and records it", d.problems.some((p) => p.url.endsWith("/pricing.html") && p.challenge && p.kind === "cloudflare"), JSON.stringify(d.problems));
+    const docs = fx.log.filter((x) => x.headers["sec-fetch-dest"] === "document");
+    check("discover: never requests logout or a PDF", !fx.log.some((x) => /logout|brochure/.test(x.path)));
+    check("discover: requests the sitemap and not robots.txt", fx.log.some((x) => x.path === "/sitemap.xml") && !fx.log.some((x) => x.path === "/robots.txt"));
+    const ua = docs[0]?.headers["user-agent"] || "";
+    check("browser: sends a Chrome user agent without Headless", /Chrome\/\d+\.0\.0\.0 Safari/.test(ua) && !/headless/i.test(ua), ua);
+    check("browser: client hints name Google Chrome, not HeadlessChrome", /Google Chrome/.test(docs[0]?.headers["sec-ch-ua"] || "") && !/Headless/i.test(docs[0]?.headers["sec-ch-ua"] || ""), docs[0]?.headers["sec-ch-ua"]);
+    check("browser: sends a normal Accept-Language", /^[a-z]{2}(-[A-Z]{2})?(,[a-z]{2};q=0\.9)?$/.test(docs[0]?.headers["accept-language"] || ""), docs[0]?.headers["accept-language"]);
+    const discoverDocs = docs.slice(0, 7);
+    const gaps = discoverDocs.slice(1).map((x, i) => x.t - discoverDocs[i].t);
+    check("discover: pauses between pages", gaps.length >= 5 && gaps.every((g) => g >= 280), JSON.stringify(gaps));
+
+    r = await dcRun(["choose", out, "--size", "medium"]);
+    const s = readJson(join(out, "reference", "session.json"));
+    check("choose medium: the page given plus the listing, detail and page", r.status === 0 && JSON.stringify(s.pages.map((p) => p.id)) === JSON.stringify(["home", "listing", "detail", "page"]) && s.pages[0].clonePath === "index.html", r.stderr + JSON.stringify(s.pages));
+
+    r = await dcRun(["extract", out, "--page", "home", "--delay", "300"]);
+    check("extract runs", r.status === 0, r.stderr + r.stdout);
+    const x = readJson(join(out, "reference", "pages", "home", "extract.json"));
+    const names = x.widths[1440].sections.map((q) => q.name);
+    check("extract: splits the page into header, hero, sections and footer", JSON.stringify(names) === JSON.stringify(["header", "hero", "section-2", "section-3", "section-4", "section-5", "footer"]), JSON.stringify(names));
+    for (const w of [1440, 390]) {
+      const img = png.decode(readFileSync(join(out, "reference", "pages", "home", String(w), "page.png")));
+      check(`extract: a full-page screenshot at ${w}px`, img.width === w && img.height > 1000, `${img.width}x${img.height}`);
+      check(`extract: a crop per section at ${w}px`, x.widths[w].sections.filter((q) => !q.hidden).every((q) => existsSync(join(out, "reference", "pages", "home", String(w), "sections", `${q.name}.png`))));
+      check(`extract: the cookie banner is hidden at ${w}px`, x.widths[w].hidden.some((h) => h.reason === "overlay" || h.reason === "consent"), JSON.stringify(x.widths[w].hidden));
+      const block = x.widths[w].sections.find((q) => q.name === "section-3").box;
+      const [rr, gg, bb] = pixel(img, Math.round(w / 2), block.y + Math.round(block.h / 2));
+      check(`extract: a fading block is captured at its end state at ${w}px`, rr > 200 && gg < 120 && bb < 60, `${rr},${gg},${bb}`);
+    }
+    check("extract: never clicks the cookie banner's accept button", !fx.log.some((q) => q.path === "/accepted"));
+    check("extract: scrolls so a lazy image loads", fx.log.some((q) => q.path === "/img/lazy-photo.svg"));
+    const lazy = x.widths[1440].sections.find((q) => q.name === "section-5");
+    check("extract: the lazy image, once loaded, is a band of its own", lazy?.box.h === 360, JSON.stringify(lazy?.box));
+    check("extract: records what no section covers", Array.isArray(x.widths[1440].uncovered));
+    check("extract: reads custom properties from a cross-origin stylesheet", x.css.crossOrigin.length === 1 && Boolean(x.css.props["--qf-ink"]), JSON.stringify(x.css.unreadable));
+    const btn = x.states.find((q) => q.kind === "button" && q.hover?.backgroundColor);
+    check("extract: reads a button's hover style by hovering", btn?.hover.backgroundColor === "rgb(54, 79, 199)", JSON.stringify(x.states.map((q) => [q.kind, q.hover, q.focus])));
+    check("extract: reads a link's focus style by focusing", x.states.some((q) => q.kind === "link" && q.focus?.outlineStyle === "solid"), JSON.stringify(x.states.map((q) => q.focus)));
+    check("extract: outlines say what a section holds, without its text", x.widths[1440].outlines.hero.items.some((i) => i.kind === "h1" && i.chars > 20) && !JSON.stringify(x.widths[1440].outlines).includes("Notebooks"));
+    const brand = readJson(join(out, "reference", "brand.json"));
+    check("extract: brand terms and distinctive names for the scanner", brand.terms.includes("quillfeather") && brand.names.includes("qf-masthead__mark") && brand.names.includes("qf-ink"), JSON.stringify({ terms: brand.terms, names: brand.names.slice(0, 20) }));
+
+    r = await dcRun(["tokens", out, "--offline"]);
+    check("tokens runs", r.status === 0, r.stderr + r.stdout);
+    const t = readJson(join(out, "reference", "tokens.json")).tokens;
+    const tc = (n) => t.colors.find((c) => c.name === n);
+    check("tokens: body text #333333, with #343434 merged in", tc("--color-text")?.value === "#333333" && tc("--color-text").merged.includes("#343434"), JSON.stringify(t.colors.slice(0, 6)));
+    check("tokens: the accent is the button color, its hover named too", tc("--color-accent")?.value === "#3b5bdb" && tc("--color-accent-hover")?.value === "#364fc7");
+    check("tokens: 12px and 13px merge into one size", t.fontSizes.filter((f) => f.px === 12 || f.px === 13).length === 1, JSON.stringify(t.fontSizes.map((f) => f.px)));
+    const tokensCss = readFileSync(join(out, "tokens.css"), "utf8");
+    check("tokens: tokens.css holds no brand or source names", !/quill|qf-/i.test(tokensCss), tokensCss);
+
+    r = await dcRun(["styleguide", out]);
+    check("styleguide writes style-guide.html", r.status === 0 && existsSync(join(out, "style-guide.html")), r.stderr);
+
+    // A clean clone: fresh markup, measured values, placeholders.
+    const sec = (n, tag, inner, cls) => `<${tag} data-dc-section="${n}" class="${cls}">${inner}</${tag}>`;
+    const cleanHtml = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Home</title>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="styles.css"></head><body>
+${sec("header", "header", '<img src="assets/logo-mark.svg" alt="Logo" width="120" height="32"><nav><a href="#">Lorem</a><a href="#">Ipsum</a><a href="#">Dolor</a><a href="#">Sit</a></nav>', "top")}
+<main>
+${sec("hero", "section", `<h1>${dc.filler(62)}</h1><p>${dc.filler(110)}</p><a class="button" href="#">Lorem ipsum</a>`, "intro")}
+${sec("section-2", "section", '<div class="tile"></div><div class="tile"></div><div class="tile"></div>', "tiles")}
+${sec("section-3", "div", "", "block")}
+${sec("section-4", "section", `<p>${dc.filler(58)}</p>`, "quote")}
+${sec("section-5", "div", "", "photo")}
+</main>
+${sec("footer", "footer", `<p>${dc.filler(40)}</p>`, "bottom")}
+</body></html>
+`;
+    const cleanCss = `body { margin: 0; font-family: var(--font-body); color: var(--color-text); }
+.top { display: flex; justify-content: space-between; align-items: center; padding: 16px 48px; border-bottom: 1px solid var(--color-border); }
+.top nav a { margin-left: 24px; color: var(--color-text); }
+.intro { padding: 96px 48px; background: var(--color-surface); }
+.intro h1 { font-family: var(--font-heading); font-size: 48px; margin: 0 0 16px; max-width: 720px; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; padding: 80px 48px; }
+.tile { height: 300px; border-radius: 12px; background: #c9b99a; }
+.block { height: 240px; margin: 0 48px 80px; border-radius: 12px; background: #e8590c; }
+.quote { padding: 80px 48px; text-align: center; }
+.photo { width: 640px; max-width: 100%; height: 360px; margin: 0 auto; background: #c9b99a; }
+.bottom { padding: 48px; background: #111111; color: #cccccc; }
+@media (max-width: 700px) { .top, .intro, .tiles { padding-left: 16px; padding-right: 16px; } .tiles { grid-template-columns: 1fr; } }
+`;
+    writeFileSync(join(out, "index.html"), cleanHtml);
+    writeFileSync(join(out, "styles.css"), cleanCss);
+    r = await dcRun(["check", out, "--page", "home"]);
+    check("check: a clean clone passes the scan", r.status === 0 && /brand and code scan: clean/.test(r.stdout), r.stderr + r.stdout);
+    const c1 = readJson(join(out, "reference", "checks", "home.json"));
+    const scores = Object.values(c1.widths[1440].sections).map((q) => q.score);
+    check("check: a score for every section at both widths", [1440, 390].every((w) => names.every((n) => typeof c1.widths[w].sections[n]?.score === "number" || c1.widths[w].sections[n]?.hidden)), JSON.stringify(c1.widths[390]?.sections));
+    check("check: scores are percentages", scores.every((v) => v >= 0 && v <= 100));
+    check("check: the block built to measure scores high", c1.widths[1440].sections["section-3"].score >= 95, JSON.stringify(c1.widths[1440].sections["section-3"]));
+    check("check: compares measured values and says what differs", Array.isArray(c1.widths[1440].sections.hero.differences) && c1.widths[1440].sections.hero.differences.length > 0);
+    check("check: writes the diff images", existsSync(c1.widths[1440].sections.hero.files.diff));
+    r = await dcRun(["check", out, "--page", "home", "--section", "nope"]);
+    check("check: refuses a section the original doesn't have", r.status === 1 && /no section "nope"/.test(r.stderr));
+
+    // A copied clone: the source's own markup and CSS. It looks right, and the scan must say no.
+    const copied = readFileSync(join(FIX, "site", "index.html"), "utf8").replaceAll("__CROSS__", "").replace('<header class="qf-masthead"', '<header data-dc-section="header" class="qf-masthead"').replace('<section class="qf-hero"', '<section data-dc-section="hero" class="qf-hero"');
+    writeFileSync(join(out, "index.html"), copied);
+    copyFileSync(join(FIX, "site", "site.css"), join(out, "site.css"));
+    writeFileSync(join(out, "index.html"), copied.replace('href="/site.css"', 'href="site.css"'));
+    r = await dcRun(["check", out, "--page", "home", "--width", "1440"]);
+    const c2 = readJson(join(out, "reference", "checks", "home.json"));
+    check("check: a copied hero scores higher than a rebuilt one", c2.widths[1440].sections.hero.score > c1.widths[1440].sections.hero.score && c2.widths[1440].sections.hero.score >= 95, `${c1.widths[1440].sections.hero.score} -> ${c2.widths[1440].sections.hero.score}`);
+    check("check: the scan fails a copied clone", r.status === 1, r.stdout);
+    for (const kind of ["brand", "source-name", "css-copy", "markup-copy"]) check(`check: the scan finds ${kind} in a copied clone`, c2.findings.some((f) => f.kind === kind), JSON.stringify(c2.findings.slice(0, 6)));
+    rmSync(join(out, "site.css"));
+    writeFileSync(join(out, "index.html"), cleanHtml);
+
+    // The compare page.
+    r = await dcRun(["serve", out, "--detach"]);
+    const m = r.stdout.match(/compare page: (http:\/\/127\.0\.0\.1:\d+)\/__dc\//);
+    if (check("serve starts the compare page", r.status === 0 && Boolean(m), r.stderr + r.stdout)) {
+      const base = m[1];
+      const get = async (p) => {
+        const res = await fetch(base + p);
+        return { status: res.status, type: res.headers.get("content-type"), text: res.headers.get("content-type")?.startsWith("image") ? "" : await res.text() };
+      };
+      const ui = await get("/__dc/");
+      check("compare page: the UI has the controls", ui.status === 200 && ["Side by side", "Overlay", "opacity", "1440", "390", "Section"].every((w) => ui.text.includes(w)));
+      const stt = JSON.parse((await get("/__dc/api/state")).text);
+      check("compare page: state lists pages, sections, screenshots and scores", stt.pages[0].id === "home" && stt.pages[0].widths[1440].sections.length === 7 && stt.pages[0].widths[1440].check?.sections?.hero && stt.sameOrigin === true);
+      const shotRes = await get(stt.pages[0].widths[390].shot);
+      check("compare page: serves the original's screenshot", shotRes.status === 200 && shotRes.type === "image/png");
+      check("compare page: serves the live clone at /", (await get("/")).text.includes('data-dc-section="hero"'));
+      check("compare page: never serves reference/", (await get("/reference/session.json")).status === 404);
+      // The compare page itself, in Chrome: it draws both panes, switches modes and widths,
+      // picks a section and shows its score, with no script errors.
+      {
+        const { launch } = await lib("browser.mjs");
+        const b = await launch({ deps: st.deps.dir });
+        try {
+          const ctx = await b.contextFor(1440);
+          const page = await ctx.newPage();
+          const errors = [];
+          page.on("pageerror", (e) => errors.push(String(e)));
+          page.on("console", (m) => m.type() === "error" && !/Failed to load resource/.test(m.text()) && errors.push(m.text()));
+          page.on("response", (r) => r.status() >= 400 && !r.url().endsWith("/favicon.ico") && errors.push(`${r.status()} ${r.url()}`));
+          await page.goto(`${base}/__dc/`, { waitUntil: "load" });
+          await page.waitForSelector("#stage iframe", { timeout: 10000 });
+          await page.waitForFunction(() => document.querySelectorAll("#stage img").length === 1, null, { timeout: 10000 });
+          const side = await page.evaluate(() => document.querySelectorAll("#stage iframe").length);
+          await page.click('#modes button[data-m="overlay"]');
+          const overlay = await page.evaluate(() => ({ visible: !document.getElementById("opacityWrap").hidden, frames: document.querySelectorAll("#stage iframe").length, imgs: document.querySelectorAll("#stage img").length }));
+          await page.fill("#opacity", "80");
+          await page.dispatchEvent("#opacity", "input");
+          const opacity = await page.evaluate(() => document.querySelector("#stage img").style.opacity);
+          await page.click('#widths button[data-w="390"]');
+          const narrow = await page.evaluate(() => Number(document.querySelector("#stage iframe").width));
+          await page.selectOption("#section", "hero");
+          await page.waitForTimeout(300);
+          const scored = await page.evaluate(() => document.getElementById("score").textContent);
+          check("compare page: side by side shows the screenshot and the live clone", side === 1);
+          check("compare page: overlay puts the original over the clone with an opacity slider", overlay.visible && overlay.frames === 1 && overlay.imgs === 1 && opacity === "0.8", JSON.stringify({ overlay, opacity }));
+          check("compare page: the width toggle frames the clone at 390", narrow === 390, String(narrow));
+          check("compare page: picking a section shows its score", /\d+(\.\d)?%/.test(scored), scored);
+          check("compare page: no script errors", errors.length === 0, errors.join("\n"));
+          await ctx.close();
+        } finally {
+          await b.browser.close();
+        }
+      }
+      const waiting = sse(`${base}/__dc/events`, "event: change", 5000);
+      await new Promise((r2) => setTimeout(r2, 300));
+      const later = new Date(Date.now() + 2000);
+      writeFileSync(join(out, "styles.css"), cleanCss + "\n/* edited */\n");
+      utimesSync(join(out, "styles.css"), later, later);
+      check("compare page: tells the page to refresh when the clone changes", await waiting);
+      r = await dcRun(["serve", out, "--detach"]);
+      check("serve: a second start reuses the running server", /already running/.test(r.stdout));
+      r = await dcRun(["serve", out, "--stop"]);
+      await new Promise((r2) => setTimeout(r2, 300));
+      const gone = await fetch(base + "/__dc/").then(() => false, () => true);
+      check("serve --stop stops it", r.status === 0 && gone);
+    }
+
+    // The end of a run.
+    r = await dcRun(["finish", out]);
+    check("finish: refuses while NOTES.md and the style guide's components are missing", r.status === 1 && /NOTES\.md is missing/.test(r.stdout) && /no components/.test(r.stdout), r.stdout);
+    writeFileSync(join(out, "NOTES.md"), "# Notes\n\nApproved: tokens; header, hero, sections 2-4 and footer at 1440 and 390.\n");
+    const guide = readFileSync(join(out, "style-guide.html"), "utf8")
+      .replace("<!-- Each button and link style: live, plus a copy held in its hover and its focus state. -->", '<div class="sg-states"><a class="button" href="#">Lorem ipsum</a><a href="#">Dolor sit</a></div>')
+      .replace("<!-- Every component found, with placeholder images, logo and copy. -->", '<div class="tile"></div>');
+    writeFileSync(join(out, "style-guide.html"), guide);
+    r = await dcRun(["finish", out]);
+    check("finish: refuses while a chosen page was never self-checked", r.status === 1 && /listing was never self-checked/.test(r.stdout), r.stdout);
+    await dcRun(["choose", out, "--size", "small"]);
+    await dcRun(["check", out, "--page", "home"]);
+    r = await dcRun(["finish", out]);
+    check("finish: passes a finished clean build and says reference/ can be deleted", r.status === 0 && /delete it when you're done/.test(r.stdout), r.stdout);
+  } finally {
+    await dcRun(["serve", out, "--stop"]);
+    fx.close();
+  }
+}
+
+if (mode !== "browser") {
+  await unit();
+  files();
+}
+if (mode !== "unit") {
+  try {
+    await browserCases();
+  } catch (e) {
+    check("the browser cases run to the end", false, e.stack);
+  }
+}
+
+if (failures.length) {
+  console.error(`tests: ${failures.length} of ${cases} cases failed:\n  - ${failures.join("\n  - ")}`);
+  process.exit(1);
+}
+console.log(`tests: all ${cases} cases pass`);

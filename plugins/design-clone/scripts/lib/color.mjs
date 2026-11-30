@@ -1,0 +1,211 @@
+// Colors as computed styles give them (rgb(), rgba(), color(srgb ...), oklch(), lab() and
+// friends) and as stylesheets write them (hex, names), turned into sRGB, plus CIEDE2000, the
+// distance used to decide whether two colors look the same.
+
+const NAMED = {
+  transparent: [0, 0, 0, 0], black: [0, 0, 0, 1], white: [255, 255, 255, 1], red: [255, 0, 0, 1],
+  green: [0, 128, 0, 1], blue: [0, 0, 255, 1], gray: [128, 128, 128, 1], grey: [128, 128, 128, 1],
+  silver: [192, 192, 192, 1], navy: [0, 0, 128, 1], orange: [255, 165, 0, 1], yellow: [255, 255, 0, 1],
+  purple: [128, 0, 128, 1], teal: [0, 128, 128, 1], maroon: [128, 0, 0, 1], olive: [128, 128, 0, 1],
+};
+
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const num = (s, scale = 1) => (s.endsWith("%") ? (parseFloat(s) / 100) * scale : parseFloat(s));
+
+function linearToSrgb(v) {
+  const c = v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055;
+  return clamp(Math.round(c * 255), 0, 255);
+}
+
+function srgbToLinear(c) {
+  c /= 255;
+  return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+}
+
+function oklabToRgb(L, a, b) {
+  const l = Math.pow(L + 0.3963377774 * a + 0.2158037573 * b, 3);
+  const m = Math.pow(L - 0.1055613458 * a - 0.0638541728 * b, 3);
+  const s = Math.pow(L - 0.0894841775 * a - 1.291485548 * b, 3);
+  return [
+    linearToSrgb(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
+    linearToSrgb(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
+    linearToSrgb(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s),
+  ];
+}
+
+// CIE Lab (D50, as CSS uses) to sRGB.
+function labToRgb(L, a, b) {
+  const fy = (L + 16) / 116;
+  const fx = fy + a / 500;
+  const fz = fy - b / 200;
+  const e = 216 / 24389, k = 24389 / 27;
+  const xr = fx ** 3 > e ? fx ** 3 : (116 * fx - 16) / k;
+  const yr = L > k * e ? fy ** 3 : L / k;
+  const zr = fz ** 3 > e ? fz ** 3 : (116 * fz - 16) / k;
+  const [X, Y, Z] = [xr * 0.96422, yr, zr * 0.82521];
+  // Bradford D50 -> D65, then XYZ -> linear sRGB.
+  const x = 0.9554734527 * X - 0.0230985368 * Y + 0.0632593086 * Z;
+  const y = -0.0283697093 * X + 1.0099954580 * Y + 0.0210413989 * Z;
+  const z = 0.0123140016 * X - 0.0205076964 * Y + 1.3303659366 * Z;
+  return [
+    linearToSrgb(3.2404542 * x - 1.5371385 * y - 0.4985314 * z),
+    linearToSrgb(-0.969266 * x + 1.8760108 * y + 0.041556 * z),
+    linearToSrgb(0.0556434 * x - 0.2040259 * y + 1.0572252 * z),
+  ];
+}
+
+function hslToRgb(h, s, l) {
+  h = ((h % 360) + 360) % 360;
+  const k = (n) => (n + h / 30) % 12;
+  const a = s * Math.min(l, 1 - l);
+  const f = (n) => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
+  return [Math.round(f(0) * 255), Math.round(f(8) * 255), Math.round(f(4) * 255)];
+}
+
+// parseColor("rgb(51, 51, 51)") -> { r, g, b, a }, or null when it isn't a color.
+export function parseColor(input) {
+  if (input == null) return null;
+  const s = String(input).trim().toLowerCase();
+  if (NAMED[s]) {
+    const [r, g, b, a] = NAMED[s];
+    return { r, g, b, a };
+  }
+  let m = s.match(/^#([0-9a-f]{3,8})$/);
+  if (m) {
+    let h = m[1];
+    if (h.length === 3 || h.length === 4) h = [...h].map((c) => c + c).join("");
+    if (h.length !== 6 && h.length !== 8) return null;
+    return {
+      r: parseInt(h.slice(0, 2), 16),
+      g: parseInt(h.slice(2, 4), 16),
+      b: parseInt(h.slice(4, 6), 16),
+      a: h.length === 8 ? Math.round((parseInt(h.slice(6, 8), 16) / 255) * 1000) / 1000 : 1,
+    };
+  }
+  m = s.match(/^([a-z]+)\((.*)\)$/);
+  if (!m) return null;
+  const fn = m[1];
+  let body = m[2].replace(/,/g, " ").trim();
+  let alpha = 1;
+  const slash = body.split("/");
+  if (slash.length === 2) {
+    alpha = num(slash[1].trim(), 1);
+    body = slash[0].trim();
+  }
+  const parts = body.split(/\s+/).filter(Boolean);
+  if ((fn === "rgb" || fn === "rgba") && parts.length >= 3) {
+    if (parts.length === 4) alpha = num(parts[3], 1);
+    const [r, g, b] = parts.slice(0, 3).map((p) => clamp(Math.round(num(p, 255)), 0, 255));
+    return { r, g, b, a: clamp(alpha, 0, 1) };
+  }
+  if ((fn === "hsl" || fn === "hsla") && parts.length >= 3) {
+    if (parts.length === 4) alpha = num(parts[3], 1);
+    const [r, g, b] = hslToRgb(parseFloat(parts[0]), num(parts[1], 1) / (parts[1].endsWith("%") ? 1 : 100), num(parts[2], 1) / (parts[2].endsWith("%") ? 1 : 100));
+    return { r, g, b, a: clamp(alpha, 0, 1) };
+  }
+  if (fn === "color" && parts[0] === "srgb" && parts.length >= 4) {
+    const [r, g, b] = parts.slice(1, 4).map((p) => clamp(Math.round(num(p, 1) * 255), 0, 255));
+    return { r, g, b, a: clamp(alpha, 0, 1) };
+  }
+  if (fn === "color" && parts[0] === "srgb-linear" && parts.length >= 4) {
+    const [r, g, b] = parts.slice(1, 4).map((p) => linearToSrgb(num(p, 1)));
+    return { r, g, b, a: clamp(alpha, 0, 1) };
+  }
+  if ((fn === "oklab" || fn === "oklch") && parts.length >= 3) {
+    const L = num(parts[0], 1);
+    let a, b;
+    if (fn === "oklab") [a, b] = [num(parts[1], 0.4), num(parts[2], 0.4)];
+    else {
+      const C = num(parts[1], 0.4);
+      const H = ((parseFloat(parts[2]) || 0) * Math.PI) / 180;
+      [a, b] = [C * Math.cos(H), C * Math.sin(H)];
+    }
+    const [r, g, bl] = oklabToRgb(L, a, b);
+    return { r, g, b: bl, a: clamp(alpha, 0, 1) };
+  }
+  if ((fn === "lab" || fn === "lch") && parts.length >= 3) {
+    const L = num(parts[0], 100);
+    let a, b;
+    if (fn === "lab") [a, b] = [num(parts[1], 125), num(parts[2], 125)];
+    else {
+      const C = num(parts[1], 150);
+      const H = ((parseFloat(parts[2]) || 0) * Math.PI) / 180;
+      [a, b] = [C * Math.cos(H), C * Math.sin(H)];
+    }
+    const [r, g, bl] = labToRgb(L, a, b);
+    return { r, g, b: bl, a: clamp(alpha, 0, 1) };
+  }
+  return null;
+}
+
+const hex2 = (v) => v.toString(16).padStart(2, "0");
+
+// The shortest exact CSS for a color: #rrggbb when opaque, rgb(r g b / a) otherwise.
+export function formatColor(c) {
+  if (!c) return null;
+  if (c.a >= 1) return `#${hex2(c.r)}${hex2(c.g)}${hex2(c.b)}`;
+  return `rgb(${c.r} ${c.g} ${c.b} / ${Math.round(c.a * 100) / 100})`;
+}
+
+// sRGB -> CIE Lab (D65), for distances.
+export function toLab({ r, g, b }) {
+  const [R, G, B] = [srgbToLinear(r), srgbToLinear(g), srgbToLinear(b)];
+  const X = (0.4124564 * R + 0.3575761 * G + 0.1804375 * B) / 0.95047;
+  const Y = 0.2126729 * R + 0.7151522 * G + 0.072175 * B;
+  const Z = (0.0193339 * R + 0.119192 * G + 0.9503041 * B) / 1.08883;
+  const f = (t) => (t > 216 / 24389 ? Math.cbrt(t) : ((24389 / 27) * t + 16) / 116);
+  const [fx, fy, fz] = [f(X), f(Y), f(Z)];
+  return { L: 116 * fy - 16, a: 500 * (fx - fy), b: 200 * (fy - fz) };
+}
+
+// CIEDE2000. About 1 is the smallest difference people notice side by side.
+export function deltaE(c1, c2) {
+  const p = toLab(c1), q = toLab(c2);
+  const rad = Math.PI / 180;
+  const C1 = Math.hypot(p.a, p.b), C2 = Math.hypot(q.a, q.b);
+  const Cm = (C1 + C2) / 2;
+  const G = 0.5 * (1 - Math.sqrt(Cm ** 7 / (Cm ** 7 + 25 ** 7)));
+  const a1 = p.a * (1 + G), a2 = q.a * (1 + G);
+  const C1p = Math.hypot(a1, p.b), C2p = Math.hypot(a2, q.b);
+  const h = (b, a) => (b === 0 && a === 0 ? 0 : ((Math.atan2(b, a) / rad) + 360) % 360);
+  const h1 = h(p.b, a1), h2 = h(q.b, a2);
+  const dL = q.L - p.L;
+  const dC = C2p - C1p;
+  let dh = 0;
+  if (C1p * C2p !== 0) {
+    dh = h2 - h1;
+    if (dh > 180) dh -= 360;
+    else if (dh < -180) dh += 360;
+  }
+  const dH = 2 * Math.sqrt(C1p * C2p) * Math.sin((dh * rad) / 2);
+  const Lm = (p.L + q.L) / 2;
+  const Cmp = (C1p + C2p) / 2;
+  let hm = h1 + h2;
+  if (C1p * C2p !== 0) {
+    if (Math.abs(h1 - h2) > 180) hm = h1 + h2 < 360 ? (h1 + h2 + 360) / 2 : (h1 + h2 - 360) / 2;
+    else hm = (h1 + h2) / 2;
+  }
+  const T = 1 - 0.17 * Math.cos((hm - 30) * rad) + 0.24 * Math.cos(2 * hm * rad) + 0.32 * Math.cos((3 * hm + 6) * rad) - 0.2 * Math.cos((4 * hm - 63) * rad);
+  const dTheta = 30 * Math.exp(-(((hm - 275) / 25) ** 2));
+  const Rc = 2 * Math.sqrt(Cmp ** 7 / (Cmp ** 7 + 25 ** 7));
+  const Sl = 1 + (0.015 * (Lm - 50) ** 2) / Math.sqrt(20 + (Lm - 50) ** 2);
+  const Sc = 1 + 0.045 * Cmp;
+  const Sh = 1 + 0.015 * Cmp * T;
+  const Rt = -Math.sin(2 * dTheta * rad) * Rc;
+  return Math.sqrt((dL / Sl) ** 2 + (dC / Sc) ** 2 + (dH / Sh) ** 2 + Rt * (dC / Sc) * (dH / Sh));
+}
+
+// Chroma in Lab: low for greys, high for saturated colors.
+export function chroma(c) {
+  const { a, b } = toLab(c);
+  return Math.hypot(a, b);
+}
+
+export function luminance(c) {
+  return 0.2126 * srgbToLinear(c.r) + 0.7152 * srgbToLinear(c.g) + 0.0722 * srgbToLinear(c.b);
+}
+
+export function contrast(c1, c2) {
+  const [l1, l2] = [luminance(c1), luminance(c2)].sort((x, y) => y - x);
+  return (l1 + 0.05) / (l2 + 0.05);
+}

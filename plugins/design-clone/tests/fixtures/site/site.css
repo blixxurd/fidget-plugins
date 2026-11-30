@@ -1,0 +1,53 @@
+/* The fixture site's own styles. Its class names are deliberately distinctive (qf-...), so the
+   scanner has something to find when they are copied into a clone. */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Helvetica Neue", Arial, sans-serif; font-size: 16px; line-height: 1.5; color: #333333; background: #ffffff; }
+a { color: #3b5bdb; text-decoration: none; }
+a:hover { color: #364fc7; text-decoration: underline; }
+a:focus-visible { outline: 3px solid #f08c00; outline-offset: 2px; }
+.qf-masthead { display: flex; align-items: center; justify-content: space-between; padding: 16px 48px; border-bottom: 1px solid #dddddd; background: #ffffff; }
+.qf-masthead__mark { font-family: Georgia, serif; font-size: 24px; font-weight: 700; color: #111111; }
+.qf-masthead nav a { margin-left: 24px; font-size: 15px; color: #111111; }
+.qf-hero { padding: 96px 48px; background: #f4f1ea; }
+.qf-hero h1 { margin: 0 0 16px; font-family: Georgia, serif; font-size: 48px; line-height: 1.1; color: #111111; max-width: 720px; }
+.qf-hero p { margin: 0 0 32px; font-size: 20px; color: #6b6b6b; max-width: 640px; }
+.qf-btn { display: inline-block; padding: 12px 24px; border-radius: 8px; font-size: 16px; font-weight: 600; margin-right: 16px; }
+.qf-btn--primary { background: #3b5bdb; color: #ffffff; }
+.qf-btn--primary:hover { background: #364fc7; color: #ffffff; text-decoration: none; }
+.qf-btn--ghost { border: 2px solid #3b5bdb; color: #3b5bdb; }
+.qf-features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; padding: 80px 48px; }
+.qf-card { padding: 32px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); background: #ffffff; }
+.qf-card h3 { margin: 0 0 8px; font-family: Georgia, serif; font-size: 28px; color: #111111; }
+.qf-card p { margin: 0; }
+.qf-card li { color: #343434; }
+.qf-card img { display: block; width: 100%; height: 160px; margin-bottom: 16px; border-radius: 8px; }
+.qf-fade-block { height: 240px; margin: 0 48px 80px; border-radius: 12px; background: #e8590c; animation: qf-in 60s linear forwards; opacity: 0; }
+@keyframes qf-in { from { opacity: 0; } to { opacity: 1; } }
+.qf-quote { padding: 80px 48px; text-align: center; font-family: Georgia, serif; font-size: 28px; }
+.qf-lazy { display: block; width: 640px; height: 360px; margin: 0 auto 80px; }
+.qf-footer { padding: 48px; background: #111111; color: #cccccc; font-size: 13px; }
+.qf-footer a { color: #ffffff; margin-right: 16px; }
+.qf-footer small { font-size: 12px; }
+.qf-cookie { position: fixed; left: 0; right: 0; bottom: 0; padding: 20px 48px; background: #222222; color: #ffffff; z-index: 50; }
+.qf-cookie button { margin-left: 16px; padding: 8px 16px; border: 0; border-radius: 4px; background: #ffffff; }
+.qf-list { padding: 64px 48px; display: grid; gap: 24px; }
+.qf-teaser { display: block; padding: 24px; border: 1px solid #dddddd; border-radius: 12px; color: #333333; }
+.qf-teaser h2 { margin: 0 0 8px; font-family: Georgia, serif; font-size: 28px; color: #111111; }
+.qf-article { max-width: 720px; margin: 0 auto; padding: 64px 24px; }
+.qf-article h1 { font-family: Georgia, serif; font-size: 40px; line-height: 1.2; color: #111111; margin: 0 0 8px; }
+.qf-article time { display: block; margin-bottom: 32px; color: #6b6b6b; font-size: 13px; }
+.qf-article figure { margin: 32px 0; }
+.qf-article figure img { width: 100%; height: 320px; display: block; border-radius: 8px; }
+.qf-split { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; padding: 80px 48px; }
+.qf-split img { width: 100%; height: 400px; border-radius: 12px; }
+@media (max-width: 700px) {
+  .qf-masthead { padding: 12px 16px; }
+  .qf-masthead nav a { margin-left: 12px; font-size: 13px; }
+  .qf-hero { padding: 56px 16px; }
+  .qf-hero h1 { font-size: 32px; }
+  .qf-hero p { font-size: 17px; }
+  .qf-features, .qf-split { grid-template-columns: 1fr; padding: 48px 16px; }
+  .qf-fade-block { margin: 0 16px 48px; }
+  .qf-lazy { width: 100%; height: 200px; }
+  .qf-footer { padding: 32px 16px; }
+}

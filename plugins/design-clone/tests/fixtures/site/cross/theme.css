@@ -1,0 +1,4 @@
+/* Served from a second origin, so the page's CSSOM can't read it and the extractor has to
+   fetch it from Node. */
+:root { --qf-ink: #222222; --qf-sand: #f4f1ea; --qf-signal: #0ca678; }
+.qf-quote { color: var(--qf-ink); }
