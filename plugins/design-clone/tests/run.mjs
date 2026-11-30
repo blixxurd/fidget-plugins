@@ -1295,7 +1295,7 @@ async function newsCases(fx, png) {
   const pins = JSON.parse(readFileSync(join(SCRIPTS, "stacks", "react", "package.json"), "utf8"));
   writeFileSync(join(mkdirp(stackDir), "package.json"), JSON.stringify({ name: pins.name }));
   for (const [name, version] of Object.entries(pins.dependencies)) writeFileSync(join(mkdirp(join(stackDir, "node_modules", name)), "package.json"), JSON.stringify({ name, version }));
-  writeFileSync(join(mkdirp(join(stackDir, "node_modules", "vite", "bin")), "vite.js"), `const a = process.argv; const port = Number(a[a.indexOf("--port") + 1]);\nrequire("http").createServer((q, r) => { r.writeHead(200, { "content-type": "text/html" }); r.end("<p>dev " + a.slice(2).join(" ") + " root=" + process.env.DC_ROOT + "</p>"); }).listen(port, "127.0.0.1");\n`);
+  writeFileSync(join(mkdirp(join(stackDir, "node_modules", "vite", "bin")), "vite.js"), `const a = process.argv; const port = Number(a[a.indexOf("--port") + 1]);\nrequire("http").createServer((q, r) => { r.writeHead(200, { "content-type": "text/html" }); r.end("<p>dev " + a.slice(2).join(" ") + " root=" + process.env.DC_ROOT + "</p>"); }).listen(port, "127.0.0.1");\n// A stand-in never outlives the test, even when --stop is broken.\nsetTimeout(() => process.exit(0), 60000);\n`);
   // Planted by "the agent": a vite binary and a config in the clone, which must never run.
   const marker = join(tmp, "planted-ran");
   writeFileSync(join(mkdirp(join(out, "node_modules", ".bin")), "vite"), `#!/bin/sh\ntouch ${marker}\n`);
@@ -1310,9 +1310,11 @@ async function newsCases(fx, png) {
   check("dev: starts the plugin's pinned Vite on a free port with the plugin's own settings", r.status === 0 && /^http:\/\/127\.0\.0\.1:\d+\/$/.test(devUrl || "") && answered.includes(`--config ${join(SCRIPTS, "stacks", "react", "vite.config.mjs")}`) && answered.includes(`--port ${new URL(devUrl || "http://x:1").port} --strictPort`) && answered.includes(`root=${out}`), r.stderr + r.stdout + answered);
   check("dev: never runs a vite binary or config found in the clone", !existsSync(marker));
   check("dev: writes the react starter files where the clone has none", existsSync(join(out, "src", "main.jsx")) && existsSync(join(out, "src", "App.jsx")) && readFileSync(join(out, "vite.config.js"), "utf8").includes("planted-ran"));
+  const standInPid = readJson(join(out, "reference", "dev.json"))?.pid;
   r = await dcRun(["dev", out, "--stop"]);
   const after = devUrl ? await fetch(devUrl).then(() => "up", () => "down") : "down";
   check("dev --stop stops it and serves the folder again", r.status === 0 && after === "down" && readJson(join(out, "reference", "session.json")).cloneUrl === null, after);
+  if (after === "up" && Number.isInteger(standInPid)) try { process.kill(standInPid); } catch {}
   // A dev.json planted with another program's pid is never acted on.
   const bystander = spawn(process.execPath, ["-e", "setTimeout(() => {}, 60000)"], { stdio: "ignore" });
   writeFileSync(join(out, "reference", "dev.json"), JSON.stringify({ kind: "react", pid: bystander.pid, url: "http://127.0.0.1:9/", port: 9 }));
