@@ -22,7 +22,9 @@ pre-approvals into the user's feedback turns. Every step goes through one Node c
   pass bar, placeholders, stacks and the style guide; `dc guide` prints it, so reading it needs
   no permission. `skills/revise/SKILL.md` has the same `allowed-tools` (a test keeps them
   equal).
-- `scripts/dc.mjs`: the command line. `node scripts/dc.mjs help` lists the commands.
+- `scripts/dc.mjs`: the command line. `node scripts/dc.mjs help` lists the commands. It exits
+  only once its output is out: on macOS a pipe is written asynchronously, and exiting at once
+  cut a long review off where the reader was (at 8 KB on Node 20).
   - Exit codes: 0 done; 1 failed, or the scan found something; 2 bad usage; 3 stopped at a
     challenge, CAPTCHA or error page; 4 needs the user's decision (no Chrome).
   - The skill runs nothing else: every measurement a builder needs is a command (`info`,
@@ -137,10 +139,14 @@ pre-approvals into the user's feedback turns. Every step goes through one Node c
     package from the clone; the clone's files are only transformed for the browser. It refuses
     to start when the clone has a `node_modules` folder. The config closes every way Vite 8.3.8
     runs Node code found from its root:
-    - a module guard (`module.registerHooks`, or `module.register` on Node 20.6–22.14) refuses
-      any module file inside the clone and the CSS preprocessor packages (sass, sass-embedded,
-      less, stylus, sugarss) wherever they are; Vite looks those up in the root first, and
-      postcss-import compiles an `@import`ed preprocessor file without any plugin hook;
+    - a module guard refuses any module file inside the clone and the CSS preprocessor
+      packages (sass, sass-embedded, less, stylus, sugarss) wherever they are; Vite looks those
+      up in the root first, and postcss-import compiles an `@import`ed preprocessor file
+      without any plugin hook. On Node 22.15 and later it is `module.registerHooks`, which sees
+      `import()` and `require()`; on Node 20.6–22.14 it is `module.register`, which sees only
+      `import()`. That is how Vite 8.3.8 loads a preprocessor (it resolves the package's path,
+      then imports it; it never `require()`s one), so the guard holds there too, and the tests
+      hold each Node to what its guard sees;
     - `css.preprocessorMaxWorkers: 0` keeps preprocessors on the guarded thread;
     - a `design-clone:guard` pre plugin refuses preprocessor files at resolveId, load and
       transform, and resolves bare imports from clone files only from the stack folder (only
@@ -164,11 +170,20 @@ pre-approvals into the user's feedback turns. Every step goes through one Node c
     the address checked before and after loading, each redirect step checked as it starts
     (Playwright's routing never sees redirects), and a route on every source context that
     aborts requests to literal private addresses and localhost names and checks documents
-    (the page, iframes) by DNS. Only the main frame's own chain can stop a page: a frame's
-    or a resource's request or redirect step to a private address or a host that doesn't
-    resolve (an ad's sync redirect) is aborted, or its frame sent to `about:blank`, and the
-    page is read. The clone's own context is not guarded. Every context blocks service
-    workers, whose requests would go around the route.
+    (the page, iframes) by DNS (`net.mjs` `guardContext`). Only the main frame's own chain can
+    stop a page: a frame's or a resource's request or redirect step to a private address or
+    a host that doesn't resolve (an ad's sync redirect) is aborted, or its frame sent to
+    `about:blank`, and the page is read. `open()` is the only thing that navigates a source
+    page while it reads one: the guard hands it a stopped step of its own chain, and `open()`
+    records the reason, sends the page to `about:blank` and waits for that before it returns.
+    Every trip to `about:blank` (`blank()`) carries its own fragment and returns only once that
+    trip has landed: Chrome can land one that Playwright reported as interrupted (by the error
+    page it commits after a failed load) later, in the middle of the next `open()`. A request whose frame Playwright can't
+    name yet counts as the page's only when its chain started at the address `open()` is
+    loading. A step of the page's own while no `open()` runs (a script's, after load) sends
+    the page to `about:blank`, and the next `open()` waits for that first. The clone's own
+    context is not guarded. Every context blocks service workers, whose requests would go
+    around the route.
   - `deps.mjs`: where the npm packages go (`design-clone-packages/`, `design-clone-react/`,
     names no project would have), the trust rule's folder checks, and the install guard: a
     folder is replaced only when it is empty or carries the plugin's marker or package name.
@@ -238,7 +253,10 @@ pre-approvals into the user's feedback turns. Every step goes through one Node c
      and a page `session.json` lists that the sealed `source.json` doesn't is refused by
      info, shot, check and extract); a check passing at one width while another is stale;
      the logo mark left grey on a white logo's header, or not showing; WordPress `?share=`
-     buttons.
+     buttons; whose a stopped request is (`guardContext` with stand-ins for Playwright: a
+     step whose frame isn't known yet, an ad frame's step and a resource never move the page;
+     the page's own step goes to the `open()` reading it, or with none, to `about:blank`);
+     a trip to `about:blank` Playwright calls interrupted waited for until it lands.
    - **The skill's own files**: description length, the paths it names, the commands it uses,
      the pinned deps.
    - **Browser cases** against the fixture site, in Chrome:
@@ -263,7 +281,9 @@ pre-approvals into the user's feedback turns. Every step goes through one Node c
        land; a change checked at one width leaves the other stale until checked), `next` and
        `review`; `info`, `pixel`, `measure`, `shot`, `skip` and `allow`;
      - a script challenge that reloads itself (stopped, cookies dropped); `open()` refusing
-       file: and data: addresses, private and off-site redirects and the metadata address;
+       file: and data: addresses, private and off-site redirects (one refused at once too)
+       and the metadata address; pages stopped at Chrome's own error page leaving nothing to
+       land in the next `open()`;
        no service worker registered; an ad frame redirected to a host that doesn't resolve,
        or to a private address, cut off while the page is read;
        extraction over two calls, sealed; social links recorded without their addresses or
@@ -272,14 +292,16 @@ pre-approvals into the user's feedback turns. Every step goes through one Node c
      - the react dev server from a stand-in data folder, never a vite or config planted in
        the clone, never with a `node_modules` in the clone, and never killing a process that
        isn't ours; the react stack's Vite settings (`tests/stack.mjs`, in child processes:
-       the module guard, preprocessors refused, `reference/` refused at resolve, load,
+       the module guard, `import()` refused on every Node and `require()` too on Node 22.15
+       and later, preprocessors refused, `reference/` refused at resolve, load,
        transform and request by `?import&raw`, `?raw&import`, any case, `/@fs` or a symlink,
        and denied);
      - the compare server over HTTP and SSE, and the compare page itself in Chrome;
      - finish: refusing while a page was never checked, with the compare page left up; two
        chosen pages stopping at a challenge as they are extracted and one skipped with
        `--page` alone, named by next and review with the run log, and finish passing with
-       them on record and only then stopping the compare page.
+       them on record and only then stopping the compare page; a long review read whole by a
+       reader that takes its time.
 
    Without Chrome, the browser cases skip with a message and the rest still run. They install
    `playwright-core` into the deps folder (see below) on first run.
@@ -310,7 +332,10 @@ pre-approvals into the user's feedback turns. Every step goes through one Node c
    stopping the compare page when it fails, `skip --page` needing a section, the run log
    never written, next not naming the pages left out, an ad frame's redirect stopping the
    page, a one-width check closing a section, share buttons missed, and the logo's color
-   never compared. Browser ones need Chrome.
+   never compared; and from CI on Linux and Node 20: the guard navigating the page while
+   `open()` reads it, a step whose frame isn't known yet taken for the page's, `open()`
+   never told its own redirect was stopped, a trip to `about:blank` not waited for, and `dc`
+   exiting before its output is out. Browser ones need Chrome.
 
 A full check takes the best part of an hour with Chrome: a few minutes for `tests/run.mjs`,
 the rest for the break-tests, whose browser cases each run one fixture (`--part

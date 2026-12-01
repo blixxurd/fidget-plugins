@@ -1,7 +1,7 @@
 {
   "name": "design-clone",
   "description": "Rebuild a website's look and feel, visually only, on its own after one question: it reads the site's pages, groups them by template, names the design tokens, then rebuilds the pages you choose section by section with placeholder images, logo and copy and standard social icons, holding each section to a set score against the original at 1440 and 390 px, and ends with one review on a localhost compare page and a style guide. Never the brand name or the site's code; it stops at CAPTCHAs and bot checks.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": { "name": "Fidget Softworks, LLC" },
   "homepage": "https://github.com/blixxurd/fidget-plugins/tree/main/plugins/design-clone",
   "repository": "https://github.com/blixxurd/fidget-plugins",

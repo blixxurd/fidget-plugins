@@ -646,24 +646,33 @@ if (process.argv[1] && real(process.argv[1]) === real(CLI)) {
     if (!out || ["help", "--help", "setup", "suggest-out", "filler", "guide"].includes(argv[0])) return;
     runLog(out, `dc ${commandLine(argv)}: exit ${code}\n${message ?? failedLines(printed.join("\n"))}`);
   };
+  // Exits once what was printed is out: on macOS a pipe is written asynchronously, and
+  // process.exit() at once cuts a long output (a review past 64 KB) off where the reader was.
+  const exit = (code) => {
+    process.exitCode = code;
+    let left = 2;
+    const done = () => --left === 0 && process.exit(code);
+    process.stdout.write("", done);
+    process.stderr.write("", done);
+  };
   main().then(
     (code) => {
       record(code ?? 0);
-      process.exit(code ?? 0);
+      exit(code ?? 0);
     },
     (e) => {
       const code = e instanceof UsageError ? 2 : 1;
       record(code, `dc: ${String(e.message || e).split("\n").slice(0, 4).join("\n")}`);
       if (e instanceof UsageError) {
         console.error(`dc: ${e.message}\n\n${HELP}`);
-        process.exit(2);
+        return exit(2);
       }
       if (e instanceof SealError) {
         console.error(`dc: ${e.message}`);
-        process.exit(1);
+        return exit(1);
       }
       console.error(`dc: ${e.stack || e.message}`);
-      process.exit(1);
+      exit(1);
     },
   );
 }

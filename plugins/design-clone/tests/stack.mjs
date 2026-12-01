@@ -5,6 +5,7 @@
 //   stackCases({ check, tmp, SCRIPTS })
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, symlinkSync, writeFileSync } from "node:fs";
+import module from "node:module";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -12,10 +13,11 @@ const mkdirp = (d) => (mkdirSync(d, { recursive: true }), d);
 
 // What the child reports, as JSON on its last line.
 const CHILD = String.raw`
+import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
-const [config, clone, outside] = process.argv.slice(2);
+const [config, clone, outside, marker] = process.argv.slice(2);
 const out = {};
 const tryIt = async (fn) => { try { const v = await fn(); return { ok: true, v: v ?? null }; } catch (e) { return { ok: false, e: String(e.message || e) }; } };
 const mod = await import(pathToFileURL(config).href);
@@ -44,9 +46,14 @@ out.deny = cfg.server?.fs?.deny || [];
 out.workers = cfg.css?.preprocessorMaxWorkers;
 out.postcss = cfg.css?.postcss;
 // The module guard: nothing inside the clone loads, and no preprocessor loads from anywhere.
+// By import() first, the way Vite loads a preprocessor, which every guard covers; then by
+// require(), which only registerHooks (Node 22.15 and later) covers.
+out.importClone = await tryIt(() => import(pathToFileURL(join(clone, "src", "evil.mjs")).href));
+out.importSass = await tryIt(() => import(pathToFileURL(join(clone, "node_modules", "sass", "index.js")).href));
+out.importLess = await tryIt(() => import(pathToFileURL(join(dirname(clone), "node_modules", "less", "index.js")).href));
+out.ranOnImport = existsSync(marker);
 const req = createRequire(join(clone, "x.js"));
 out.requireSass = await tryIt(() => req("sass"));
-out.importClone = await tryIt(() => import(pathToFileURL(join(clone, "src", "evil.mjs")).href));
 out.ancestorLess = await tryIt(() => req("less"));
 out.outside = await tryIt(async () => (await import(pathToFileURL(outside).href)).default);
 // reference/ at the root: never loaded or resolved, by any query form, case or symlink. A file
@@ -98,7 +105,7 @@ export async function stackCases({ check, tmp, SCRIPTS }) {
   writeFileSync(outside, "export default 42;\n");
   const child = join(base, "child.mjs");
   writeFileSync(child, CHILD);
-  const r = spawnSync(process.execPath, [child, config, clone, outside], {
+  const r = spawnSync(process.execPath, [child, config, clone, outside, marker], {
     encoding: "utf8",
     env: { ...process.env, DC_ROOT: clone, DC_STACK: join(base, "stack"), DC_CACHE: join(base, "cache"), DC_ENV_DIR: join(base, "env"), NODE_OPTIONS: "" },
     timeout: 60000,
@@ -119,6 +126,14 @@ export async function stackCases({ check, tmp, SCRIPTS }) {
   check("react stack: a request for reference/, by its path in any case, /@fs or a symlink to it, is refused before Vite serves anything", JSON.stringify(o.refServe) === JSON.stringify({ "/reference/pages/home/source.html": 403, "/REFERENCE/pages/home/source.html?import&raw": 403, "/src/link/pages/home/source.html": 403, "/src/link/": 403, ["/@fs" + join(clone, "reference", "pages", "home", "source.html") + "?raw"]: 403, "/src/%6Cink/pages/home/source.html": 403, "/src/main.jsx": "next", "/src/reference-card.jsx?import": "next" }), JSON.stringify(o.refServe));
   check("react stack: a file or folder only named like reference/ elsewhere in the clone is fine", o.refLike === true, JSON.stringify(o.refLike));
   check("react stack: preprocessors would run on the guarded thread, and PostCSS settings are the plugin's", o.workers === 0 && Array.isArray(o.postcss?.plugins) && o.postcss.plugins.length === 0, JSON.stringify({ workers: o.workers, postcss: o.postcss }));
-  check("react stack: Node never loads a module from the clone or a CSS preprocessor from anywhere", o.requireSass && !o.requireSass.ok && /inside the clone/.test(o.requireSass.e) && o.importClone && !o.importClone.ok && /inside the clone/.test(o.importClone.e) && o.ancestorLess && !o.ancestorLess.ok && /preprocessor/.test(o.ancestorLess.e) && !existsSync(marker), JSON.stringify({ requireSass: o.requireSass, importClone: o.importClone, ancestorLess: o.ancestorLess, ran: existsSync(marker) }));
+  // Node 20.6 to 22.14 has only module.register, whose hooks see import() and not require():
+  // there the guard promises import(), which is how Vite 8 loads a preprocessor (it resolves
+  // the package's path, then imports it; it never require()s one). Newer Node is held to both.
+  const full = typeof module.registerHooks === "function";
+  const refused = (x, why) => x && !x.ok && why.test(x.e);
+  const byImport = refused(o.importClone, /inside the clone/) && refused(o.importSass, /inside the clone/) && refused(o.importLess, /preprocessor/) && o.ranOnImport === false;
+  const byRequire = refused(o.requireSass, /inside the clone/) && refused(o.ancestorLess, /preprocessor/) && !existsSync(marker);
+  check("react stack: the module guard is the one this Node has (registerHooks from Node 22.15, register before)", o.guard === (full ? "registerHooks" : "register"), JSON.stringify({ guard: o.guard, node: process.version }));
+  check("react stack: Node never loads a module from the clone or a CSS preprocessor from anywhere", byImport && (byRequire || !full), JSON.stringify({ node: process.version, guard: o.guard, importClone: o.importClone, importSass: o.importSass, importLess: o.importLess, ranOnImport: o.ranOnImport, requireSass: o.requireSass, ancestorLess: o.ancestorLess, ran: existsSync(marker) }));
   check("react stack: modules outside the clone still load", o.outside?.ok && o.outside.v === 42, JSON.stringify(o.outside));
 }

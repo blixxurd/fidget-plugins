@@ -528,6 +528,39 @@ async function unit() {
     check("address: the tests' switch lets loopback through and nothing else", withSwitch["http://127.0.0.1:8080/"] && withSwitch["http://localhost/"] && withSwitch["http://[::1]/"] && !withSwitch["http://10.0.0.1/"] && !withSwitch["http://192.168.0.10/"] && !withSwitch["http://169.254.169.254/"], JSON.stringify(withSwitch));
     process.env.DESIGN_CLONE_TEST_LOOPBACK = was;
     check("address: same site means the host but for www., and the port", net.sameSite("http://example.com/a", "https://www.example.com/b") && !net.sameSite("http://example.com:8080/", "http://example.com/") && !net.sameSite("https://example.com/", "https://example.org/") && !net.sameSite("file:///a", "file:///a"));
+    // The guard decides whose a stopped request is without trusting timing: a frame Playwright
+    // can't name yet, an ad frame's redirect step, or a resource never moves the page, and while
+    // open() reads the page, the guard never navigates it; only open() does (fakes stand in for
+    // Playwright here, the browser tests run the real thing).
+    {
+      const ctx = { on: (ev, fn) => (ctx[ev] = fn), route: async (_, fn) => (ctx.routed = fn) };
+      await net.guardContext(ctx);
+      const fakePage = () => {
+        const p = { gone: [], goto: async (u) => p.gone.push(u) };
+        p.main = { gone: [], page: () => p, goto: async (u) => p.main.gone.push(u) };
+        p.mainFrame = () => p.main;
+        return p;
+      };
+      const reading = fakePage(), idle = fakePage();
+      const ad = { gone: [], page: () => reading, goto: async (u) => ad.gone.push(u) };
+      const hop = (root, url, frame) => ({ url: () => url, resourceType: () => "document", redirectedFrom: () => ({ url: () => root, redirectedFrom: () => null }), frame: () => { if (!frame) throw new Error("Frame for this navigation request is not available"); return frame; } });
+      const claimed = [];
+      ctx.__dcOpens.add({ page: reading, owns: (b) => b.root === "https://news.example/", claim: (b) => (claimed.push(b.url), true) });
+      const step = async (r) => { ctx.request(r); await Promise.all([...ctx.__dcPending.keys()]); return ctx.__dcBlocked.at(-1); };
+      const early = await step(hop("https://news.example/ad-sync", "http://10.255.255.1/a", null));
+      const framed = await step(hop("https://news.example/ad-private", "http://10.255.255.2/b", ad));
+      const own = await step(hop("https://news.example/", "http://10.255.255.3/c", reading.main));
+      const ownEarly = await step(hop("https://news.example/", "http://10.255.255.4/d", null));
+      const later = await step(hop("https://other.example/", "http://10.255.255.5/e", idle.main));
+      await idle.__dcNav;
+      let aborted = "";
+      await ctx.routed({ request: () => ({ url: () => "http://10.255.255.6/pixel.gif", resourceType: () => "image", redirectedFrom: () => null, frame: () => reading.main }), abort: async (why) => (aborted = why), continue: async () => {} });
+      const pixel = ctx.__dcBlocked.at(-1);
+      const untouched = !reading.gone.length && !reading.main.gone.length;
+      check("address: a step whose frame isn't known yet, an ad frame's step and a resource never move the page; only the ad's frame is cut off", untouched && !early.main && !framed.main && framed.followed && ad.gone.join() === "about:blank" && !pixel.main && aborted === "blockedbyclient", JSON.stringify({ early, framed, ad: ad.gone, pixel, page: reading.gone, main: reading.main.gone }));
+      check("address: the page's own step is handed to the open() reading it, never navigated by the guard; one whose frame isn't known yet only if its chain started at open()'s address", own.main && ownEarly.main && claimed.join() === "http://10.255.255.3/c,http://10.255.255.4/d" && untouched, JSON.stringify({ claimed, own, ownEarly }));
+      check("address: the page's own step while no open() reads it sends the page to about:blank, for the next open() to wait for", later.main && idle.gone.join() === "about:blank", JSON.stringify({ later, gone: idle.gone }));
+    }
     // A source file listing a page of another site is refused, even when sealed.
     const sealLib = await lib("seal.mjs");
     const ses = await lib("session.mjs");
@@ -569,11 +602,35 @@ async function unit() {
     // open() refuses before it navigates.
     const br = await lib("browser.mjs");
     let navigated = false;
-    const fake = { goto: async (u) => { if (u !== "about:blank") navigated = true; throw new Error("no browser in unit cases"); }, context: () => ({ clearCookies: async () => {} }), url: () => "about:blank", on() {}, off() {} };
+    const fake = { goto: async (u) => { if (!/^about:blank(#|$)/.test(u)) navigated = true; throw new Error("no browser in unit cases"); }, context: () => ({ clearCookies: async () => {} }), url: () => "about:blank", on() {}, off() {} };
     const asFile = await br.open(fake, "file:///etc/passwd");
     const asData = await br.open(fake, "data:text/html,<p>x</p>");
     const asMeta = await br.open(fake, "http://169.254.169.254/latest/meta-data/");
     check("address: open() refuses a non-http(s) or private address without navigating", !navigated && asFile.problem?.kind === "bad-url" && asData.problem?.kind === "bad-url" && asMeta.problem?.kind === "private-address", JSON.stringify([asFile.problem, asData.problem, asMeta.problem]));
+    // A trip to about:blank that Playwright calls interrupted (by the error page Chrome commits
+    // after a failed load) can still land later: blank() returns only once its own has landed,
+    // so it can't land in the middle of the next open().
+    {
+      let now = "chrome-error://chromewebdata/";
+      const frame = {};
+      const waiting = [];
+      const late = {
+        mainFrame: () => frame,
+        url: () => now,
+        waitForEvent: (ev, { predicate, timeout }) => new Promise((ok, no) => {
+          const timer = setTimeout(() => no(new Error(`waiting for ${ev}: timed out`)), timeout);
+          waiting.push(() => predicate(frame) && (clearTimeout(timer), ok()));
+        }),
+        goto: async (u) => {
+          setTimeout(() => ((now = u), waiting.splice(0).forEach((w) => w())), 150);
+          throw new Error(`page.goto: Navigation to "${u}" is interrupted by another navigation to "chrome-error://chromewebdata/"`);
+        },
+      };
+      frame.url = () => now;
+      const t = Date.now();
+      await br.blank(late);
+      check("open(): a trip to about:blank that Playwright calls interrupted is waited for until it lands", /^about:blank#/.test(late.url()) && Date.now() - t >= 140, JSON.stringify({ url: late.url(), ms: Date.now() - t }));
+    }
   }
 
   // ---- seal, servers, installs, small guards ---------------------------------------------------
@@ -1160,6 +1217,11 @@ function fixtureServers() {
       res.writeHead(302, { location: "http://10.255.255.1/admin" });
       return res.end();
     }
+    // An address that isn't public and refuses at once: Chrome commits its own error page.
+    if (path === "/to-unspecified.html") {
+      res.writeHead(302, { location: "http://0.0.0.0:9/admin" });
+      return res.end();
+    }
     if (path === "/to-other-site.html") {
       res.writeHead(302, { location: `${crossOrigin}/theme.css` });
       return res.end();
@@ -1344,16 +1406,28 @@ async function siteCases(fx, png, st, out) {
       const res = await br.open(page, `${fx.origin}/js-check.html`);
       const cookies = await ctx.cookies();
       check("challenge: a page that reloads itself while loading stops, whatever its status", !res.ok && res.problem.kind === "script-check", JSON.stringify(res.problem));
-      check("challenge: a stop drops the cookies and leaves the tab blank", cookies.length === 0 && page.url() === "about:blank", JSON.stringify(cookies) + page.url());
+      check("challenge: a stop drops the cookies and leaves the tab blank", cookies.length === 0 && /^about:blank(#|$)/.test(page.url()), JSON.stringify(cookies) + page.url());
       const early = await br.open(page, `${fx.origin}/pricing.html`);
       check("challenge: a challenge status is caught on the first response", !early.ok && early.problem.challenge, JSON.stringify(early.problem));
       // Only public http(s) pages, and never a redirect off the site or to the local network.
       const asFile = await br.open(page, `file://${join(PLUGIN, "README.md")}`);
       const asData = await br.open(page, "data:text/html,<p>x</p>");
-      check("address: open() refuses a file: or data: address before navigating", !asFile.ok && asFile.problem.kind === "bad-url" && !asData.ok && asData.problem.kind === "bad-url" && page.url() === "about:blank", JSON.stringify([asFile.problem, asData.problem, page.url()]));
+      check("address: open() refuses a file: or data: address before navigating", !asFile.ok && asFile.problem.kind === "bad-url" && !asData.ok && asData.problem.kind === "bad-url" && /^about:blank(#|$)/.test(page.url()), JSON.stringify([asFile.problem, asData.problem, page.url()]));
       const t0 = Date.now();
       const toPrivate = await br.open(page, `${fx.origin}/to-private.html`);
       check("address: a redirect to a private address is stopped before it is followed", !toPrivate.ok && toPrivate.problem.kind === "private-address" && /10\.255\.255\.1/.test(toPrivate.problem.reason) && Date.now() - t0 < 20000, JSON.stringify(toPrivate.problem));
+      // A stop where Chrome commits its own error page as the page is sent away (a redirect
+      // refused at once, an error status with no body): that trip to about:blank lands before
+      // open() returns, never in the middle of the next open().
+      const refusedAtOnce = await br.open(page, `${fx.origin}/to-unspecified.html`);
+      check("address: a redirect to an address that isn't public and refuses at once is stopped for that", !refusedAtOnce.ok && refusedAtOnce.problem.kind === "private-address" && /0\.0\.0\.0/.test(refusedAtOnce.problem.reason), JSON.stringify(refusedAtOnce.problem));
+      const afterErrors = [];
+      for (let k = 0; k < 4; k++) {
+        const gone = await br.open(page, `${fx.origin}/no-such-page-${k}.html`);
+        const next = await br.open(page, `${fx.origin}/icons.html`);
+        afterErrors.push([gone.problem?.kind, next.ok || next.problem?.reason]);
+      }
+      check("open(): a page stopped at an error page Chrome shows leaves nothing to land in the next open()", afterErrors.every(([a, b]) => a && b === true), JSON.stringify(afterErrors));
       const toOther = await br.open(page, `${fx.origin}/to-other-site.html`);
       check("address: a redirect to another site stops the page", !toOther.ok && toOther.problem.kind === "off-site", JSON.stringify(toOther.problem));
       const direct = await br.open(page, "http://169.254.169.254/latest/meta-data/");
@@ -1843,7 +1917,24 @@ ${sec("footer", "footer", `<p>${dc.filler(40)}</p>`, "bottom")}
     check("finish: passes with the pages that stopped or were left out on record, and only then stops the compare page", r.status === 0 && /article: left out \(stopped\): /.test(r.stdout) && /page: left out \(skipped\): the user left it out/.test(r.stdout) && /compare server stopped/.test(r.stdout) && !upAfterPass, r.stdout);
     check("finish: NOTES.md lists the pages left out in neutral words", /## Pages left out/.test(notes) && /- article page: it stopped at the source; not built/.test(notes) && /- page page: the user left it out/.test(notes) && !/http|127\.0\.0\.1/.test(notes), notes);
     const rv = await dcRun(["review", out]);
-    check("review: names the stopped and left-out pages and lists every stop and failed command", /article: STOPPED at the source/.test(rv.stdout) && /page: LEFT OUT, the user left it out/.test(rv.stdout) && /Stops, errors and failed commands \(\d+; tell the user each/.test(rv.stdout) && /--page listing --delay 0: exit 3/.test(rv.stdout), rv.stdout.slice(-2500));
+    check("review: names the stopped and left-out pages and lists every stop and failed command", /article: STOPPED at the source/.test(rv.stdout) && /page: LEFT OUT, the user left it out/.test(rv.stdout) && /Stops, errors and failed commands \(\d+; tell the user each/.test(rv.stdout) && /--page listing --delay 0: exit 3/.test(rv.stdout), JSON.stringify({ status: rv.status, length: rv.stdout.length, stderr: rv.stderr.slice(-800) }) + "\n" + rv.stdout.slice(-2500));
+    // A reader that takes its time (a busy shell) still gets all of a long output: a pipe is
+    // written asynchronously on macOS, and dc exits only once its output is out. A run log of
+    // long entries makes the review long.
+    const logFile = join(out, "reference", "run.log");
+    const kept = readFileSync(logFile, "utf8");
+    appendFileSync(logFile, Array.from({ length: 40 }, (_, i) => `2026-11-30T00:00:${String(i).padStart(2, "0")}.000Z dc check ${out}: exit 1\n${Array.from({ length: 10 }, () => `  ${"y".repeat(300)}`).join("\n")}\n`).join(""));
+    const fast = await dcRun(["review", out]);
+    const slow = await new Promise((ok) => {
+      const child = spawn(process.execPath, [join(SCRIPTS, "dc.mjs"), "review", out], { cwd: tmp, env: process.env });
+      let text = "";
+      child.stdout.pause();
+      child.stdout.on("data", (d) => (text += d));
+      setTimeout(() => child.stdout.resume(), 800);
+      child.on("close", (status) => ok({ status, text }));
+    });
+    writeFileSync(logFile, kept);
+    check("review: a reader that takes its time gets the whole of a long review", fast.stdout.length > 70000 && slow.status === 0 && slow.text.length === fast.stdout.length && /Changes: send them as/.test(slow.text), JSON.stringify({ fast: fast.stdout.length, slow: slow.text.length, status: slow.status }));
   }
   await dcRun(["choose", out, "--size", "small"]);
   await dcRun(["check", out, "--page", "home"]);
@@ -2030,7 +2121,7 @@ async function agencyCases(fx, png) {
   r = await dcRun(["discover", out, "--delay", "50"]);
   const d = readJson(join(out, "reference", "discovery.json"));
   const of = (path) => d.templates.find((t) => t.pages.includes(d.pages.find((p) => new URL(p.url).pathname === path)?.id));
-  check("agency: top-level pages of one layout share a template; the form and the post list don't", d.pages.length >= 10 && d.templates.length <= 4 && of("/services") === of("/careers") && of("/contact") !== of("/services") && of("/insights")?.kind === "listing", JSON.stringify(d.templates.map((t) => [t.name, t.pages.length])));
+  check("agency: top-level pages of one layout share a template; the form and the post list don't", d.pages.length >= 10 && d.templates.length <= 4 && of("/services") === of("/careers") && of("/contact") !== of("/services") && of("/insights")?.kind === "listing", JSON.stringify({ templates: d.templates.map((t) => [t.name, t.pages.length]), pages: d.pages.map((p) => new URL(p.url).pathname), problems: d.problems, log: (r.stdout + r.stderr).slice(-1500) }));
   r = await dcRun(["choose", out, "--size", "small"]);
   r = await dcRun(["extract", out, "--delay", "50"]);
   check("agency: extract runs", r.status === 0, r.stderr + r.stdout);

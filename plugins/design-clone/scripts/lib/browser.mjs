@@ -90,7 +90,7 @@ export async function launch(s) {
       extraHTTPHeaders: { "Accept-Language": acceptLanguage(locale) },
       serviceWorkers: "block",
     });
-    if (!clone) await guardContext(ctx);
+    if (!clone) await guardContext(ctx, { blank });
     return ctx;
   };
   return { browser, contextFor, ua, locale, timezone, version: browser.version() };
@@ -112,19 +112,47 @@ export async function call(page, name, arg) {
 // cookies are dropped.
 //
 // Only public http(s) addresses are opened (net.mjs checkAddress), and a page that ends up on
-// another site, or on an address that isn't public, stops too.
+// another site, or on an address that isn't public, stops too. open() is the one place that
+// navigates a source page: every navigation it starts, it waits for before it returns.
 export async function open(page, url, { timeout = 45000 } = {}) {
+  if (!/^https?:\/\//i.test(String(url))) return { ok: false, problem: { stop: true, kind: "bad-url", reason: `only http and https addresses are opened, not ${String(url).slice(0, 60)}` }, finalUrl: url };
+  // The page's own navigation, stopped by the guard (net.mjs guardContext), is handed here: the
+  // reason is recorded first, then a step the browser would follow is cut off by sending the
+  // page to about:blank. Before open() navigates, a stopped step is an old navigation that
+  // open()'s own replaces.
+  const ctx = page.context();
+  const state = { going: false, cut: null, cutting: null };
+  const mine = (b) => sameAddress(b.root, url);
+  const self = {
+    page,
+    owns: (b) => state.going && mine(b),
+    claim: (b) => {
+      if (!state.going) return true;
+      state.cut ??= { stop: true, kind: "private-address", reason: `it leads to ${b.url.slice(0, 80)}: ${b.reason}` };
+      if (b.followed) state.cutting ??= blank(page);
+      return true;
+    },
+  };
+  ctx.__dcOpens?.add(self);
+  try {
+    // A navigation the guard started while no open() ran (a script's, after load) ends first.
+    await page.__dcNav;
+    const before = await checkAddress(url);
+    if (!before.ok) return { ok: false, problem: { stop: true, kind: "private-address", reason: before.reason }, finalUrl: url };
+    // Every check of a step of this chain, done: a stop is recorded before open() decides.
+    const settled = () => Promise.allSettled([...(ctx.__dcPending || new Map())].filter(([, root]) => mine({ root })).map(([p]) => p));
+    return await read(page, url, timeout, state, settled);
+  } finally {
+    ctx.__dcOpens?.delete(self);
+    await state.cutting;
+  }
+}
+
+async function read(page, url, timeout, state, settled) {
   let response = null;
   let reloads = 0;
-  if (!/^https?:\/\//i.test(String(url))) return { ok: false, problem: { stop: true, kind: "bad-url", reason: `only http and https addresses are opened, not ${String(url).slice(0, 60)}` }, finalUrl: url };
-  const before = await checkAddress(url);
-  if (!before.ok) return { ok: false, problem: { stop: true, kind: "private-address", reason: before.reason }, finalUrl: url };
-  const blockedSince = page.context().__dcBlocked?.length ?? 0;
   const left = async () => {
-    // A redirect step of the page itself to an address that isn't public. A frame's (an ad's)
-    // is only cut off; it never stops the page.
-    const followed = (page.context().__dcBlocked || []).slice(blockedSince).find((b) => b.followed && b.main);
-    if (followed) return { stop: true, kind: "private-address", reason: `it leads to ${followed.url.slice(0, 80)}: ${followed.reason}` };
+    if (state.cut) return state.cut;
     const now = page.url();
     if (!sameSite(now, url)) return { stop: true, kind: "off-site", reason: `it leads to another site (${now.slice(0, 80)}); not read` };
     const there = await checkAddress(now);
@@ -133,19 +161,25 @@ export async function open(page, url, { timeout = 45000 } = {}) {
   // A new request for the same document in the main frame: a reload, not a same-page
   // history change.
   const onNav = (req) => {
-    if (req.isNavigationRequest() && req.frame() === page.mainFrame() && response && sameDoc(req.url(), response.url())) reloads++;
+    try {
+      if (req.isNavigationRequest() && req.frame() === page.mainFrame() && response && sameDoc(req.url(), response.url())) reloads++;
+    } catch {}
   };
   const stop = async (problem) => {
     page.off("request", onNav);
-    await page.goto("about:blank").catch(() => {});
+    await state.cutting;
+    await blank(page);
     await page.context().clearCookies().catch(() => {});
     return { ok: false, status: response?.status(), problem, finalUrl: url };
   };
+  state.going = true;
   try {
     response = await page.goto(url, { waitUntil: "commit", timeout });
   } catch (e) {
-    const blocked = (page.context().__dcBlocked || []).slice(blockedSince).find((b) => b.document && b.main);
-    if (blocked) return stop({ stop: true, kind: "private-address", reason: `it leads to ${blocked.url.slice(0, 80)}: ${blocked.reason}` });
+    // Stopped by the guard (the error then says the navigation was aborted, or interrupted by
+    // the one to about:blank): the reason recorded first.
+    await settled();
+    if (state.cut) return stop(state.cut);
     return stop({ stop: true, kind: "load-error", reason: `the page did not load: ${e.message.split("\n")[0]}` });
   }
   const away = await left();
@@ -168,10 +202,38 @@ export async function open(page, url, { timeout = 45000 } = {}) {
   const problem = pageProblem({ status, headers, html, title, text, frames });
   if (problem.stop) return stop(problem);
   if (reloads) return stop({ stop: true, challenge: true, kind: "script-check", reason: "the page reloaded itself while loading, the way a script challenge does" });
+  await settled();
   const moved = await left();
   if (moved) return stop(moved);
   return { ok: true, status, headers, html, title, problem, finalUrl: page.url() };
 }
+
+// Sends a page to about:blank and returns once that trip has landed. Chrome lands a page's
+// navigations in the order they started, and one that Playwright reports as interrupted (by the
+// error page Chrome commits after a failed load, say) can still land later, in the middle of
+// the next open(). So each trip carries its own fragment, and only its own landing ends the
+// wait: once it is back, nothing started before it is left to land.
+let trips = 0;
+export async function blank(page) {
+  for (let i = 0; i < 3; i++) {
+    const mark = `about:blank#dc-${++trips}`;
+    const landed = page.waitForEvent("framenavigated", { predicate: (f) => f === page.mainFrame() && f.url() === mark, timeout: 10000 }).then(() => true, () => false);
+    await page.goto(mark).catch(() => {});
+    if (page.url() === mark || (await landed)) return;
+  }
+}
+
+// The same address, as a request names it: the fragment never goes out.
+const sameAddress = (a, b) => {
+  try {
+    const x = new URL(a), y = new URL(b);
+    x.hash = "";
+    y.hash = "";
+    return x.href === y.href;
+  } catch {
+    return false;
+  }
+};
 
 const sameDoc = (a, b) => {
   try {

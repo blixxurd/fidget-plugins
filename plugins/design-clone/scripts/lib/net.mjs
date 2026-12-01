@@ -167,16 +167,28 @@ export function sourcePageUrl(out, id) {
 // Guards a browser context that reads the source, so nothing it loads reaches an address that
 // isn't on the public web. Every request to a literal private or loopback address, or a
 // localhost name, is aborted, and so is every document (the page, its frames) whose name
-// resolves to one, or doesn't resolve. A redirect the browser follows is not offered to the
-// route, so each step of a document's is checked as it starts. Only the page's own chain (its
-// main frame) can stop the page: such a step sends it to about:blank at once, and open()
-// refuses it. A frame's step (an ad's sync redirect to a host that doesn't resolve, say) only
-// sends that frame to about:blank. What was stopped is kept on ctx.__dcBlocked for open(),
-// each marked main or not.
-export async function guardContext(ctx) {
+// resolves to one, or doesn't resolve. A redirect step the browser follows is never offered to
+// the route, so each step of a document's is checked as it starts, and one that fails is cut
+// off by navigating away from it. What was stopped is kept on ctx.__dcBlocked, each marked
+// main (the page's own navigation) or not.
+//
+// Only the page's own navigation can stop the page, and nothing here ever navigates the page
+// while open() reads it: a step of the chain open() started is handed to that open()
+// (ctx.__dcOpens), which records the reason, sends the page to about:blank and waits for that
+// before it returns. A frame's step (an ad's sync redirect to a host that doesn't resolve,
+// say) only sends that frame to about:blank, and a resource is only aborted. A request whose
+// frame Playwright can't name yet (issued before its frame exists) is never taken for the
+// page's own unless its chain started at the very address an open() is loading. A step of the
+// page's own that comes while no open() runs (a script navigating after load) sends the page
+// to about:blank through page.__dcNav, which the next open() waits for before it starts.
+// `blank` is browser.mjs's, which returns only once the trip has landed.
+export async function guardContext(ctx, { blank = (page) => page.goto("about:blank").catch(() => {}) } = {}) {
   const cache = new Map();
   const blocked = [];
+  const pending = new Map();
   ctx.__dcBlocked = blocked;
+  ctx.__dcPending = pending;
+  ctx.__dcOpens = new Set();
   const verdictFor = async (url, document) => {
     try {
       const u = new URL(url);
@@ -190,35 +202,64 @@ export async function guardContext(ctx) {
       return null;
     }
   };
+  // followed: the browser goes on with it (a redirect step), so it has to be cut off; a
+  // request the route aborted is stopped already.
+  const record = (req, verdict, followed) => {
+    const document = req.resourceType() === "document";
+    const root = chainRoot(req);
+    const b = { url: req.url(), reason: verdict.reason, document, followed, main: false, root };
+    blocked.push(b);
+    if (!document) return;
+    const { frame, page } = whose(req);
+    if (frame && frame !== page.mainFrame()) {
+      if (followed) frame.goto("about:blank").catch(() => {});
+      return;
+    }
+    const owner = [...ctx.__dcOpens].find((o) => (page ? o.page === page : o.owns(b)));
+    if (owner) b.main = owner.claim(b);
+    else if (page) {
+      b.main = true;
+      if (followed) page.__dcNav = Promise.resolve(page.__dcNav).then(() => blank(page));
+    }
+  };
   await ctx.route("**/*", async (route) => {
     const req = route.request();
-    const document = req.resourceType() === "document";
-    const verdict = await verdictFor(req.url(), document);
+    const verdict = await verdictFor(req.url(), req.resourceType() === "document");
     if (verdict && !verdict.ok) {
-      blocked.push({ url: req.url(), reason: verdict.reason, document, main: document && inMainFrame(req) });
+      record(req, verdict, false);
       return route.abort("blockedbyclient").catch(() => {});
     }
     return route.continue().catch(() => {});
   });
-  ctx.on("request", async (req) => {
+  // Each step's check, by the address its chain started from, so open() can wait for its own.
+  ctx.on("request", (req) => {
     if (!req.redirectedFrom() || req.resourceType() !== "document") return;
-    const verdict = await verdictFor(req.url(), true);
-    if (!verdict || verdict.ok) return;
-    const main = inMainFrame(req);
-    blocked.push({ url: req.url(), reason: verdict.reason, document: true, followed: true, main });
-    try {
-      if (main) await req.frame().page().goto("about:blank").catch(() => {});
-      else await req.frame().goto("about:blank").catch(() => {});
-    } catch {}
+    const check = verdictFor(req.url(), true)
+      .then((verdict) => {
+        if (verdict && !verdict.ok) record(req, verdict, true);
+      })
+      .catch(() => {});
+    pending.set(check, chainRoot(req));
+    check.finally(() => pending.delete(check));
   });
 }
 
-// Whether a request is the page's own (its main frame's); when that can't be told, it is
-// taken as the page's, which stops the page rather than let something through.
-function inMainFrame(req) {
+// The frame a request is for and its page, or nulls when Playwright can't say yet.
+function whose(req) {
   try {
-    return !req.frame().parentFrame();
+    const frame = req.frame();
+    const page = frame.page();
+    return page ? { frame, page } : { frame: null, page: null };
   } catch {
-    return true;
+    return { frame: null, page: null };
   }
+}
+
+// The address a redirect chain started from.
+function chainRoot(req) {
+  let r = req;
+  try {
+    while (r.redirectedFrom()) r = r.redirectedFrom();
+  } catch {}
+  return r.url();
 }
