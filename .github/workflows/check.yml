@@ -13,7 +13,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: lts/*
       - name: Install Claude Code, for claude plugin validate
         run: npm install -g @anthropic-ai/claude-code
       # The same rule as the commit gate: the folders the change touched, or all of them
