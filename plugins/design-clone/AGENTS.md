@@ -305,7 +305,8 @@ pre-approvals into the user's feedback turns. Every step goes through one Node c
 
    Without Chrome, the browser cases skip with a message and the rest still run. They install
    `playwright-core` into the deps folder (see below) on first run.
-3. `node tests/break.mjs` copies `scripts/` and breaks one thing per copy, then requires the
+`make break` is run by hand, not by `make check`, when a check is added or changed:
+`node tests/break.mjs` copies `scripts/` and breaks one thing per copy, then requires the
    matching case to fail. The broken things are: the challenge detector, the scanner's brand
    and class checks, the brand-word, proper-name, copied-text and custom-property checks, the
    empty-host guard, the reference seal, the CSS-copy check, color merging, chaining, the diff
@@ -337,9 +338,8 @@ pre-approvals into the user's feedback turns. Every step goes through one Node c
    never told its own redirect was stopped, a trip to `about:blank` not waited for, and `dc`
    exiting before its output is out. Browser ones need Chrome.
 
-A full check takes the best part of an hour with Chrome: a few minutes for `tests/run.mjs`,
-the rest for the break-tests, whose browser cases each run one fixture (`--part
-site|news|agency`, a minute or so each). `node tests/run.mjs --unit` alone takes seconds.
+`make check` takes a few minutes with Chrome. `make break` takes the best part of an hour: its
+browser cases each run one fixture (`--part site|news|agency`, a minute or so each). `node tests/run.mjs --unit` alone takes seconds.
 `node tests/run.mjs --browser --part news` runs one fixture's browser cases while you work on
 it. To smoke-test a real site, run the commands by hand into a scratch folder:
 
