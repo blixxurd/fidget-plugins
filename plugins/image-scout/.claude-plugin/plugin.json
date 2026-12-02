@@ -1,0 +1,10 @@
+{
+  "name": "image-scout",
+  "description": "Finds watermark-free images for websites, blogs and documents. Searches Google Images and Bing Images in a Chrome window of its own, paced like a person, downloads a shortlist per image with stock sites left out, has Claude check each pick for watermarks, and hands back the files with a manifest of every image's source page. Handles one image or a page full of placeholders, which it fills. It never solves a CAPTCHA: the window comes up for you.",
+  "version": "0.1.0",
+  "author": { "name": "Fidget Softworks, LLC" },
+  "homepage": "https://github.com/blixxurd/fidget-plugins/tree/main/plugins/image-scout",
+  "repository": "https://github.com/blixxurd/fidget-plugins",
+  "license": "MIT",
+  "keywords": ["images", "photos", "image-search", "google-images", "bing", "watermark", "placeholders", "chrome"]
+}
