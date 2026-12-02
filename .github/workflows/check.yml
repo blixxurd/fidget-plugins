@@ -16,6 +16,10 @@ jobs:
           node-version: lts/*
       - name: Install Claude Code, for claude plugin validate
         run: npm install -g @anthropic-ai/claude-code
+      # Some plugins' checks open a real, visible Chrome window (image-scout never runs headless),
+      # which needs a display; the runner has none, so the checks run on a virtual one.
+      - name: A virtual display for checks that open a browser window
+        run: command -v xvfb-run >/dev/null || { sudo apt-get update -q && sudo apt-get install -y -q xvfb; }
       # The same rule as the commit gate: the folders the change touched, or all of them
       # when it touches anything outside plugins/ or there is nothing to compare against.
       - name: make check on what changed
@@ -28,10 +32,11 @@ jobs:
             which=$(git diff --name-only --no-renames "$BASE" HEAD | sh scripts/plugins-touched.sh)
           fi
           echo "checking: ${which:-nothing}"
+          on_display() { xvfb-run -a -s "-screen 0 1920x1080x24" "$@"; }
           case $which in
-            all) make check ;;
+            all) on_display make check ;;
             '') ;;
-            *) make check P="$which" ;;
+            *) on_display make check P="$which" ;;
           esac
       # The commit-msg hook can't see an amend, or a commit made without hooks, so every pushed
       # commit is held to the same rule here: one plugin per commit, scoped by its folder.
