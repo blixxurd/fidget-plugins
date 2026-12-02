@@ -4,7 +4,7 @@ description: Finds watermark-free images on the web for websites, blogs and docu
 when_to_use: Use whenever someone wants real pictures found for a site, landing page, blog post, article, newsletter, slide or doc, as in "find images for", "get me photos of", "I need a hero image", "this page needs pictures", "fill these image placeholders", "replace the placeholder images", or "a photo of X without a watermark", and whenever a page or post has placeholder images (placehold.co, via.placeholder.com, dummyimage, picsum, empty src) and the user wants real ones, even if they don't say "search". Not for generating images with AI, editing images, removing watermarks, or reverse image search.
 argument-hint: "[what you need, or a page or file with placeholders] [how many]"
 allowed-tools:
-  - Edit(.image-scout/**)
+  - Edit(.image-scout/*/slots.json)
   - Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/scout.mjs" help)
   - Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/scout.mjs" help *)
   - Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/scout.mjs" setup *)
@@ -208,16 +208,18 @@ scout finish .image-scout/<run> --to <images folder> --manifest <manifest file>
   `dist/`, `_site/`). When the project root is itself the site, as with a plain `index.html`
   at the top, nowhere in it is private: put the manifest at the root and tell the user it
   will be served unless they move it or exclude it. Without `--manifest` it goes in the images
-  folder.
+  folder. Runs for other pages can share one manifest: each run's entries are kept.
 
 The files are named after their slots (`hero.jpg`, `team-1.jpg`, `team-2.jpg`), in the format
-the source served.
+the source served. A file already there that image-scout didn't write, or that changed since it
+did, is never replaced: the new one gets a name like `hero~2.jpg`, and `finish` lists the names
+it used.
 
 **If the user gave you a page or file**, put the images in: point each placeholder at its new
 file (written the way the page already refers to its images), set its alt text, and set width
 and height when the markup uses them: keep the width it gives and set the height to match the
-new image's shape (or both from the image when there was no width). Follow the patterns the project already
-uses (a framework's image component, an import). Change nothing else about the layout. Leave
+new image's shape (or both from the image when there was no width). Follow the patterns the
+project already uses (a framework's image component, an import). Change nothing else about the layout. Leave
 unfilled slots' placeholders as they are.
 
 ## 6. Report
@@ -235,4 +237,6 @@ Keep it short:
   quick, and it can be deleted once they're happy.
 
 **Swapping an image later**: `scout unpick` the slot, `scout pick` another candidate (`look` at
-it first), and run `finish` again. It replaces the files it wrote before.
+it first), and run `finish` again. It replaces the files it wrote before, and removes one whose
+name changed (`hero.jpg` becoming `hero.png`), so update the page to the names `finish` lists,
+with the new height if the shape changed.

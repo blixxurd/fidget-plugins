@@ -1,5 +1,5 @@
-// A run: one folder (by default .image-scout/<name>/ in the working directory) holding the
-// slots the agent asked for, what each search found and downloaded, and what was picked.
+// A run: one folder, .image-scout/<name>/ in the working directory, holding the slots the agent
+// asked for, what each search found and downloaded, and what was picked.
 //
 //   slots.json        written by the agent: { "slots": [ { id, query, count, minWidth,
 //                     minHeight, shape, note } ] }
@@ -7,8 +7,8 @@
 //   cache.json        each engine's results per query and filter, so slots sharing a query
 //                     search once
 //   candidates/<slot>/<n>.<ext>, sheets/<slot>-<attempt>.png, looks/*.png
-//   .gitignore        "*", so nothing here is committed by accident
-import { existsSync, mkdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from "node:fs";
+//   ../.gitignore     "*" in .image-scout/, so nothing here is committed by accident
+import { existsSync, readFileSync, realpathSync, renameSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 
@@ -36,23 +36,27 @@ export const inside = (p, dir) => {
   return r === "" || (!r.startsWith("..") && !isAbsolute(r) && !r.startsWith(sep));
 };
 
-// The run folder: inside the working directory, always.
+// The run folder: .image-scout/<name> inside the working directory, always, so a mistyped path
+// can't make image-scout write into a folder of the project.
 export function runDir(arg, cwd = process.cwd()) {
   if (!arg) throw new UsageError("name the run folder, such as .image-scout/blog-post");
   const dir = resolve(cwd, arg);
   if (!inside(dir, cwd) || real(dir) === real(cwd)) throw new UsageError(`the run folder must be a folder inside the working directory, not ${arg}`);
+  if (basename(dirname(dir)) !== ".image-scout") throw new UsageError(`the run folder is .image-scout/<name>, such as .image-scout/blog-post, not ${arg}`);
   return dir;
 }
 
 // Where image-scout keeps its Chrome profile: the plugin's data folder (--data, which the skill
 // passes as ${CLAUDE_PLUGIN_DATA}), else $IMAGE_SCOUT_DATA, else ~/.cache/image-scout. Never
 // inside the working directory: the profile holds cookies, which don't belong in a project.
+// Started from the home folder (or above it), everything is inside it, so there the rule is
+// left out.
 export function dataDir(data, cwd = process.cwd()) {
   let dir;
   if (data && !/\$\{/.test(data) && String(data).trim()) dir = resolve(String(data));
   else if (process.env.IMAGE_SCOUT_DATA) dir = resolve(process.env.IMAGE_SCOUT_DATA);
   else dir = join(process.env.XDG_CACHE_HOME || join(homedir(), ".cache"), "image-scout");
-  if (inside(dir, cwd)) throw new UsageError(`the data folder ${dir} is inside the working directory; image-scout's Chrome profile holds cookies and must live outside the project (pass --data with a folder elsewhere)`);
+  if (inside(dir, cwd) && !inside(homedir(), cwd)) throw new UsageError(`the data folder ${dir} is inside the working directory; image-scout's Chrome profile holds cookies and must live outside the project (pass --data with a folder elsewhere)`);
   return dir;
 }
 export const profileDir = (data) => join(data, "chrome-profile");
@@ -104,19 +108,20 @@ export function readSlots(dir) {
 }
 
 export function openRun(dir) {
-  mkdirSync(dir, { recursive: true });
-  // A .gitignore of "*" in .image-scout/ (or in the run folder, when it lives elsewhere) keeps
-  // the downloads out of git, the .gitignore itself included.
-  const parent = resolve(dir, "..");
-  const ignoreDir = basename(parent) === ".image-scout" ? parent : dir;
-  if (!existsSync(join(ignoreDir, ".gitignore"))) writeFileSync(join(ignoreDir, ".gitignore"), "*\n");
-  const state = readJson(join(dir, "state.json"), { version: 1, slots: {} });
+  // slots.json comes first: the agent writes it, which makes the folder.
   const slots = readSlots(dir);
+  // A .gitignore of "*" in .image-scout/ keeps the downloads out of git, itself included.
+  const ignore = join(dirname(dir), ".gitignore");
+  if (!existsSync(ignore)) writeFileSync(ignore, "*\n");
+  const state = readJson(join(dir, "state.json"), { version: 1, slots: {} });
   // Slots new in slots.json start pending; a pending slot takes its query from slots.json, a
   // searched one keeps its own (a new query for it goes through retry).
   for (const s of slots) {
     const st = (state.slots[s.id] ??= { status: "pending", queries: [s.query], attempts: [], candidates: [], picks: [], unfilled: null, next: 1 });
     if (st.status === "pending" && st.attempts.length === 0) st.queries = [s.query];
+    // A search stopped while downloading (killed, or its tool gave up on it): the slot is
+    // searched if that attempt got anything, else pending, so the next search takes it up.
+    if (st.status === "downloading") st.status = st.candidates.some((c) => c.attempt === st.attempts.length) ? "searched" : "pending";
   }
   return { dir, state, slots, save: () => writeJson(join(dir, "state.json"), state) };
 }

@@ -124,7 +124,8 @@ function makeSession(browser, { wait, notes }) {
       await sleep(150);
     },
     // Shows the window for the user to clear the page, and waits up to `wait` seconds.
-    async needPerson(engine, problem) {
+    // `still()` says whether the problem is still there; by default, the page check.
+    async needPerson(engine, problem, still = null) {
       if (!wait) return false;
       notes.push(`${LABEL[engine]} showed ${problem.reason}; the window was brought up for you`);
       const tab = this.tabs[engine] || browser.tab;
@@ -133,7 +134,7 @@ function makeSession(browser, { wait, notes }) {
       const end = Date.now() + wait * 1000;
       while (Date.now() < end) {
         await sleep(1500);
-        const p = blocker({ engine, ...(await readPage(tab)) });
+        const p = still ? await still() : blocker({ engine, ...(await readPage(tab)) });
         if (!p) {
           notes.push(`${LABEL[engine]}: cleared`);
           await sleep(800);
@@ -459,6 +460,19 @@ function finish(opts) {
   if (inside(to, run.dir)) throw new UsageError("--to must be outside the run folder");
   const manifest = resolve(cwd, opts.manifest && opts.manifest !== true ? String(opts.manifest) : join(to, "image-sources.json"));
   if (!inside(manifest, cwd) || extname(manifest) !== ".json") throw new UsageError("--manifest must be a .json file inside the working directory");
+  // An image-scout manifest already there (another run's, for another page) is added to;
+  // any other file is left alone.
+  let earlier = null;
+  if (existsSync(manifest)) {
+    let j = null;
+    try {
+      j = JSON.parse(readFileSync(manifest, "utf8"));
+    } catch {}
+    if (j?.generator !== "image-scout" || !Array.isArray(j.images)) throw new UsageError(`${rel(manifest)} exists and isn't an image-scout manifest; pass another --manifest`);
+    earlier = j;
+  }
+  const runName = basename(run.dir);
+  const sha1Of = (p) => createHash("sha1").update(readFileSync(p)).digest("hex");
   const open = run.slots.filter((s) => {
     const st = run.state.slots[s.id];
     return st.status !== "unfilled" && st.picks.length < s.count;
@@ -475,18 +489,28 @@ function finish(opts) {
     const st = run.state.slots[s.id];
     st.picks.forEach((p, i) => {
       const c = st.candidates.find((x) => x.n === p.n);
+      const src = join(run.dir, c.file);
+      if (!inside(src, run.dir)) throw new UsageError(`state.json names a candidate file outside the run folder (${c.file})`);
       const ext = extname(c.file);
       let name = s.count > 1 || st.picks.length > 1 ? `${s.id}-${i + 1}${ext}` : `${s.id}${ext}`;
       let dest = join(to, name);
-      // A file already there is replaced only when this run wrote it.
-      for (let k = 2; existsSync(dest) && written[relative(cwd, dest)] === undefined; k++) {
+      // A name is taken when another pick in this finish has it, or a file is there that this
+      // run didn't write or that changed since (the user resized or replaced it).
+      const taken = (d) => {
+        const key = relative(cwd, d);
+        if (now.has(key)) return true;
+        if (!existsSync(d)) return false;
+        return written[key] === undefined || sha1Of(d) !== written[key];
+      };
+      for (let k = 2; taken(dest); k++) {
         name = `${basename(name, ext).replace(/~\d+$/, "")}~${k}${ext}`;
         dest = join(to, name);
       }
-      copyFileSync(join(run.dir, c.file), dest);
+      copyFileSync(src, dest);
       written[relative(cwd, dest)] = c.sha1;
       now.add(relative(cwd, dest));
       images.push({
+        run: runName,
         slot: s.id,
         file: relative(dirname(manifest), dest),
         alt: p.alt || "",
@@ -494,12 +518,12 @@ function finish(opts) {
         height: c.height,
         type: c.type,
         bytes: c.bytes,
-        source: { page: c.imagePage || c.pageUrl, ...(c.imagePage && c.imagePage !== c.pageUrl ? { foundOn: c.pageUrl } : {}), image: c.imageUrl, site: c.site, title: c.title, credit: c.credit, engine: c.engine, query: c.query },
+        source: { page: c.imagePage || c.pageUrl, ...(c.imagePage && c.imagePage !== c.pageUrl ? { foundOn: c.pageUrl } : {}), image: c.imageUrl, ...(c.via === "engine-copy" ? { downloaded: "from the engine's copy, the original host refused" } : {}), site: c.site, title: c.title, credit: c.credit, engine: c.engine, query: c.query },
         ...(c.flags?.length ? { flags: c.flags } : {}),
         ...(s.note ? { note: s.note } : {}),
       });
     });
-    if (st.status === "unfilled" || st.picks.length < s.count) missing.push({ slot: s.id, needs: s.count, got: st.picks.length, why: st.unfilled || "not picked yet", queries: st.queries });
+    if (st.status === "unfilled" || st.picks.length < s.count) missing.push({ run: runName, slot: s.id, needs: s.count, got: st.picks.length, why: st.unfilled || "not picked yet", queries: st.queries });
   }
   // A file an earlier finish wrote that no pick uses now (a swap, a changed format) goes, if it
   // is still exactly what was written.
@@ -507,7 +531,7 @@ function finish(opts) {
   for (const [p, sha1] of Object.entries(written)) {
     if (now.has(p)) continue;
     const full = resolve(cwd, p);
-    if (existsSync(full) && createHash("sha1").update(readFileSync(full)).digest("hex") === sha1) {
+    if (inside(full, cwd) && existsSync(full) && sha1Of(full) === sha1) {
       rmSync(full);
       removed.push(p);
     }
@@ -515,10 +539,11 @@ function finish(opts) {
   }
   mkdirSync(dirname(manifest), { recursive: true });
   writeJson(manifest, {
+    generator: "image-scout",
     notice: "These images were found by web search. Being watermark-free does not make an image free to use: most are under copyright. Check each source page for its license before publishing.",
-    created: new Date().toISOString(),
-    images,
-    unfilled: missing,
+    updated: new Date().toISOString(),
+    images: [...(earlier?.images || []).filter((i) => i.run !== runName), ...images],
+    unfilled: [...(earlier?.unfilled || []).filter((u) => u.run !== runName), ...missing],
   });
   run.save();
   const size = folderSize(run.dir);
@@ -536,7 +561,7 @@ async function unblock(opts) {
   if (!ENGINES.includes(engine)) throw new UsageError(`unblock takes ${ENGINES.join(" or ")}`);
   const wait = seconds(opts.wait, 240, "--wait", 300);
   const notes = [];
-  const browser = await startBrowser(opts);
+  const browser = await startBrowser(opts, { show: true });
   const session = makeSession(browser, { wait, notes });
   try {
     // The check usually comes with a search, not the home page, so run one as a person would;

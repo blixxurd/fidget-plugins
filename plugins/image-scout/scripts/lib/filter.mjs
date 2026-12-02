@@ -46,7 +46,7 @@ export const WARY = [
 ];
 
 export const FREE = [
-  "unsplash.com", "pexels.com", "pixabay.com", "wikimedia.org", "wikipedia.org", "stocksnap.io",
+  "unsplash.com", "pexels.com", "pixabay.com", "stocksnap.io",
   "burst.shopify.com", "kaboompics.com", "picjumbo.com", "reshot.com", "negativespace.co",
   "gratisography.com", "freerangestock.com", "nappy.co", "isorepublic.com", "skitterphoto.com",
   "lifeofpix.com", "foodiesfeed.com", "nasa.gov", "openverse.org", "pdimagearchive.org",
@@ -94,10 +94,21 @@ export function stockReason(r) {
   return null;
 }
 
+// Wikimedia Commons is free; files uploaded to one Wikipedia (/wikipedia/en/...) are often
+// non-free images used under fair use, so those aren't marked.
+const commons = (u) => {
+  try {
+    const x = new URL(u);
+    return x.hostname === "commons.wikimedia.org" || (x.hostname === "upload.wikimedia.org" && x.pathname.startsWith("/wikipedia/commons/"));
+  } catch {
+    return false;
+  }
+};
+
 export function flagsFor(r) {
   const hosts = [host(r.imageUrl), host(r.pageUrl)].filter(Boolean);
   const flags = [];
-  if (hosts.some((h) => matches(h, FREE))) flags.push("free-site");
+  if (hosts.some((h) => matches(h, FREE)) || commons(r.imageUrl) || commons(r.pageUrl)) flags.push("free-site");
   if (hosts.some((h) => matches(h, WARY))) flags.push("often-watermarked");
   const text = `${r.credit || ""} ${r.title || ""}`;
   const paths = `${pathOf(r.imageUrl)} ${pathOf(r.pageUrl)}`;
@@ -118,8 +129,8 @@ export function shapeOk(shape, w, h) {
 
 export const sizeOk = (slot, w, h) => (!w || !slot.minWidth || w >= slot.minWidth) && (!h || !slot.minHeight || h >= slot.minHeight);
 
-// A key that two copies of the same image share: the Bing md5 when there is one, otherwise
-// host + path (with the query kept when the path alone doesn't name a file).
+// A key that two copies of the same image share: host + path, with the query kept when the
+// path alone doesn't name a file.
 export function sameImageKey(r) {
   try {
     const u = new URL(r.imageUrl);

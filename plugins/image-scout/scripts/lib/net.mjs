@@ -13,6 +13,23 @@ import { isIP } from "node:net";
 
 const v4 = (ip) => ip.split(".").map(Number);
 
+// An IPv6 address as its eight 16-bit groups, or null. Takes "::" and a dotted IPv4 tail.
+function groups6(ip) {
+  let s = ip.toLowerCase().replace(/%.*$/, "");
+  const dotted = s.match(/(\d+)\.(\d+)\.(\d+)\.(\d+)$/);
+  if (dotted) {
+    const [a, b, c, d] = dotted.slice(1).map(Number);
+    s = s.slice(0, -dotted[0].length) + ((a << 8) | b).toString(16) + ":" + ((c << 8) | d).toString(16);
+  }
+  const halves = s.split("::");
+  if (halves.length > 2) return null;
+  const head = halves[0] ? halves[0].split(":") : [];
+  const tail = halves.length === 2 && halves[1] ? halves[1].split(":") : [];
+  const g = halves.length === 2 ? [...head, ...Array(8 - head.length - tail.length).fill("0"), ...tail] : head;
+  return g.length === 8 ? g.map((x) => parseInt(x || "0", 16)) : null;
+}
+const v4From = (hi, lo) => `${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`;
+
 export function isPublicIp(ip) {
   const kind = isIP(ip);
   if (kind === 4) {
@@ -30,15 +47,23 @@ export function isPublicIp(ip) {
     return true;
   }
   if (kind === 6) {
-    const s = ip.toLowerCase();
-    const mapped = s.match(/^(?:0*:)*:?ffff:(\d+\.\d+\.\d+\.\d+)$/) || s.match(/^::(\d+\.\d+\.\d+\.\d+)$/);
-    if (mapped) return isPublicIp(mapped[1]);
-    if (s === "::" || s === "::1") return false;
-    const first = parseInt(s.split(":")[0] || "0", 16);
-    if ((first & 0xfe00) === 0xfc00) return false; // unique local fc00::/7
-    if ((first & 0xffc0) === 0xfe80) return false; // link-local fe80::/10
-    if ((first & 0xff00) === 0xff00) return false; // multicast
-    if (s.startsWith("64:ff9b:") || s.startsWith("2001:db8:") || s.startsWith("100::")) return false;
+    // Compared as numbers, so every spelling of an address counts the same: Node writes
+    // [::ffff:127.0.0.1] as [::ffff:7f00:1].
+    const g = groups6(ip);
+    if (!g) return false;
+    const zero = (from, to) => g.slice(from, to).every((x) => x === 0);
+    // IPv4 inside IPv6: mapped (::ffff:a.b.c.d), compatible (::a.b.c.d, which takes in :: and
+    // ::1), translated (::ffff:0:a.b.c.d) and 6to4 (2002:aabb:ccdd::) are judged as IPv4.
+    if (zero(0, 5) && (g[5] === 0xffff || g[5] === 0)) return isPublicIp(v4From(g[6], g[7]));
+    if (zero(0, 4) && g[4] === 0xffff && g[5] === 0) return isPublicIp(v4From(g[6], g[7]));
+    if (g[0] === 0x2002) return isPublicIp(v4From(g[1], g[2]));
+    if (g[0] === 0x2001 && g[1] === 0) return false; // Teredo, which hides an IPv4 address
+    if (g[0] === 0x64 && g[1] === 0xff9b) return false; // NAT64
+    if (g[0] === 0x2001 && g[1] === 0xdb8) return false; // documentation
+    if (g[0] === 0x100 && zero(1, 4)) return false; // discard
+    if ((g[0] & 0xfe00) === 0xfc00) return false; // unique local fc00::/7
+    if ((g[0] & 0xffc0) === 0xfe80) return false; // link-local fe80::/10
+    if ((g[0] & 0xff00) === 0xff00) return false; // multicast
     return true;
   }
   return false;
@@ -79,12 +104,18 @@ export function guardedLookup(hostname, options, callback) {
   });
 }
 
-// GET with the guard, following up to 5 redirects (each checked), stopping at maxBytes or
-// after timeout ms. Resolves { status, headers, body, url } or rejects with why.
-export function get(url, { headers = {}, timeout = 20000, maxBytes = 30 * 1024 * 1024, redirects = 5 } = {}) {
-  return new Promise((resolve, reject) => {
+// GET with the guard, following up to 5 redirects (each checked), stopping at maxBytes, after
+// `timeout` ms of silence, or at `deadline` (a time, by default 45 s from now) however the
+// bytes trickle in. Resolves { status, headers, body, url } or rejects with why.
+export function get(url, { headers = {}, timeout = 20000, maxBytes = 30 * 1024 * 1024, redirects = 5, deadline = Date.now() + 45000 } = {}) {
+  return new Promise((resolveIt, rejectIt) => {
+    let timer;
+    const resolve = (v) => (clearTimeout(timer), resolveIt(v));
+    const reject = (e) => (clearTimeout(timer), rejectIt(e));
     const problem = urlProblem(url);
     if (problem) return reject(new Error(problem));
+    const left = deadline - Date.now();
+    if (left <= 0) return reject(new Error("out of time"));
     const u = new URL(url);
     const mod = u.protocol === "https:" ? https : http;
     const req = mod.request(u, { method: "GET", headers, lookup: guardedLookup, timeout }, (res) => {
@@ -98,7 +129,7 @@ export function get(url, { headers = {}, timeout = 20000, maxBytes = 30 * 1024 *
         } catch {
           return reject(new Error("a redirect to an invalid address"));
         }
-        return get(next, { headers, timeout, maxBytes, redirects: redirects - 1 }).then(resolve, reject);
+        return get(next, { headers, timeout, maxBytes, redirects: redirects - 1, deadline }).then(resolve, reject);
       }
       const len = Number(res.headers["content-length"] || 0);
       if (len > maxBytes) {
@@ -116,7 +147,11 @@ export function get(url, { headers = {}, timeout = 20000, maxBytes = 30 * 1024 *
       });
       res.on("end", () => resolve({ status, headers: res.headers, body: Buffer.concat(chunks), url: u.href }));
       res.on("error", reject);
+      res.on("close", () => {
+        if (!res.complete) reject(new Error("the connection closed early"));
+      });
     });
+    timer = setTimeout(() => req.destroy(new Error("took too long")), left);
     req.on("timeout", () => req.destroy(new Error(`no answer in ${Math.round(timeout / 1000)} s`)));
     req.on("error", reject);
     req.end();

@@ -89,9 +89,19 @@ the DevTools pipe. There are no npm dependencies: Node's standard library and Ch
   `IMAGE_SCOUT_TEST_GOOGLE` point the engines at local fixtures. A pre-approved command can't
   set it: Claude Code matches an allow rule past only a fixed list of safe environment
   assignments.
-- `finish` replaces only files it wrote (by path and hash) and otherwise picks a new name
+- `finish` replaces a file only when it wrote that file and the file is unchanged since (by
+  path and hash), and never gives two picks one name; otherwise it picks a new name
   (`hero~2.png`). It removes a file it wrote earlier that no pick uses now, and only if that
-  file is unchanged.
+  file is unchanged. An existing manifest is added to (each entry names its run) only when it
+  is image-scout's own; any other file there is refused.
+- Downloads have a deadline as well as a silence timeout: 45 s per image, 75 s per slot. A
+  slot left `downloading` by a killed search goes back to `pending` (or `searched`, if it got
+  candidates) the next time the run is opened.
+- The run folder must be `.image-scout/<name>`, so a mistyped path can't write into the
+  project. The Chrome profile must live outside the working directory, unless Claude Code was
+  started from the home folder.
+- Before clicking a search box, the scripts check that nothing covers it (`onBox`): an
+  in-page consent or sign-in dialog goes to the user like a CAPTCHA, never clicked.
 
 ## Checking
 
@@ -104,7 +114,7 @@ the DevTools pipe. There are no npm dependencies: Node's standard library and Ch
   127.0.0.1: typed queries, the filter, stock and small results dropped, downloads with Chrome's
   user agent and the page's origin as referrer, a Google check nobody answers blocking Google
   while Bing carries on, sheets, `look`, picks and `finish`. Without Chrome the browser cases
-  skip with a message. About 20 seconds.
+  skip with a message. About 30 seconds.
 - `make live`, by hand: one real search on both engines in a throwaway folder, with the user's
   image-scout profile. Run it after changing `engines.mjs` or `parse.mjs`, and whenever a user
   reports empty results. It's the only check that sees the real engines, and they change their

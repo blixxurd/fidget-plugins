@@ -94,7 +94,9 @@ half an hour.
 - `.image-scout/<run>/` in your working directory: the slots, every candidate downloaded, the
   sheets. A `.gitignore` there keeps it out of git. Delete it once you're happy.
 - Your images folder, and the manifest. Claude puts the manifest where the site won't serve it,
-  such as `image-sources.json` at the project root.
+  such as `image-sources.json` at the project root. Runs for different pages add to the same
+  manifest. A file image-scout didn't write, or one you've changed since, is never replaced:
+  the new image gets a name like `hero~2.jpg`.
 - Nothing else in your project, except the placeholders Claude edits when you gave it a page.
 
 Downloads only reach public addresses: never this machine, your local network or a cloud
@@ -103,9 +105,9 @@ SVG and anything else are refused.
 
 ### What it asks permission for
 
-The skill pre-approves its own commands and writing under `.image-scout/`, so a run asks
-nothing until Claude copies the images into your project and edits your page. Those ask the
-way they normally do. When Claude starts the skill on its own, it asks once to allow
+The skill pre-approves its own commands and writing `.image-scout/<run>/slots.json`, so a
+run asks nothing until Claude copies the images into your project and edits your page. Those
+ask the way they normally do. When Claude starts the skill on its own, it asks once to allow
 `image-scout:find`. "Don't ask again" remembers that, or add it to your settings:
 
 ```json

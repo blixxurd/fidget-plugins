@@ -20,7 +20,7 @@ const originOf = (u) => {
   }
 };
 
-export async function fetchImage(c, { userAgent, acceptLanguage, getter = get }) {
+export async function fetchImage(c, { userAgent, acceptLanguage, getter = get, deadline = Date.now() + 45000 }) {
   const headers = {
     "User-Agent": userAgent,
     // JPEG and PNG first: an image CDN that picks the format from this header (Unsplash's
@@ -34,7 +34,7 @@ export async function fetchImage(c, { userAgent, acceptLanguage, getter = get })
   let why = "no address";
   for (const t of tries) {
     try {
-      const r = await getter(t.url, { headers: { ...headers, ...(t.referer ? { Referer: t.referer } : {}) } });
+      const r = await getter(t.url, { headers: { ...headers, ...(t.referer ? { Referer: t.referer } : {}) }, deadline });
       if (r.status !== 200) {
         why = `HTTP ${r.status}`;
         continue;
@@ -54,8 +54,10 @@ export async function fetchImage(c, { userAgent, acceptLanguage, getter = get })
 
 // slot: the slot's settings; st: its state (candidates, next number); kept: the shortlist.
 // Returns { got: [candidate records], failures: [{ site, why }] }; files go to
-// <dir>/candidates/<slot>/<n>.<ext>.
-export async function fillSlot({ dir, slot, st, kept, attempt, query, net, workers = 3 }) {
+// <dir>/candidates/<slot>/<n>.<ext>. A slot gets `budget` ms in all (each download at most 45 s
+// of it), so one slow host can't hold up a search.
+export async function fillSlot({ dir, slot, st, kept, attempt, query, net, workers = 3, budget = 75000 }) {
+  const end = Date.now() + budget;
   const need = shortlistSize(slot.count);
   const limit = Math.min(kept.length, need * 3);
   const hashes = new Set(st.candidates.map((c) => c.sha1));
@@ -63,10 +65,10 @@ export async function fillSlot({ dir, slot, st, kept, attempt, query, net, worke
   const failures = [];
   let next = 0;
   const worker = async () => {
-    while (found.length < need && next < limit) {
+    while (found.length < need && next < limit && Date.now() < end - 1000) {
       const idx = next++;
       const c = kept[idx];
-      const r = await fetchImage(c, net);
+      const r = await fetchImage(c, { ...net, deadline: Math.min(end, Date.now() + 45000) });
       if (!r.body) {
         failures.push({ site: c.site, why: r.why });
         continue;

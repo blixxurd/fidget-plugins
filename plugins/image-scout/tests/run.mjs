@@ -9,7 +9,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { deflateSync } from "node:zlib";
@@ -173,6 +173,13 @@ async function unit() {
     if (path === "/redir-ok") return res.writeHead(301, { location: "/ok" }).end();
     if (path === "/loop") return res.writeHead(302, { location: "/loop" }).end();
     if (path === "/big") return res.writeHead(200, { "content-length": String(40 * 1024 * 1024) }).end();
+    if (path === "/drip") {
+      // A byte every 150 ms for 3 s: never silent long enough for the silence timeout.
+      res.writeHead(200, { "content-type": "image/png" });
+      let n = 0;
+      const t = setInterval(() => (++n > 20 ? (clearInterval(t), res.end()) : res.write("x")), 150);
+      return res.on("close", () => clearInterval(t));
+    }
     const h = served[path];
     if (!h) return res.writeHead(404).end();
     const [s, headers, body] = h();
@@ -183,6 +190,13 @@ async function unit() {
   const ok = await net.get(`${base}/redir-ok`).catch((e) => e);
   check("net: follows a redirect to a public address", ok.status === 200 && size.imageInfo(ok.body)?.type === "png", ok.message);
   check("net: refuses a redirect to a private address", (await throwsWith(() => net.get(`${base}/redir-private`), /not a public address/)) === true);
+  const v6 = [["::ffff:7f00:1", false], ["::ffff:a9fe:a9fe", false], ["::ffff:c0a8:101", false], ["::ffff:0:7f00:1", false], ["2002:c0a8:101::1", false], ["2001:0:4136:e378::1", false], ["::ffff:808:808", true], ["2606:4700::1111", true]];
+  check("net: IPv4 inside IPv6 is judged as IPv4, however it's written", v6.every(([ip, want]) => net.isPublicIp(ip) === want), JSON.stringify(v6.filter(([ip, want]) => net.isPublicIp(ip) !== want)));
+  const port = srv.address().port;
+  check("net: the loopback address spelled as IPv6 is refused", (await throwsWith(() => net.get(`http://[::ffff:127.0.0.1]:${port}/ok`), /not a public address/)) === true);
+  const t0 = Date.now();
+  const drip = await messageOf(() => net.get(`${base}/drip`, { deadline: Date.now() + 700 }));
+  check("net: a download that trickles in stops at its deadline", /too long/.test(drip) && Date.now() - t0 < 2000, `${drip} after ${Date.now() - t0} ms`);
   check("net: stops a redirect loop", (await throwsWith(() => net.get(`${base}/loop`), /too many redirects/)) === true);
   check("net: refuses a file over the size cap", (await throwsWith(() => net.get(`${base}/big`), /larger than/)) === true);
   srv.close();
@@ -197,6 +211,7 @@ async function unit() {
   check("filter: a host only matches on a dot boundary", !filter.stockReason({ imageUrl: "https://notistockphoto.com/x.jpg" }));
   const flags = (r) => filter.flagsFor(r).join(",");
   check("filter: flags free sites, wary sites, agency and AI credits", flags({ imageUrl: "https://images.unsplash.com/p" }) === "free-site" && flags({ imageUrl: "https://i.pinimg.com/x.jpg" }) === "often-watermarked" && flags({ imageUrl: "https://a.example/x", credit: "Getty Images" }) === "agency-credit" && flags({ imageUrl: "https://a.example/x", credit: "Made with Google AI" }) === "ai-generated");
+  check("filter: Wikimedia Commons is a free site, a Wikipedia's own uploads aren't", flags({ imageUrl: "https://upload.wikimedia.org/wikipedia/commons/a/ab/Lake.jpg" }) === "free-site" && flags({ imageUrl: "https://upload.wikimedia.org/wikipedia/en/a/ab/Poster.jpg", pageUrl: "https://en.wikipedia.org/wiki/Film" }) === "");
   check("filter: an agency named in the file name or title is flagged", flags({ imageUrl: "https://a.example/uploads/Pour-over-coffee-Photo-Name-Shutterstock.png" }) === "agency-credit" && flags({ imageUrl: "https://a.example/x.jpg", title: "Harbor at dawn | Getty Images" }) === "agency-credit");
   check("filter: AI words in a page address are flagged", flags({ imageUrl: "https://a.example/x.jpg", pageUrl: "https://a.example/photo/1-dark-coffee-bean-generative-ai" }) === "ai-generated");
   check("filter: fireflies, Italian and Spanish titles aren't taken for AI", [{ title: "Fireflies in a summer meadow" }, { title: "Vista dalle colline" }, { title: "Imagen de un café" }].every((x) => flags({ imageUrl: "https://a.example/x.jpg", ...x }) === ""));
@@ -219,6 +234,7 @@ async function unit() {
   check("challenge: Google's consent page", ch.blocker({ engine: "google", url: "https://consent.google.com/ml?continue=x" })?.kind === "consent");
   check("challenge: a visible reCAPTCHA frame", ch.blocker({ engine: "bing", url: "https://www.bing.com/images", frames: ["https://www.google.com/recaptcha/api2/anchor?k=x&size=normal"] })?.kind === "captcha");
   check("challenge: an invisible reCAPTCHA is left alone", ch.blocker({ engine: "bing", url: "https://www.bing.com/images", frames: ["https://www.google.com/recaptcha/api2/anchor?k=x&size=invisible"] }) === null);
+  check("challenge: a title-only match is soft, so a results page for \"verify\" isn't taken for a check", ch.blocker({ engine: "bing", url: "https://www.bing.com/images/search?q=verify", title: "verify - Search" })?.soft === true && !ch.blocker({ engine: "google", url: "https://www.google.com/sorry/index" })?.soft);
   check("challenge: a short human-verification page", ch.blocker({ engine: "bing", url: "https://www.bing.com/x", text: "One more step. Please verify you are human." })?.kind === "captcha");
   check("challenge: a results page is fine", ch.blocker({ engine: "bing", url: "https://www.bing.com/images/search?q=x", title: "x - Search", text: "Images ".repeat(400) }) === null);
 
@@ -249,12 +265,17 @@ async function unit() {
   mkdirSync(join(cwd, ".image-scout", "r"), { recursive: true });
   process.chdir(cwd);
   check("state: the run folder stays inside the working directory", (await throwsWith(() => state.runDir(".."), /inside the working directory/)) === true && (await throwsWith(() => state.runDir("/etc"), /inside the working directory/)) === true);
+  check("state: the run folder is .image-scout/<name>", (await throwsWith(() => state.runDir("docs"), /\.image-scout\/<name>/)) === true && state.runDir(".image-scout/x").endsWith(join(".image-scout", "x")));
+  check("state: started from the home folder, the default data folders are allowed", (await messageOf(() => state.dataDir(join(homedir(), ".cache", "image-scout"), homedir()))) === "");
   check("state: the profile never lives in the project", (await throwsWith(() => state.dataDir(join(cwd, "data")), /outside the project/)) === true);
   writeFileSync(join(cwd, ".image-scout/r/slots.json"), JSON.stringify({ slots: [{ id: "Bad Id", query: "" }, { id: "a", query: "x", count: 40, shape: "round" }, { id: "a", query: "y", minWidth: -3 }] }));
   const err = await messageOf(() => state.openRun(state.runDir(".image-scout/r")));
   check("state: slots.json problems are reported together", /id must be/.test(err) && /no query/.test(err) && /count must be/.test(err) && /shape must be/.test(err) && /used twice/.test(err) && /minWidth/.test(err), err);
   writeFileSync(join(cwd, ".image-scout/r/slots.json"), JSON.stringify({ slots: [{ id: "a", query: "  x   y " }] }));
   const run = state.openRun(state.runDir(".image-scout/r"));
+  run.state.slots.a.status = "downloading";
+  run.save();
+  check("state: a slot left downloading by a killed search is pending again", state.openRun(state.runDir(".image-scout/r")).state.slots.a.status === "pending");
   check("state: a run normalizes slots and keeps git out", run.slots[0].query === "x y" && run.slots[0].count === 1 && readFileSync(join(cwd, ".image-scout/.gitignore"), "utf8") === "*\n");
 
   // download: fillSlot with a fake network
@@ -347,6 +368,32 @@ async function commands() {
   check("finish: a swap replaces what it wrote before and removes the old file", existsSync(join(cwd, "img", "hero.gif")) && !existsSync(join(cwd, "img", "hero~2.png")) && f2.removed?.includes("img/hero~2.png") && readFileSync(join(cwd, "img", "hero.png"), "utf8") === "the user's own file", JSON.stringify(f2));
   const st = await quiet(() => main(["status", R]));
   check("status: counts every state", st.totals.slots === 3 && st.totals.picked === 1 && st.totals.unfilled === 1, JSON.stringify(st.totals));
+
+  // A file the user changed after a finish is theirs: the next finish leaves it.
+  writeFileSync(join(cwd, "img", "gallery-1.png"), "resized by the user");
+  const f3 = await quiet(() => main(["finish", R, "--to", "img", "--partial", "--manifest", "image-sources.json"]));
+  check("finish: never replaces a file the user changed since", readFileSync(join(cwd, "img", "gallery-1.png"), "utf8") === "resized by the user" && f3.images.some((i) => i.file === "img/gallery-1~2.png"), JSON.stringify(f3.images));
+
+  // A second run, for another page, into the same manifest; its slot "team" (two images) and
+  // slot "team-1" would both make team-1.png.
+  const other = join(cwd, ".image-scout", "other");
+  mkdirSync(other, { recursive: true });
+  writeFileSync(join(other, "slots.json"), JSON.stringify({ slots: [{ id: "team", query: "t", count: 2 }, { id: "team-1", query: "u" }] }));
+  const oc = (slot, n, buf) => {
+    mkdirSync(join(other, "candidates", slot), { recursive: true });
+    const file = join("candidates", slot, `${n}.png`);
+    writeFileSync(join(other, file), buf);
+    return { n, attempt: 1, query: "q", file, engine: "google", rank: n, imageUrl: `https://o/${slot}${n}.png`, pageUrl: `https://o/${slot}${n}`, title: "t", site: "o", credit: null, flags: [], key: `o${slot}${n}`, width: 1200, height: 800, type: "png", bytes: buf.length, sha1: sha1(buf), via: "original" };
+  };
+  const picked = (cands, ns) => ({ status: "searched", queries: ["q"], attempts: [{ query: "q" }], candidates: cands, picks: ns.map((n) => ({ n, alt: "a" })), unfilled: null, next: cands.length + 1 });
+  writeFileSync(join(other, "state.json"), JSON.stringify({ version: 1, slots: { team: picked([oc("team", 1, png(10, 8, [1, 1, 1])), oc("team", 2, png(10, 8, [2, 2, 2]))], [1, 2]), "team-1": picked([oc("team-1", 1, png(10, 8, [3, 3, 3]))], [1]) } }));
+  writeFileSync(join(cwd, "package.json"), "{}");
+  check("finish: refuses to overwrite a file that isn't an image-scout manifest", (await fails(["finish", ".image-scout/other", "--to", "img2", "--manifest", "package.json"], /isn't an image-scout manifest/)) === true && readFileSync(join(cwd, "package.json"), "utf8") === "{}");
+  const f4 = await quiet(() => main(["finish", ".image-scout/other", "--to", "img2", "--manifest", "image-sources.json"]));
+  const names = f4.images.map((i) => i.file).sort();
+  check("finish: two picks never share a file name", names.length === 3 && new Set(names).size === 3 && names.includes("img2/team-1~2.png"), names.join(" "));
+  const both = JSON.parse(readFileSync(join(cwd, "image-sources.json"), "utf8"));
+  check("finish: runs for other pages add to the same manifest", both.generator === "image-scout" && both.images.filter((i) => i.run === "page").length === 2 && both.images.filter((i) => i.run === "other").length === 3, JSON.stringify(both.images.map((i) => `${i.run}/${i.slot}`)));
   process.chdir(home);
 }
 
@@ -425,6 +472,18 @@ async function browser() {
         const r = document.getElementById("q").getBoundingClientRect();
         return { x: r.x, y: r.y, width: r.width, height: r.height };
       });
+      const eng = await lib("engines.mjs");
+      const mid = [Math.round(box.x + box.width / 2), Math.round(box.y + box.height / 2)];
+      const free = await eng.onBox(tab, "#q", ...mid);
+      await tab.evaluate(() => {
+        const d = document.createElement("div");
+        d.id = "veil";
+        d.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.2)";
+        document.body.append(d);
+      });
+      const covered = await eng.onBox(tab, "#q", ...mid);
+      await tab.evaluate(() => document.getElementById("veil").remove());
+      check("browser: a search box under a dialog isn't clicked", free === true && covered === false, JSON.stringify({ free, covered }));
       await human.clickBox(tab, box);
       await human.type(tab, "abc");
       await human.selectAll(tab);

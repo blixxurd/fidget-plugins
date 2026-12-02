@@ -5,7 +5,7 @@
 // the next typed query. Any page that needs a person (a CAPTCHA, a consent page) goes to
 // session.needPerson(), which shows the window and waits; the scripts never click it.
 import { blocker, readPage } from "./challenge.mjs";
-import { between, clickBox, moveTo, pause, press, scroll, selectAll, type } from "./human.mjs";
+import { between, click, moveTo, pause, press, scroll, selectAll, type } from "./human.mjs";
 import { PARSERS } from "./parse.mjs";
 import { sleep } from "./chrome.mjs";
 
@@ -94,10 +94,24 @@ const tileBoxes = (tab, selector) =>
       .map((r) => ({ x: r.x, y: r.y, width: r.width, height: r.height })),
   selector).catch(() => []);
 
+const tileCount = (tab, engine) => tab.evaluate((sel) => document.querySelectorAll(sel).length, TILES[engine]).catch(() => 0);
+
+// Whether the point (x, y) lands on the search box itself, and not on something laid over it
+// (a consent or sign-in dialog), which a click there would answer.
+export const onBox = (tab, selector, x, y) =>
+  tab
+    .evaluate(([sel, px, py]) => {
+      const el = document.elementFromPoint(px, py);
+      return !!el && [...document.querySelectorAll(sel)].some((b) => b === el || b.contains(el));
+    }, [selector, x, y])
+    .catch(() => false);
+
 // Checks the page for anything that needs a person; returns once it's clear, or throws Blocked.
 async function clearPage(session, engine, tab) {
   const problem = blocker({ engine, ...(await readPage(tab)) });
   if (!problem) return;
+  // A title or wording match on a page full of results is the query talking, not a check.
+  if (problem.soft && (await tileCount(tab, engine)) > 0) return;
   const cleared = await session.needPerson(engine, problem);
   if (!cleared) throw new Blocked(`${problem.reason}, not cleared`);
   await tab.waitForLoad({ timeout: 15000 });
@@ -127,7 +141,7 @@ async function waitForNavigation(tab, before, timeout = 20000) {
 async function waitForTiles(tab, engine, timeout = 10000) {
   const end = Date.now() + timeout;
   while (Date.now() < end) {
-    const n = await tab.evaluate((sel) => document.querySelectorAll(sel).length, TILES[engine]).catch(() => 0);
+    const n = await tileCount(tab, engine);
     if (n > 0) return n;
     await sleep(300);
   }
@@ -168,7 +182,16 @@ export async function searchEngine(session, engine, slot, query, { again = false
     st.started = false;
     return searchEngine(session, engine, slot, query, { again: true });
   }
-  await clickBox(tab, box);
+  // Somewhere inside the box, not dead center, as a hand would; and only if nothing covers it.
+  const x = Math.round(box.x + box.width * between(0.3, 0.7));
+  const y = Math.round(box.y + box.height * between(0.35, 0.65));
+  if (!(await onBox(tab, BOX[engine], x, y))) {
+    const covered = { kind: "consent", reason: "a dialog over the search box (consent or sign-in)" };
+    const cleared = await session.needPerson(engine, covered, async () => !(await onBox(tab, BOX[engine], x, y)));
+    if (!cleared) throw new Blocked(`${covered.reason}, not cleared`);
+    return searchEngine(session, engine, slot, query, { again });
+  }
+  await click(tab, x, y);
   await pause(200, 500);
   if (st.started) {
     await selectAll(tab);
