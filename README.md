@@ -24,6 +24,7 @@ Each folder's README says what the plugin does and how to use it.
 - [`context-skill-builder`](plugins/context-skill-builder/)
 - [`autonomous-developer`](plugins/autonomous-developer/)
 - [`design-clone`](plugins/design-clone/)
+- [`image-scout`](plugins/image-scout/)
 
 ## Working on it
 
