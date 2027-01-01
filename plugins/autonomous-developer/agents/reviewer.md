@@ -20,6 +20,7 @@ Look for these, in this order:
 5. **What only a reviewer checks:**
    - every suppression in the range covers one line, says why, and is in the decision log;
    - no check, lint rule or test was loosened, skipped or deleted in the range;
+   - for each safeguard the range adds, take it out in your copy and see a test fail;
    - the README, the contracts and the plan's Status are still true after these commits, and so is the rest of the plan until the first ship, after which it is history;
    - every line added to `CLAUDE.md` is something an agent can't get from the code or from a tool.
 
